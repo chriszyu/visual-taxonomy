@@ -75,9 +75,12 @@ function normaliseRef(raw, origin) {
     (raw.techniques || []).map((t) => (typeof t === "string" ? t : t.id)).filter(Boolean);
   return {
     id: raw.id || "ref-" + Math.random().toString(36).slice(2, 10),
-    title: raw.title || raw.name || raw.url || "Untitled reference",
-    url: raw.url || "",
-    source_post: raw.source_post || "",
+    title: raw.title || raw.name || raw.resource_name || raw.url || raw.external_url || "Untitled reference",
+    url: raw.url || raw.external_url || "",
+    source_post: raw.source_post || raw.source_post_url || "",
+    image_url: raw.image_url || raw.thumbnail_url || raw.preview_url || "",
+    image_link_url: raw.image_link_url || raw.url || raw.external_url || raw.source_post || raw.source_post_url || "",
+    image_alt: raw.image_alt || raw.title || raw.name || raw.resource_name || "",
     creator: raw.creator || "",
     notes: raw.notes || "",
     technique_ids: [...new Set(techniqueIds)].filter((id) => byId(id)),
@@ -204,6 +207,12 @@ function referenceCard(ref, highlightTechniqueId) {
     const hl = id === highlightTechniqueId ? " tag-highlight" : "";
     return `<button type="button" class="tag${hl}" data-filter-tech="${id}" title="${esc(pathOf(f))} — show your saves using this">${esc(f.technique.name)}</button>`;
   }).join("");
+  const imageLink = ref.image_link_url || ref.url || ref.source_post;
+  const image = ref.image_url
+    ? (imageLink
+      ? `<a class="ref-image-link" href="${esc(imageLink)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(ref.title)} at its external source"><img class="ref-image" src="${esc(ref.image_url)}" alt="${esc(ref.image_alt || ref.title)}" loading="lazy"></a>`
+      : `<img class="ref-image" src="${esc(ref.image_url)}" alt="${esc(ref.image_alt || ref.title)}" loading="lazy">`)
+    : "";
   const links = [
     ref.url && ref.url !== ref.source_post
       ? `<a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">Open resource</a>` : "",
@@ -212,6 +221,7 @@ function referenceCard(ref, highlightTechniqueId) {
   ].filter(Boolean).join(" · ");
   return `
     <article class="result-card ref-card">
+      ${image}
       <div class="ref-head">
         <div>
           <span class="example-badge">${ref.origin === "seed" ? "Seed save" : ref.origin === "example" ? "Example" : "Yours"}</span>
@@ -499,15 +509,29 @@ function walkInstagram(node, found) {
 }
 
 function parseImportedJson(data) {
+  if (data && Array.isArray(data.resources)) {
+    // data/ux-resources.json shape: external_url is the resource, source_post_url is where it was saved.
+    return data.resources.map((r) => ({
+      ...r,
+      title: r.title || r.resource_name || "",
+      url: r.external_url || r.url || "",
+      source_post: r.source_post_url || r.source_post || "",
+      creator: r.creator_username ? "@" + r.creator_username.replace(/^@/, "") : (r.creator || ""),
+      provenance: r.provenance || r.how_found || "imported from ux-resources JSON",
+      saved_context: r.resource_type || r.saved_context || ""
+    }));
+  }
   if (data && Array.isArray(data.references)) {
     return data.references.map((r) => ({ ...r, provenance: r.provenance || "imported from references JSON" }));
   }
   if (Array.isArray(data) && data.length && data.every((x) => x && typeof x === "object") &&
       data.some((x) => !x.string_list_data && (x.url || x.href))) {
     return data.map((x) => ({
-      title: x.title || x.name || "", url: x.url || x.href || "",
+      title: x.title || x.name || "", url: x.url || x.external_url || x.href || "",
       notes: x.notes || x.caption || "", creator: x.creator || x.username || "",
-      source_post: x.source_post || "", technique_ids: x.technique_ids || x.techniqueIds || [],
+      source_post: x.source_post || x.source_post_url || "",
+      image_url: x.image_url || "", image_link_url: x.image_link_url || "",
+      technique_ids: x.technique_ids || x.techniqueIds || [],
       provenance: "imported from JSON", saved_context: x.saved_context || ""
     }));
   }
@@ -547,7 +571,9 @@ function parseCsv(text) {
   };
   return rows.slice(1).map((r) => ({
     title: pick(r, ["title", "name", "resource_name"]),
-    url: pick(r, ["url", "resource_url", "href", "link"]),
+    url: pick(r, ["url", "resource_url", "external_url", "href", "link"]),
+    image_url: pick(r, ["image_url", "thumbnail_url", "preview_url"]),
+    image_link_url: pick(r, ["image_link_url"]),
     notes: pick(r, ["notes", "description", "caption"]),
     creator: pick(r, ["creator", "creators_who_showed_it", "username", "creator_username"]),
     source_post: pick(r, ["source_post", "source_posts", "source_post_url"]).split(";")[0].trim(),

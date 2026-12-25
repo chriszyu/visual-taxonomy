@@ -120,7 +120,12 @@ python3 scripts/import_saves.py --help
   `--append` merges into the existing output instead of replacing it (existing ids are kept). Suggested tags land in `technique_ids` with the matched words in `suggested_from_keywords` — review them before treating the file as classified truth.
 - **Heuristic tagging, honestly** — import suggestions are keyword overlap, not image understanding. They are deliberately transparent (matched words are shown) and deliberately conservative, but they will miss mechanisms that are only visible in the image and occasionally suggest a neighbour technique. The review step exists for this reason.
 - **localStorage limits** — references you add or import live only in the browser you added them in. Export JSON to move or back them up; there is no account, sync, or server. Seed classifications are judgement calls: some seeds are tools or reference texts rather than single visuals, and their notes say when the technique fit is loose instead of forcing it.
+- **The full link table** — `data/ux-resources.csv` is the complete 275-row UX resources table built from the owner's saved collection (274 records with an external link; InVision DSM is blank because it shut down), and `data/ux-resources.json` is the same table as structured JSON. Each JSON record carries `external_url` (the resource itself), `source_post_url` (the saved post it came from), `provenance` (stated in the post vs found by search), and `image_link_url`. The original table had no image URLs, so `image_url` is empty rather than invented: add a thumbnail/preview URL there and the app renders that image wrapped in a link to `image_link_url` — the external resource first, falling back to the source post. The app's importer also reads this JSON shape (and the CSV) directly. Known stale links from the 2026-12-15 link-health check (Magician, Mesh Gradients, Font Scale, Clickable) are flagged per-record in `link_status` instead of being silently dropped.
 - **Embedded snapshots** — `index.html` contains copies of `data/taxonomy.json` and `data/references.json` so the app works when opened as a file (browsers block `fetch` of local JSON from `file://`). When served over http, the app loads the data files directly, so edits show up on reload. If you change the data and still want `file://` use to reflect it, re-embed the JSON into the `taxonomy-embedded` / `references-embedded` script blocks in `index.html`.
+
+### GitHub Pages
+
+The app is plain static HTML/CSS/JS with no build step, so it can be published as a GitHub Pages site as-is. Once this branch is merged to `main`: repository **Settings → Pages → Build and deployment → Deploy from a branch**, branch `main`, folder `/ (root)`. The site then serves at `https://chriszyu.github.io/visual-taxonomy/` and updates on every push to `main`. Nothing in the app needs a server; imported/classified references still live in each visitor's own browser `localStorage`, so the public page shows the taxonomy and seed references, not anyone's private imports.
 
 ## Repository Map
 
@@ -129,7 +134,9 @@ visual-taxonomy/
 ├── entries/              # one directory per reference: <slug>/index.md (+ optional preview assets)
 ├── data/
 │   ├── taxonomy.json     # the technique taxonomy as data — the source of truth
-│   └── references.json   # seed classified references (saves by technique)
+│   ├── references.json   # seed classified references (saves by technique)
+│   ├── ux-resources.csv  # the full 275-row UX resources table (all saved links, with provenance)
+│   └── ux-resources.json # the same table as JSON: external_url + source_post_url per record
 ├── index.html            # the app: page + embedded snapshots of taxonomy & seed references (file:// use)
 ├── styles.css            # all styling, light/dark via prefers-color-scheme
 ├── app.js                # browse / saves / translator / import / classifier (vanilla JS)
