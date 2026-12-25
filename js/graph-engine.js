@@ -14,7 +14,7 @@ import {
   drawReticleAndBrackets,
   smoothstep,
 } from "./canvas-renderer.js";
-import { OP_COLORS, domainFromUrl } from "./data.js";
+import { OP_COLORS, STORY_AXES, domainFromUrl } from "./data.js";
 import { glyphSvg } from "./glyphs.js";
 import { playHover, playPin } from "./sound.js";
 
@@ -27,6 +27,38 @@ const MAX_PROMOTED_DOM = 24;
 const DOM_CACHE_LIMIT = 40;
 const IMM_ON_ZOOM = 1.45;
 const IMM_OFF_ZOOM = 1.32;
+
+const MID_CARD_SIZE = {
+  technique: { w: 268, h: 196 },
+  save: { w: 256, h: 218 },
+  operation: { w: 242, h: 156 },
+  domain: { w: 238, h: 152 },
+};
+
+function basisPanelHtml(storyVec) {
+  if (!storyVec || !Array.isArray(storyVec.values)) return "";
+  const domAxis = STORY_AXES[storyVec.domIdx] || STORY_AXES[0];
+  const domVal = storyVec.values[storyVec.domIdx] ?? 0;
+  const cols = storyVec.values
+    .map((val, idx) => {
+      const axis = STORY_AXES[idx];
+      const isDom = idx === storyVec.domIdx;
+      return `
+        <div class="b-col${isDom ? " is-dom" : ""}">
+          <div class="b-track"><i style="width:${Math.round(val * 100)}%"></i></div>
+          <div class="b-lbl"><span>${axis.code}</span><span>${val.toFixed(1)}</span></div>
+        </div>`;
+    })
+    .join("");
+  return `
+    <div class="basis-panel">
+      <div class="basis-head">
+        <span>6D STORY PROFILE</span>
+        <span>${domAxis.code} ${domVal.toFixed(2)}</span>
+      </div>
+      <div class="basis-bars">${cols}</div>
+    </div>`;
+}
 
 export class GraphEngine {
   constructor(els, callbacks = {}) {
@@ -93,7 +125,7 @@ export class GraphEngine {
   }
 
   opColor(opId) {
-    return this.palette.opHex[opId] || this.palette.opHex.differentiate;
+    return this.palette.opHex[opId] || this.palette.defaultHex;
   }
 
   markDirty(all = true) {
@@ -139,11 +171,12 @@ export class GraphEngine {
   expandNode(key) {
     const n = this.nodeMap.get(key);
     if (!n) return;
+    this.hoveredKey = key;
     this.pinnedKey = key;
     this.immersionKey = key;
     this.cam.tx = n.tx;
     this.cam.ty = n.ty;
-    this.cam.tz = Math.max(this.cam.baseScale * 3.4, 2.2);
+    this.cam.tz = this.cam.baseScale * 3.45;
     this.updateHighlightClasses();
     this.cb.onZoomChange?.(this.cam.tz);
     this.markDirty(true);
@@ -353,12 +386,21 @@ export class GraphEngine {
   }
 
   setZoom(nextZoom, screenX = this.vw / 2, screenY = this.vh / 2) {
-    const z = clamp(nextZoom, Math.min(0.2, this.cam.baseScale * 0.72), Math.max(2.6, this.cam.baseScale * 4.2));
-    const wx = (screenX - this.vw / 2) / this.cam.tz + this.cam.tx;
-    const wy = (screenY - this.vh / 2) / this.cam.tz + this.cam.ty;
-    this.cam.tz = z;
-    this.cam.tx = wx - (screenX - this.vw / 2) / z;
-    this.cam.ty = wy - (screenY - this.vh / 2) / z;
+    const z = clamp(nextZoom, Math.min(0.2, this.cam.baseScale * 0.72), Math.max(2.1, this.cam.baseScale * 3.6));
+    if (this.immersionKey && this.fullBlend > 0.15) {
+      const imm = this.nodeMap.get(this.immersionKey);
+      this.cam.tz = z;
+      if (imm) {
+        this.cam.tx = imm.tx;
+        this.cam.ty = imm.ty;
+      }
+    } else {
+      const wx = (screenX - this.vw / 2) / this.cam.tz + this.cam.tx;
+      const wy = (screenY - this.vh / 2) / this.cam.tz + this.cam.ty;
+      this.cam.tz = z;
+      this.cam.tx = wx - (screenX - this.vw / 2) / z;
+      this.cam.ty = wy - (screenY - this.vh / 2) / z;
+    }
     this.cb.onZoomChange?.(z);
     this.markDirty(true);
   }
@@ -443,17 +485,30 @@ export class GraphEngine {
     el.setAttribute("aria-label", `${n.kind}: ${n.label}`);
 
     let bodyHtml = "";
+    const basisHtml = basisPanelHtml(n.storyVec);
     if (n.kind === "operation") {
       bodyHtml = `
         <div class="node-inner op-inner">
-          <span class="node-glyph">${glyphSvg("operation", n.id)}</span>
-          <span class="node-label">${esc(n.label)}</span>
+          <div class="op-head">
+            <span class="node-glyph">${glyphSvg("operation", n.id)}</span>
+            <span class="node-label">${esc(n.label)}</span>
+          </div>
+          <div class="op-detail">
+            <p class="node-mid-copy">${esc(n.data.question)}</p>
+            ${basisHtml}
+          </div>
         </div>`;
     } else if (n.kind === "domain") {
       bodyHtml = `
         <div class="node-inner dom-inner">
-          <span class="node-glyph">${glyphSvg("domain", n.domId)}</span>
-          <span class="node-label">${esc(n.label)}</span>
+          <div class="dom-head">
+            <span class="node-glyph">${glyphSvg("domain", n.domId)}</span>
+            <span class="node-label">${esc(n.label)}</span>
+          </div>
+          <div class="dom-detail">
+            <p class="node-mid-copy">${esc(n.data.domain.choose_when || n.data.domain.description)}</p>
+            ${basisHtml}
+          </div>
         </div>`;
     } else if (n.kind === "technique") {
       const count = this.saveCounts.get(n.id) || 0;
@@ -468,6 +523,7 @@ export class GraphEngine {
             <p class="tech-path">${esc(n.data.operation.name)} · ${esc(n.data.domain.name)}</p>
             <p class="tech-comm">${esc(n.data.technique.communicates)}</p>
           </div>
+          ${basisHtml}
           <div class="tech-deep">
             <p class="tech-def">${esc(n.data.technique.definition)}</p>
           </div>
@@ -489,6 +545,7 @@ export class GraphEngine {
             <span class="save-title">${esc(ref.title)}</span>
             <span class="save-sub">${esc(ref.creator || dom || ref.medium)}</span>
           </div>
+          ${basisHtml}
         </div>`;
     }
 
@@ -649,7 +706,7 @@ export class GraphEngine {
       }
 
       const hit = this.fullBlend > 0.55 ? null : this.hitTest(sx, sy);
-      this.setHovered(hit);
+      if (hit) this.setHovered(hit);
       this.stage.style.cursor = hit ? "pointer" : "grab";
       this.markDirty(true);
     });
@@ -686,7 +743,8 @@ export class GraphEngine {
       } else if (wasCam && !this.dragMoved) {
         if (this.immersionKey) {
           this.exitImmersion(true);
-        } else if (this.pinnedKey) {
+        } else if (this.pinnedKey || this.hoveredKey) {
+          this.setHovered(null);
           this.pinnedKey = null;
           this.updateHighlightClasses();
           this.cb.onPin?.(null);
@@ -698,32 +756,22 @@ export class GraphEngine {
     this.stage.addEventListener("pointerleave", () => {
       this.lens.active = false;
       this.lens.targetStrength = 0;
-      this.setHovered(null);
       this.markDirty(true);
     });
+
+    const blockNativePinch = (e) => e.preventDefault();
+    this.stage.addEventListener("gesturestart", blockNativePinch, { passive: false });
+    this.stage.addEventListener("gesturechange", blockNativePinch, { passive: false });
+    this.stage.addEventListener("gestureend", blockNativePinch, { passive: false });
 
     this.stage.addEventListener(
       "wheel",
       (e) => {
-        if (this.immersionKey && this.fullBlend > 0.65) {
-          const target = e.target instanceof Element ? e.target : null;
-          const scroller = target?.closest(".node-full-scroll");
-          if (scroller) {
-            const canScrollDown = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2;
-            const canScrollUp = scroller.scrollTop > 2;
-            if ((e.deltaY > 0 && canScrollDown) || (e.deltaY < 0 && canScrollUp)) {
-              return;
-            }
-          }
-          if (e.deltaY > 0) {
-            e.preventDefault();
-            return;
-          }
-        }
         e.preventDefault();
         const sx = e.clientX - this.rect.left;
         const sy = e.clientY - this.rect.top;
-        this.setZoom(this.cam.tz * Math.exp(-e.deltaY * 0.0014), sx, sy);
+        const rate = e.ctrlKey ? 0.008 : 0.0017;
+        this.setZoom(this.cam.tz * Math.exp(-e.deltaY * rate), sx, sy);
       },
       { passive: false }
     );
@@ -908,7 +956,7 @@ export class GraphEngine {
 
     if (relZoom >= IMM_ON_ZOOM && !this.draggingNode && !this.draggingCam) {
       if (!this.immersionKey) {
-        this.immersionKey = this.pinnedKey || this.hoveredKey || bestProxKey || null;
+        this.immersionKey = this.hoveredKey || this.pinnedKey || bestProxKey || null;
         if (this.immersionKey) {
           this.updateHighlightClasses();
           this.lens.targetStrength = 0;
@@ -932,16 +980,17 @@ export class GraphEngine {
       this.fullBlend = nextFullBlend;
     }
 
-    const fullW = Math.min(960, this.vw - 48);
-    const fullH = Math.max(320, this.vh - 124);
+    const fullW = Math.min(1040, this.vw - 44);
+    const fullH = Math.max(360, this.vh - 108);
     const fullCX = this.vw * 0.5;
-    const fullCY = this.vh * 0.5 + 10;
+    const fullCY = this.vh * 0.5 + 8;
 
     const focusKey = this.immersionKey || this.hoveredKey || this.pinnedKey;
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i];
       const isImm = n.key === this.immersionKey && growProgress > 0.001;
-      const tAtt = isImm || n.key === this.hoveredKey || n.key === this.pinnedKey ? 1 : n._prox * 0.65;
+      const isFocal = n.key === focusKey;
+      const tAtt = isImm || n.key === this.hoveredKey || n.key === this.pinnedKey ? 1 : n._prox * 0.55;
       const attDiff = tAtt - n.att;
       if (Math.abs(attDiff) > 0.003) {
         n.att += attDiff * attK;
@@ -950,19 +999,42 @@ export class GraphEngine {
         n.att = tAtt;
       }
 
-      const boost = 1 + n.att * (n.micro ? 0.92 : n.kind === "save" ? 0.38 : 0.44);
-      let curW = n.w * this.cam.zoom * boost;
-      let curH = n.h * this.cam.zoom * boost;
-      if (isImm) {
-        const baseW = Math.max(curW, 180);
-        const baseH = Math.max(curH, 100);
-        curW = baseW + (fullW - baseW) * sizeBlend;
-        curH = baseH + (fullH - baseH) * sizeBlend;
+      let curW = n.w * this.cam.zoom;
+      let curH = n.h * this.cam.zoom;
+      if (isFocal) {
+        const mid = MID_CARD_SIZE[n.kind] || MID_CARD_SIZE.technique;
+        const growT = Math.pow(n.att, 0.9);
+        const targetMidW = Math.max(curW, mid.w);
+        const targetMidH = Math.max(curH, mid.h);
+        curW = curW + (targetMidW - curW) * growT;
+        curH = curH + (targetMidH - curH) * growT;
+        if (isImm) {
+          curW = curW + (fullW - curW) * sizeBlend;
+          curH = curH + (fullH - curH) * sizeBlend;
+        }
+      } else {
+        const boost = 1 + n.att * (n.micro ? 0.35 : 0.12);
+        curW *= boost;
+        curH *= boost;
       }
       n.curW = curW;
       n.curH = curH;
-      n._txS = isImm ? n.bsx * (1 - centerBlend) + fullCX * centerBlend : n.bsx;
-      n._tyS = isImm ? n.bsy * (1 - centerBlend) + fullCY * centerBlend : n.bsy;
+
+      let txS = n.bsx;
+      let tyS = n.bsy;
+      if (isFocal && !isImm && n.att > 0.32) {
+        const minX = 16 + curW * 0.5;
+        const maxX = this.vw - 16 - curW * 0.5;
+        const minY = 62 + curH * 0.5;
+        const maxY = this.vh - 48 - curH * 0.5;
+        const cx = maxX >= minX ? clamp(txS, minX, maxX) : this.vw * 0.5;
+        const cy = maxY >= minY ? clamp(tyS, minY, maxY) : this.vh * 0.5;
+        const pull = smoothstep((n.att - 0.32) / 0.36);
+        txS = txS * (1 - pull) + cx * pull;
+        tyS = tyS * (1 - pull) + cy * pull;
+      }
+      n._txS = isImm ? txS * (1 - centerBlend) + fullCX * centerBlend : txS;
+      n._tyS = isImm ? tyS * (1 - centerBlend) + fullCY * centerBlend : tyS;
     }
 
     const sepFade = 1 - smoothstep((this.fullBlend - 0.05) / 0.65);
@@ -981,12 +1053,12 @@ export class GraphEngine {
           dx = Math.cos(ang);
           dy = Math.sin(ang);
         }
-        const reqX = (focalNode.curW + n.curW) * 0.5 + 14;
-        const reqY = (focalNode.curH + n.curH) * 0.5 + 14;
+        const reqX = (focalNode.curW + n.curW) * 0.5 + 12;
+        const reqY = (focalNode.curH + n.curH) * 0.5 + 12;
         const u = Math.max(Math.abs(dx) / reqX, Math.abs(dy) / reqY);
-        if (u < 1.24) {
+        if (u < 1.32) {
           const rayLen = Math.max(1, Math.hypot(dx, dy));
-          const pushPx = u < 1.0 ? Math.min(220, rayLen / Math.max(0.08, u) - rayLen + 4) : 5 * smoothstep(1 - (u - 1.0) / 0.24);
+          const pushPx = u < 1.0 ? Math.min(280, rayLen / Math.max(0.05, u) - rayLen + 4) : 6 * smoothstep(1 - (u - 1.0) / 0.32);
           const scale = (pushPx / rayLen) * strength;
           n._txS += dx * scale;
           n._tyS += dy * scale;
@@ -1107,7 +1179,7 @@ export class GraphEngine {
       const isActive = hasFocus && this.activeNodes.has(key);
       const isPinned = key === this.pinnedKey;
       const isHovered = key === this.hoveredKey;
-      const isDimmed = !isImm && ((hasFocus && !isActive) || (!hasFocus && hasFilter && !isMatch));
+      const isDimmed = !isImm && !isHovered && !isPinned && hasFilter && !isMatch;
       const isFull = isImm && this.fullBlend > 0.35;
 
       const opStr = isImm ? "1" : (n.alpha * bgNodeOpacity * (isDimmed ? 0.24 : 1)).toFixed(2);

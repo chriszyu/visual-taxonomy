@@ -1,742 +1,664 @@
 {
-  "title": "Visual Taxonomy",
-  "version": "0.1.0",
-  "note": "An original taxonomy for classifying visual references by underlying technique rather than aesthetic. Path: operation -> domain -> technique -> what it communicates.",
+  "title": "Visual Storytelling Taxonomy",
+  "version": "2.0.0",
+  "note": "A decision-first visual storytelling taxonomy for humans and AI agents. Path: 01 Intent (storytelling verb) -> 02 Decision Route (choose_when fork) -> 03 Move (trigger, avoid_when, visual intensity, beats, complementary pairings, and sequencing) -> 04 Execution (saved references).",
   "operations": [
     {
-      "id": "differentiate",
-      "name": "Differentiate",
-      "question": "What makes this unlike the alternatives?",
-      "description": "Separate one thing from its set so the difference itself becomes the message.",
+      "id": "orient",
+      "name": "Orient",
+      "question": "How do I ground the viewer and lower cognitive load?",
+      "description": "Establish the world, anchor spatial memory, and make the viewer feel safe before asking them to process stakes or detail.",
+      "use_when_brief_needs": "Reach for Orient on an opening beat, inside a dense archive/product, or right after a high-contrast climax when the audience needs to know where they stand.",
+      "intensity": "minimal",
+      "story_beats": ["opening", "exploration"],
+      "sequences": [
+        {
+          "name": "Calm Launch Arc",
+          "when": "Earning trust before introducing tension and proof",
+          "steps": ["high-key-clarity", "contrast-sparkline", "process-as-proof"]
+        },
+        {
+          "name": "Guided-to-Open Archive",
+          "when": "Introducing a rich library without overwhelming upfront",
+          "steps": ["martini-glass-arc", "spatial-index", "zoom-as-navigation"]
+        }
+      ],
       "domains": [
         {
-          "id": "feature",
-          "name": "Feature",
-          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "id": "spatial",
+          "name": "Spatial",
+          "description": "Anchor physical scale, depth, or an explorable map of the world.",
+          "choose_when": "Choose Spatial when the viewer must grasp an environment, product ecosystem, or large library at a glance."
+        ,
           "techniques": [
             {
-              "id": "scale-break",
-              "name": "Scale Break",
-              "definition": "One element is rendered far larger or smaller than everything around it, breaking the expected size relationship.",
-              "communicates": "Confidence and hierarchy; this one matters more.",
-              "use_when": "A hero product must dominate a crowded category shot.",
-              "watch_out": "If everything is oversized, nothing is; keep the supporting cast genuinely small.",
-              "example_prompt": "Brief: a challenger bank. Visual: one oversized card standing like a monolith among miniature competitor cards.",
-              "moods": [
-                "bold",
-                "premium"
-              ]
+              "id": "deep-establishing",
+              "name": "Deep Establishing",
+              "definition": "Compose clear foreground, midground, and background planes so scale and setting register before the action begins.",
+              "communicates": "World-building, cinematic scope, and grounded spatial reality.",
+              "trigger": "Use when opening a story, brand world, or hero section where environment explains what the subject is up against.",
+              "avoid_when": "Avoid on small cards or dense toolbars where depth turns into clutter — use high-key-clarity or negative-space-isolation instead.",
+              "intensity": "balanced",
+              "beats": ["opening", "transition"],
+              "pairs_with": [
+                { "id": "scale-dominance", "why": "Wide spatial context makes a sudden scale shift hit harder." },
+                { "id": "leading-lines", "why": "Depth planes naturally funnel the eye toward the hero." }
+              ],
+              "sequence": {
+                "before": ["aspect-linger"],
+                "after": ["scale-dominance", "chiaroscuro-pool"],
+                "note": "Open wide with deep-establishing so the viewer knows the terrain, then cut tighter into focus."
+              },
+              "example_prompt": "Brief: outdoor gear launch. Visual: misty foreground ridge, tiny sunlit tent in midground, vast alpine wall behind.",
+              "moods": ["calm", "premium", "human"]
             },
             {
-              "id": "chromatic-opposition",
-              "name": "Chromatic Opposition",
-              "definition": "A single saturated colour is set against a muted or complementary field so the eye lands there first.",
-              "communicates": "Energy, defiance, instant recognition.",
-              "use_when": "Shelf, feed, or street contexts where you get half a second.",
-              "watch_out": "Check colour-blind legibility and that the colour is ownable, not generic category red.",
-              "example_prompt": "Brief: a new energy drink. Visual: acid-yellow can in a sea of desaturated blue-grey competitors.",
-              "moods": [
-                "bold",
-                "urgent",
-                "playful"
-              ]
+              "id": "spatial-index",
+              "name": "Spatial Index",
+              "definition": "Lay an archive, catalog, or system out on a navigable 2D field instead of hiding it behind paginated lists or menus.",
+              "communicates": "Mastery, transparency, and effortless spatial memory.",
+              "trigger": "Use when users or viewers need to see the shape of a whole collection and spot patterns across items.",
+              "avoid_when": "Avoid for linear step-by-step arguments where free roaming dilutes the point — use martini-glass-arc or scroll-choreography instead.",
+              "intensity": "minimal",
+              "beats": ["opening", "exploration"],
+              "pairs_with": [
+                { "id": "zoom-as-navigation", "why": "Letting users zoom straight into any landmark eliminates modal page cuts." },
+                { "id": "tacit-landmark", "why": "Subtle grids and coordinates keep a free canvas from feeling disorienting." }
+              ],
+              "sequence": {
+                "before": ["martini-glass-arc"],
+                "after": ["zoom-as-navigation", "object-constancy-morph"],
+                "note": "Establish the whole map via spatial-index, then let curiosity drive zoom-as-navigation into a single item."
+              },
+              "example_prompt": "Brief: design reference library. Visual: a calm dark canvas clustering hundreds of visual saves by mechanism with live hover zoom.",
+              "moods": ["technical", "calm", "trustworthy"]
             },
             {
-              "id": "texture-contrast",
-              "name": "Texture Contrast",
-              "definition": "Smooth is placed against rough, matte against gloss, organic against machined, so difference is felt before it is read.",
-              "communicates": "Craft, tactility, quality of materials.",
-              "use_when": "Premium or handmade positioning where finish is the argument.",
-              "watch_out": "Texture needs close cropping and good light; at thumbnail size it disappears.",
-              "example_prompt": "Brief: a skincare launch. Visual: a glossy serum drop on cracked dry earth.",
-              "moods": [
-                "premium",
-                "calm",
-                "human"
-              ]
+              "id": "high-key-clarity",
+              "name": "High-Key Clarity",
+              "definition": "Use open, evenly lit surfaces, generous whitespace, and low tonal contrast so structure reads with zero friction.",
+              "communicates": "Honesty, clinical precision, calm authority, and effortless usability.",
+              "trigger": "Use for minimalist brands, documentation, onboarding, or whenever trust and fast scanning matter more than drama.",
+              "avoid_when": "Avoid when the brief demands urgency, rebellion, or theatrical mood — use chiaroscuro-pool or chromatic-anchor instead.",
+              "intensity": "minimal",
+              "beats": ["opening", "proof", "exploration"],
+              "pairs_with": [
+                { "id": "chromatic-anchor", "why": "One sharp color accent pops ten times harder against a high-key minimal ground." },
+                { "id": "process-as-proof", "why": "Clean, bright staging makes evidence and diagrams feel objective." }
+              ],
+              "sequence": {
+                "before": ["negative-space-isolation"],
+                "after": ["chromatic-anchor", "contrast-sparkline"],
+                "note": "Start in high-key-clarity to establish calm credibility before introducing a loud contrast beat."
+              },
+              "example_prompt": "Brief: UX principles handbook. Visual: crisp off-white grid cards, quiet mono labels, and generous margins with zero visual noise.",
+              "moods": ["calm", "trustworthy", "technical"]
             }
           ]
         },
         {
-          "id": "semantic",
-          "name": "Semantic",
-          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "id": "structural",
+          "name": "Structural",
+          "description": "Orient the viewer inside a multi-beat sequence so they always know where they are.",
+          "choose_when": "Choose Structural when guiding an audience across scenes, scroll sections, or interactive steps without losing them.",
           "techniques": [
             {
-              "id": "semantic-contrast",
-              "name": "Semantic Contrast",
-              "definition": "Two ideas that oppose each other in meaning are shown together so each defines the other: before/after, chaos/order, old/new.",
-              "communicates": "Clarity of positioning; the choice is obvious.",
-              "use_when": "Comparison or switching campaigns.",
-              "watch_out": "The contrast must be fair enough to be believed, not a straw man.",
-              "example_prompt": "Brief: project software. Visual: a tangled ball of sticky notes resolving into one clean line.",
-              "moods": [
-                "technical",
-                "trustworthy",
-                "bold"
-              ]
+              "id": "martini-glass-arc",
+              "name": "Martini Glass Arc",
+              "definition": "Open with a tight, author-guided narrative stem that teaches the thesis, then widen into free reader-driven exploration.",
+              "communicates": "Generosity and intelligence: 'here is the point, now test it yourself.'",
+              "trigger": "Use for interactive case studies, product launches, and data stories where dropping users straight into a complex tool would lose them.",
+              "avoid_when": "Avoid for pure utility apps returning users open daily — go straight to spatial-index or high-key-clarity instead.",
+              "intensity": "balanced",
+              "beats": ["opening", "exploration"],
+              "pairs_with": [
+                { "id": "scroll-choreography", "why": "Scroll pacing carries the narrow guided stem cleanly into the interactive stage." },
+                { "id": "spatial-index", "why": "A spatial canvas makes the open exploration 'mouth' genuinely rewarding." }
+              ],
+              "sequence": {
+                "before": ["high-key-clarity"],
+                "after": ["scroll-choreography", "spatial-index"],
+                "note": "Frame the thesis with martini-glass-arc, walk 3 guided beats, then unlock the sandbox."
+              },
+              "example_prompt": "Brief: interactive AI audio tool. Visual: three short scrolled story beats demonstrating a sound transformation, unlocking a full live synth pad at the end.",
+              "moods": ["trustworthy", "technical", "calm"]
             },
             {
-              "id": "category-violation",
-              "name": "Category Violation",
-              "definition": "An object is placed in a category it does not belong to, forcing a re-read of what it is.",
-              "communicates": "Originality; this is not like the others in its class.",
-              "use_when": "Launching something that genuinely breaks a category rule.",
-              "watch_out": "Violation without a payoff reads as a mistake. Land the reason in the same frame.",
-              "example_prompt": "Brief: a mattress brand. Visual: a bed installed in a boardroom, executives asleep mid-meeting.",
-              "moods": [
-                "playful",
-                "rebellious"
-              ]
+              "id": "tacit-landmark",
+              "name": "Tacit Landmark",
+              "definition": "Embed quiet persistent anchors—step indices, crosshairs, progress rails, or pulsing handles—that orient and teach without instruction text.",
+              "communicates": "Instrument-grade craft; the interface respects the user's intelligence.",
+              "trigger": "Use when an unfamiliar layout, canvas, or story needs orientation cues without slapping modal tooltips or tutorial banners on top.",
+              "avoid_when": "Avoid when a single irreversible action needs explicit confirmation copy — pair with clear labels instead.",
+              "intensity": "minimal",
+              "beats": ["opening", "transition", "exploration"],
+              "pairs_with": [
+                { "id": "spatial-index", "why": "Subtle coordinates and HUD breadcrumbs prevent getting lost on an infinite canvas." },
+                { "id": "zoom-as-navigation", "why": "A persistent exit/zoom cue makes deep diving feel reversible and safe." }
+              ],
+              "sequence": {
+                "before": ["spatial-index"],
+                "after": ["zoom-as-navigation", "object-constancy-morph"],
+                "note": "Plant a quiet tacit-landmark early so later view morphs and zooms never disorient."
+              },
+              "example_prompt": "Brief: interactive spatial portfolio. Visual: a faint technical crosshair grid and compact 01-04 corner HUD that updates live on hover.",
+              "moods": ["technical", "calm", "premium"]
             },
             {
-              "id": "label-reversal",
-              "name": "Label Reversal",
-              "definition": "Familiar words or labels are swapped, negated, or reassigned so language itself carries the difference.",
-              "communicates": "Wit and a point of view; the brand has an opinion.",
-              "use_when": "Tone-led brands with something to say about their category.",
-              "watch_out": "Keep it to one reversal per execution or it becomes a puzzle.",
-              "example_prompt": "Brief: a gym for beginners. Visual: signage reading 'No mirrors. No egos. Just Tuesdays.'",
-              "moods": [
-                "playful",
-                "human",
-                "rebellious"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "cultural",
-          "name": "Cultural",
-          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
-          "techniques": [
-            {
-              "id": "subculture-code-switch",
-              "name": "Subculture Code-Switch",
-              "definition": "Visual codes from one subculture are applied to a product from another world.",
-              "communicates": "Belonging for insiders; borrowed credibility and edge.",
-              "use_when": "Reaching a specific scene rather than a demographic.",
-              "watch_out": "Borrowed codes without genuine participation read as costume. Involve the community.",
-              "example_prompt": "Brief: a bank for skaters. Visual: account statements printed like gig flyers, wheat-pasted on a wall.",
-              "moods": [
-                "rebellious",
-                "bold"
-              ]
-            },
-            {
-              "id": "era-collision",
-              "name": "Era Collision",
-              "definition": "Two distinct periods are composited in one image so the friction between them is the idea.",
-              "communicates": "Timelessness, or a deliberate break with the past.",
-              "use_when": "Heritage brands relaunching, or new brands claiming lineage.",
-              "watch_out": "Pick eras the audience can actually tell apart at a glance.",
-              "example_prompt": "Brief: a reissued 1970s trainer. Visual: the shoe photographed half on a 1974 track, half on a modern one.",
-              "moods": [
-                "nostalgic",
-                "bold"
-              ]
-            },
-            {
-              "id": "insider-marker",
-              "name": "Insider Marker",
-              "definition": "A small detail only the intended audience will recognise signals 'this is for people like us'.",
-              "communicates": "Recognition and loyalty; we see you.",
-              "use_when": "Community, fandom, professional, or regional audiences.",
-              "watch_out": "Too subtle and it is invisible; too loud and it stops being insider.",
-              "example_prompt": "Brief: software for film editors. Visual: a poster whose layout is a timeline with one perfect cut marked.",
-              "moods": [
-                "technical",
-                "human"
-              ]
+              "id": "consistent-eyeline",
+              "name": "Consistent Eyeline",
+              "definition": "Keep the focal target, reading direction, or subject gaze anchored to the same screen zone across consecutive cuts or slides.",
+              "communicates": "Effortless flow and editorial polish; the viewer's eyes never hunt.",
+              "trigger": "Use across slide decks, product walkthroughs, and multi-shot sequences so rapid cuts feel seamless instead of jarring.",
+              "avoid_when": "Avoid when you deliberately want a jolt or plot twist — use edge-instability or category-subversion instead.",
+              "intensity": "minimal",
+              "beats": ["transition", "proof"],
+              "pairs_with": [
+                { "id": "match-cut", "why": "Holding the eye-trace in one spot makes a shape-matched cut feel invisible." },
+                { "id": "rhythm-with-break", "why": "Stable eyelines let you accelerate editing tempo without causing fatigue." }
+              ],
+              "sequence": {
+                "before": ["leading-lines"],
+                "after": ["match-cut", "before-after-gap"],
+                "note": "Lock consistent-eyeline across setup frames so a sudden beat change registers immediately."
+              },
+              "example_prompt": "Brief: 5-slide product transformation story. Visual: the core UI card sits at the exact center-right coordinate across all 5 slides while only its internals evolve.",
+              "moods": ["calm", "trustworthy", "premium"]
             }
           ]
         }
       ]
     },
     {
-      "id": "infer",
-      "name": "Infer",
-      "question": "What can the viewer work out without being told?",
-      "description": "Leave a deliberate gap and let the viewer complete the meaning.",
+      "id": "focus",
+      "name": "Focus",
+      "question": "What single protagonist must command the eye first?",
+      "description": "Eliminate visual competition so one subject, word, or action unmistakably owns the beat.",
+      "use_when_brief_needs": "Reach for Focus when everything on screen has equal weight, a hero moment feels timid, or you have under a second to land a focal point.",
+      "intensity": "balanced",
+      "story_beats": ["opening", "climax"],
+      "sequences": [
+        {
+          "name": "Minimalist Luxury Reveal",
+          "when": "Premium product or brand launch built on restraint",
+          "steps": ["negative-space-isolation", "ambient-light-sweep", "partial-occlusion"]
+        },
+        {
+          "name": "Bold Editorial Hook",
+          "when": "Stopping the scroll with unmistakable visual dominance",
+          "steps": ["type-as-protagonist", "scale-dominance", "chromatic-anchor"]
+        }
+      ],
       "domains": [
         {
-          "id": "feature",
-          "name": "Feature",
-          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "id": "staging",
+          "name": "Staging",
+          "description": "Use emptiness, light, and shadow to give one quiet subject total gravity.",
+          "choose_when": "Choose Staging when the brief calls for minimalism, restraint, atmosphere, or luxury rather than loud scale.",
           "techniques": [
             {
-              "id": "partial-occlusion",
-              "name": "Partial Occlusion",
-              "definition": "The subject is cropped, covered, or turned away so the viewer reconstructs the whole.",
-              "communicates": "Curiosity and sophistication; restraint as confidence.",
-              "use_when": "Teasers and premium brands that can afford understatement.",
-              "watch_out": "The visible fragment must be distinctive enough to reconstruct from.",
-              "example_prompt": "Brief: a fragrance teaser. Visual: only the bottle's shadow and one curved highlight on a wall.",
-              "moods": [
-                "premium",
-                "calm"
-              ]
+              "id": "negative-space-isolation",
+              "name": "Negative Space Isolation",
+              "definition": "Surround a single subject with vast, quiet emptiness so nothing in the frame can compete with it.",
+              "communicates": "Confidence, refinement, and calm certainty; the work does not need to shout.",
+              "trigger": "Use in minimalist designs, hero launches, or whenever a single artifact or line of copy carries enough craft to stand alone.",
+              "avoid_when": "Avoid if the isolated subject itself is generic stock imagery — pair with tactile-friction or use scale-dominance instead.",
+              "intensity": "minimal",
+              "beats": ["opening", "climax"],
+              "pairs_with": [
+                { "id": "tactile-friction", "why": "Quiet negative space gives subtle texture and material finish room to breathe." },
+                { "id": "ambient-light-sweep", "why": "Soft moving light keeps an empty minimalist frame feeling alive rather than sterile." }
+              ],
+              "sequence": {
+                "before": ["high-key-clarity"],
+                "after": ["zoom-as-navigation", "tactile-friction"],
+                "note": "Isolate the hero in negative space on the opening beat, then let the viewer lean in for detail."
+              },
+              "example_prompt": "Brief: minimalist hardware launch. Visual: one anodized aluminum dial centered in 85% matte charcoal emptiness with a single crisp caption.",
+              "moods": ["calm", "premium", "trustworthy"]
             },
             {
-              "id": "motion-trail",
-              "name": "Motion Trail",
-              "definition": "Blur, ghosting, or repeated echoes of a moving subject imply speed and path without showing a start or finish.",
-              "communicates": "Velocity, energy, progress.",
-              "use_when": "Transport, sport, performance, and delivery stories.",
-              "watch_out": "Trail direction must match the reading direction or it feels like retreat.",
-              "example_prompt": "Brief: a courier service. Visual: a parcel shown as five ghosted positions arcing across a city block.",
-              "moods": [
-                "urgent",
-                "bold"
-              ]
+              "id": "chiaroscuro-pool",
+              "name": "Chiaroscuro Pool",
+              "definition": "Plunge the periphery into deep shadow and carve out one dramatic pool of light directly on the subject.",
+              "communicates": "Drama, intimacy, stakes, and theatrical presence.",
+              "trigger": "Use for dark-mode hero moments, dramatic film beats, or product climaxes where you want tunnel-vision intensity.",
+              "avoid_when": "Avoid for utility dashboards, forms, or approachable everyday brands — use high-key-clarity or negative-space-isolation instead.",
+              "intensity": "loud",
+              "beats": ["escalation", "climax"],
+              "pairs_with": [
+                { "id": "silhouette-clue", "why": "Deep shadows naturally conceal secondary details for a later reveal." },
+                { "id": "tactile-friction", "why": "Raking directional light makes surface grain, metal, and glass come alive." }
+              ],
+              "sequence": {
+                "before": ["deep-establishing"],
+                "after": ["layer-peel", "silhouette-clue"],
+                "note": "Drop the room into a chiaroscuro-pool on the climax beat so only the decisive detail is lit."
+              },
+              "example_prompt": "Brief: flagship audio synthesizer reveal. Visual: obsidian studio darkness with a single warm rim light catching one brass rotary knob.",
+              "moods": ["premium", "bold", "urgent"]
             },
             {
-              "id": "shadow-evidence",
-              "name": "Shadow Evidence",
-              "definition": "The subject is absent but its shadow, reflection, or footprint proves it was there.",
-              "communicates": "Intrigue; something significant just happened or is coming.",
-              "use_when": "Launches, mysteries, and 'the missing thing' narratives.",
-              "watch_out": "Shadow shape must be readable as the subject, not abstract decoration.",
-              "example_prompt": "Brief: a new SUV launch. Visual: an empty driveway with only the vehicle's long evening shadow.",
-              "moods": [
-                "bold",
-                "premium"
-              ]
+              "id": "ambient-light-sweep",
+              "name": "Ambient Light Sweep",
+              "definition": "Move a soft gradient, reflection, or shader glow across a quiet surface to create living focal presence without competing imagery.",
+              "communicates": "Modern polish, warmth, and alive atmosphere at low cognitive load.",
+              "trigger": "Use for minimal heroes, brand backdrops, or meditative transitions that need motion and emotion without busy photography.",
+              "avoid_when": "Avoid as an unbranded generic purple-blue AI backdrop — give it a deliberate palette-thread or tactile-friction grain.",
+              "intensity": "minimal",
+              "beats": ["opening", "transition"],
+              "pairs_with": [
+                { "id": "negative-space-isolation", "why": "Keeps an ultra-minimal hero feeling tactile and present." },
+                { "id": "palette-thread", "why": "Shifting the ambient hue between sections turns atmosphere into a story arc." }
+              ],
+              "sequence": {
+                "before": ["negative-space-isolation"],
+                "after": ["palette-thread", "type-as-protagonist"],
+                "note": "Set the emotional floor with ambient-light-sweep, then layer crisp typography or shift its hue on the next beat."
+              },
+              "example_prompt": "Brief: calm creative tool landing page. Visual: a slow-breathing warm amber and obsidian mesh gradient with fine film grain behind clean serif copy.",
+              "moods": ["calm", "premium", "human"]
             }
           ]
         },
         {
-          "id": "semantic",
-          "name": "Semantic",
-          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "id": "geometry",
+          "name": "Geometry",
+          "description": "Use scale, directional lines, and monumental type to force instant visual hierarchy.",
+          "choose_when": "Choose Geometry when the brief needs bold energy, immediate scan hierarchy, or editorial authority.",
           "techniques": [
             {
-              "id": "metonymy",
-              "name": "Metonymy",
-              "definition": "A part or associated object stands for the whole: a crown for monarchy, a stethoscope for care.",
-              "communicates": "Economy of meaning; one image carries a whole world.",
-              "use_when": "Icons, covers, and any space too small for explanation.",
-              "watch_out": "The association must be instant for your audience, not just for you.",
-              "example_prompt": "Brief: a legal aid charity. Visual: a single set of balanced scales built from household objects.",
-              "moods": [
-                "trustworthy",
-                "human"
-              ]
+              "id": "scale-dominance",
+              "name": "Scale Dominance",
+              "definition": "Render the hero element dramatically larger than everything around it, breaking normal proportional hierarchy.",
+              "communicates": "Power, unmistakable importance, and bold editorial conviction.",
+              "trigger": "Use when a single product, metric, or visual idea must dominate a busy feed or landing hero instantly.",
+              "avoid_when": "Avoid making every section oversized — if everything is huge, nothing dominates; contrast it against genuinely small supporting detail.",
+              "intensity": "loud",
+              "beats": ["opening", "climax"],
+              "pairs_with": [
+                { "id": "deep-establishing", "why": "Tiny environmental scale cues make the oversized hero feel monumental." },
+                { "id": "rhythm-with-break", "why": "Following small uniform cards with one giant hero card creates an unforgettable peak." }
+              ],
+              "sequence": {
+                "before": ["rhythm-with-break", "deep-establishing"],
+                "after": ["process-as-proof", "high-key-clarity"],
+                "note": "Hit hard with scale-dominance on the hero or climax, then drop down to quiet proof details."
+              },
+              "example_prompt": "Brief: expressive web showcase. Visual: a single full-bleed kinetic headline and oversized hero frame dwarfing miniature metadata captions.",
+              "moods": ["bold", "premium", "rebellious"]
             },
             {
-              "id": "visual-syllogism",
-              "name": "Visual Syllogism",
-              "definition": "Two premises are shown and the conclusion is left for the viewer to draw: A plus B, therefore C.",
-              "communicates": "Intelligence and respect for the audience.",
-              "use_when": "B2B and technical products whose buyers pride themselves on reasoning.",
-              "watch_out": "If the logic needs a caption, the syllogism has failed. Test it cold.",
-              "example_prompt": "Brief: cybersecurity. Visual: a locked door, an open window, no third panel.",
-              "moods": [
-                "technical",
-                "trustworthy"
-              ]
+              "id": "leading-lines",
+              "name": "Leading Lines",
+              "definition": "Align architectural edges, grids, connector threads, or subject gaze so geometry physically steers the eye straight to the focal point.",
+              "communicates": "Intentionality, precision, and inevitable momentum.",
+              "trigger": "Use in multi-element layouts, diagrams, or scenes where viewers might otherwise wander off the main narrative path.",
+              "avoid_when": "Avoid letting decorative lines point off the edge of the canvas — every strong vector should terminate on the beat's subject.",
+              "intensity": "balanced",
+              "beats": ["opening", "escalation", "transition"],
+              "pairs_with": [
+                { "id": "consistent-eyeline", "why": "Directional lines feed smoothly into the next cut's anchor point." },
+                { "id": "deep-establishing", "why": "Converging lines amplify depth and pull viewers into the frame." }
+              ],
+              "sequence": {
+                "before": ["deep-establishing"],
+                "after": ["chiaroscuro-pool", "consistent-eyeline"],
+                "note": "Use leading-lines to guide the eye into the focal subject, then hold consistent-eyeline on the cut."
+              },
+              "example_prompt": "Brief: architecture case study. Visual: long corridor beams and crisp grid rules converging straight onto a lone sunlit doorway.",
+              "moods": ["technical", "trustworthy", "bold"]
             },
             {
-              "id": "the-missing-middle",
-              "name": "The Missing Middle",
-              "definition": "The first and last states are shown; the transformation between them is omitted.",
-              "communicates": "Transformation the viewer gets to imagine as their own.",
-              "use_when": "Fitness, education, finance, and any before/after story.",
-              "watch_out": "Both endpoints must clearly be the same subject, or it reads as two unrelated images.",
-              "example_prompt": "Brief: a language app. Visual: a traveller pointing at a menu, then the same traveller laughing with locals.",
-              "moods": [
-                "human",
-                "playful"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "cultural",
-          "name": "Cultural",
-          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
-          "techniques": [
-            {
-              "id": "ritual-cue",
-              "name": "Ritual Cue",
-              "definition": "A fragment of a familiar ritual — the first pour, the starting whistle, the signing — implies the whole ceremony.",
-              "communicates": "Shared experience and anticipation.",
-              "use_when": "Food, sport, celebration, and seasonal campaigns.",
-              "watch_out": "Rituals vary by culture and generation; check whose ritual you are showing.",
-              "example_prompt": "Brief: a coffee brand. Visual: steam rising in a dark kitchen, nobody in frame, day about to start.",
-              "moods": [
-                "calm",
-                "human",
-                "nostalgic"
-              ]
-            },
-            {
-              "id": "status-signal",
-              "name": "Status Signal",
-              "definition": "Objects and settings associated with a desired status imply the product belongs in that world.",
-              "communicates": "Aspiration without claiming it outright.",
-              "use_when": "Premium positioning where direct claims would cheapen the brand.",
-              "watch_out": "Signals date quickly and can tip into parody. Underplay them.",
-              "example_prompt": "Brief: a watch launch. Visual: the watch beside a worn leather notebook and a train window, no logos.",
-              "moods": [
-                "premium",
-                "calm"
-              ]
-            },
-            {
-              "id": "nostalgia-trigger",
-              "name": "Nostalgia Trigger",
-              "definition": "A period-specific detail — a font, a format, a texture — summons a whole remembered era.",
-              "communicates": "Warmth, trust, 'the way it used to be done'.",
-              "use_when": "Heritage, comfort, and intergenerational products.",
-              "watch_out": "Nostalgia is audience-specific; a trigger for one generation is invisible to another.",
-              "example_prompt": "Brief: a bakery chain. Visual: packaging set like a 1960s recipe card, complete with typewriter type.",
-              "moods": [
-                "nostalgic",
-                "human"
-              ]
+              "id": "type-as-protagonist",
+              "name": "Type as Protagonist",
+              "definition": "Make typography itself the primary visual actor—through scale, physical material, motion, or spatial choreography—replacing separate illustration.",
+              "communicates": "Voice, graphic conviction, and immediate conceptual clarity.",
+              "trigger": "Use when you have a killer headline, brand name, or manifesto and no photography can beat the weight of the words themselves.",
+              "avoid_when": "Avoid for dense body paragraphs or utility labels where reading speed matters — keep expressive type to one hero beat.",
+              "intensity": "loud",
+              "beats": ["opening", "climax"],
+              "pairs_with": [
+                { "id": "tactile-friction", "why": "Rendering letterforms in an unexpected physical material (ink, glass, metal) turns words into objects." },
+                { "id": "word-image-counterpoint", "why": "Hero type sets up sharp wit when paired with a subverting visual detail." }
+              ],
+              "sequence": {
+                "before": ["ambient-light-sweep"],
+                "after": ["palette-thread", "scroll-choreography"],
+                "note": "Open boldly with type-as-protagonist, then animate or transition it into the narrative body."
+              },
+              "example_prompt": "Brief: interactive kinetic typography tool. Visual: a single giant letterform simulated live in ink suspended in water, responding to cursor stir.",
+              "moods": ["bold", "playful", "rebellious"]
             }
           ]
         }
       ]
     },
     {
-      "id": "emphasize",
-      "name": "Emphasize",
-      "question": "What deserves disproportionate attention?",
-      "description": "Give one element more visual weight than its surroundings earn.",
+      "id": "contrast",
+      "name": "Contrast",
+      "question": "How do I create tension, stakes, or unmistakable difference?",
+      "description": "Use sharp visual or conceptual friction so the viewer feels conflict, urgency, or why this choice is unlike the status quo.",
+      "use_when_brief_needs": "Reach for Contrast when the work feels polite, generic, or low-stakes—or when pitching a bold before/after shift against category conventions.",
+      "intensity": "loud",
+      "story_beats": ["escalation", "climax"],
+      "sequences": [
+        {
+          "name": "Problem-to-Resolution Sparkline",
+          "when": "Persuading an audience to abandon a messy legacy way",
+          "steps": ["contrast-sparkline", "before-after-gap", "process-as-proof"]
+        },
+        {
+          "name": "Minimal-to-Loud Spike",
+          "when": "Making one product or CTA explode off a calm editorial surface",
+          "steps": ["high-key-clarity", "chromatic-anchor", "negative-space-isolation"]
+        }
+      ],
       "domains": [
         {
-          "id": "feature",
-          "name": "Feature",
-          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "id": "sensory",
+          "name": "Sensory",
+          "description": "Create immediate visceral friction through color, material texture, or framing instability.",
+          "choose_when": "Choose Sensory when difference must be felt in under half a second before a single word is read.",
           "techniques": [
             {
-              "id": "isolation-in-negative-space",
-              "name": "Isolation in Negative Space",
-              "definition": "The subject sits alone in a large empty field so emptiness itself creates importance.",
-              "communicates": "Calm authority; nothing here needs to shout.",
-              "use_when": "Premium, minimal, or single-message executions.",
-              "watch_out": "Empty space must feel composed, not like missing content.",
-              "example_prompt": "Brief: a meditation app. Visual: one small breathing circle centred in a vast off-white poster.",
-              "moods": [
-                "calm",
-                "premium"
-              ]
+              "id": "chromatic-anchor",
+              "name": "Chromatic Anchor",
+              "definition": "Set one highly saturated, unmistakable hue against a monochrome or muted field so visual energy snaps straight to it.",
+              "communicates": "Urgency, defiance, and instant brand recall.",
+              "trigger": "Use in loud or minimalist-with-a-spike designs where one signal, product, or active path must slice through noise instantly.",
+              "avoid_when": "Avoid using multiple competing saturated hues at once — if everything is neon, contrast collapses; check color-blind legibility too.",
+              "intensity": "loud",
+              "beats": ["opening", "escalation", "climax"],
+              "pairs_with": [
+                { "id": "high-key-clarity", "why": "A quiet neutral ground amplifies a single chromatic anchor without visual chaos." },
+                { "id": "motif-echo", "why": "Repeating that exact accent color on later beats builds instant visual recall." }
+              ],
+              "sequence": {
+                "before": ["high-key-clarity", "negative-space-isolation"],
+                "after": ["motif-echo", "palette-thread"],
+                "note": "Establish a quiet monochrome baseline, strike once with chromatic-anchor, then echo that hue across key beats."
+              },
+              "example_prompt": "Brief: creative studio site. Visual: crisp monochrome editorial grid interrupted by one blazing acid-yellow interactive section.",
+              "moods": ["bold", "urgent", "playful"]
             },
             {
-              "id": "focal-lighting",
-              "name": "Focal Lighting",
-              "definition": "A single light source picks out the subject while everything else falls to shadow.",
-              "communicates": "Drama and reverence; this is the moment.",
-              "use_when": "Product heroes, launches, theatre, and food.",
-              "watch_out": "Keep shadow detail where the story needs it; pure black swallows context.",
-              "example_prompt": "Brief: a headphone launch. Visual: headphones lit like a museum piece in a dark room.",
-              "moods": [
-                "premium",
-                "bold"
-              ]
+              "id": "tactile-friction",
+              "name": "Tactile Friction",
+              "definition": "Juxtapose opposing physical surfaces—fluid ink against rigid vector grid, raw grain against clinical glass, handmade against machined.",
+              "communicates": "Sensory craft, authenticity, and physical presence on a flat screen.",
+              "trigger": "Use when digital UI feels sterile or synthetic and you want viewers to feel material craft before reading copy.",
+              "avoid_when": "Avoid tiny micro-textures that turn to muddy noise at thumbnail scale — keep material contrast bold and well lit.",
+              "intensity": "balanced",
+              "beats": ["opening", "escalation", "proof"],
+              "pairs_with": [
+                { "id": "negative-space-isolation", "why": "Emptiness lets subtle material tension register without competing clutter." },
+                { "id": "chiaroscuro-pool", "why": "Directional light exaggerates rough vs. glossy surface contrast." }
+              ],
+              "sequence": {
+                "before": ["negative-space-isolation"],
+                "after": ["layer-peel", "process-as-proof"],
+                "note": "Hook sensory curiosity with tactile-friction, then peel back the mechanism behind the craft."
+              },
+              "example_prompt": "Brief: liquid typography generator. Visual: organic dissolving ink droplets interacting inside razor-sharp monospace UI chrome.",
+              "moods": ["premium", "human", "calm"]
             },
             {
-              "id": "repetition-with-one-break",
-              "name": "Repetition with One Break",
-              "definition": "A pattern repeats until one element breaks it, and the break becomes the subject.",
-              "communicates": "The exception, the individual, the one that is different.",
-              "use_when": "Diversity, personalisation, and 'spot the difference' ideas.",
-              "watch_out": "The pattern must be truly regular before the break, or the break is lost.",
-              "example_prompt": "Brief: a recruitment campaign. Visual: rows of identical grey chairs, one painted bright red.",
-              "moods": [
-                "bold",
-                "human"
-              ]
+              "id": "edge-instability",
+              "name": "Edge Instability",
+              "definition": "Push the protagonist close to the frame border, break symmetry, or tilt the axis so gravity feels off-balance.",
+              "communicates": "Suspense, vulnerability, restlessness, or imminent disruption.",
+              "trigger": "Use during an escalation or conflict beat when a neat centered composition feels far too safe for the emotion of the scene.",
+              "avoid_when": "Avoid on resolution, checkout, or trust beats where calm stability is needed — resolve back to high-key-clarity or negative-space-isolation.",
+              "intensity": "loud",
+              "beats": ["escalation", "climax"],
+              "pairs_with": [
+                { "id": "chiaroscuro-pool", "why": "Asymmetric framing plus heavy shadow doubles dramatic tension." },
+                { "id": "rhythm-with-break", "why": "Breaking a centered grid once on the tense beat makes the unease unmistakable." }
+              ],
+              "sequence": {
+                "before": ["consistent-eyeline"],
+                "after": ["before-after-gap", "high-key-clarity"],
+                "note": "Build stability first, disrupt it with edge-instability on the conflict beat, then restore center balance on resolution."
+              },
+              "example_prompt": "Brief: security incident case study. Visual: the hero status panel shoved hard against the lower-right frame edge with tilted warning telemetry.",
+              "moods": ["urgent", "rebellious", "bold"]
             }
           ]
         },
         {
-          "id": "semantic",
-          "name": "Semantic",
-          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "id": "narrative",
+          "name": "Narrative",
+          "description": "Create conceptual tension through competing ideas, wit, or deliberate rule-breaking.",
+          "choose_when": "Choose Narrative when the viewer is reading an argument, comparison, pitch deck, or brand manifesto.",
           "techniques": [
             {
-              "id": "literal-amplification",
-              "name": "Literal Amplification",
-              "definition": "The product's key attribute is exaggerated to absurd physical scale or quantity.",
-              "communicates": "The benefit, memorably overstated.",
-              "use_when": "Single-benefit products: capacity, speed, softness, strength.",
-              "watch_out": "Exaggeration should stay charming, not deceptive; keep claims honest.",
-              "example_prompt": "Brief: a storage service. Visual: a single box containing a whole house, sofa poking out of the top.",
-              "moods": [
-                "playful",
-                "bold"
-              ]
+              "id": "contrast-sparkline",
+              "name": "Contrast Sparkline",
+              "definition": "Alternate consecutive beats between 'what is' (friction, clutter, status quo) and 'what could be' (clarity, possibility) until the new reality wins.",
+              "communicates": "Inevitability and earned conviction; the audience feels why change matters.",
+              "trigger": "Use in pitch decks, product launches, and case studies where a single flat claim feels forgettable.",
+              "avoid_when": "Avoid in a single static thumbnail with no sequence — use before-after-gap or chromatic-anchor instead.",
+              "intensity": "loud",
+              "beats": ["escalation", "climax"],
+              "pairs_with": [
+                { "id": "palette-thread", "why": "Pairing muted/tense color on 'what is' and clean luminous color on 'what could be' makes the oscillation visceral." },
+                { "id": "process-as-proof", "why": "End the sparkline with concrete evidence so the promise feels real." }
+              ],
+              "sequence": {
+                "before": ["high-key-clarity"],
+                "after": ["before-after-gap", "process-as-proof"],
+                "note": "Open grounded, oscillate tension with contrast-sparkline, and land on undeniable proof."
+              },
+              "example_prompt": "Brief: design system launch deck. Visual: alternating cluttered legacy screenshots and calm unified component frames across four escalating slides.",
+              "moods": ["bold", "trustworthy", "technical"]
             },
             {
-              "id": "hyperbole-of-function",
-              "name": "Hyperbole of Function",
-              "definition": "The product is shown doing its job on an impossible object or in an impossible place.",
-              "communicates": "Capability beyond the everyday use case.",
-              "use_when": "Tools, adhesives, cleaning, and durability stories.",
-              "watch_out": "The impossible task should still be the product's real job, scaled up.",
-              "example_prompt": "Brief: a waterproof jacket. Visual: a commuter reading a newspaper dry under a waterfall.",
-              "moods": [
-                "playful",
-                "urgent"
-              ]
+              "id": "word-image-counterpoint",
+              "name": "Word-Image Counterpoint",
+              "definition": "Make the headline and the visual carry two distinct, complementary—or playfully opposing—halves of one idea so meaning clicks in the gap.",
+              "communicates": "Wit, sharp point of view, and respect for an observant audience.",
+              "trigger": "Use when literal illustration ('happy team smiling next to word teamwork') feels clichés-ridden and dead.",
+              "avoid_when": "Avoid in safety-critical UX or hurried mobile instructions where literal clarity beats cleverness — use visual-metaphor instead.",
+              "intensity": "balanced",
+              "beats": ["opening", "escalation", "climax"],
+              "pairs_with": [
+                { "id": "type-as-protagonist", "why": "Strong typography gives the verbal half equal weight with the image." },
+                { "id": "category-subversion", "why": "Deadpan copy paired with a rule-breaking visual creates memorable brand voice." }
+              ],
+              "sequence": {
+                "before": ["type-as-protagonist"],
+                "after": ["process-as-proof"],
+                "note": "Hook attention with word-image-counterpoint, then reward the smile with a concrete explanation."
+              },
+              "example_prompt": "Brief: mechanism-first visual taxonomy. Visual: deadpan biological specimen plate framing wild contemporary websites as classified species.",
+              "moods": ["playful", "human", "rebellious"]
             },
             {
-              "id": "name-as-image",
-              "name": "Name as Image",
-              "definition": "The brand or product name is typeset so the letterforms themselves picture the meaning.",
-              "communicates": "Memorability; the name becomes the logo in the mind.",
-              "use_when": "Naming launches, posters, and editorial covers.",
-              "watch_out": "Legibility first: if the name cannot be read, the trick has eaten the message.",
-              "example_prompt": "Brief: a bakery called Rise. Visual: the word RISE with the I replaced by a loaf swelling upward.",
-              "moods": [
-                "playful",
-                "human"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "cultural",
-          "name": "Cultural",
-          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
-          "techniques": [
-            {
-              "id": "monumentalising-the-mundane",
-              "name": "Monumentalising the Mundane",
-              "definition": "An everyday object is treated with the scale and ceremony usually reserved for monuments.",
-              "communicates": "Reverence for ordinary life; this small thing matters.",
-              "use_when": "Food staples, tools, local institutions, and craft brands.",
-              "watch_out": "Tone must stay sincere; irony collapses the effect.",
-              "example_prompt": "Brief: a tea brand. Visual: a teapot photographed like a cathedral against a dawn sky.",
-              "moods": [
-                "human",
-                "nostalgic",
-                "calm"
-              ]
-            },
-            {
-              "id": "ceremonial-framing",
-              "name": "Ceremonial Framing",
-              "definition": "Ropes, plinths, curtains, or procession cues frame the subject as an honoured guest.",
-              "communicates": "Occasion and value; this is an event, not a product.",
-              "use_when": "Limited editions, anniversaries, and launches.",
-              "watch_out": "Ceremony borrowed without occasion reads as pomposity.",
-              "example_prompt": "Brief: a limited sneaker drop. Visual: the shoe on a plinth behind a velvet rope, crowd blurred behind.",
-              "moods": [
-                "premium",
-                "bold"
-              ]
-            },
-            {
-              "id": "iconic-silhouette",
-              "name": "Iconic Silhouette",
-              "definition": "The subject is reduced to a single recognisable outline, stripped of detail.",
-              "communicates": "Instant recognition and ownable shape.",
-              "use_when": "Brands with a distinctive form, and poster or merch contexts.",
-              "watch_out": "The silhouette must be distinctive before you strip it; test at favicon size.",
-              "example_prompt": "Brief: a kettle redesign. Visual: the kettle's outline alone, full-bleed, in brand colour.",
-              "moods": [
-                "bold",
-                "premium"
-              ]
+              "id": "category-subversion",
+              "name": "Category Subversion",
+              "definition": "Intentionally reject the default visual codes of your industry and import an unexpected genre grammar that fits your actual point of view.",
+              "communicates": "Originality and challenger confidence; impossible to confuse with competitors.",
+              "trigger": "Use when every competitor in the category looks identical (e.g. same SaaS gradient + bento cards) and blending in is fatal.",
+              "avoid_when": "Avoid breaking usability conventions just to look weird — subvert aesthetic clichés while keeping tacit-landmark navigation clear.",
+              "intensity": "loud",
+              "beats": ["opening", "climax"],
+              "pairs_with": [
+                { "id": "era-and-code-echo", "why": "Borrowing a real, respected craft code from another world makes subversion feel intentional, not random." },
+                { "id": "tacit-landmark", "why": "Clear orientation landmarks keep a rule-breaking aesthetic effortlessly usable." }
+              ],
+              "sequence": {
+                "before": ["era-and-code-echo"],
+                "after": ["tacit-landmark", "process-as-proof"],
+                "note": "Break the category mold upfront with category-subversion, then prove substance immediately."
+              },
+              "example_prompt": "Brief: developer analytics product. Visual: Swiss archival field-instrument aesthetic on warm paper instead of dark neon SaaS dashboards.",
+              "moods": ["rebellious", "bold", "playful"]
             }
           ]
         }
       ]
     },
     {
-      "id": "connect",
-      "name": "Connect",
-      "question": "What belongs together, and why?",
-      "description": "Show a relationship between things that are usually seen apart.",
-      "domains": [
+      "id": "progress",
+      "name": "Progress",
+      "question": "How do I carry the viewer across time, states, and rhythm?",
+      "description": "Choreograph motion, transitions, and cadence so the story moves forward without ever breaking spatial memory.",
+      "use_when_brief_needs": "Reach for Progress when abrupt page cuts break context, a sequence feels sluggish or monotonous, or transformation happens over time.",
+      "intensity": "balanced",
+      "story_beats": ["transition", "escalation"],
+      "sequences": [
         {
-          "id": "feature",
-          "name": "Feature",
-          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
-          "techniques": [
-            {
-              "id": "complementary-pairing",
-              "name": "Complementary Pairing",
-              "definition": "Two elements are matched by complementary colour, shape, or proportion so each completes the other.",
-              "communicates": "Fit, harmony, 'these two belong together'.",
-              "use_when": "Pairings: product plus accessory, two audiences, two flavours.",
-              "watch_out": "Complementarity should be visible without explanation; avoid near-misses.",
-              "example_prompt": "Brief: a meal-kit for two. Visual: two bowls whose steam curls form a single heart-like loop.",
-              "moods": [
-                "human",
-                "calm"
-              ]
-            },
-            {
-              "id": "shared-contour",
-              "name": "Shared Contour",
-              "definition": "Two subjects share one outline or edge, so their boundary is also their connection.",
-              "communicates": "Unity, interdependence, one system.",
-              "use_when": "Partnerships, ecosystems, and 'better together' stories.",
-              "watch_out": "The shared edge must be clean; muddy contours read as a printing error.",
-              "example_prompt": "Brief: a co-working brand. Visual: two desks whose facing edges form one continuous table line.",
-              "moods": [
-                "technical",
-                "human"
-              ]
-            },
-            {
-              "id": "rhythm-matching",
-              "name": "Rhythm Matching",
-              "definition": "Repeated shapes, beats, or intervals echo across elements, tying separate things into one tempo.",
-              "communicates": "Cohesion, musicality, a system in sync.",
-              "use_when": "Music, sport, interfaces, and multi-product ranges.",
-              "watch_out": "Rhythm needs at least three beats to register as rhythm.",
-              "example_prompt": "Brief: a fitness app. Visual: heartbeat line, footsteps, and progress bars all pulsing on the same grid.",
-              "moods": [
-                "urgent",
-                "technical"
-              ]
-            }
-          ]
+          "name": "Continuous Spatial Flow",
+          "when": "Replacing abrupt modals and tabs with object-constant motion",
+          "steps": ["object-constancy-morph", "zoom-as-navigation", "tacit-landmark"]
         },
         {
-          "id": "semantic",
-          "name": "Semantic",
-          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
-          "techniques": [
-            {
-              "id": "visual-pun",
-              "name": "Visual Pun",
-              "definition": "An image plays on a double meaning, so the joke and the message arrive together.",
-              "communicates": "Wit and memorability; the brand is quick.",
-              "use_when": "Social, outdoor, and any context rewarding a second look.",
-              "watch_out": "Puns are language- and culture-bound; check they travel.",
-              "example_prompt": "Brief: a plant-based burger. Visual: a burger where the lettuce leaf is shaped like a speech bubble saying nothing.",
-              "moods": [
-                "playful",
-                "human"
-              ]
-            },
-            {
-              "id": "cause-and-effect-chain",
-              "name": "Cause and Effect Chain",
-              "definition": "A sequence shows one action triggering the next, making a system or consequence visible.",
-              "communicates": "Understanding; this is how it works, and why it matters.",
-              "use_when": "Explainers, sustainability, and process stories.",
-              "watch_out": "Each link must be unambiguous, or the chain argues the wrong thing.",
-              "example_prompt": "Brief: a recycling scheme. Visual: bottle to flake to thread to jacket in four linked frames.",
-              "moods": [
-                "technical",
-                "trustworthy"
-              ]
-            },
-            {
-              "id": "analogy-diagram",
-              "name": "Analogy Diagram",
-              "definition": "An unfamiliar system is mapped onto a familiar one so its structure can be borrowed wholesale.",
-              "communicates": "Comprehension of something complex, fast.",
-              "use_when": "Data, infrastructure, and abstract services.",
-              "watch_out": "Analogies break somewhere; know where yours stops being true.",
-              "example_prompt": "Brief: cloud storage. Visual: files drawn as a city map with districts, routes, and landmarks.",
-              "moods": [
-                "technical",
-                "trustworthy"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "cultural",
-          "name": "Cultural",
-          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
-          "techniques": [
-            {
-              "id": "shared-ritual",
-              "name": "Shared Ritual",
-              "definition": "Different people are shown performing the same ritual, connecting strangers through a common act.",
-              "communicates": "Community and belonging across difference.",
-              "use_when": "National, seasonal, and community campaigns.",
-              "watch_out": "Keep the ritual genuinely shared, not staged diversity around a logo.",
-              "example_prompt": "Brief: a tea brand. Visual: twelve kitchens at dawn, twelve kettles, one shared moment.",
-              "moods": [
-                "human",
-                "calm",
-                "nostalgic"
-              ]
-            },
-            {
-              "id": "generational-bridge",
-              "name": "Generational Bridge",
-              "definition": "An object, gesture, or phrase passes between generations in one image.",
-              "communicates": "Continuity, inheritance, trust over time.",
-              "use_when": "Family, finance, heritage, and education brands.",
-              "watch_out": "Avoid sentimentality doing all the work; give the handover a specific detail.",
-              "example_prompt": "Brief: a savings account. Visual: a grandmother's recipe card being scanned by her granddaughter.",
-              "moods": [
-                "human",
-                "nostalgic",
-                "trustworthy"
-              ]
-            },
-            {
-              "id": "place-as-character",
-              "name": "Place as Character",
-              "definition": "A location is given agency or personality, connecting product and place as co-stars.",
-              "communicates": "Rootedness and local pride.",
-              "use_when": "Regional brands, tourism, and place-based products.",
-              "watch_out": "Locals will spot fakes instantly; get the details right or involve them.",
-              "example_prompt": "Brief: a regional brewery. Visual: the harbour at closing time, boats and brewery windows lit the same amber.",
-              "moods": [
-                "human",
-                "nostalgic"
-              ]
-            }
-          ]
+          "name": "Build-and-Strike Cadence",
+          "when": "Creating suspense before a climactic reveal in motion or scroll",
+          "steps": ["scroll-choreography", "rhythm-with-break", "arrested-motion"]
         }
-      ]
-    },
-    {
-      "id": "transform",
-      "name": "Transform",
-      "question": "What is this becoming?",
-      "description": "Show change of state, material, scale, or role over time or in a single frame.",
+      ],
       "domains": [
         {
-          "id": "feature",
-          "name": "Feature",
-          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "id": "continuity",
+          "name": "Continuity",
+          "description": "Preserve object identity while views, forms, or camera depth evolve.",
+          "choose_when": "Choose Continuity when transitioning between states, layouts, or scenes without forcing the viewer to rebuild their mental map.",
           "techniques": [
             {
-              "id": "material-swap",
-              "name": "Material Swap",
-              "definition": "A familiar object is remade in an unexpected material, changing its meaning while keeping its form.",
-              "communicates": "Surprise and revaluation; see it fresh.",
-              "use_when": "Sustainability, craft, and premium reinterpretations.",
-              "watch_out": "The new material must comment on the object, not just decorate it.",
-              "example_prompt": "Brief: a furniture maker using reclaimed ocean plastic. Visual: a classic chair cast in translucent blue-green plastic.",
-              "moods": [
-                "bold",
-                "premium"
-              ]
+              "id": "object-constancy-morph",
+              "name": "Object Constancy Morph",
+              "definition": "Glide, resize, and re-arrange the exact same on-screen elements into a new view instead of hard-cutting to a fresh screen.",
+              "communicates": "Physical coherence, spatial trust, and calm mastery of complexity.",
+              "trigger": "Use when switching between views (Radial → Flow → Orbit → Matrix), sorting items, or expanding a summary into detail.",
+              "avoid_when": "Avoid morphing two completely unrelated concepts — a clean cut is more honest than a fake morph.",
+              "intensity": "minimal",
+              "beats": ["transition", "exploration"],
+              "pairs_with": [
+                { "id": "zoom-as-navigation", "why": "Together they eliminate modals and page cuts completely." },
+                { "id": "consistent-eyeline", "why": "Keeping one landmark steady while peers glide preserves orientation." }
+              ],
+              "sequence": {
+                "before": ["spatial-index"],
+                "after": ["zoom-as-navigation", "aspect-linger"],
+                "note": "Use object-constancy-morph to reframe the same data across views before diving into one item."
+              },
+              "example_prompt": "Brief: multi-view research canvas. Visual: the exact same cards smoothly glide from a radial galaxy into a ranked matrix on keypress.",
+              "moods": ["calm", "technical", "premium"]
             },
             {
-              "id": "scale-shift",
-              "name": "Scale Shift",
-              "definition": "The subject changes size relative to its world, turning the ordinary into landscape or miniature.",
-              "communicates": "Wonder and a new point of view.",
-              "use_when": "Children's, travel, food, and technology stories.",
-              "watch_out": "Keep one familiar reference object so the shift can be measured.",
-              "example_prompt": "Brief: a cereal brand. Visual: a child sailing a spoon across a bowl like a lake.",
-              "moods": [
-                "playful",
-                "human"
-              ]
+              "id": "match-cut",
+              "name": "Match Cut",
+              "definition": "Bridge two different scenes, products, or eras by aligning a shared silhouette, contour, or motion vector across the cut.",
+              "communicates": "Hidden equivalence and cinematic momentum; two separate ideas snap into one.",
+              "trigger": "Use in reels, sizzle videos, or multi-slide stories when you need to leap across time or context without losing narrative thread.",
+              "avoid_when": "Avoid forcing awkward shape matches that distort composition — if the link is conceptual rather than visual, use parallel-composition.",
+              "intensity": "balanced",
+              "beats": ["transition", "escalation"],
+              "pairs_with": [
+                { "id": "consistent-eyeline", "why": "Aligning screen coordinates makes the match cut feel effortless." },
+                { "id": "motif-echo", "why": "A matched geometric form becomes a recurring story motif." }
+              ],
+              "sequence": {
+                "before": ["consistent-eyeline"],
+                "after": ["motif-echo", "palette-thread"],
+                "note": "Anchor screen position, leap scenes with a match-cut, and carry the motif forward."
+              },
+              "example_prompt": "Brief: brand film linking craft to software. Visual: a circular watch bezel spinning in close-up cuts seamlessly into a rotating UI dial of identical radius.",
+              "moods": ["premium", "bold", "playful"]
             },
             {
-              "id": "morph-sequence",
-              "name": "Morph Sequence",
-              "definition": "A series of frames shows one form gradually becoming another.",
-              "communicates": "Process, growth, and inevitability of change.",
-              "use_when": "Education, health, technology evolution, and rebrands.",
-              "watch_out": "Steps should be even; a jump in the sequence breaks the spell.",
-              "example_prompt": "Brief: a coding school. Visual: a question mark morphing frame by frame into a pair of brackets.",
-              "moods": [
-                "technical",
-                "playful"
-              ]
+              "id": "scroll-choreography",
+              "name": "Scroll Choreography",
+              "definition": "Bind timeline progression, camera depth, or visual transformation directly to the viewer's scroll gesture.",
+              "communicates": "Tactile agency; the viewer feels like the cinematographer scrubbing the story.",
+              "trigger": "Use for product launches, interactive essays, and visual explainers where pacing should match the reader's own curiosity.",
+              "avoid_when": "Avoid hijacking scroll speed or locking users inside slow animations — keep scrubbing responsive, reversible, and respectful of reduced-motion.",
+              "intensity": "balanced",
+              "beats": ["escalation", "transition", "climax"],
+              "pairs_with": [
+                { "id": "martini-glass-arc", "why": "Scroll drives the guided stem cleanly toward the interactive payoff." },
+                { "id": "layer-peel", "why": "Scrubbing through exploded hardware or UI layers feels effortlessly intuitive." }
+              ],
+              "sequence": {
+                "before": ["martini-glass-arc", "type-as-protagonist"],
+                "after": ["layer-peel", "rhythm-with-break"],
+                "note": "Let scroll-choreography carry the reader through escalation beats into an interactive climax."
+              },
+              "example_prompt": "Brief: interactive product page. Visual: scrolling down smoothly rotates an object, peels back its layers, and annotates each mechanism in sync.",
+              "moods": ["premium", "technical", "bold"]
             }
           ]
         },
         {
-          "id": "semantic",
-          "name": "Semantic",
-          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "id": "pacing",
+          "name": "Pacing",
+          "description": "Shape tempo, anticipation, and breathing room across visual beats.",
+          "choose_when": "Choose Pacing when the story's emotional arc depends on rhythm, tension-and-release, or letting a moment land.",
           "techniques": [
             {
-              "id": "metaphor-made-literal",
-              "name": "Metaphor Made Literal",
-              "definition": "A figure of speech is staged as if physically true: carrying the weight, breaking the ice.",
-              "communicates": "The abstract made tangible and memorable.",
-              "use_when": "Emotional benefits, wellbeing, and abstract services.",
-              "watch_out": "Choose metaphors the audience already uses; invented ones need explaining.",
-              "example_prompt": "Brief: a debt advice charity. Visual: a person setting down an enormous backpack labelled with monthly bills.",
-              "moods": [
-                "human",
-                "trustworthy"
-              ]
+              "id": "rhythm-with-break",
+              "name": "Rhythm with One Break",
+              "definition": "Establish a steady, predictable cadence of spacing, scale, or cut length—then break that rhythm sharply on the single beat that matters.",
+              "communicates": "Musical control and unmistakable emphasis; the exception owns the room.",
+              "trigger": "Use in galleries, landing pages, decks, and edits that feel monotonous or lack a clear climax.",
+              "avoid_when": "Avoid breaking the rhythm on every beat — without at least 3 steady beats of affinity first, there is no pattern to break.",
+              "intensity": "balanced",
+              "beats": ["escalation", "climax"],
+              "pairs_with": [
+                { "id": "scale-dominance", "why": "Breaking a tight grid rhythm with one full-bleed beat maximizes dramatic weight." },
+                { "id": "edge-instability", "why": "An off-axis break after steady symmetry jolts attention immediately." }
+              ],
+              "sequence": {
+                "before": ["high-key-clarity", "scroll-choreography"],
+                "after": ["scale-dominance", "aspect-linger"],
+                "note": "Set a steady beat, disrupt it once with rhythm-with-break, then let the climax breathe."
+              },
+              "example_prompt": "Brief: motion showcase page. Visual: four crisp identical 1-second micro-demo tiles followed by a slow, full-viewport centerpiece showcase.",
+              "moods": ["bold", "technical", "playful"]
             },
             {
-              "id": "role-reversal",
-              "name": "Role Reversal",
-              "definition": "Subject and object swap places: the pet walks the owner, the product interviews the customer.",
-              "communicates": "Empathy and a fresh angle on a familiar dynamic.",
-              "use_when": "Service, pet, education, and customer-first stories.",
-              "watch_out": "Reversal should reveal something true, not just be cute.",
-              "example_prompt": "Brief: a vet practice. Visual: a dog in a white coat taking its owner's pulse.",
-              "moods": [
-                "playful",
-                "human"
-              ]
+              "id": "arrested-motion",
+              "name": "Arrested Motion",
+              "definition": "Freeze a dynamic action, bloom, or transformation mid-trajectory—neither start nor finish—so kinetic energy hangs in the frame.",
+              "communicates": "Anticipation, aliveness, and poised tension.",
+              "trigger": "Use in static heroes, product stills, or interactive generators where a finished resting pose feels lifeless.",
+              "avoid_when": "Avoid when the viewer needs to inspect the final completed artifact cleanly — pair with or follow into high-key-clarity.",
+              "intensity": "balanced",
+              "beats": ["opening", "escalation"],
+              "pairs_with": [
+                { "id": "partial-occlusion", "why": "Mid-motion overlapping layers heighten mystery and kinetic depth." },
+                { "id": "tactile-friction", "why": "Frozen droplets, curled petals, or mid-stir ink showcase physical craft." }
+              ],
+              "sequence": {
+                "before": ["partial-occlusion"],
+                "after": ["object-constancy-morph", "before-after-gap"],
+                "note": "Suspend energy with arrested-motion, then let interaction or the next beat complete the motion."
+              },
+              "example_prompt": "Brief: procedural 3D flower tool. Visual: petals paused mid-unfurl with translucent overlap, ready to finish blooming as you drag.",
+              "moods": ["premium", "playful", "urgent"]
             },
             {
-              "id": "before-after-reframe",
-              "name": "Before/After Reframe",
-              "definition": "The same scene is shown twice with one variable changed, reframing what the scene means.",
-              "communicates": "Proof of change and the value of the difference.",
-              "use_when": "Renovation, health, finance, and social impact.",
-              "watch_out": "Keep camera, light, and framing identical so only the change speaks.",
-              "example_prompt": "Brief: a street-tree charity. Visual: the same street in summer, bare, then canopied in green.",
-              "moods": [
-                "trustworthy",
-                "human"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "cultural",
-          "name": "Cultural",
-          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
-          "techniques": [
-            {
-              "id": "tradition-remixed",
-              "name": "Tradition Remixed",
-              "definition": "A traditional form is kept recognisable but updated with contemporary materials, people, or context.",
-              "communicates": "Continuity without stagnation; heritage that lives.",
-              "use_when": "Heritage brands and cultural institutions reaching new audiences.",
-              "watch_out": "Remix with respect and, where possible, with the tradition's own practitioners.",
-              "example_prompt": "Brief: a folk festival. Visual: traditional dancers in costume paired with trainers, mid-step.",
-              "moods": [
-                "human",
-                "bold",
-                "nostalgic"
-              ]
-            },
-            {
-              "id": "vernacular-elevated",
-              "name": "Vernacular Elevated",
-              "definition": "Everyday local design — signage, packaging, hand-painted type — is presented with gallery care.",
-              "communicates": "Pride in the overlooked; authenticity as craft.",
-              "use_when": "Local brands, publishing, and place-based identity.",
-              "watch_out": "Elevation must not become mockery; credit the makers where you can.",
-              "example_prompt": "Brief: a city guide. Visual: hand-painted shop signs photographed and sequenced like a type specimen.",
-              "moods": [
-                "human",
-                "nostalgic"
-              ]
-            },
-            {
-              "id": "myth-retold",
-              "name": "Myth Retold",
-              "definition": "A well-known story or archetype is recast with the product or audience in the hero's role.",
-              "communicates": "Instant narrative depth borrowed from a story everyone knows.",
-              "use_when": "Launches and campaigns needing epic scale on a small budget.",
-              "watch_out": "The myth must fit the brand's actual role, or the borrowing feels stolen.",
-              "example_prompt": "Brief: a navigation app. Visual: a modern traveller following a thread of light through a labyrinth of streets.",
-              "moods": [
-                "bold",
-                "human"
-              ]
+              "id": "aspect-linger",
+              "name": "Aspect Linger",
+              "definition": "Pause plot forward-motion to dwell across quiet detail, texture, and environmental frames so mood and weight sink in.",
+              "communicates": "Emotional gravity, craft appreciation, and unhurried confidence.",
+              "trigger": "Use right before a climax or right after a major reveal so fast-moving stories feel human and cinematic rather than frantic.",
+              "avoid_when": "Avoid in urgent conversion funnels or impatient utility tasks — use leading-lines or chromatic-anchor instead.",
+              "intensity": "minimal",
+              "beats": ["opening", "transition"],
+              "pairs_with": [
+                { "id": "deep-establishing", "why": "Quiet detail frames deepen the sense of place established by a wide shot." },
+                { "id": "ambient-light-sweep", "why": "Gentle atmospheric motion rewards a slow, lingering beat." }
+              ],
+              "sequence": {
+                "before": ["rhythm-with-break", "deep-establishing"],
+                "after": ["chiaroscuro-pool", "process-as-proof"],
+                "note": "Slow the tempo with aspect-linger so the viewer absorbs craft before the next spike."
+              },
+              "example_prompt": "Brief: artisan studio film & site. Visual: three calm, unhurried macro shots of paper grain, ink brush, and light across a desk before the title appears.",
+              "moods": ["calm", "human", "premium"]
             }
           ]
         }
@@ -745,145 +667,328 @@
     {
       "id": "reveal",
       "name": "Reveal",
-      "question": "What was hidden that changes the reading?",
-      "description": "Withhold, then disclose, so the second look rewrites the first.",
+      "question": "What should I withhold first so seeing it changes the reading?",
+      "description": "Control disclosure and cognitive closure so curiosity pulls the viewer deeper and the payoff earns belief.",
+      "use_when_brief_needs": "Reach for Reveal when showing everything upfront overwhelms, a teaser needs intrigue, or exposing the inner craft is your strongest proof.",
+      "intensity": "balanced",
+      "story_beats": ["climax", "proof", "exploration"],
+      "sequences": [
+        {
+          "name": "Curiosity-to-Proof Arc",
+          "when": "Teasing a product or mechanism and proving it holds up under inspection",
+          "steps": ["partial-occlusion", "layer-peel", "process-as-proof"]
+        },
+        {
+          "name": "Continuous Overview-to-Depth",
+          "when": "Exploring dense knowledge without modal cuts or dead pages",
+          "steps": ["spatial-index", "zoom-as-navigation", "process-as-proof"]
+        }
+      ],
       "domains": [
         {
-          "id": "feature",
-          "name": "Feature",
-          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "id": "progressive",
+          "name": "Progressive",
+          "description": "Unfold layers interactively as the viewer zooms, hovers, or peels back the surface.",
+          "choose_when": "Choose Progressive when dense detail lives inside an interactive screen and should appear only as the user leans in.",
           "techniques": [
+            {
+              "id": "zoom-as-navigation",
+              "name": "Zoom as Navigation",
+              "definition": "Expand a compact landmark continuously into a full-viewport dossier as the user zooms or selects it, replacing abrupt page loads and modals.",
+              "communicates": "Seamless depth; overview and detail belong to one unbroken space.",
+              "trigger": "Use in spatial libraries, node graphs, and interactive dossiers where opening popups or switching routes breaks mental maps.",
+              "avoid_when": "Avoid for simple linear articles or forms where native scrolling is faster — use scroll-choreography instead.",
+              "intensity": "minimal",
+              "beats": ["transition", "exploration"],
+              "pairs_with": [
+                { "id": "spatial-index", "why": "Gives every item on the map a continuous path from 24px tile to full-screen reader." },
+                { "id": "tacit-landmark", "why": "A crisp zoom readout and ESC return cue make diving in effortless." }
+              ],
+              "sequence": {
+                "before": ["spatial-index", "object-constancy-morph"],
+                "after": ["process-as-proof", "motif-echo"],
+                "note": "Start at spatial overview, glide continuously via zoom-as-navigation, and surface proof inside the expanded card."
+              },
+              "example_prompt": "Brief: visual reference explorer. Visual: scrolling in on any clustered node smoothly expands it into a 2-column full-viewport breakdown while peers fade out.",
+              "moods": ["technical", "calm", "premium"]
+            },
             {
               "id": "layer-peel",
               "name": "Layer Peel",
-              "definition": "A surface is peeled, unzipped, or lifted to show what is underneath.",
-              "communicates": "Discovery and honesty; nothing to hide.",
-              "use_when": "Food, materials, skincare, and construction stories.",
-              "watch_out": "The revealed layer must reward the peel; do not hide the ordinary.",
-              "example_prompt": "Brief: a mattress brand. Visual: the cover unzipped and folded back to show each foam layer labelled.",
-              "moods": [
-                "trustworthy",
-                "technical"
-              ]
+              "definition": "Slice, x-ray, or explode an object or interface apart to expose the structure, tokens, or engineering underneath the polished shell.",
+              "communicates": "Radical transparency and serious craft; nothing is faked.",
+              "trigger": "Use when audiences doubt a glossy surface and seeing the internals (architecture, materials, tokens, wireframe) builds instant credibility.",
+              "avoid_when": "Avoid showing messy internals that have no visual order — organize the cutaway into 3–4 readable strata.",
+              "intensity": "balanced",
+              "beats": ["climax", "proof"],
+              "pairs_with": [
+                { "id": "scroll-choreography", "why": "Letting scroll smoothly separate the layers makes complexity effortless to follow." },
+                { "id": "process-as-proof", "why": "Exposing real working internals backs up claims with visible evidence." }
+              ],
+              "sequence": {
+                "before": ["tactile-friction", "scroll-choreography"],
+                "after": ["process-as-proof", "high-key-clarity"],
+                "note": "Show the seductive outer surface first, peel it open with layer-peel, then annotate the proof."
+              },
+              "example_prompt": "Brief: design system & component engine. Visual: a finished UI card separating diagonally into wireframe grid, token layer, and rendered surface.",
+              "moods": ["technical", "trustworthy", "premium"]
             },
             {
-              "id": "x-ray-cutaway",
-              "name": "X-Ray Cutaway",
-              "definition": "The subject is sectioned or made transparent so internal structure becomes the image.",
-              "communicates": "Engineering credibility and fascination with how things work.",
-              "use_when": "Technology, automotive, anatomy, and product design.",
-              "watch_out": "Cutaways need accuracy; enthusiasts will check.",
-              "example_prompt": "Brief: a bicycle launch. Visual: a frame cutaway showing cable routing glowing inside the tubes.",
-              "moods": [
-                "technical",
-                "premium"
-              ]
-            },
-            {
-              "id": "light-sweep",
-              "name": "Light Sweep",
-              "definition": "Darkness gives way to a moving band of light that discloses the subject piece by piece.",
-              "communicates": "Anticipation and drama; the reveal as event.",
-              "use_when": "Launches, film, automotive, and evening occasions.",
-              "watch_out": "Works best in motion; in stills, imply the sweep with a hard light edge.",
-              "example_prompt": "Brief: a car reveal. Visual: a headlight beam sweeping across a dark studio, finding the car's shoulder line.",
-              "moods": [
-                "premium",
-                "bold"
-              ]
+              "id": "partial-occlusion",
+              "name": "Partial Occlusion",
+              "definition": "Deliberately crop, mask, or overlap the subject so only a distinctive fragment shows, inviting the viewer to lean in and reconstruct the whole.",
+              "communicates": "Mystery, restraint, and sophisticated confidence.",
+              "trigger": "Use for teasers, editorial covers, and hover-reveal cards where giving everything away immediately kills intrigue.",
+              "avoid_when": "Avoid obscuring critical product comprehension on first-time utility screens — use high-key-clarity instead.",
+              "intensity": "minimal",
+              "beats": ["opening", "escalation"],
+              "pairs_with": [
+                { "id": "arrested-motion", "why": "Overlapping forms frozen mid-movement feel alive with anticipation." },
+                { "id": "layer-peel", "why": "Occlusion creates the question that layer-peel answers on the next beat." }
+              ],
+              "sequence": {
+                "before": ["negative-space-isolation"],
+                "after": ["layer-peel", "scale-dominance"],
+                "note": "Withhold with partial-occlusion on the teaser beat, then reward curiosity with a full reveal."
+              },
+              "example_prompt": "Brief: fragrance or hardware teaser. Visual: only the curved metallic edge and reflection emerging from behind a matte architectural plane.",
+              "moods": ["premium", "calm", "bold"]
             }
           ]
         },
         {
-          "id": "semantic",
-          "name": "Semantic",
-          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "id": "inference",
+          "name": "Inference",
+          "description": "Leave a deliberate cognitive gap so the viewer completes the meaning themselves.",
+          "choose_when": "Choose Inference when a static frame, comparison, or hard evidence lets the audience draw the conclusion with more force than a claim.",
           "techniques": [
             {
-              "id": "hidden-label",
-              "name": "Hidden Label",
-              "definition": "A second message is concealed in the first and found on closer reading.",
-              "communicates": "Cleverness rewarded; the viewer feels let in on it.",
-              "use_when": "Posters, packaging, and social content built for dwell time.",
-              "watch_out": "The first reading must work alone; the hidden layer is a bonus, not the message.",
-              "example_prompt": "Brief: a bookshop. Visual: a poster whose book spines, read in order, spell a short poem.",
-              "moods": [
-                "playful",
-                "human"
-              ]
-            },
-            {
-              "id": "double-reading",
-              "name": "Double Reading",
-              "definition": "One image supports two valid interpretations, and flipping between them is the pleasure.",
-              "communicates": "Ambiguity, wit, and shareability.",
-              "use_when": "Editorial covers and brands comfortable with ambiguity.",
-              "watch_out": "Both readings must be genuinely available, not one strong and one forced.",
-              "example_prompt": "Brief: a psychology magazine. Visual: a face in profile that is also two figures in conversation.",
-              "moods": [
-                "playful",
-                "technical"
-              ]
-            },
-            {
-              "id": "data-made-visible",
-              "name": "Data Made Visible",
-              "definition": "Numbers are turned into physical, spatial, or human form so scale can be felt.",
-              "communicates": "Comprehension and emotional weight for abstract quantities.",
-              "use_when": "Annual reports, climate, health, and Wrapped-style recaps.",
-              "watch_out": "Visual scale must stay honest; distorted data destroys trust.",
-              "example_prompt": "Brief: a climate charity. Visual: a year's emissions stacked as physical blocks beside a family home.",
-              "moods": [
-                "technical",
-                "trustworthy",
-                "urgent"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "cultural",
-          "name": "Cultural",
-          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
-          "techniques": [
-            {
-              "id": "behind-the-curtain",
-              "name": "Behind the Curtain",
-              "definition": "The backstage, workshop, or rehearsal is shown instead of the polished performance.",
-              "communicates": "Authenticity and respect for the work behind the result.",
-              "use_when": "Craft, performance, hospitality, and maker brands.",
-              "watch_out": "Backstage must be real; staged mess is easy to spot.",
-              "example_prompt": "Brief: a theatre company. Visual: stagehands and a half-built set in work light, an hour before doors.",
-              "moods": [
-                "human",
-                "trustworthy"
-              ]
-            },
-            {
-              "id": "archive-unearthed",
-              "name": "Archive Unearthed",
-              "definition": "Historical material — photos, documents, artefacts — is presented as newly found evidence.",
-              "communicates": "Lineage and rediscovery; this story goes back further than you thought.",
-              "use_when": "Anniversaries, heritage, and documentary-led brands.",
-              "watch_out": "Date and source the archive honestly; invented heritage backfires.",
-              "example_prompt": "Brief: a boot maker at 100 years. Visual: a 1926 workshop photograph beside the same bench today.",
-              "moods": [
-                "nostalgic",
-                "trustworthy"
-              ]
+              "id": "before-after-gap",
+              "name": "Before-After Gap",
+              "definition": "Present the starting friction and the transformed end state side by side, omitting the middle so the viewer's brain supplies the leap.",
+              "communicates": "Concrete transformation without needing a paragraph of explanation.",
+              "trigger": "Use for redesign case studies, productivity tools, and performance wins where the delta is the whole story.",
+              "avoid_when": "Avoid unfair straw-man 'before' states — keep framing and lighting identical so the improvement feels honest.",
+              "intensity": "balanced",
+              "beats": ["escalation", "proof", "climax"],
+              "pairs_with": [
+                { "id": "consistent-eyeline", "why": "Matching camera position and alignment makes every changed pixel immediately legible." },
+                { "id": "contrast-sparkline", "why": "A sharp before-after pair anchors the peak of a persuasion arc." }
+              ],
+              "sequence": {
+                "before": ["contrast-sparkline", "consistent-eyeline"],
+                "after": ["process-as-proof"],
+                "note": "Frame the transformation cleanly with before-after-gap, then explain the mechanism via process-as-proof."
+              },
+              "example_prompt": "Brief: UX redesign portfolio case study. Visual: identical viewport framing morphing from a cluttered legacy table into a calm spatial view.",
+              "moods": ["trustworthy", "technical", "bold"]
             },
             {
               "id": "process-as-proof",
               "name": "Process as Proof",
-              "definition": "The making is documented step by step so the process itself evidences the claim.",
-              "communicates": "Trust through transparency.",
-              "use_when": "Food, craft, sustainability, and quality claims.",
-              "watch_out": "Show the unglamorous steps too, or it reads as advertising.",
-              "example_prompt": "Brief: a bakery. Visual: a contact sheet of one loaf from flour to shelf, timestamps included.",
-              "moods": [
-                "human",
-                "trustworthy"
-              ]
+              "definition": "Make the real research notes, heuristics, telemetry, sketches, or working code the visual centerpiece rather than hiding it behind marketing gloss.",
+              "communicates": "Deep competence, honesty, and earned authority.",
+              "trigger": "Use on proof beats, case studies, and technical products where skeptical buyers trust receipts over adjectives.",
+              "avoid_when": "Avoid dumping raw unedited logs — curate the 2–3 artifacts that clearly show *why* the decision worked.",
+              "intensity": "minimal",
+              "beats": ["proof", "climax"],
+              "pairs_with": [
+                { "id": "high-key-clarity", "why": "Clean editorial lighting makes research and data feel objective and scannable." },
+                { "id": "layer-peel", "why": "Showing both the cutaway mechanism and the real metrics seals the argument." }
+              ],
+              "sequence": {
+                "before": ["layer-peel", "before-after-gap", "contrast-sparkline"],
+                "after": ["martini-glass-arc"],
+                "note": "Earn belief at the climax with process-as-proof, then invite exploration."
+              },
+              "example_prompt": "Brief: UX psychology reference site. Visual: structured principle cards pairing concise cognitive rules with real interface diagrams and source citations.",
+              "moods": ["trustworthy", "technical", "human"]
+            },
+            {
+              "id": "silhouette-clue",
+              "name": "Silhouette Clue",
+              "definition": "Strip surface detail down to a shadow, footprint, reflection, or stark silhouette so the viewer recognizes the unseen protagonist by trace alone.",
+              "communicates": "Iconic recognizability and cinematic intrigue.",
+              "trigger": "Use when a brand mark, character, or product silhouette is iconic—or when a mystery beat should imply presence without literal depiction.",
+              "avoid_when": "Avoid with generic rectangular shapes (like a plain phone slab) that carry no recognizable silhouette — use tactile-friction instead.",
+              "intensity": "balanced",
+              "beats": ["opening", "escalation"],
+              "pairs_with": [
+                { "id": "chiaroscuro-pool", "why": "Strong backlight turns physical forms into clean, unmistakable silhouettes." },
+                { "id": "partial-occlusion", "why": "Combining shadow clues with partial crops maximizes curiosity." }
+              ],
+              "sequence": {
+                "before": ["chiaroscuro-pool"],
+                "after": ["scale-dominance", "motif-echo"],
+                "note": "Tease presence via silhouette-clue, then pay it off with a full lit reveal."
+              },
+              "example_prompt": "Brief: iconic hardware teaser. Visual: empty concrete desk bathed in late afternoon light showing only the unmistakable long shadow of the product.",
+              "moods": ["bold", "premium", "nostalgic"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connect",
+      "name": "Connect",
+      "question": "How do I bind separate scenes, ideas, or emotions into one coherent story?",
+      "description": "Weave recurring motifs, color arcs, metaphors, and shared cultural lineage so isolated beats lock together into a world the audience feels part of.",
+      "use_when_brief_needs": "Reach for Connect when sections feel like disconnected slides, an abstract idea needs an instant human bridge, or a multi-act story needs emotional cohesion.",
+      "intensity": "balanced",
+      "story_beats": ["transition", "proof", "climax"],
+      "sequences": [
+        {
+          "name": "Emotional Color Script",
+          "when": "Guiding a multi-section story from calm setup to warm or bold resolution",
+          "steps": ["palette-thread", "motif-echo", "parallel-composition"]
+        },
+        {
+          "name": "Cultural Prestige Bridge",
+          "when": "Elevating a new digital tool by linking it to timeless craft lineage",
+          "steps": ["era-and-code-echo", "visual-metaphor", "ceremonial-elevation"]
+        }
+      ],
+      "domains": [
+        {
+          "id": "callback",
+          "name": "Callback",
+          "description": "Link separate moments across a story through recurring visual echoes, color arcs, or mirrored framing.",
+          "choose_when": "Choose Callback when you have multiple sections, acts, or screens that must feel like chapters of one unified narrative.",
+          "techniques": [
+            {
+              "id": "motif-echo",
+              "name": "Motif Echo",
+              "definition": "Introduce a small signature visual element—a bracket, glyph, gesture, or sound—early and reprise it at pivotal later beats.",
+              "communicates": "Authorship, cohesion, and satisfying narrative payoff.",
+              "trigger": "Use across multi-page sites, decks, and brand systems so the closing beat subconsciously rhymes with the opening.",
+              "avoid_when": "Avoid repeating a motif identically everywhere until it becomes wallpaper — let its scale or color evolve with the story.",
+              "intensity": "minimal",
+              "beats": ["opening", "transition", "climax"],
+              "pairs_with": [
+                { "id": "chromatic-anchor", "why": "Echoing the exact signature accent hue ties distant sections together." },
+                { "id": "match-cut", "why": "A recurring geometric motif creates natural match-cut bridges." }
+              ],
+              "sequence": {
+                "before": ["chromatic-anchor", "match-cut"],
+                "after": ["parallel-composition"],
+                "note": "Plant a subtle motif-echo in Act 1 and bring it back transformed at the climax."
+              },
+              "example_prompt": "Brief: instrument-style interactive web app. Visual: crisp corner lock-on brackets introduced in the hero card reappear around every hovered node and zoomed dossier.",
+              "moods": ["premium", "trustworthy", "calm"]
+            },
+            {
+              "id": "palette-thread",
+              "name": "Palette Thread",
+              "definition": "Map an intentional shift in color temperature or hue across acts (a Pixar-style color script) so emotional weather evolves with the story.",
+              "communicates": "Emotional progression felt subconsciously before any headline is read.",
+              "trigger": "Use across multi-section pages, films, or pitch decks where each act represents a distinct emotional state (e.g., cold problem → warm resolution).",
+              "avoid_when": "Avoid random rainbow section colors with no narrative logic — every hue shift must correspond to a real change in stakes or meaning.",
+              "intensity": "loud",
+              "beats": ["escalation", "transition", "climax"],
+              "pairs_with": [
+                { "id": "contrast-sparkline", "why": "Assigning distinct palettes to 'what is' vs. 'what could be' makes narrative shifts unmistakable." },
+                { "id": "ambient-light-sweep", "why": "Smoothly shifting ambient light temperature avoids harsh color jarring." }
+              ],
+              "sequence": {
+                "before": ["ambient-light-sweep", "type-as-protagonist"],
+                "after": ["contrast-sparkline", "motif-echo"],
+                "note": "Carry a deliberate palette-thread across sections so scrolling feels like moving through acts."
+              },
+              "example_prompt": "Brief: social-impact creative studio site. Visual: hard, poster-like palette shifts from stark black to vibrant yellow and soft blue as each campaign chapter unfolds.",
+              "moods": ["bold", "human", "playful"]
+            },
+            {
+              "id": "parallel-composition",
+              "name": "Parallel Composition",
+              "definition": "Mirror the exact framing, grid structure, or silhouette across two different scenes or subjects so the viewer immediately links them as twins or cause-and-effect.",
+              "communicates": "Structural rhyme, comparison, and poetic closure.",
+              "trigger": "Use when linking Act 1 to Act 3, comparing two user personas, or showing how two visually different works share the same underlying mechanism.",
+              "avoid_when": "Avoid pairing two subjects with no meaningful contrast or evolution — the rhyme needs a twist to land.",
+              "intensity": "balanced",
+              "beats": ["transition", "proof", "climax"],
+              "pairs_with": [
+                { "id": "before-after-gap", "why": "Identical framing turns a parallel pair into an instant transformation story." },
+                { "id": "motif-echo", "why": "Repeating both composition and a detail motif locks the callback in." }
+              ],
+              "sequence": {
+                "before": ["motif-echo", "consistent-eyeline"],
+                "after": ["before-after-gap"],
+                "note": "Reprise the opening frame's geometry via parallel-composition at the end to show how much has changed."
+              },
+              "example_prompt": "Brief: product story comparing solo vs. team workflow. Visual: two identically framed radial workspaces—one sparse, one densely connected—placed in sequence.",
+              "moods": ["trustworthy", "premium", "human"]
+            }
+          ]
+        },
+        {
+          "id": "bridge",
+          "name": "Bridge",
+          "description": "Connect abstract ideas to shared human symbols, rituals, or trusted craft lineage.",
+          "choose_when": "Choose Bridge when an unfamiliar concept needs an instant mental model or emotional credibility borrowed from the real world.",
+          "techniques": [
+            {
+              "id": "visual-metaphor",
+              "name": "Visual Metaphor",
+              "definition": "Translate an abstract system, algorithm, or strategy into one concrete, familiar physical object or diagram whose rules the viewer already knows.",
+              "communicates": "Instant comprehension; complex ideas feel intuitive and memorable.",
+              "trigger": "Use when explaining technical systems, taxonomies, or abstract value props that turn into jargon when written in prose.",
+              "avoid_when": "Avoid strained or clichéd metaphors (lightbulbs, puzzle pieces, chessboards) — pick a mechanism whose physics genuinely matches your product.",
+              "intensity": "balanced",
+              "beats": ["opening", "proof"],
+              "pairs_with": [
+                { "id": "process-as-proof", "why": "The metaphor builds intuition while real evidence proves it isn't hand-waving." },
+                { "id": "word-image-counterpoint", "why": "A crisp diagram paired with sharp naming makes a framework stick." }
+              ],
+              "sequence": {
+                "before": ["high-key-clarity"],
+                "after": ["layer-peel", "process-as-proof"],
+                "note": "Anchor understanding quickly with visual-metaphor, then reveal the real system underneath."
+              },
+              "example_prompt": "Brief: visual reference classification tool. Visual: biological specimen taxonomy tree mapping seemingly unrelated websites by shared visual DNA.",
+              "moods": ["technical", "trustworthy", "playful"]
+            },
+            {
+              "id": "ceremonial-elevation",
+              "name": "Ceremonial Elevation",
+              "definition": "Use gallery plinths, museum-grade framing, laurels, or deliberate ritual spacing to signal that an artifact deserves reverent attention.",
+              "communicates": "Prestige, curation, and enduring cultural value.",
+              "trigger": "Use for showcases, awards, portfolio centerpieces, or flagship releases where presentation should turn a utility into an occasion.",
+              "avoid_when": "Avoid elevating mundane settings or everyday utility controls — ceremony without craft reads as pretentious.",
+              "intensity": "balanced",
+              "beats": ["opening", "climax"],
+              "pairs_with": [
+                { "id": "negative-space-isolation", "why": "Gallery whitespace creates the quiet hush that makes ceremony credible." },
+                { "id": "scale-dominance", "why": "Monumental framing elevates an everyday object into an icon." }
+              ],
+              "sequence": {
+                "before": ["negative-space-isolation"],
+                "after": ["aspect-linger", "process-as-proof"],
+                "note": "Stage the artifact with ceremonial-elevation, then let aspect-linger invite closer study."
+              },
+              "example_prompt": "Brief: curated web design gallery. Visual: framed site-of-the-day showcase with museum-plate typography, edition numbers, and generous dark margins.",
+              "moods": ["premium", "bold", "nostalgic"]
+            },
+            {
+              "id": "era-and-code-echo",
+              "name": "Era & Code Echo",
+              "definition": "Borrow honest visual grammar from a beloved physical or historical craft—archival paper, optical viewfinders, Swiss print, analog film—to anchor modern work in lineage.",
+              "communicates": "Warmth, permanence, and instant emotional belonging.",
+              "trigger": "Use when a brand or digital instrument wants tactile soul and enduring lineage instead of disposable trendiness.",
+              "avoid_when": "Avoid costume-level nostalgia that hurts legibility or feels pasted on — borrow structural discipline (grids, type, optics), not gimmick filters.",
+              "intensity": "balanced",
+              "beats": ["opening", "proof"],
+              "pairs_with": [
+                { "id": "category-subversion", "why": "Importing timeless print or camera-instrument codes breaks bland SaaS sameness." },
+                { "id": "tactile-friction", "why": "Physical paper or optical grain makes the historical echo felt immediately." }
+              ],
+              "sequence": {
+                "before": ["category-subversion"],
+                "after": ["tactile-friction", "motif-echo"],
+                "note": "Ground the aesthetic world via era-and-code-echo, then weave its details across scenes with motif-echo."
+              },
+              "example_prompt": "Brief: digital design library. Visual: warm archival paper mode paired with Leica-style optical aperture ticks and tabular monospace telemetry.",
+              "moods": ["nostalgic", "premium", "human"]
             }
           ]
         }

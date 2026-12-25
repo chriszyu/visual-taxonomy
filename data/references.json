@@ -21,9 +21,9 @@
         "3d"
       ],
       "technique_ids": [
-        "material-swap",
-        "morph-sequence",
-        "name-as-image"
+        "tactile-friction",
+        "type-as-protagonist",
+        "arrested-motion"
       ],
       "notes": "A liquid-typography generator by Étienne Mineur: type a letter and it forms in ink and water in real time. Hover to stir it, drag to rotate, scroll to zoom, Alt+1/2/3 changes the weight; newer versions add a text mode, a 3D poster mode, and export to MP4 or standalone HTML.",
       "what_it_is": "A liquid-typography generator by Étienne Mineur: type a letter and it forms in ink and water in real time. Hover to stir it, drag to rotate, scroll to zoom, Alt+1/2/3 changes the weight; newer versions add a text mode, a 3D poster mode, and export to MP4 or standalone HTML.",
@@ -52,9 +52,9 @@
         "expressive"
       ],
       "technique_ids": [
-        "ceremonial-framing",
-        "status-signal",
-        "scale-break"
+        "scale-dominance",
+        "ceremonial-elevation",
+        "scroll-choreography"
       ],
       "notes": "Web design awards platform and gallery of award-winning sites; saved x2 in the owner's UX table as the expressive end of the reference spectrum.",
       "what_it_is": "Web design awards platform and gallery of award-winning sites; saved x2 in the owner's UX table as the expressive end of the reference spectrum.",
@@ -83,9 +83,9 @@
         "interaction"
       ],
       "technique_ids": [
-        "chromatic-opposition",
-        "name-as-image",
-        "analogy-diagram"
+        "palette-thread",
+        "type-as-protagonist",
+        "chromatic-anchor"
       ],
       "notes": "Website for Fine Acts, a social-impact creative studio, designed by Holographik; it won Awwwards Site of the Day and the Developer Award. Oversized headlines sit on shifting yellow, pink, black and pale-blue sections, with an editorial Journal and a pair of spinning wheels near the bottom for exploring work by category and topic.",
       "what_it_is": "Website for Fine Acts, a social-impact creative studio, designed by Holographik; it won Awwwards Site of the Day and the Developer Award. Oversized headlines sit on shifting yellow, pink, black and pale-blue sections, with an editorial Journal and a pair of spinning wheels near the bottom for exploring work by category and topic.",
@@ -114,9 +114,9 @@
         "interaction"
       ],
       "technique_ids": [
-        "morph-sequence",
-        "scale-shift",
-        "partial-occlusion"
+        "arrested-motion",
+        "partial-occlusion",
+        "object-constancy-morph"
       ],
       "notes": "A procedural flower generator shown in @theappliedcraft's reel — petals, curl and layers as parameters — where you can stop a bloom mid-opening. No outward tool link in the caption; the reel is the only source.",
       "what_it_is": "A procedural flower generator shown in @theappliedcraft's reel — petals, curl and layers as parameters — where you can stop a bloom mid-opening. No outward tool link in the caption; the reel is the only source.",
@@ -145,9 +145,9 @@
         "ux"
       ],
       "technique_ids": [
-        "visual-syllogism",
-        "analogy-diagram",
-        "semantic-contrast"
+        "high-key-clarity",
+        "process-as-proof",
+        "visual-metaphor"
       ],
       "notes": "A principles reference covering laws like Hick's, Fitts's and Jakob's, each with a plain-language explanation and design takeaways; saved x2 in the owner's UX table.",
       "what_it_is": "A principles reference covering laws like Hick's, Fitts's and Jakob's, each with a plain-language explanation and design takeaways; saved x2 in the owner's UX table.",
@@ -176,9 +176,9 @@
         "product"
       ],
       "technique_ids": [
-        "cause-and-effect-chain",
-        "process-as-proof",
-        "ritual-cue"
+        "spatial-index",
+        "high-key-clarity",
+        "tacit-landmark"
       ],
       "notes": "A searchable library of real screens and user flows from shipped mobile and web apps. The most-saved resource in the owner's UX table (saved x5), which is itself a signal about where pattern questions get answered first.",
       "what_it_is": "A searchable library of real screens and user flows from shipped mobile and web apps. The most-saved resource in the owner's UX table (saved x5), which is itself a signal about where pattern questions get answered first.",
@@ -207,9 +207,9 @@
         "ai-tool"
       ],
       "technique_ids": [
-        "data-made-visible",
-        "analogy-diagram",
-        "complementary-pairing"
+        "spatial-index",
+        "zoom-as-navigation",
+        "martini-glass-arc"
       ],
       "notes": "Andrea Cadioli's free Claude plugin that turns Instagram saves into a visual index: Claude looks at what you save, suggests categories, you make them yours, and it sorts everything onto a zoomable map. Tapping any image gathers its look-alikes around it — same light, same material, same mood. Access is comment-INDEX DM-only; a later update added Pinterest pins alongside saves.",
       "what_it_is": "Andrea Cadioli's free Claude plugin that turns Instagram saves into a visual index: Claude looks at what you save, suggests categories, you make them yours, and it sorts everything onto a zoomable map. Tapping any image gathers its look-alikes around it — same light, same material, same mood. Access is comment-INDEX DM-only; a later update added Pinterest pins alongside saves.",
@@ -238,9 +238,9 @@
         "background"
       ],
       "technique_ids": [
-        "texture-contrast",
-        "light-sweep",
-        "isolation-in-negative-space"
+        "ambient-light-sweep",
+        "negative-space-isolation",
+        "tactile-friction"
       ],
       "notes": "A customisable animated 3D gradient component (open source, by ruucm) for hero sections and backgrounds, saved from the owner's UX resources.",
       "what_it_is": "A customisable animated 3D gradient component (open source, by ruucm) for hero sections and backgrounds, saved from the owner's UX resources.",
@@ -269,9 +269,9 @@
         "semiotics"
       ],
       "technique_ids": [
-        "analogy-diagram",
-        "semantic-contrast",
-        "visual-syllogism"
+        "visual-metaphor",
+        "word-image-counterpoint",
+        "process-as-proof"
       ],
       "notes": "Jason Murray's in-development framework for classifying visuals by the techniques and ideas behind them — operation, domain, technique — modelled on biological classification from domain to species. The tool is in beta with his bootcamp students; comment IRIS joins a waitlist.",
       "what_it_is": "Jason Murray's in-development framework for classifying visuals by the techniques and ideas behind them — operation, domain, technique — modelled on biological classification from domain to species. The tool is in beta with his bootcamp students; comment IRIS joins a waitlist.",
@@ -300,9 +300,9 @@
         "prompting"
       ],
       "technique_ids": [
-        "motion-trail",
-        "rhythm-matching",
-        "texture-contrast"
+        "scroll-choreography",
+        "rhythm-with-break",
+        "object-constancy-morph"
       ],
       "notes": "A paid library of complete animated websites, components and animations, with source and MCP access for prompting tools like Claude and Cursor; surfaced via Manuel Rovira's 'comment PROMPT' reel, where the specific prompt link is DM-only and the public route is the bio link.",
       "what_it_is": "A paid library of complete animated websites, components and animations, with source and MCP access for prompting tools like Claude and Cursor; surfaced via Manuel Rovira's 'comment PROMPT' reel, where the specific prompt link is DM-only and the public route is the bio link.",

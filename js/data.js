@@ -16,43 +16,248 @@ export const MOODS = [
   "human",
 ];
 
+export const STORY_BEATS = [
+  { id: "opening", label: "Opening — establish world & hook" },
+  { id: "escalation", label: "Escalation — build stakes & momentum" },
+  { id: "transition", label: "Transition — shift scenes or states" },
+  { id: "climax", label: "Climax — decisive focal payoff" },
+  { id: "proof", label: "Proof — earn trust with evidence" },
+  { id: "exploration", label: "Exploration — open viewer discovery" },
+];
+
+export const INTENSITIES = [
+  { id: "minimal", label: "Minimal / Calm (affinity)" },
+  { id: "balanced", label: "Balanced (selective contrast)" },
+  { id: "loud", label: "Loud / High-Contrast" },
+];
+
 export const OP_COLORS = {
-  differentiate: { obsidian: "#d94f4f", paper: "#b83232" },
-  infer: { obsidian: "#4a88e8", paper: "#225ec2" },
-  emphasize: { obsidian: "#d49a3a", paper: "#a97112" },
-  connect: { obsidian: "#35a89a", paper: "#187f73" },
-  transform: { obsidian: "#df6d4a", paper: "#bf4a27" },
+  orient: { obsidian: "#4a88e8", paper: "#225ec2" },
+  focus: { obsidian: "#d49a3a", paper: "#a97112" },
+  contrast: { obsidian: "#d94f4f", paper: "#b83232" },
+  progress: { obsidian: "#df6d4a", paper: "#bf4a27" },
   reveal: { obsidian: "#6ea66e", paper: "#417a41" },
+  connect: { obsidian: "#35a89a", paper: "#187f73" },
+};
+
+export const STORY_AXES = [
+  { id: "orient", code: "ORI", label: "Orient" },
+  { id: "focus", code: "FOC", label: "Focus" },
+  { id: "contrast", code: "CON", label: "Contrast" },
+  { id: "progress", code: "PRO", label: "Progress" },
+  { id: "reveal", code: "REV", label: "Reveal" },
+  { id: "connect", code: "CNT", label: "Connect" },
+];
+
+const axisIndex = (opId) => {
+  const idx = STORY_AXES.findIndex((a) => a.id === opId);
+  return idx >= 0 ? idx : 0;
+};
+
+const round2 = (v) => Math.round(Math.max(0.12, Math.min(1, v)) * 100) / 100;
+
+function moveVector(index, techId) {
+  const v = [0.12, 0.12, 0.12, 0.12, 0.12, 0.12];
+  const f = index.techMap.get(techId);
+  if (!f) return v;
+  const ownIdx = axisIndex(f.operation.id);
+  v[ownIdx] = 0.94;
+
+  for (const pair of f.technique.pairs_with || []) {
+    const pf = index.techMap.get(pair.id);
+    if (!pf) continue;
+    const idx = axisIndex(pf.operation.id);
+    if (idx !== ownIdx) {
+      v[idx] = v[idx] < 0.68 ? 0.68 : Math.min(0.86, v[idx] + 0.08);
+    }
+  }
+  const seqIds = [
+    ...(f.technique.sequence?.before || []),
+    ...(f.technique.sequence?.after || []),
+  ];
+  for (const sid of seqIds) {
+    const sf = index.techMap.get(sid);
+    if (!sf) continue;
+    const idx = axisIndex(sf.operation.id);
+    if (idx !== ownIdx) {
+      v[idx] = v[idx] < 0.50 ? 0.50 : Math.min(0.86, v[idx] + 0.06);
+    }
+  }
+  for (const beat of f.technique.beats || []) {
+    if (beat === "opening") v[0] += 0.08;
+    else if (beat === "climax") v[1] += 0.08;
+    else if (beat === "escalation") v[3] += 0.08;
+    else if (beat === "transition") {
+      v[3] += 0.06;
+      v[5] += 0.06;
+    } else if (beat === "proof") v[4] += 0.08;
+    else if (beat === "exploration") {
+      v[0] += 0.06;
+      v[4] += 0.06;
+    }
+  }
+  if (f.technique.intensity === "minimal") {
+    v[0] += 0.06;
+    v[1] += 0.06;
+  } else if (f.technique.intensity === "loud") {
+    v[2] += 0.10;
+  } else if (f.technique.intensity === "balanced") {
+    v[5] += 0.05;
+  }
+  for (let i = 0; i < 6; i++) {
+    v[i] = Math.max(0.12, Math.min(0.98, v[i]));
+  }
+  if (v[ownIdx] < 0.94) v[ownIdx] = 0.94;
+  return v.map(round2);
+}
+
+export function computeStoryVector(index, kind, data) {
+  if (kind === "technique") {
+    return {
+      values: moveVector(index, data.technique.id),
+      domIdx: axisIndex(data.operation.id),
+    };
+  }
+  if (kind === "save") {
+    const ids = (data.technique_ids || []).filter((id) => index.techMap.has(id));
+    if (!ids.length) {
+      return { values: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2], domIdx: 0 };
+    }
+    const vecs = ids.map((id) => moveVector(index, id));
+    const values = [0, 1, 2, 3, 4, 5].map((i) => {
+      let mx = 0;
+      let sum = 0;
+      for (const vec of vecs) {
+        if (vec[i] > mx) mx = vec[i];
+        sum += vec[i];
+      }
+      return 0.68 * mx + 0.32 * (sum / vecs.length);
+    });
+    const primaryIdx = axisIndex(index.techMap.get(ids[0]).operation.id);
+    if (values[primaryIdx] < 0.92) values[primaryIdx] = 0.92;
+    for (let k = 1; k < ids.length; k++) {
+      const secIdx = axisIndex(index.techMap.get(ids[k]).operation.id);
+      if (values[secIdx] < 0.80) values[secIdx] = 0.80;
+    }
+    const rounded = values.map(round2);
+    let domIdx = primaryIdx;
+    let best = rounded[primaryIdx];
+    for (let i = 0; i < 6; i++) {
+      if (rounded[i] > best) {
+        best = rounded[i];
+        domIdx = i;
+      }
+    }
+    return { values: rounded, domIdx };
+  }
+  if (kind === "domain") {
+    const techs = data.domain?.techniques || [];
+    const vecs = techs.map((t) => moveVector(index, t.id));
+    const values = [0, 1, 2, 3, 4, 5].map((i) =>
+      vecs.length ? vecs.reduce((s, vec) => s + vec[i], 0) / vecs.length : 0.12
+    );
+    const ownIdx = axisIndex(data.operation.id);
+    values[ownIdx] = 0.96;
+    return { values: values.map(round2), domIdx: ownIdx };
+  }
+  // operation
+  const techs = (data.domains || []).flatMap((d) => d.techniques || []);
+  const vecs = techs.map((t) => moveVector(index, t.id));
+  const values = [0, 1, 2, 3, 4, 5].map((i) =>
+    vecs.length ? vecs.reduce((s, vec) => s + vec[i], 0) / vecs.length : 0.12
+  );
+  const ownIdx = axisIndex(data.id);
+  values[ownIdx] = 1.0;
+  return { values: values.map(round2), domIdx: ownIdx };
+}
+
+export const V1_TO_V2_TECH_MAP = {
+  "scale-break": "scale-dominance",
+  "chromatic-opposition": "chromatic-anchor",
+  "texture-contrast": "tactile-friction",
+  "semantic-contrast": "contrast-sparkline",
+  "category-violation": "category-subversion",
+  "label-reversal": "word-image-counterpoint",
+  "subculture-code-switch": "category-subversion",
+  "era-collision": "era-and-code-echo",
+  "insider-marker": "era-and-code-echo",
+  "partial-occlusion": "partial-occlusion",
+  "motion-trail": "scroll-choreography",
+  "shadow-evidence": "silhouette-clue",
+  metonymy: "visual-metaphor",
+  "visual-syllogism": "word-image-counterpoint",
+  "the-missing-middle": "before-after-gap",
+  "ritual-cue": "tacit-landmark",
+  "status-signal": "ceremonial-elevation",
+  "nostalgia-trigger": "era-and-code-echo",
+  "isolation-in-negative-space": "negative-space-isolation",
+  "focal-lighting": "chiaroscuro-pool",
+  "repetition-with-one-break": "rhythm-with-break",
+  "literal-amplification": "scale-dominance",
+  "hyperbole-of-function": "scale-dominance",
+  "name-as-image": "type-as-protagonist",
+  "monumentalising-the-mundane": "ceremonial-elevation",
+  "ceremonial-framing": "ceremonial-elevation",
+  "iconic-silhouette": "silhouette-clue",
+  "complementary-pairing": "parallel-composition",
+  "shared-contour": "match-cut",
+  "rhythm-matching": "rhythm-with-break",
+  "visual-pun": "word-image-counterpoint",
+  "cause-and-effect-chain": "martini-glass-arc",
+  "analogy-diagram": "visual-metaphor",
+  "shared-ritual": "motif-echo",
+  "generational-bridge": "era-and-code-echo",
+  "place-as-character": "deep-establishing",
+  "material-swap": "tactile-friction",
+  "scale-shift": "zoom-as-navigation",
+  "morph-sequence": "object-constancy-morph",
+  "metaphor-made-literal": "visual-metaphor",
+  "role-reversal": "category-subversion",
+  "before-after-reframe": "before-after-gap",
+  "tradition-remixed": "era-and-code-echo",
+  "vernacular-elevated": "ceremonial-elevation",
+  "myth-retold": "era-and-code-echo",
+  "layer-peel": "layer-peel",
+  "x-ray-cutaway": "layer-peel",
+  "light-sweep": "ambient-light-sweep",
+  "hidden-label": "tacit-landmark",
+  "double-reading": "word-image-counterpoint",
+  "data-made-visible": "spatial-index",
+  "behind-the-curtain": "process-as-proof",
+  "archive-unearthed": "spatial-index",
+  "process-as-proof": "process-as-proof",
 };
 
 const STORAGE_KEY = "visual-taxonomy-references-v2";
 const OLD_STORAGE_KEY = "visual-taxonomy-references-v1";
 
 const SYNONYMS = {
-  "name-as-image": ["typography", "typeface", "lettering", "font", "type"],
-  "material-swap": ["ink", "liquid", "water", "glass", "wood", "paper", "clay", "3d"],
-  "morph-sequence": ["animation", "animated", "generator", "procedural", "bloom", "morph", "svg"],
-  "motion-trail": ["motion", "scroll", "parallax", "speed", "easing", "transition"],
-  "chromatic-opposition": ["gradient", "palette", "colour", "color", "contrast", "swatch"],
-  "texture-contrast": ["gradient", "texture", "grain", "shader", "noise", "pattern", "mesh"],
-  "data-made-visible": ["dashboard", "chart", "stats", "analytics", "data", "visualization"],
-  "analogy-diagram": ["map", "diagram", "taxonomy", "index", "categories", "grid", "system", "library", "directory", "archive"],
-  "iconic-silhouette": ["logo", "icon", "icons", "silhouette", "mark", "vector", "symbol"],
-  "focal-lighting": ["spotlight", "glow", "neon", "lighting", "3d", "render"],
-  "ritual-cue": ["ceremony", "tradition", "morning", "coffee", "flow", "onboarding"],
-  "nostalgia-trigger": ["retro", "vintage", "archive", "film", "editorial", "poster"],
-  "visual-pun": ["pun", "joke", "humour", "humor", "playful"],
-  "shared-ritual": ["community", "together", "shared", "showcase"],
-  "layer-peel": ["unboxing", "layers", "peel", "figma", "component", "components", "template"],
-  "x-ray-cutaway": ["cutaway", "transparent", "inside", "exploded", "wireframe", "inspect"],
-  "scale-break": ["hero", "landing", "editorial", "headline", "oversized"],
-  "rhythm-matching": ["spacing", "grid", "layout", "system", "tokens", "motion"],
-  "cause-and-effect-chain": ["flow", "prototype", "interaction", "microinteraction", "workflow", "ai"],
-  "isolation-in-negative-space": ["minimal", "minimalist", "whitespace", "clean", "background"],
-  "ceremonial-framing": ["award", "showcase", "gallery", "portfolio", "curated", "inspiration"],
-  "process-as-proof": ["case", "study", "breakdown", "tutorial", "guide", "research", "principles", "ux"],
-  "before-after-reframe": ["compare", "redesign", "accessibility", "audit", "contrast"],
-  "repetition-with-one-break": ["pattern", "patterns", "shapes", "generative", "variation"],
+  "type-as-protagonist": ["typography", "typeface", "lettering", "font", "type", "headline"],
+  "tactile-friction": ["ink", "liquid", "water", "glass", "wood", "paper", "clay", "3d", "texture", "grain", "noise"],
+  "object-constancy-morph": ["animation", "animated", "morph", "transition", "fluid", "continuous", "svg"],
+  "scroll-choreography": ["motion", "scroll", "parallax", "gsap", "framer", "lottie", "speed", "easing", "scrollytelling"],
+  "chromatic-anchor": ["color", "colour", "palette", "contrast", "swatch", "neon", "accent"],
+  "palette-thread": ["gradient", "theme", "colorscript", "mood", "sections", "palette"],
+  "ambient-light-sweep": ["gradient", "shader", "glow", "mesh", "ambient", "backdrop", "webgl"],
+  "spatial-index": ["map", "index", "categories", "library", "directory", "archive", "canvas", "catalog", "collection"],
+  "zoom-as-navigation": ["zoom", "infinite", "canvas", "spatial", "inspect", "explore"],
+  "silhouette-clue": ["logo", "icon", "icons", "silhouette", "mark", "vector", "symbol", "shadow"],
+  "chiaroscuro-pool": ["spotlight", "dark", "lighting", "render", "dramatic", "3d"],
+  "tacit-landmark": ["navigation", "hud", "grid", "onboarding", "indicator", "microinteraction", "cursor"],
+  "era-and-code-echo": ["retro", "vintage", "archive", "film", "editorial", "poster", "swiss", "print", "analog"],
+  "word-image-counterpoint": ["pun", "copy", "wit", "humor", "headline", "editorial"],
+  "motif-echo": ["system", "brand", "identity", "tokens", "icons", "pattern"],
+  "layer-peel": ["unboxing", "layers", "peel", "figma", "component", "components", "template", "wireframe", "cutaway"],
+  "scale-dominance": ["hero", "landing", "editorial", "headline", "oversized", "bold"],
+  "rhythm-with-break": ["spacing", "grid", "layout", "system", "patterns", "generative", "variation", "cadence"],
+  "martini-glass-arc": ["flow", "prototype", "story", "workflow", "interactive", "ai", "agent"],
+  "negative-space-isolation": ["minimal", "minimalist", "whitespace", "clean", "calm"],
+  "high-key-clarity": ["minimal", "clean", "light", "docs", "clarity", "usability", "ux"],
+  "ceremonial-elevation": ["award", "showcase", "gallery", "portfolio", "curated", "inspiration"],
+  "process-as-proof": ["case", "study", "breakdown", "tutorial", "guide", "research", "principles", "ux", "dashboard", "data"],
+  "before-after-gap": ["compare", "redesign", "accessibility", "audit", "contrast"],
+  "visual-metaphor": ["diagram", "taxonomy", "chart", "framework", "system", "illustration"],
+  "arrested-motion": ["bloom", "procedural", "generator", "kinetic", "particles"],
 };
 
 const STOPWORDS = new Set(
@@ -136,7 +341,7 @@ export function buildTaxonomyIndex(taxonomy) {
       id: t.id,
       opId: f.operation.id,
       name: new Set(tokenize(t.name)),
-      body: new Set(tokenize([t.definition, t.communicates, t.use_when].join(" "))),
+      body: new Set(tokenize([t.definition, t.communicates, t.trigger || t.use_when].join(" "))),
       moods: new Set([...(t.moods || []), ...(SYNONYMS[t.id] || [])]),
     };
   });
@@ -170,17 +375,18 @@ export function suggestTechniques(index, text, limit = 3) {
 }
 
 const ARCHIVE_TYPE_FALLBACKS = [
-  [/font|type|typo|serif|sans|letter/, "name-as-image"],
-  [/color|colour|palette|gradient|swatch/, "chromatic-opposition"],
-  [/icon|logo|svg|vector|illustrat|shape/, "iconic-silhouette"],
-  [/animat|motion|scroll|parallax|gsap|framer|lottie/, "motion-trail"],
-  [/3d|shader|webgl|three|blender|spline/, "material-swap"],
+  [/font|type|typo|serif|sans|letter/, "type-as-protagonist"],
+  [/color|colour|palette|swatch/, "chromatic-anchor"],
+  [/gradient|mesh|glow|ambient/, "ambient-light-sweep"],
+  [/icon|logo|svg|vector|illustrat|shape/, "silhouette-clue"],
+  [/animat|motion|scroll|parallax|gsap|framer|lottie/, "scroll-choreography"],
+  [/3d|shader|webgl|three|blender|spline|glass|grain/, "tactile-friction"],
   [/component|system|token|figma|kit|library|ui\b/, "layer-peel"],
-  [/ai\b|prompt|agent|claude|gpt|generat/, "morph-sequence"],
-  [/inspo|inspir|gallery|award|showcase|curat|collect/, "ceremonial-framing"],
+  [/ai\b|prompt|agent|claude|gpt|generat/, "martini-glass-arc"],
+  [/inspo|inspir|gallery|award|showcase|curat|collect/, "ceremonial-elevation"],
   [/ux|research|law|principle|guide|book|learn|article/, "process-as-proof"],
-  [/mockup|template|landing|portfolio|hero/, "scale-break"],
-  [/grid|layout|spacing|tool|plugin|resource/, "analogy-diagram"],
+  [/mockup|template|landing|portfolio|hero/, "scale-dominance"],
+  [/grid|layout|spacing|tool|plugin|resource|index|directory/, "spatial-index"],
 ];
 
 function fallbackTechniqueForArchive(text, idx) {
@@ -189,25 +395,30 @@ function fallbackTechniqueForArchive(text, idx) {
     if (re.test(lower)) return techId;
   }
   const defaults = [
-    "analogy-diagram",
+    "spatial-index",
     "process-as-proof",
-    "ceremonial-framing",
-    "data-made-visible",
-    "scale-break",
-    "rhythm-matching",
+    "ceremonial-elevation",
+    "high-key-clarity",
+    "scale-dominance",
+    "rhythm-with-break",
   ];
   return defaults[idx % defaults.length];
 }
 
-export function normalizeRef(index, raw, origin = "local") {
-  const rawTechs = raw.technique_ids || raw.techniqueIds || raw.techniques || [];
-  const techIds = [
+export function migrateTechniqueIds(index, rawTechs) {
+  return [
     ...new Set(
-      rawTechs
+      (rawTechs || [])
         .map((t) => (typeof t === "string" ? t : t?.id))
+        .map((id) => (id && !index.techMap.has(id) && V1_TO_V2_TECH_MAP[id] ? V1_TO_V2_TECH_MAP[id] : id))
         .filter((id) => id && index.techMap.has(id))
     ),
   ];
+}
+
+export function normalizeRef(index, raw, origin = "local") {
+  const rawTechs = raw.technique_ids || raw.techniqueIds || raw.techniques || [];
+  const techIds = migrateTechniqueIds(index, rawTechs);
 
   const url = safeHttpUrl(raw.url || raw.external_url || "", false);
   const sourcePost = safeHttpUrl(raw.source_post || raw.source_post_url || "", false);
@@ -330,8 +541,8 @@ export function saveLocalReferences(refs) {
   }
 }
 
-export function scoreBrief(index, refs, { goalId, moods, briefText }) {
-  const goal = index.opMap.get(goalId);
+export function scoreBrief(index, refs, { goalId = "", beat = "", intensity = "", moods = new Set(), briefText = "" }) {
+  const goal = goalId ? index.opMap.get(goalId) : null;
   const keywords = String(briefText || "")
     .toLowerCase()
     .split(/[^a-z0-9]+/)
@@ -342,16 +553,33 @@ export function scoreBrief(index, refs, { goalId, moods, briefText }) {
       const t = f.technique;
       let score = 0;
       const reasons = [];
-      if (goalId && f.operation.id === goalId) {
+      if (goal && f.operation.id === goalId) {
         score += 4;
-        reasons.push(`${goal.name.toLowerCase()} operation`);
+        reasons.push(`${goal.name.toLowerCase()} intent`);
+      }
+      if (beat && (t.beats || []).includes(beat)) {
+        score += 3;
+        reasons.push(`${beat} beat`);
+      }
+      if (intensity && t.intensity === intensity) {
+        score += 2.5;
+        reasons.push(`${intensity} intensity`);
       }
       const moodHits = (t.moods || []).filter((m) => moods.has(m));
       if (moodHits.length) {
         score += moodHits.length * 2;
         reasons.push(`mood: ${moodHits.join(", ")}`);
       }
-      const hay = [t.name, t.definition, t.communicates, t.use_when, t.example_prompt].join(" ").toLowerCase();
+      const hay = [
+        t.name,
+        t.definition,
+        t.communicates,
+        t.trigger || t.use_when,
+        f.domain.choose_when,
+        t.example_prompt,
+      ]
+        .join(" ")
+        .toLowerCase();
       const kwHits = [...new Set(keywords.filter((w) => hay.includes(w)))];
       if (kwHits.length) {
         score += kwHits.length * 1.5;

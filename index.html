@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Visual Taxonomy — Interactive Mechanism Graph</title>
-  <meta name="description" content="Explore visual references classified by the mechanism underneath them — Operation → Domain → Technique → Execution — across an interactive Radial, Flow, Orbit, and Matrix node graph.">
+  <title>Visual Taxonomy — Interactive Visual Storytelling Graph</title>
+  <meta name="description" content="Explore visual storytelling references organized by Intent → Decision Route → Move → Execution across an interactive Radial, Flow, Orbit, and Matrix node graph.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,18 +30,18 @@
       <div id="hudBody" class="hud-body">
         <div class="hud-step">
           <span class="hud-step-idx">01</span>
-          <span class="hud-step-label">Operation</span>
-          <span class="hud-step-val muted">6 mechanisms</span>
+          <span class="hud-step-label">Intent</span>
+          <span class="hud-step-val muted">6 storytelling verbs</span>
         </div>
         <div class="hud-step">
           <span class="hud-step-idx">02</span>
-          <span class="hud-step-label">Domain</span>
-          <span class="hud-step-val muted">Feature · Semantic · Cultural</span>
+          <span class="hud-step-label">Route</span>
+          <span class="hud-step-val muted">12 decision forks</span>
         </div>
         <div class="hud-step">
           <span class="hud-step-idx">03</span>
-          <span class="hud-step-label">Technique</span>
-          <span class="hud-step-val muted">54 named moves</span>
+          <span class="hud-step-label">Move</span>
+          <span class="hud-step-val muted">36 storytelling moves</span>
         </div>
         <div class="hud-step">
           <span class="hud-step-idx">04</span>
@@ -75,11 +75,21 @@
       <!-- Brief Translator Popover -->
       <section id="briefPopover" class="brief-popover" hidden aria-label="Brief translator">
         <div class="brief-head">
-          <h2>Brief translator</h2>
-          <span class="mono-tag">LIGHT UP THE GRAPH</span>
+          <h2>Brief router</h2>
+          <span class="mono-tag">DECIDE WHAT TO USE</span>
         </div>
-        <label class="field-label" for="briefGoal">Goal / operation</label>
+        <label class="field-label" for="briefGoal">01 Intent (storytelling job)</label>
         <select id="briefGoal" class="field-input"></select>
+        <div class="brief-row-2">
+          <div>
+            <label class="field-label" for="briefBeat">Story beat</label>
+            <select id="briefBeat" class="field-input"></select>
+          </div>
+          <div>
+            <label class="field-label" for="briefIntensity">Visual intensity</label>
+            <select id="briefIntensity" class="field-input"></select>
+          </div>
+        </div>
         <div class="field-label">Mood words</div>
         <div id="briefMoods" class="mood-chips"></div>
         <label class="field-label" for="briefText">Brief line <span class="muted">(optional)</span></label>

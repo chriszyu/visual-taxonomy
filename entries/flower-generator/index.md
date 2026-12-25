@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/Dg7sxvpNLqd/"
 creator: "@theappliedcraft"
 medium: 3d
 tags: [generative, procedural, nature, interaction]
-techniques: [morph-sequence, scale-shift, partial-occlusion]
+techniques: [arrested-motion, partial-occlusion, object-constancy-morph]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---

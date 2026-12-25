@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/Dgfusehxd-R/"
 creator: "@manuelroviradesign"
 medium: web
 tags: [components, animation, templates, prompting]
-techniques: [motion-trail, rhythm-matching, texture-contrast]
+techniques: [scroll-choreography, rhythm-with-break, object-constancy-morph]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---

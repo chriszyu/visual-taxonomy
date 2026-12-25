@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/p/Dg7wib4jXBP/"
 creator: "@holographik.co"
 medium: web
 tags: [typography, color, editorial, interaction]
-techniques: [chromatic-opposition, name-as-image, analogy-diagram]
+techniques: [palette-thread, type-as-protagonist, chromatic-anchor]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---

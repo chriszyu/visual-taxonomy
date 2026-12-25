@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/Dee4c-QgT1g/"
 creator: "@jason_swet"
 medium: editorial
 tags: [art-direction, framework, classification, semiotics]
-techniques: [analogy-diagram, semantic-contrast, visual-syllogism]
+techniques: [visual-metaphor, word-image-counterpoint, process-as-proof]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---

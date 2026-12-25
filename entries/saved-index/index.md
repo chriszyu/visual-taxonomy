@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DggSGIdvoUL/"
 creator: "@theblondecadio"
 medium: web
 tags: [archive, categorisation, zoomable-map, ai-tool]
-techniques: [data-made-visible, analogy-diagram, complementary-pairing]
+techniques: [spatial-index, zoom-as-navigation, martini-glass-arc]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---

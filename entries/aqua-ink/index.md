@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DhLi3LsI7q0/"
 creator: "Étienne Mineur"
 medium: typography
 tags: [typography, generative, interaction, 3d]
-techniques: [material-swap, morph-sequence, name-as-image]
+techniques: [tactile-friction, type-as-protagonist, arrested-motion]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---

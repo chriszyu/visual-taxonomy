@@ -5,8 +5,11 @@
  */
 
 import {
+  INTENSITIES,
   MOODS,
   OP_COLORS,
+  STORY_AXES,
+  STORY_BEATS,
   domainFromUrl,
   exportReferencesJson,
   loadArchiveSaves,
@@ -70,9 +73,16 @@ function saveCountsMap(saves) {
 }
 
 function opColor(opId) {
-  const pair = OP_COLORS[opId] || OP_COLORS.differentiate;
+  const first = Object.values(OP_COLORS)[0];
+  const pair = OP_COLORS[opId] || first;
   return appState.theme === "paper" ? pair.paper : pair.obsidian;
 }
+
+const INTENSITY_LABELS = {
+  minimal: "Minimal / Calm",
+  balanced: "Balanced",
+  loud: "Loud / High-Contrast",
+};
 
 function rightInsetPx() {
   return appState.railOpen && window.innerWidth > 780 ? 286 : 16;
@@ -82,7 +92,7 @@ function updateTelemetry() {
   const saves = currentSaves();
   $("teleView").textContent = appState.view.toUpperCase();
   const autoTag = appState.dataset === "archive" ? " · AUTO-MAPPED" : "";
-  $("teleStats").textContent = `${appState.index.flat.length} techniques · ${saves.length} saves${autoTag}`;
+  $("teleStats").textContent = `${appState.index.flat.length} moves · ${saves.length} saves${autoTag}`;
   const pinEl = $("telePin");
   if (appState.engine?.pinnedKey) {
     const n = appState.engine.nodeMap.get(appState.engine.pinnedKey);
@@ -120,7 +130,9 @@ function applyCurrentLayout(immediate = false, refit = true) {
   const focusKey =
     appState.focusKey ||
     appState.engine.pinnedKey ||
-    (appState.index.techMap.has("chromatic-opposition") ? "tech:chromatic-opposition" : null);
+    (appState.index.techMap.has("contrast-sparkline")
+      ? "tech:contrast-sparkline"
+      : `tech:${appState.index.flat[0]?.technique.id || ""}`);
   const layout = computeLayout(appState.view, appState.index, saves, appState.engine.nodes, {
     focusKey,
     sortMode: appState.sortMode,
@@ -143,21 +155,24 @@ function updatePathHud(node, isPinned = false) {
     status.textContent = "HOVER OR PIN";
     actions.hidden = true;
     appState.activeNode = null;
+    const opCount = appState.index.taxonomy.operations.length;
+    const domCount = appState.index.domMap.size;
+    const moveCount = appState.index.flat.length;
     body.innerHTML = `
       <div class="hud-step">
         <span class="hud-step-idx">01</span>
-        <span class="hud-step-label">Operation</span>
-        <span class="hud-step-val muted">6 mechanisms</span>
+        <span class="hud-step-label">Intent</span>
+        <span class="hud-step-val muted">${opCount} storytelling verbs</span>
       </div>
       <div class="hud-step">
         <span class="hud-step-idx">02</span>
-        <span class="hud-step-label">Domain</span>
-        <span class="hud-step-val muted">Feature · Semantic · Cultural</span>
+        <span class="hud-step-label">Route</span>
+        <span class="hud-step-val muted">${domCount} decision forks</span>
       </div>
       <div class="hud-step">
         <span class="hud-step-idx">03</span>
-        <span class="hud-step-label">Technique</span>
-        <span class="hud-step-val muted">54 named moves</span>
+        <span class="hud-step-label">Move</span>
+        <span class="hud-step-val muted">${moveCount} storytelling moves</span>
       </div>
       <div class="hud-step">
         <span class="hud-step-idx">04</span>
@@ -207,18 +222,18 @@ function updatePathHud(node, isPinned = false) {
   body.innerHTML = `
     <div class="hud-step" style="--hud-color:${color}">
       <span class="hud-step-idx">01</span>
-      <span class="hud-step-label">Operation</span>
+      <span class="hud-step-label">Intent</span>
       <span class="hud-step-val">${op ? `${glyphSvg("operation", op.id)}<span>${esc(op.name)}</span>` : "—"}</span>
     </div>
     <div class="hud-step" style="--hud-color:${color}">
       <span class="hud-step-idx">02</span>
-      <span class="hud-step-label">Domain</span>
-      <span class="hud-step-val">${dom ? `${glyphSvg("domain", dom.id)}<span>${esc(dom.name)}</span>` : `<span class="muted">3 domains</span>`}</span>
+      <span class="hud-step-label">Route</span>
+      <span class="hud-step-val">${dom ? `${glyphSvg("domain", dom.id)}<span>${esc(dom.name)}</span>` : `<span class="muted">2 decision routes</span>`}</span>
     </div>
     <div class="hud-step" style="--hud-color:${color}">
       <span class="hud-step-idx">03</span>
-      <span class="hud-step-label">Technique</span>
-      <span class="hud-step-val">${tech ? `${glyphSvg("technique", tech.id)}<span>${esc(tech.name)}</span>` : `<span class="muted">9–27 moves</span>`}</span>
+      <span class="hud-step-label">Move</span>
+      <span class="hud-step-val">${tech ? `${glyphSvg("technique", tech.id)}<span>${esc(tech.name)}</span>` : `<span class="muted">3–6 moves</span>`}</span>
     </div>
     <div class="hud-step" style="--hud-color:${color}">
       <span class="hud-step-idx">04</span>
@@ -310,9 +325,13 @@ function applyFilterHighlight() {
         f.technique.name,
         f.technique.definition,
         f.technique.communicates,
-        f.technique.use_when,
+        f.technique.trigger || f.technique.use_when,
+        f.technique.avoid_when || f.technique.watch_out,
         f.operation.name,
         f.domain.name,
+        f.domain.choose_when,
+        f.technique.intensity,
+        ...(f.technique.beats || []),
         ...(f.technique.moods || []),
       ]
         .join(" ")
@@ -390,43 +409,153 @@ function jumpToNode(key, orbit = false) {
   updateTelemetry();
 }
 
+function movePillHtml(id) {
+  const f = appState.index.techMap.get(id);
+  if (!f) return "";
+  return `<button type="button" class="tag-pill is-op" style="--op-color:${opColor(f.operation.id)}" data-jump="tech:${id}">${esc(f.technique.name)}</button>`;
+}
+
+function buildRadarSvg(storyVec, color) {
+  const values = storyVec?.values || [0.2, 0.2, 0.2, 0.2, 0.2, 0.2];
+  const domIdx = storyVec?.domIdx ?? 0;
+  const cx = 72;
+  const cy = 72;
+  const R = 48;
+  const pt = (idx, mag) => {
+    const ang = -Math.PI / 2 + (idx * Math.PI * 2) / 6;
+    return [cx + Math.cos(ang) * R * mag, cy + Math.sin(ang) * R * mag];
+  };
+  const ringPoly = (m) =>
+    Array.from({ length: 6 }, (_, i) => pt(i, m).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const spokes = Array.from({ length: 6 }, (_, i) => {
+    const [x, y] = pt(i, 1);
+    return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line-strong)" stroke-width="0.75" opacity="0.7"/>`;
+  }).join("");
+  const dataPts = values.map((val, i) => pt(i, val));
+  const dataPoly = dataPts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+  const dots = dataPts
+    .map(([x, y], i) => {
+      const axis = STORY_AXES[i];
+      const r = i === domIdx ? 3.2 : 2.1;
+      const fill = i === domIdx ? color : "var(--ink)";
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}"><title>${esc(axis.label)}: ${values[i].toFixed(2)}</title></circle>`;
+    })
+    .join("");
+  const labels = STORY_AXES.map((axis, i) => {
+    const [x, y] = pt(i, 1.24);
+    const fill = i === domIdx ? color : "var(--ink-muted)";
+    return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="${i === domIdx ? 600 : 500}" fill="${fill}">${axis.code}</text>`;
+  }).join("");
+  return `<svg class="radar-svg" viewBox="0 0 144 144" role="img" aria-label="6D storytelling profile radar chart">
+    <polygon points="${ringPoly(0.33)}" fill="none" stroke="var(--line)" stroke-width="0.75"/>
+    <polygon points="${ringPoly(0.66)}" fill="none" stroke="var(--line)" stroke-width="0.75"/>
+    <polygon points="${ringPoly(1.0)}" fill="none" stroke="var(--line-strong)" stroke-width="0.85"/>
+    ${spokes}
+    <polygon points="${dataPoly}" fill="color-mix(in srgb, ${color} 20%, transparent)" stroke="${color}" stroke-width="1.5"/>
+    ${dots}
+    ${labels}
+  </svg>`;
+}
+
+function buildStoryProfileHtml(storyVec, color) {
+  if (!storyVec?.values) return "";
+  const domIdx = storyVec.domIdx ?? 0;
+  const rows = storyVec.values
+    .map((val, i) => {
+      const axis = STORY_AXES[i];
+      const axisColor = opColor(axis.id);
+      return `
+        <div class="fb-row${i === domIdx ? " is-dom" : ""}" style="--axis-color:${axisColor}">
+          <span class="fb-sym">${axis.code}</span>
+          <span class="fb-name">${esc(axis.label)}</span>
+          <span class="fb-track"><i style="width:${Math.round(val * 100)}%"></i></span>
+          <span class="fb-val">${val.toFixed(2)}</span>
+        </div>`;
+    })
+    .join("");
+  return `
+    <div class="inspect-section story-profile-section">
+      <h3>Storytelling profile (6D)</h3>
+      <div class="full-vec-grid">
+        ${buildRadarSvg(storyVec, color)}
+        <div class="full-basis-rows">${rows}</div>
+      </div>
+    </div>`;
+}
+
 function buildDossierParts(node) {
   const color = opColor(node.opId);
   const saves = currentSaves();
+  const profileHtml = buildStoryProfileHtml(node.storyVec, color);
 
   if (node.kind === "operation") {
     const op = node.data;
-    const doms = op.domains
-      .map((d) => `<button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="dom:${op.id}::${d.id}">${esc(d.name)}</button>`)
+    const routesHtml = op.domains
+      .map(
+        (d) => `
+      <div class="route-card">
+        <div class="route-card-head">
+          <button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="dom:${op.id}::${d.id}">${esc(d.name)}</button>
+          <span class="mono-tag">${d.techniques.length} MOVES</span>
+        </div>
+        <p>${esc(d.choose_when || d.description)}</p>
+      </div>`
+      )
       .join("");
-    const techs = op.domains
-      .flatMap((d) => d.techniques.map((t) => `<button type="button" class="tag-pill" data-jump="tech:${t.id}">${esc(t.name)}</button>`))
+    const seqHtml = (op.sequences || [])
+      .map(
+        (seq) => `
+      <div class="seq-card">
+        <div class="seq-title">${esc(seq.name)} <span class="muted">— ${esc(seq.when)}</span></div>
+        <div class="seq-chain">${seq.steps.map((id) => movePillHtml(id)).filter(Boolean).join('<span class="seq-arrow">→</span>')}</div>
+      </div>`
+      )
       .join("");
+    const beatsHtml = (op.story_beats || []).map((b) => `<span class="tag-pill">${esc(b)}</span>`).join("");
+    const intensityLabel = INTENSITY_LABELS[op.intensity] || op.intensity || "";
     return {
-      eyebrow: `${glyphSvg("operation", op.id)} 01 Operation`,
+      eyebrow: `${glyphSvg("operation", op.id)} 01 Storytelling Intent${intensityLabel ? ` · ${esc(intensityLabel)}` : ""}`,
       title: op.name,
       sub: op.question,
-      left: `<div class="inspect-section"><h3>Description</h3><p>${esc(op.description)}</p></div>`,
+      left: `
+        <div class="inspect-section"><h3>When to reach for ${esc(op.name)}</h3><p>${esc(op.use_when_brief_needs || op.description)}</p></div>
+        <div class="inspect-section"><h3>Core mechanism</h3><p>${esc(op.description)}</p></div>
+        ${profileHtml}
+        ${beatsHtml ? `<div class="inspect-section"><h3>Typical story beats</h3><div class="inspect-tags">${beatsHtml}</div></div>` : ""}`,
       right: `
-        <div class="inspect-section"><h3>Domains</h3><div class="inspect-tags">${doms}</div></div>
-        <div class="inspect-section"><h3>Techniques (${op.domains.reduce((s, d) => s + d.techniques.length, 0)})</h3><div class="inspect-tags">${techs}</div></div>`,
-      foot: `6 Operations · 18 Domains · 54 Techniques`,
+        <div class="inspect-section"><h3>Decision fork (02 Routes)</h3><div class="route-list">${routesHtml}</div></div>
+        ${seqHtml ? `<div class="inspect-section"><h3>Frequent storytelling sequences</h3><div class="seq-list">${seqHtml}</div></div>` : ""}`,
+      foot: `${appState.index.taxonomy.operations.length} Intents · ${appState.index.domMap.size} Routes · ${appState.index.flat.length} Moves`,
       color,
     };
   }
 
   if (node.kind === "domain") {
     const { operation: op, domain: dom } = node.data;
-    const techs = dom.techniques
-      .map((t) => `<button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="tech:${t.id}">${esc(t.name)}</button>`)
+    const sibling = op.domains.find((d) => d.id !== dom.id);
+    const movesHtml = dom.techniques
+      .map(
+        (t) => `
+      <div class="route-card">
+        <div class="route-card-head">
+          <button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="tech:${t.id}">${esc(t.name)}</button>
+          <span class="mono-tag">${esc(INTENSITY_LABELS[t.intensity] || t.intensity || "")}</span>
+        </div>
+        <p>${esc(t.trigger || t.definition)}</p>
+      </div>`
+      )
       .join("");
     return {
-      eyebrow: `${glyphSvg("domain", dom.id)} ${esc(op.name)} → 02 Domain`,
+      eyebrow: `${glyphSvg("domain", dom.id)} ${esc(op.name)} → 02 Decision Route`,
       title: dom.name,
-      sub: `Operation: ${op.name}`,
-      left: `<div class="inspect-section"><h3>Description</h3><p>${esc(dom.description)}</p></div>`,
-      right: `<div class="inspect-section"><h3>Techniques (${dom.techniques.length})</h3><div class="inspect-tags">${techs}</div></div>`,
-      foot: `Click any technique to expand its full breakdown`,
+      sub: `Intent: ${op.name}`,
+      left: `
+        <div class="inspect-section"><h3>Choose this route when</h3><p>${esc(dom.choose_when || dom.description)}</p></div>
+        ${profileHtml}
+        <div class="inspect-section"><h3>Overview</h3><p>${esc(dom.description)}</p></div>
+        ${sibling ? `<div class="inspect-section"><h3>Alternative route under ${esc(op.name)}</h3><p><button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="dom:${op.id}::${sibling.id}">${esc(sibling.name)}</button> — ${esc(sibling.choose_when || sibling.description)}</p></div>` : ""}`,
+      right: `<div class="inspect-section"><h3>Moves on this route (${dom.techniques.length})</h3><div class="route-list">${movesHtml}</div></div>`,
+      foot: `Click any move to inspect triggers, pairings, and sequences`,
       color,
     };
   }
@@ -434,21 +563,54 @@ function buildDossierParts(node) {
   if (node.kind === "technique") {
     const { operation: op, domain: dom, technique: t } = node.data;
     const linked = saves.filter((r) => r.technique_ids.includes(t.id));
+    const intensityLabel = INTENSITY_LABELS[t.intensity] || t.intensity || "";
+    const pairsHtml = (t.pairs_with || [])
+      .map((pair) => {
+        const pill = movePillHtml(pair.id);
+        return pill ? `<div class="pair-row">${pill}<span>${esc(pair.why)}</span></div>` : "";
+      })
+      .filter(Boolean)
+      .join("");
+    const seq = t.sequence;
+    const seqHtml = seq
+      ? `
+      <div class="seq-card">
+        <div class="seq-chain">
+          ${(seq.before || []).map((id) => movePillHtml(id)).filter(Boolean).join('<span class="seq-arrow">/</span>')}
+          <span class="seq-arrow">→</span>
+          <span class="tag-pill is-op is-current" style="--op-color:${color}">${esc(t.name)}</span>
+          <span class="seq-arrow">→</span>
+          ${(seq.after || []).map((id) => movePillHtml(id)).filter(Boolean).join('<span class="seq-arrow">/</span>')}
+        </div>
+        <p class="seq-note">${esc(seq.note)}</p>
+      </div>`
+      : "";
+
     return {
       eyebrow: `${glyphSvg("technique", t.id)} ${esc(op.name)} → ${esc(dom.name)}`,
       title: t.name,
-      sub: `03 Technique · ${linked.length} linked save${linked.length === 1 ? "" : "s"}`,
+      sub: `03 Move · ${intensityLabel}${t.beats?.length ? ` · Beats: ${t.beats.join(", ")}` : ""} · ${linked.length} linked save${linked.length === 1 ? "" : "s"}`,
       left: `
-        <div class="inspect-section"><h3>Definition</h3><p>${esc(t.definition)}</p></div>
-        <div class="inspect-section"><h3>What it communicates</h3><p>${esc(t.communicates)}</p></div>
+        <div class="inspect-section"><h3>What it is</h3><p>${esc(t.definition)}</p></div>
+        <div class="inspect-section"><h3>Trigger — use when</h3><p>${esc(t.trigger || t.use_when)}</p></div>
+        <div class="inspect-section"><h3>Avoid when (and use instead)</h3><p>${esc(t.avoid_when || t.watch_out)}</p></div>
         <div class="inspect-section"><h3>Try it — brief to visual</h3><p class="inspect-prompt" style="--op-color:${color}">${esc(t.example_prompt)}</p></div>`,
       right: `
-        <div class="inspect-section"><h3>Use when</h3><p>${esc(t.use_when)}</p></div>
-        <div class="inspect-section"><h3>Watch out</h3><p>${esc(t.watch_out)}</p></div>
-        <div class="inspect-section"><h3>Moods</h3><div class="inspect-tags">${(t.moods || []).map((m) => `<span class="tag-pill">${esc(m)}</span>`).join("")}</div></div>
+        <div class="inspect-section"><h3>What it communicates</h3><p>${esc(t.communicates)}</p></div>
+        ${profileHtml}
+        ${pairsHtml ? `<div class="inspect-section"><h3>Complementary pairings</h3><div class="pair-list">${pairsHtml}</div></div>` : ""}
+        ${seqHtml ? `<div class="inspect-section"><h3>Typical storytelling sequence</h3>${seqHtml}</div>` : ""}
+        <div class="inspect-section">
+          <h3>Story beats &amp; moods</h3>
+          <div class="inspect-tags">
+            ${intensityLabel ? `<span class="tag-pill is-op" style="--op-color:${color}">${esc(intensityLabel)}</span>` : ""}
+            ${(t.beats || []).map((b) => `<span class="tag-pill">${esc(b)}</span>`).join("")}
+            ${(t.moods || []).map((m) => `<span class="tag-pill">${esc(m)}</span>`).join("")}
+          </div>
+        </div>
         <div class="inspect-section">
           <h3>Linked saves (${linked.length})</h3>
-          ${linked.length ? `<div class="inspect-tags">${linked.map((r) => `<button type="button" class="tag-pill" data-jump="save:${esc(r.id)}">${esc(r.title)}</button>`).join("")}</div>` : `<p class="muted">No saves mapped to this technique yet.</p>`}
+          ${linked.length ? `<div class="inspect-tags">${linked.map((r) => `<button type="button" class="tag-pill" data-jump="save:${esc(r.id)}">${esc(r.title)}</button>`).join("")}</div>` : `<p class="muted">No saves mapped to this move yet.</p>`}
         </div>
         <div class="inspect-links">
           <button type="button" class="rail-btn is-accent" data-orbit="tech:${esc(t.id)}">Orbit connections</button>
@@ -463,13 +625,7 @@ function buildDossierParts(node) {
   const safeSource = safeHttpUrl(ref.source_post, false);
   const safeImg = safeHttpUrl(ref.image_url, true);
   const dom = domainFromUrl(safeUrl || safeSource);
-  const techs = ref.technique_ids
-    .map((id) => {
-      const f = appState.index.techMap.get(id);
-      if (!f) return "";
-      return `<button type="button" class="tag-pill is-op" style="--op-color:${opColor(f.operation.id)}" data-jump="tech:${id}">${esc(f.technique.name)}</button>`;
-    })
-    .join("");
+  const techs = ref.technique_ids.map((id) => movePillHtml(id)).join("");
   const media = safeImg
     ? `<img class="node-full-media" src="${esc(safeImg)}" alt="${esc(ref.title)}">`
     : `<div class="node-full-placeholder" style="--op-color:${color}">${glyphSvg("technique", ref.technique_ids[0] || "", "glyph glyph-lg")}<span class="mono-tag">${esc(dom || ref.medium || "reference")}</span></div>`;
@@ -480,12 +636,13 @@ function buildDossierParts(node) {
     sub: [ref.creator, dom, ref.medium].filter(Boolean).join(" · "),
     left: `
       ${media}
-      ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}`,
+      ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}
+      ${profileHtml}`,
     right: `
       ${ref.why_it_works ? `<div class="inspect-section"><h3>Why it works</h3><p>${esc(ref.why_it_works)}</p></div>` : ""}
       ${ref.when_to_use ? `<div class="inspect-section"><h3>When to reference / avoid</h3><p>${esc(ref.when_to_use)}</p></div>` : ""}
       <div class="inspect-section">
-        <h3>Techniques</h3>
+        <h3>Storytelling moves</h3>
         <div class="inspect-tags">${techs}</div>
         ${ref.auto_tagged && ref.matched_keywords.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
       </div>
@@ -539,6 +696,9 @@ function deleteLocalSave(id) {
 function clearBriefState() {
   appState.briefResult = null;
   appState.briefMoods.clear();
+  $("briefGoal").value = "";
+  $("briefBeat").value = "";
+  $("briefIntensity").value = "";
   $("briefMoods").querySelectorAll(".mood-chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
   $("briefText").value = "";
   $("briefResults").innerHTML = "";
@@ -549,9 +709,17 @@ function clearBriefState() {
 
 /* ---------- Brief Translator ---------- */
 function setupBriefTranslator() {
-  $("briefGoal").innerHTML = appState.index.taxonomy.operations
-    .map((op) => `<option value="${op.id}">${esc(op.name)} — ${esc(op.question)}</option>`)
-    .join("");
+  $("briefGoal").innerHTML =
+    `<option value="">Any storytelling intent</option>` +
+    appState.index.taxonomy.operations
+      .map((op) => `<option value="${op.id}">${esc(op.name)} — ${esc(op.question)}</option>`)
+      .join("");
+  $("briefBeat").innerHTML =
+    `<option value="">Any beat</option>` +
+    STORY_BEATS.map((b) => `<option value="${b.id}">${esc(b.label)}</option>`).join("");
+  $("briefIntensity").innerHTML =
+    `<option value="">Any intensity</option>` +
+    INTENSITIES.map((i) => `<option value="${i.id}">${esc(i.label)}</option>`).join("");
   $("briefMoods").innerHTML = MOODS.map(
     (m) => `<button type="button" class="mood-chip" data-mood="${m}" aria-pressed="false">${m}</button>`
   ).join("");
@@ -573,6 +741,8 @@ function setupBriefTranslator() {
   $("briefRun").addEventListener("click", () => {
     const result = scoreBrief(appState.index, currentSaves(), {
       goalId: $("briefGoal").value,
+      beat: $("briefBeat").value,
+      intensity: $("briefIntensity").value,
       moods: appState.briefMoods,
       briefText: $("briefText").value,
     });
@@ -585,11 +755,11 @@ function setupBriefTranslator() {
             (s) => `
           <button type="button" class="brief-hit" style="--op-color:${opColor(s.f.operation.id)}" data-jump="tech:${s.id}">
             <div class="brief-hit-top"><span>${esc(s.f.technique.name)}</span><span class="mono-tag">${s.score.toFixed(1)}</span></div>
-            <div class="brief-hit-why">${esc(s.f.operation.name)} · ${esc(s.reasons.join(" · "))}</div>
+            <div class="brief-hit-why">${esc(s.f.operation.name)} · ${esc(s.f.domain.name)} · ${esc(s.reasons.join(" · "))}</div>
           </button>`
           )
           .join("")
-      : `<p class="rail-note">No matches yet — add a mood word or keyword.</p>`;
+      : `<p class="rail-note">No matches yet — pick an intent, story beat, intensity, or keyword.</p>`;
     $("briefResults").querySelectorAll("[data-jump]").forEach((b) =>
       b.addEventListener("click", () => jumpToNode(b.dataset.jump, false))
     );
@@ -726,7 +896,7 @@ function renderImportReview() {
       if (!card.querySelector("[data-inc]").checked) return;
       const item = appState.pendingImport[Number(card.dataset.idx)];
       const tids = [...card.querySelectorAll("[data-tid]:checked")].map((c) => c.dataset.tid);
-      if (!tids.length) tids.push("analogy-diagram");
+      if (!tids.length) tids.push("spatial-index");
       const ref = normalizeRef(appState.index, { ...item.ref, technique_ids: tids }, "local");
       if (!existing.has(ref.id)) {
         added.push(ref);
@@ -788,6 +958,8 @@ async function init() {
       },
       onImmersionChange: (n) => {
         if (n) {
+          $("briefPopover").hidden = true;
+          $("briefToggle").setAttribute("aria-expanded", "false");
           appState.focusKey = n.key;
           updatePathHud(n, true);
         }
@@ -811,13 +983,18 @@ async function init() {
 
   // HUD action buttons (Inspect expands continuously into full-page view)
   $("hudInspectBtn").addEventListener("click", () => {
-    if (appState.activeNode) appState.engine.expandNode(appState.activeNode.key);
+    if (appState.activeNode) {
+      $("briefPopover").hidden = true;
+      $("briefToggle").setAttribute("aria-expanded", "false");
+      appState.engine.expandNode(appState.activeNode.key);
+    }
   });
   $("hudOrbitBtn").addEventListener("click", () => {
     if (appState.activeNode) jumpToNode(appState.activeNode.key, true);
   });
   $("hudClearBtn").addEventListener("click", () => {
     appState.engine.exitImmersion(true);
+    appState.engine.setHovered(null);
     appState.engine.setPinned(null);
     appState.focusKey = null;
     updatePathHud(null, false);
@@ -892,6 +1069,7 @@ async function init() {
     );
     clearBriefState();
     appState.engine.exitImmersion(false);
+    appState.engine.setHovered(null);
     appState.engine.setPinned(null);
     appState.focusKey = null;
     updatePathHud(null, false);
@@ -919,6 +1097,7 @@ async function init() {
         $("briefPopover").hidden = true;
         $("briefToggle").setAttribute("aria-expanded", "false");
       } else {
+        appState.engine.setHovered(null);
         appState.engine.setPinned(null);
         appState.focusKey = null;
         updatePathHud(null, false);
