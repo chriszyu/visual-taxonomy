@@ -66,6 +66,37 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-continuous-ui",
+      "slug": "continuous-ui",
+      "entry_path": "entries/continuous-ui/index.md",
+      "title": "Continuous UI",
+      "url": "https://links.chuanqisun.com",
+      "source_post": "https://www.instagram.com/reel/DhR0kO3NiWW/",
+      "image_url": "",
+      "image_link_url": "https://links.chuanqisun.com",
+      "creator": "Chuanqi Sun (@far___behind)",
+      "medium": "web",
+      "tags": [
+        "interface",
+        "semantic-zoom",
+        "generative-ui",
+        "navigation"
+      ],
+      "technique_ids": [
+        "scale-shift",
+        "data-made-visible",
+        "morph-sequence"
+      ],
+      "notes": "A realtime generative-UI experiment by Chuanqi Sun: instead of windows, icons, menus and a pointer, content is navigated by continuous semantic zoom. Physical space implies a \"semantic altitude,\" so zooming in raises the level of detail and abstraction changes with scale; representation and navigation become one continuous gesture. Repo and demo are linked from links.chuanqisun.com, stated in the post.",
+      "what_it_is": "A realtime generative-UI experiment by Chuanqi Sun: instead of windows, icons, menus and a pointer, content is navigated by continuous semantic zoom. Physical space implies a \"semantic altitude,\" so zooming in raises the level of detail and abstraction changes with scale; representation and navigation become one continuous gesture. Repo and demo are linked from links.chuanqisun.com, stated in the post.",
+      "why_it_works": "The mechanism is scale-shift used as information architecture, not decoration: distance itself encodes how much detail you get, so there is no separate navigation chrome to learn. It makes the structure of generated content visible by flying through it, and each zoom level morphs into the next rather than cutting, which keeps orientation while abstraction changes.",
+      "when_to_use": "Reference for canvas, archive, and AI-generated-content interfaces where hierarchy is deep and generated on the fly. Avoid for task-dense tools where users need stable landmarks, precise targeting, and predictable back/forward behaviour.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-22",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-22"
+    },
+    {
       "id": "save-fine-acts",
       "slug": "fine-acts",
       "entry_path": "entries/fine-acts/index.md",
@@ -128,6 +159,102 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-fluoro-riso",
+      "slug": "fluoro-riso",
+      "entry_path": "entries/fluoro-riso/index.md",
+      "title": "Fluoro (fluoro-riso)",
+      "url": "https://fluoro-riso.vercel.app",
+      "source_post": "https://www.instagram.com/p/DdzOGY0lsLo/",
+      "image_url": "",
+      "image_link_url": "https://fluoro-riso.vercel.app",
+      "creator": "@electrocutelab",
+      "medium": "web",
+      "tags": [
+        "risograph",
+        "print",
+        "tool",
+        "npm",
+        "open-source",
+        "texture"
+      ],
+      "technique_ids": [
+        "texture-contrast",
+        "chromatic-opposition",
+        "material-swap"
+      ],
+      "notes": "An open-source tool (npm: fluoro-riso) that riso-fies images and whole web pages in the browser. Rather than a filter, it rebuilds the print process: each ink gets its own layer, layers are screened to 1-bit with halftone, dither or grain, then overprinted with slight misregistration. Two-ink presets (pink + blue, orange + teal, green + purple) or any custom pair; one line of HTML adds a live \"print this page\" button that keeps text selectable and links working.",
+      "what_it_is": "An open-source tool (npm: fluoro-riso) that riso-fies images and whole web pages in the browser. Rather than a filter, it rebuilds the print process: each ink gets its own layer, layers are screened to 1-bit with halftone, dither or grain, then overprinted with slight misregistration. Two-ink presets (pink + blue, orange + teal, green + purple) or any custom pair; one line of HTML adds a live \"print this page\" button that keeps text selectable and links working.",
+      "why_it_works": "The constraint is the mechanism: two fluorescent inks can only reach the colours between them, so choosing the pair re-colours the entire image through overprint, exactly as on paper. Grain and misregistration add texture contrast against flat digital surfaces, making template-like pages feel handmade without losing function.",
+      "when_to_use": "Reference for handmade-web moments, posters, zines, and playful brand surfaces where print texture is welcome. Avoid for legibility-critical or data-dense UI; halftone screening and ink overlap deliberately degrade fine detail.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-27",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-27"
+    },
+    {
+      "id": "save-geometric-art",
+      "slug": "geometric-art",
+      "entry_path": "entries/geometric-art/index.md",
+      "title": "Geometric-Art.com",
+      "url": "https://geometric-art.com",
+      "source_post": "https://www.instagram.com/reel/DdO2sdrTP7R/",
+      "image_url": "",
+      "image_link_url": "https://geometric-art.com",
+      "creator": "via @aartstock",
+      "medium": "web",
+      "tags": [
+        "motion",
+        "templates",
+        "animation",
+        "graphic-design",
+        "free-tool"
+      ],
+      "technique_ids": [
+        "rhythm-matching",
+        "repetition-with-one-break",
+        "morph-sequence"
+      ],
+      "notes": "A free website for graphic and motion designers, shared by @aartstock, offering ready-to-use animation and motion-design templates built from geometric forms. The post names the site directly: Geometric-Art.com.",
+      "what_it_is": "A free website for graphic and motion designers, shared by @aartstock, offering ready-to-use animation and motion-design templates built from geometric forms. The post names the site directly: Geometric-Art.com.",
+      "why_it_works": "Geometric motion templates work through rhythm: repeated shapes pulse, rotate, and morph on a shared beat, so even simple primitives read as intentional choreography. As a reference it is a quick catalogue of those timing patterns — how repetition plus one break in scale or direction creates a focal moment.",
+      "when_to_use": "Reference when you need a fast motion starting point or want to study geometric timing loops. Avoid shipping templates unmodified for identity work; the same loops are available to everyone, so the mechanism needs your own shapes, colours, and pacing to become distinctive.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-13",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-13"
+    },
+    {
+      "id": "save-jocelin-carmes-illustrations",
+      "slug": "jocelin-carmes-illustrations",
+      "entry_path": "entries/jocelin-carmes-illustrations/index.md",
+      "title": "Jocelin Carmes — Early Illustrations",
+      "url": "https://www.instagram.com/p/DWWtZlCDPB0/",
+      "source_post": "https://www.instagram.com/p/DWWtZlCDPB0/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/DWWtZlCDPB0/",
+      "creator": "Jocelin Carmes (@jocelincarmes)",
+      "medium": "editorial",
+      "tags": [
+        "illustration",
+        "vis-dev",
+        "concept-art",
+        "character"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "metaphor-made-literal",
+        "category-violation"
+      ],
+      "notes": "A carousel of visual-development illustrator Jocelin Carmes's earlier work from around 2021, reposted for new followers. Carmes is a freelance vis-dev artist/art director with clients including Sony, Netflix, Riot, and The Line; the post is tagged illustration, vis-dev, concept, made with Photoshop, no AI. Saved in the Illustration collection.",
+      "what_it_is": "A carousel of visual-development illustrator Jocelin Carmes's earlier work from around 2021, reposted for new followers. Carmes is a freelance vis-dev artist/art director with clients including Sony, Netflix, Riot, and The Line; the post is tagged illustration, vis-dev, concept, made with Photoshop, no AI. Saved in the Illustration collection.",
+      "why_it_works": "Vis-dev illustration earns its place in the taxonomy through silhouette and category play: characters and scenes are readable as shapes first, with literal metaphors and category violations doing the storytelling before detail arrives. As a reference set it shows how much narrative a single readable form can carry.",
+      "when_to_use": "Reference for character, world-building, and editorial illustration direction where shape language leads. Avoid treating the set as a style to copy; use it for mechanism — silhouette, staging, metaphor — and check current work for the artist's present direction.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-03-26",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-03-26"
+    },
+    {
       "id": "save-laws-of-ux",
       "slug": "laws-of-ux",
       "entry_path": "entries/laws-of-ux/index.md",
@@ -159,6 +286,38 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-logo-handover-portal",
+      "slug": "logo-handover-portal",
+      "entry_path": "entries/logo-handover-portal/index.md",
+      "title": "Logo Handover Portal",
+      "url": "https://www.instagram.com/reel/DhEt0U1Inc7/",
+      "source_post": "https://www.instagram.com/reel/DhEt0U1Inc7/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DhEt0U1Inc7/",
+      "creator": "@soni.axion (Axion Studio)",
+      "medium": "web",
+      "tags": [
+        "branding",
+        "identity",
+        "logo",
+        "handover",
+        "guidelines"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "process-as-proof",
+        "ceremonial-framing"
+      ],
+      "notes": "Axion Studio's identity handover format: instead of delivering logo files, the client gets one portal showing construction, motion, every version, clearspace, sizes, colours, and misuse examples. Framed in the post as \"a logo is a decision, not a file,\" and included in every identity project they do for startups.",
+      "what_it_is": "Axion Studio's identity handover format: instead of delivering logo files, the client gets one portal showing construction, motion, every version, clearspace, sizes, colours, and misuse examples. Framed in the post as \"a logo is a decision, not a file,\" and included in every identity project they do for startups.",
+      "why_it_works": "It reframes the deliverable from asset to decision: showing construction and forbidden uses makes the reasoning behind the mark visible, which protects the identity after handover. Presenting it as a single ceremonial portal also signals value — the client receives a system with rules, not a folder of exports.",
+      "when_to_use": "Reference for brand guideline and client-handover design, especially where misuse is likely. Avoid overbuilding it for tiny identities with one lockup; the portal earns its keep when versions, motion, and clearspace rules actually multiply.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-17",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-17"
+    },
+    {
       "id": "save-mobbin",
       "slug": "mobbin",
       "entry_path": "entries/mobbin/index.md",
@@ -188,6 +347,38 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-never-too-small-essential-guides",
+      "slug": "never-too-small-essential-guides",
+      "entry_path": "entries/never-too-small-essential-guides/index.md",
+      "title": "Never Too Small — Essential Guides",
+      "url": "https://www.instagram.com/reel/Dcn11fNy5wv/",
+      "source_post": "https://www.instagram.com/reel/Dcn11fNy5wv/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/Dcn11fNy5wv/",
+      "creator": "Never Too Small (@nvtsmall)",
+      "medium": "editorial",
+      "tags": [
+        "architecture",
+        "small-space",
+        "layout",
+        "storage",
+        "guides"
+      ],
+      "technique_ids": [
+        "scale-shift",
+        "isolation-in-negative-space",
+        "place-as-character"
+      ],
+      "notes": "Never Too Small's Essential Guides to living rooms and kitchens: practical small-space layout, storage, and flexible-furniture ideas distilled from their compact-home tours. The reel's premise is the title line — you don't need more space, you need better ideas. Saved in the Architecture collection.",
+      "what_it_is": "Never Too Small's Essential Guides to living rooms and kitchens: practical small-space layout, storage, and flexible-furniture ideas distilled from their compact-home tours. The reel's premise is the title line — you don't need more space, you need better ideas. Saved in the Architecture collection.",
+      "why_it_works": "The mechanism is scale-shift as problem solving: when floor area is fixed and small, every element must earn its footprint, so storage hides in negative space and furniture changes role through the day. The home becomes a character with constraints, and the cleverness is legible in plan view, not just in photographs.",
+      "when_to_use": "Reference for compact layout thinking — dashboards, dense interfaces, and small-format design share the same constraint logic. Avoid importing the aesthetic without the constraint; in spacious contexts the same tricks read as clutter.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-08-29",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-08-29"
     },
     {
       "id": "save-saved-index",
@@ -250,6 +441,70 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-shan-shui-infinite",
+      "slug": "shan-shui-infinite",
+      "entry_path": "entries/shan-shui-infinite/index.md",
+      "title": "Shan Shui Infinite",
+      "url": "https://lingdong-.github.io/shan-shui-inf/",
+      "source_post": "https://www.instagram.com/reel/Dd6THigT62v/",
+      "image_url": "",
+      "image_link_url": "https://lingdong-.github.io/shan-shui-inf/",
+      "creator": "Lingdong Huang",
+      "medium": "web",
+      "tags": [
+        "generative",
+        "landscape",
+        "svg",
+        "open-source",
+        "scroll"
+      ],
+      "technique_ids": [
+        "tradition-remixed",
+        "morph-sequence",
+        "rhythm-matching"
+      ],
+      "notes": "Lingdong Huang's {Shan, Shui}* is an open-source JavaScript landscape that scrolls endlessly and exports SVG. Cosine curves plus noise become layered mountains; brush strokes and trees are added procedurally, seeded so each stretch of landscape is reproducible. Demo and MIT-licensed source are linked in the post via @index.opensource.",
+      "what_it_is": "Lingdong Huang's {Shan, Shui}* is an open-source JavaScript landscape that scrolls endlessly and exports SVG. Cosine curves plus noise become layered mountains; brush strokes and trees are added procedurally, seeded so each stretch of landscape is reproducible. Demo and MIT-licensed source are linked in the post via @index.opensource.",
+      "why_it_works": "It remixes a traditional form — the Chinese landscape handscroll — by replacing the painter's hand with mathematical functions, yet keeps the scroll's core rhythm: layered ridges receding in bands, revealed by horizontal movement. Because it outputs vector, the generated scene stays crisp at print scale, so the mechanism works as both ambient backdrop and production asset.",
+      "when_to_use": "Reference for scrolling scenes, moving backdrops, and vector print studies where an endless, calm landscape is the point. Avoid where a specific place or narrative composition matters; the system generates plausible terrain, not a composed scene with a focal subject.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-30",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-30"
+    },
+    {
+      "id": "save-studies-in-counting",
+      "slug": "studies-in-counting",
+      "entry_path": "entries/studies-in-counting/index.md",
+      "title": "Studies in Counting",
+      "url": "https://www.studiesincounting.com",
+      "source_post": "https://www.instagram.com/p/DgHpJO7Dte7/",
+      "image_url": "",
+      "image_link_url": "https://www.studiesincounting.com",
+      "creator": "Holographik (@holographik.co)",
+      "medium": "web",
+      "tags": [
+        "motion",
+        "generative",
+        "arithmetic",
+        "grid",
+        "experiment"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "rhythm-matching",
+        "process-as-proof"
+      ],
+      "notes": "Thirteen motion studies by studio Holographik where every graphic is calculated, not animated. Each plate follows a single arithmetic rule on its own grid — a multiplication table drawing curves on a circle, rings turning only when remainders line up, discs switching as a number is written in another base — with the rule printed next to the plate so any frame can be checked against the maths.",
+      "what_it_is": "Thirteen motion studies by studio Holographik where every graphic is calculated, not animated. Each plate follows a single arithmetic rule on its own grid — a multiplication table drawing curves on a circle, rings turning only when remainders line up, discs switching as a number is written in another base — with the rule printed next to the plate so any frame can be checked against the maths.",
+      "why_it_works": "The mechanism is data made visible with the proof attached: motion emerges from number theory, so patterns feel discovered rather than designed, and the printed rule turns each piece into a small argument you can verify. Shared rhythm across plates makes thirteen different rules read as one system.",
+      "when_to_use": "Reference for generative identity systems, loading states, and motion that needs an explainable rule. Avoid when motion must communicate a specific product state quickly; arithmetic patterns reward watching, not glanceable comprehension.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-24",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-24"
     },
     {
       "id": "save-taxonomy-of-visuals",
