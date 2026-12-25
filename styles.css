@@ -124,6 +124,11 @@ kbd {
   cursor: grabbing;
 }
 
+.stage:focus-visible {
+  outline: 1.5px solid var(--line-strong);
+  outline-offset: -2px;
+}
+
 .stage-canvas {
   position: absolute;
   inset: 0;
@@ -141,13 +146,12 @@ kbd {
   pointer-events: none;
 }
 
-/* ---------- Graph Nodes (CSS Container Query Semantic Zoom) ---------- */
+/* ---------- Graph Nodes (Hybrid Canvas + Promoted @container DOM) ---------- */
 .graph-node {
   position: absolute;
   top: 0;
   left: 0;
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;
   container: node / size;
   contain: layout style size;
   border-radius: var(--radius-sm);
@@ -155,38 +159,167 @@ kbd {
   background: var(--node-bg);
   color: var(--ink);
   box-shadow: var(--shadow-sm);
-  transition: opacity 0.18s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.18s ease;
-  will-change: transform, width, height, opacity;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+  will-change: transform;
   overflow: hidden;
+  --att: 0;
 }
 
-.graph-node:hover,
+.att-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--op-color);
+  opacity: var(--att);
+  pointer-events: none;
+  z-index: 3;
+}
+
 .graph-node.is-hovered {
   border-color: var(--op-color);
   background: var(--node-hover-bg);
-  box-shadow: 0 0 0 1px var(--op-color), var(--shadow);
 }
 
 .graph-node.is-pinned {
   border-color: var(--op-color);
-  box-shadow: 0 0 0 1.5px var(--op-color), var(--shadow);
+  background: var(--node-hover-bg);
 }
 
 .graph-node.is-active {
-  border-color: color-mix(in srgb, var(--op-color) 75%, var(--line));
+  border-color: color-mix(in srgb, var(--op-color) 72%, var(--line));
 }
 
 .graph-node.is-match {
   border-color: var(--op-color);
-  box-shadow: 0 0 0 1.5px var(--op-color), var(--shadow-sm);
 }
 
 .graph-node.is-dimmed {
-  opacity: 0.24 !important;
+  opacity: 0.22 !important;
 }
 
 .graph-node.is-micro {
   border-radius: 3px;
+}
+
+.graph-node.is-fullscreen-panel {
+  pointer-events: auto;
+  border-radius: 10px;
+  border-color: color-mix(in srgb, var(--op-color) 65%, var(--line-strong));
+  background: var(--surface-solid);
+  box-shadow: var(--shadow);
+  cursor: default;
+}
+
+.graph-node.is-fullscreen-panel > .node-inner {
+  display: none;
+}
+
+/* Continuous Zoom-to-Full-Page Dossier */
+.node-full {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  background: var(--surface-solid);
+}
+
+.graph-node.is-fullscreen-panel > .node-full {
+  display: flex;
+}
+
+.node-full-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.node-full-exit {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.node-full-exit:hover {
+  border-color: var(--op-color);
+  color: var(--op-color);
+}
+
+.node-full-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px 24px;
+  overscroll-behavior: contain;
+}
+
+.node-full-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.node-full-media {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  display: block;
+  margin-bottom: 14px;
+}
+
+.node-full-placeholder {
+  width: 100%;
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--op-color) 18%, transparent), transparent 72%),
+    var(--surface-2);
+  color: var(--op-color);
+}
+
+.node-full-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 22px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .node-full-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 }
 
 .node-inner {
@@ -220,14 +353,14 @@ kbd {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 5px;
+  gap: 5px;
+  padding: 0 7px;
 }
 
 .op-inner .node-glyph {
   color: var(--op-color);
-  width: clamp(9px, 14cqw, 14px);
-  height: clamp(9px, 14cqw, 14px);
+  width: clamp(8px, 11cqw, 13px);
+  height: clamp(8px, 11cqw, 13px);
 }
 
 .op-inner .node-label {
@@ -249,15 +382,15 @@ kbd {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 0 4px;
+  gap: 4px;
+  padding: 0 6px;
 }
 
 .dom-inner .node-glyph {
   color: var(--op-color);
   opacity: 0.85;
-  width: clamp(8px, 15cqw, 12px);
-  height: clamp(8px, 15cqw, 12px);
+  width: clamp(7px, 12cqw, 11px);
+  height: clamp(7px, 12cqw, 11px);
 }
 
 .dom-inner .node-label {
@@ -287,14 +420,14 @@ kbd {
 .tech-head {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
 .tech-head .node-glyph {
   color: var(--op-color);
-  width: clamp(8px, 13cqw, 13px);
-  height: clamp(8px, 13cqw, 13px);
+  width: clamp(7px, 10cqw, 12px);
+  height: clamp(7px, 10cqw, 12px);
 }
 
 .tech-head .node-label {
@@ -1253,16 +1386,6 @@ kbd {
   font-family: var(--mono);
   font-size: 11px;
   color: var(--ink-muted);
-}
-
-.inspect-media {
-  width: 100%;
-  max-height: 220px;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  margin: 12px 0;
-  display: block;
 }
 
 .inspect-section {
