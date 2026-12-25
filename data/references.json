@@ -4,6 +4,37 @@
   "note": "Generated from entries/*/index.md by scripts/sync_entries.py. Do not edit by hand.",
   "references": [
     {
+      "id": "save-ai-in-design-report-2026",
+      "slug": "ai-in-design-report-2026",
+      "entry_path": "entries/ai-in-design-report-2026/index.md",
+      "title": "AI in Design Report 2026 — Editorial Data Experience",
+      "url": "https://www.awwwards.com/sites/ai-in-design-report-2026",
+      "source_post": "https://www.instagram.com/p/De2DgUJkoAB/",
+      "image_url": "",
+      "image_link_url": "https://www.awwwards.com/sites/ai-in-design-report-2026",
+      "creator": "Hello Hello Team, via @awwwards",
+      "medium": "web",
+      "tags": [
+        "editorial",
+        "report",
+        "data",
+        "motion"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "ceremonial-framing",
+        "rhythm-matching"
+      ],
+      "notes": "An Awwwards Site of the Day that transforms a research report into an editorial digital experience, where data, analysis, and motion speak in a single visual language. Project link stated in the post.",
+      "what_it_is": "An Awwwards Site of the Day that transforms a research report into an editorial digital experience, where data, analysis, and motion speak in a single visual language. Project link stated in the post.",
+      "why_it_works": "Reports usually die as PDFs; here ceremonial-framing (report as event) plus scroll rhythm turns findings into a narrative you move through, so data-made-visible is paced rather than dumped. Motion is the connective tissue between chart and claim.",
+      "when_to_use": "Reference for annual reports, research microsites, and data storytelling with editorial ambition. Avoid when readers need to extract tables quickly; spectacle taxes lookup.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-10-23",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-10-23"
+    },
+    {
       "id": "save-aqua-ink",
       "slug": "aqua-ink",
       "entry_path": "entries/aqua-ink/index.md",
@@ -95,6 +126,68 @@
       "saved_context": "Saved 2026-12-22",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-22"
+    },
+    {
+      "id": "save-daniel-bolojan-stable-diffusion-interiors",
+      "slug": "daniel-bolojan-stable-diffusion-interiors",
+      "entry_path": "entries/daniel-bolojan-stable-diffusion-interiors/index.md",
+      "title": "Daniel Bolojan — Stable Diffusion Interiors (2022)",
+      "url": "https://www.instagram.com/reel/ChSZ8QLLwxi/",
+      "source_post": "https://www.instagram.com/reel/ChSZ8QLLwxi/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/ChSZ8QLLwxi/",
+      "creator": "Daniel Bolojan (@daniel.bolojan)",
+      "medium": "architecture",
+      "tags": [
+        "generative-ai",
+        "interiors",
+        "parametric",
+        "research"
+      ],
+      "technique_ids": [
+        "material-swap",
+        "category-violation",
+        "era-collision"
+      ],
+      "notes": "Early Stable Diffusion experiments — 'gills + interiors' — from an architectural researcher, saved in 2022 when diffusion imagery was new. No external link stated; source is the post.",
+      "what_it_is": "Early Stable Diffusion experiments — 'gills + interiors' — from an architectural researcher, saved in 2022 when diffusion imagery was new. No external link stated; source is the post.",
+      "why_it_works": "Dated 2022, this is an era-collision artifact: parametric-architecture vocabulary colliding with a model that dreams in texture. Gills on interiors is material-swap pushed to category-violation, and its value now is historical — what the medium looked like before it normalised.",
+      "when_to_use": "Reference for AI-architecture lineage and mood exploration. Avoid as design development; diffusion interiors ignore structure, services, and code.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-08-15",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-08-15"
+    },
+    {
+      "id": "save-deskland",
+      "slug": "deskland",
+      "entry_path": "entries/deskland/index.md",
+      "title": "Deskland — Wallpaper That Adapts to Your Icons",
+      "url": "http://deskland.app",
+      "source_post": "https://www.instagram.com/reel/DfnzSXWqDIz/",
+      "image_url": "",
+      "image_link_url": "http://deskland.app",
+      "creator": "Sheng Zhu (@sheng_zhu_)",
+      "medium": "app",
+      "tags": [
+        "wallpaper",
+        "desktop",
+        "adaptive",
+        "indie"
+      ],
+      "technique_ids": [
+        "category-violation",
+        "isolation-in-negative-space",
+        "complementary-pairing"
+      ],
+      "notes": "A live wallpaper app that adapts to your desktop icons, released by product designer Sheng Zhu. Website stated in the caption.",
+      "what_it_is": "A live wallpaper app that adapts to your desktop icons, released by product designer Sheng Zhu. Website stated in the caption.",
+      "why_it_works": "Wallpapers normally fight the icons sitting on them; Deskland inverts the relationship so the background composes around the foreground. That category-violation — decoration that knows about utility — turns negative space into a designed surface instead of leftover.",
+      "when_to_use": "Reference for ambient/personalisation products and icon-aware layouts. Avoid gimmick territory: if adaptation distracts from finding files, the mechanism defeats itself.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-11",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-11"
     },
     {
       "id": "save-fine-acts",
@@ -222,6 +315,68 @@
       "saved_context": "Saved 2026-09-13",
       "added_by": "Muse (agent)",
       "date_saved": "2026-09-13"
+    },
+    {
+      "id": "save-gowtham-ganesan-portfolio",
+      "slug": "gowtham-ganesan-portfolio",
+      "entry_path": "entries/gowtham-ganesan-portfolio/index.md",
+      "title": "Gowtham Ganesan Portfolio — Personality First",
+      "url": "https://www.gowthamganesan.com/",
+      "source_post": "https://www.instagram.com/reel/DdqucJxovDf/",
+      "image_url": "",
+      "image_link_url": "https://www.gowthamganesan.com/",
+      "creator": "Gowtham Ganesan, via @ux.aneta",
+      "medium": "web",
+      "tags": [
+        "portfolio",
+        "personality",
+        "hierarchy",
+        "prototypes"
+      ],
+      "technique_ids": [
+        "status-signal",
+        "ceremonial-framing",
+        "process-as-proof"
+      ],
+      "notes": "A junior designer's portfolio singled out in a saved review for one thing: personality. Clear first impression, a Lab tab, visual hierarchy that speeds review, and video prototypes showing how designs actually work. Site link stated in the caption.",
+      "what_it_is": "A junior designer's portfolio singled out in a saved review for one thing: personality. Clear first impression, a Lab tab, visual hierarchy that speeds review, and video prototypes showing how designs actually work. Site link stated in the caption.",
+      "why_it_works": "Recruiters skim; memorability is the mechanism. Personality here is not decoration but status-signal — it tells a reviewer in seconds who this designer is — while video prototypes supply process-as-proof so charm does not substitute for evidence.",
+      "when_to_use": "Reference for portfolio first-impression and Lab/experiments sections. Avoid personality that slows the path to case studies; the review itself notes portfolios stay works in progress.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-24",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-24"
+    },
+    {
+      "id": "save-isabelle-sidik-circles-case-study",
+      "slug": "isabelle-sidik-circles-case-study",
+      "entry_path": "entries/isabelle-sidik-circles-case-study/index.md",
+      "title": "Isabelle Sidik — Circles Case Study (Results Need Stories)",
+      "url": "https://isablyns.vercel.app",
+      "source_post": "https://www.instagram.com/reel/Dfz1Ct_ItOz/",
+      "image_url": "",
+      "image_link_url": "https://isablyns.vercel.app",
+      "creator": "Isabelle Sidik, via @ux.aneta",
+      "medium": "web",
+      "tags": [
+        "portfolio",
+        "case-study",
+        "metrics",
+        "storytelling"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "process-as-proof",
+        "the-missing-middle"
+      ],
+      "notes": "A portfolio case study with three real results — group checkout at 11% of transactions, detail-to-cart conversion up 21%, support tickets down 17% — used in a saved critique to argue that numbers need the story of the decision behind them. Site link stated in the caption.",
+      "what_it_is": "A portfolio case study with three real results — group checkout at 11% of transactions, detail-to-cart conversion up 21%, support tickets down 17% — used in a saved critique to argue that numbers need the story of the decision behind them. Site link stated in the caption.",
+      "why_it_works": "The missing middle is the lesson: a metric without problem, key decision, and change invites curiosity but withholds credit. Pairing data-made-visible with a short decision narrative converts a claim into evidence a hiring partner can interrogate.",
+      "when_to_use": "Reference for case-study structure and TL;DR-plus-story portfolio writing. Avoid leading with metrics you cannot attribute to your own decisions.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-16",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-16"
     },
     {
       "id": "save-jocelin-carmes-illustrations",
@@ -381,6 +536,99 @@
       "date_saved": "2026-08-29"
     },
     {
+      "id": "save-peter-nevins-colorwheels",
+      "slug": "peter-nevins-colorwheels",
+      "entry_path": "entries/peter-nevins-colorwheels/index.md",
+      "title": "Peter Nevins — Colorwheels",
+      "url": "https://peternevins.com",
+      "source_post": "https://www.instagram.com/reel/DMGueyux1h7/",
+      "image_url": "",
+      "image_link_url": "https://peternevins.com",
+      "creator": "Peter Nevins (@theepeternevins)",
+      "medium": "object",
+      "tags": [
+        "kinetic",
+        "color-theory",
+        "print",
+        "interactive"
+      ],
+      "technique_ids": [
+        "chromatic-opposition",
+        "rhythm-matching",
+        "material-swap"
+      ],
+      "notes": "Kinetic printed Colorwheels assembled and shipped by Peter Nevins — interactive colour-theory objects; first run sold out, mailing list via his site stated in the caption.",
+      "what_it_is": "Kinetic printed Colorwheels assembled and shipped by Peter Nevins — interactive colour-theory objects; first run sold out, mailing list via his site stated in the caption.",
+      "why_it_works": "A colour wheel is normally a diagram; making it a kinetic printed object turns chromatic-opposition into something you spin, so complements and harmonies are discovered by hand and motion rather than read off a chart. Print materiality keeps it from feeling like a screen toy.",
+      "when_to_use": "Reference for colour education, interactive print, and design objects that teach by handling. Avoid where precise colour matching matters; play and calibration are different jobs.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2025-07-14",
+      "added_by": "Muse (agent)",
+      "date_saved": "2025-07-14"
+    },
+    {
+      "id": "save-realtime-llm-vector-steering",
+      "slug": "realtime-llm-vector-steering",
+      "entry_path": "entries/realtime-llm-vector-steering/index.md",
+      "title": "Realtime LLM Vector Steering",
+      "url": "https://tinyurl.com/spaceship-repo",
+      "source_post": "https://www.instagram.com/reel/DfyQPhFtW-z/",
+      "image_url": "",
+      "image_link_url": "https://tinyurl.com/spaceship-repo",
+      "creator": "Chuanqi Sun (@far___behind)",
+      "medium": "web",
+      "tags": [
+        "llm",
+        "interaction",
+        "attention",
+        "realtime"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "layer-peel",
+        "cause-and-effect-chain"
+      ],
+      "notes": "An interaction experiment for a near future where LLM and decision models run at 60 FPS: a focus monitor visualising what the model attends to, attention lock to bias it toward phrases, and future vector steering that decomposes a task into eigenvectors you can tune and re-compose. Repo link stated in the post.",
+      "what_it_is": "An interaction experiment for a near future where LLM and decision models run at 60 FPS: a focus monitor visualising what the model attends to, attention lock to bias it toward phrases, and future vector steering that decomposes a task into eigenvectors you can tune and re-compose. Repo link stated in the post.",
+      "why_it_works": "It treats the model's internals as a control surface rather than a black box: attention becomes visible (data-made-visible), then manipulable, so cause-and-effect between a slider and the generated text is felt in realtime. Same author as Continuous UI — the through-line is making abstraction navigable by hand.",
+      "when_to_use": "Reference for AI tool interfaces, steering/control UX, and explainability that invites play. Avoid presenting attention visualisations as faithful explanations; they are handles, not proof.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-15",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-15"
+    },
+    {
+      "id": "save-routingkit-contraction-hierarchies",
+      "slug": "routingkit-contraction-hierarchies",
+      "entry_path": "entries/routingkit-contraction-hierarchies/index.md",
+      "title": "RoutingKit — Contraction Hierarchies Visualised",
+      "url": "https://github.com/RoutingKit/RoutingKit",
+      "source_post": "https://www.instagram.com/reel/DeN8186O-ae/",
+      "image_url": "",
+      "image_link_url": "https://github.com/RoutingKit/RoutingKit",
+      "creator": "RoutingKit, via @index.opensource",
+      "medium": "data-visualization",
+      "tags": [
+        "routing",
+        "graph",
+        "algorithm",
+        "explainer"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "scale-shift",
+        "analogy-diagram"
+      ],
+      "notes": "RoutingKit finds lowest-travel-time routes on a road graph using Contraction Hierarchies: in the Seoul Station to Gangnam demonstration it settled 148 nodes total where Dijkstra settled 40,871, returning the same route. The explainer renders node rank as a 3D mountain. Repo link stated in the caption.",
+      "what_it_is": "RoutingKit finds lowest-travel-time routes on a road graph using Contraction Hierarchies: in the Seoul Station to Gangnam demonstration it settled 148 nodes total where Dijkstra settled 40,871, returning the same route. The explainer renders node rank as a 3D mountain. Repo link stated in the caption.",
+      "why_it_works": "Turning rank into height is analogy-diagram at its best: an invisible preprocessing step becomes terrain, and the 148-vs-40,871 contrast makes algorithmic efficiency felt rather than asserted. The drawing, colours, and camera are admitted explainer craft, not the library itself.",
+      "when_to_use": "Reference for algorithm explainers and performance storytelling with one honest comparison number. Avoid implying the visualisation is the product; separate explainer from tool.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-10-07",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-10-07"
+    },
+    {
       "id": "save-saved-index",
       "slug": "saved-index",
       "entry_path": "entries/saved-index/index.md",
@@ -410,6 +658,37 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-scikit-fem-chladni-patterns",
+      "slug": "scikit-fem-chladni-patterns",
+      "entry_path": "entries/scikit-fem-chladni-patterns/index.md",
+      "title": "scikit-fem — Steel Plate Vibration Patterns",
+      "url": "https://github.com/kinnala/scikit-fem",
+      "source_post": "https://www.instagram.com/reel/De3662nPxdx/",
+      "image_url": "",
+      "image_link_url": "https://github.com/kinnala/scikit-fem",
+      "creator": "Tom Gustafsson, via @index.opensource",
+      "medium": "data-visualization",
+      "tags": [
+        "finite-element",
+        "vibration",
+        "chladni",
+        "simulation"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "rhythm-matching",
+        "texture-contrast"
+      ],
+      "notes": "A pure-Python finite element library visualised through a 24 cm square steel plate: 16,384 triangles, Kirchhoff's plate equation, 60 vibration modes, with animated grains collecting along the still lines. The caption is explicit that grains illustrate computed shapes rather than simulate sand. Repo link stated.",
+      "what_it_is": "A pure-Python finite element library visualised through a 24 cm square steel plate: 16,384 triangles, Kirchhoff's plate equation, 60 vibration modes, with animated grains collecting along the still lines. The caption is explicit that grains illustrate computed shapes rather than simulate sand. Repo link stated.",
+      "why_it_works": "Chladni figures are data-made-visible with a century of aesthetic baggage — nodal lines turn frequency into ornament. The honesty note (illustration, not footage) is part of the craft: the visualisation claims pattern, not physics theatre.",
+      "when_to_use": "Reference for generative pattern, sound-art, and textile motifs derived from simulation. Avoid presenting rendered grains as experimental evidence.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-10-24",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-10-24"
     },
     {
       "id": "save-shadergradient",
@@ -473,6 +752,37 @@
       "saved_context": "Saved 2026-09-30",
       "added_by": "Muse (agent)",
       "date_saved": "2026-09-30"
+    },
+    {
+      "id": "save-site-analysis-tools-3dcove",
+      "slug": "site-analysis-tools-3dcove",
+      "entry_path": "entries/site-analysis-tools-3dcove/index.md",
+      "title": "Eight Site-Analysis Tools (ShadeMap to Cadmapper)",
+      "url": "https://3dcove.com",
+      "source_post": "https://www.instagram.com/reel/Deequ7zuHBE/",
+      "image_url": "",
+      "image_link_url": "https://3dcove.com",
+      "creator": "@3dcovecom",
+      "medium": "tool",
+      "tags": [
+        "architecture",
+        "site-analysis",
+        "urban-design",
+        "maps"
+      ],
+      "technique_ids": [
+        "layer-peel",
+        "data-made-visible",
+        "analogy-diagram"
+      ],
+      "notes": "A saved list of eight site-analysis tools: ShadeMap (building shadows), Streetmix (street sections), SunCalc (sun paths), Climate Central (coastal flood risk), Ventusky (wind/weather), OpenStreetMap (context), Cadmapper (CAD site data), and Aino (AI-assisted analysis).",
+      "what_it_is": "A saved list of eight site-analysis tools: ShadeMap (building shadows), Streetmix (street sections), SunCalc (sun paths), Climate Central (coastal flood risk), Ventusky (wind/weather), OpenStreetMap (context), Cadmapper (CAD site data), and Aino (AI-assisted analysis).",
+      "why_it_works": "Site analysis is layer-peel applied to a place: shadow, sun, flood, wind, and street section are separate transparencies that only together describe a site. The list's value is the stack, not any single tool — each answers one question a designer must ask before drawing.",
+      "when_to_use": "Reference at project kickoff for architecture/urban work and for teaching analysis-before-form. Avoid treating free-tool outputs as survey-grade; verify against authoritative data before building.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-10-14",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-10-14"
     },
     {
       "id": "save-studies-in-counting",
