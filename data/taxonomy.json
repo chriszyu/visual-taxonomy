@@ -1,0 +1,893 @@
+{
+  "title": "Visual Taxonomy",
+  "version": "0.1.0",
+  "note": "An original taxonomy for classifying visual references by underlying technique rather than aesthetic. Path: operation -> domain -> technique -> what it communicates.",
+  "operations": [
+    {
+      "id": "differentiate",
+      "name": "Differentiate",
+      "question": "What makes this unlike the alternatives?",
+      "description": "Separate one thing from its set so the difference itself becomes the message.",
+      "domains": [
+        {
+          "id": "feature",
+          "name": "Feature",
+          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "techniques": [
+            {
+              "id": "scale-break",
+              "name": "Scale Break",
+              "definition": "One element is rendered far larger or smaller than everything around it, breaking the expected size relationship.",
+              "communicates": "Confidence and hierarchy; this one matters more.",
+              "use_when": "A hero product must dominate a crowded category shot.",
+              "watch_out": "If everything is oversized, nothing is; keep the supporting cast genuinely small.",
+              "example_prompt": "Brief: a challenger bank. Visual: one oversized card standing like a monolith among miniature competitor cards.",
+              "moods": [
+                "bold",
+                "premium"
+              ]
+            },
+            {
+              "id": "chromatic-opposition",
+              "name": "Chromatic Opposition",
+              "definition": "A single saturated colour is set against a muted or complementary field so the eye lands there first.",
+              "communicates": "Energy, defiance, instant recognition.",
+              "use_when": "Shelf, feed, or street contexts where you get half a second.",
+              "watch_out": "Check colour-blind legibility and that the colour is ownable, not generic category red.",
+              "example_prompt": "Brief: a new energy drink. Visual: acid-yellow can in a sea of desaturated blue-grey competitors.",
+              "moods": [
+                "bold",
+                "urgent",
+                "playful"
+              ]
+            },
+            {
+              "id": "texture-contrast",
+              "name": "Texture Contrast",
+              "definition": "Smooth is placed against rough, matte against gloss, organic against machined, so difference is felt before it is read.",
+              "communicates": "Craft, tactility, quality of materials.",
+              "use_when": "Premium or handmade positioning where finish is the argument.",
+              "watch_out": "Texture needs close cropping and good light; at thumbnail size it disappears.",
+              "example_prompt": "Brief: a skincare launch. Visual: a glossy serum drop on cracked dry earth.",
+              "moods": [
+                "premium",
+                "calm",
+                "human"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "semantic",
+          "name": "Semantic",
+          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "techniques": [
+            {
+              "id": "semantic-contrast",
+              "name": "Semantic Contrast",
+              "definition": "Two ideas that oppose each other in meaning are shown together so each defines the other: before/after, chaos/order, old/new.",
+              "communicates": "Clarity of positioning; the choice is obvious.",
+              "use_when": "Comparison or switching campaigns.",
+              "watch_out": "The contrast must be fair enough to be believed, not a straw man.",
+              "example_prompt": "Brief: project software. Visual: a tangled ball of sticky notes resolving into one clean line.",
+              "moods": [
+                "technical",
+                "trustworthy",
+                "bold"
+              ]
+            },
+            {
+              "id": "category-violation",
+              "name": "Category Violation",
+              "definition": "An object is placed in a category it does not belong to, forcing a re-read of what it is.",
+              "communicates": "Originality; this is not like the others in its class.",
+              "use_when": "Launching something that genuinely breaks a category rule.",
+              "watch_out": "Violation without a payoff reads as a mistake. Land the reason in the same frame.",
+              "example_prompt": "Brief: a mattress brand. Visual: a bed installed in a boardroom, executives asleep mid-meeting.",
+              "moods": [
+                "playful",
+                "rebellious"
+              ]
+            },
+            {
+              "id": "label-reversal",
+              "name": "Label Reversal",
+              "definition": "Familiar words or labels are swapped, negated, or reassigned so language itself carries the difference.",
+              "communicates": "Wit and a point of view; the brand has an opinion.",
+              "use_when": "Tone-led brands with something to say about their category.",
+              "watch_out": "Keep it to one reversal per execution or it becomes a puzzle.",
+              "example_prompt": "Brief: a gym for beginners. Visual: signage reading 'No mirrors. No egos. Just Tuesdays.'",
+              "moods": [
+                "playful",
+                "human",
+                "rebellious"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cultural",
+          "name": "Cultural",
+          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
+          "techniques": [
+            {
+              "id": "subculture-code-switch",
+              "name": "Subculture Code-Switch",
+              "definition": "Visual codes from one subculture are applied to a product from another world.",
+              "communicates": "Belonging for insiders; borrowed credibility and edge.",
+              "use_when": "Reaching a specific scene rather than a demographic.",
+              "watch_out": "Borrowed codes without genuine participation read as costume. Involve the community.",
+              "example_prompt": "Brief: a bank for skaters. Visual: account statements printed like gig flyers, wheat-pasted on a wall.",
+              "moods": [
+                "rebellious",
+                "bold"
+              ]
+            },
+            {
+              "id": "era-collision",
+              "name": "Era Collision",
+              "definition": "Two distinct periods are composited in one image so the friction between them is the idea.",
+              "communicates": "Timelessness, or a deliberate break with the past.",
+              "use_when": "Heritage brands relaunching, or new brands claiming lineage.",
+              "watch_out": "Pick eras the audience can actually tell apart at a glance.",
+              "example_prompt": "Brief: a reissued 1970s trainer. Visual: the shoe photographed half on a 1974 track, half on a modern one.",
+              "moods": [
+                "nostalgic",
+                "bold"
+              ]
+            },
+            {
+              "id": "insider-marker",
+              "name": "Insider Marker",
+              "definition": "A small detail only the intended audience will recognise signals 'this is for people like us'.",
+              "communicates": "Recognition and loyalty; we see you.",
+              "use_when": "Community, fandom, professional, or regional audiences.",
+              "watch_out": "Too subtle and it is invisible; too loud and it stops being insider.",
+              "example_prompt": "Brief: software for film editors. Visual: a poster whose layout is a timeline with one perfect cut marked.",
+              "moods": [
+                "technical",
+                "human"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infer",
+      "name": "Infer",
+      "question": "What can the viewer work out without being told?",
+      "description": "Leave a deliberate gap and let the viewer complete the meaning.",
+      "domains": [
+        {
+          "id": "feature",
+          "name": "Feature",
+          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "techniques": [
+            {
+              "id": "partial-occlusion",
+              "name": "Partial Occlusion",
+              "definition": "The subject is cropped, covered, or turned away so the viewer reconstructs the whole.",
+              "communicates": "Curiosity and sophistication; restraint as confidence.",
+              "use_when": "Teasers and premium brands that can afford understatement.",
+              "watch_out": "The visible fragment must be distinctive enough to reconstruct from.",
+              "example_prompt": "Brief: a fragrance teaser. Visual: only the bottle's shadow and one curved highlight on a wall.",
+              "moods": [
+                "premium",
+                "calm"
+              ]
+            },
+            {
+              "id": "motion-trail",
+              "name": "Motion Trail",
+              "definition": "Blur, ghosting, or repeated echoes of a moving subject imply speed and path without showing a start or finish.",
+              "communicates": "Velocity, energy, progress.",
+              "use_when": "Transport, sport, performance, and delivery stories.",
+              "watch_out": "Trail direction must match the reading direction or it feels like retreat.",
+              "example_prompt": "Brief: a courier service. Visual: a parcel shown as five ghosted positions arcing across a city block.",
+              "moods": [
+                "urgent",
+                "bold"
+              ]
+            },
+            {
+              "id": "shadow-evidence",
+              "name": "Shadow Evidence",
+              "definition": "The subject is absent but its shadow, reflection, or footprint proves it was there.",
+              "communicates": "Intrigue; something significant just happened or is coming.",
+              "use_when": "Launches, mysteries, and 'the missing thing' narratives.",
+              "watch_out": "Shadow shape must be readable as the subject, not abstract decoration.",
+              "example_prompt": "Brief: a new SUV launch. Visual: an empty driveway with only the vehicle's long evening shadow.",
+              "moods": [
+                "bold",
+                "premium"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "semantic",
+          "name": "Semantic",
+          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "techniques": [
+            {
+              "id": "metonymy",
+              "name": "Metonymy",
+              "definition": "A part or associated object stands for the whole: a crown for monarchy, a stethoscope for care.",
+              "communicates": "Economy of meaning; one image carries a whole world.",
+              "use_when": "Icons, covers, and any space too small for explanation.",
+              "watch_out": "The association must be instant for your audience, not just for you.",
+              "example_prompt": "Brief: a legal aid charity. Visual: a single set of balanced scales built from household objects.",
+              "moods": [
+                "trustworthy",
+                "human"
+              ]
+            },
+            {
+              "id": "visual-syllogism",
+              "name": "Visual Syllogism",
+              "definition": "Two premises are shown and the conclusion is left for the viewer to draw: A plus B, therefore C.",
+              "communicates": "Intelligence and respect for the audience.",
+              "use_when": "B2B and technical products whose buyers pride themselves on reasoning.",
+              "watch_out": "If the logic needs a caption, the syllogism has failed. Test it cold.",
+              "example_prompt": "Brief: cybersecurity. Visual: a locked door, an open window, no third panel.",
+              "moods": [
+                "technical",
+                "trustworthy"
+              ]
+            },
+            {
+              "id": "the-missing-middle",
+              "name": "The Missing Middle",
+              "definition": "The first and last states are shown; the transformation between them is omitted.",
+              "communicates": "Transformation the viewer gets to imagine as their own.",
+              "use_when": "Fitness, education, finance, and any before/after story.",
+              "watch_out": "Both endpoints must clearly be the same subject, or it reads as two unrelated images.",
+              "example_prompt": "Brief: a language app. Visual: a traveller pointing at a menu, then the same traveller laughing with locals.",
+              "moods": [
+                "human",
+                "playful"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cultural",
+          "name": "Cultural",
+          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
+          "techniques": [
+            {
+              "id": "ritual-cue",
+              "name": "Ritual Cue",
+              "definition": "A fragment of a familiar ritual — the first pour, the starting whistle, the signing — implies the whole ceremony.",
+              "communicates": "Shared experience and anticipation.",
+              "use_when": "Food, sport, celebration, and seasonal campaigns.",
+              "watch_out": "Rituals vary by culture and generation; check whose ritual you are showing.",
+              "example_prompt": "Brief: a coffee brand. Visual: steam rising in a dark kitchen, nobody in frame, day about to start.",
+              "moods": [
+                "calm",
+                "human",
+                "nostalgic"
+              ]
+            },
+            {
+              "id": "status-signal",
+              "name": "Status Signal",
+              "definition": "Objects and settings associated with a desired status imply the product belongs in that world.",
+              "communicates": "Aspiration without claiming it outright.",
+              "use_when": "Premium positioning where direct claims would cheapen the brand.",
+              "watch_out": "Signals date quickly and can tip into parody. Underplay them.",
+              "example_prompt": "Brief: a watch launch. Visual: the watch beside a worn leather notebook and a train window, no logos.",
+              "moods": [
+                "premium",
+                "calm"
+              ]
+            },
+            {
+              "id": "nostalgia-trigger",
+              "name": "Nostalgia Trigger",
+              "definition": "A period-specific detail — a font, a format, a texture — summons a whole remembered era.",
+              "communicates": "Warmth, trust, 'the way it used to be done'.",
+              "use_when": "Heritage, comfort, and intergenerational products.",
+              "watch_out": "Nostalgia is audience-specific; a trigger for one generation is invisible to another.",
+              "example_prompt": "Brief: a bakery chain. Visual: packaging set like a 1960s recipe card, complete with typewriter type.",
+              "moods": [
+                "nostalgic",
+                "human"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "emphasize",
+      "name": "Emphasize",
+      "question": "What deserves disproportionate attention?",
+      "description": "Give one element more visual weight than its surroundings earn.",
+      "domains": [
+        {
+          "id": "feature",
+          "name": "Feature",
+          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "techniques": [
+            {
+              "id": "isolation-in-negative-space",
+              "name": "Isolation in Negative Space",
+              "definition": "The subject sits alone in a large empty field so emptiness itself creates importance.",
+              "communicates": "Calm authority; nothing here needs to shout.",
+              "use_when": "Premium, minimal, or single-message executions.",
+              "watch_out": "Empty space must feel composed, not like missing content.",
+              "example_prompt": "Brief: a meditation app. Visual: one small breathing circle centred in a vast off-white poster.",
+              "moods": [
+                "calm",
+                "premium"
+              ]
+            },
+            {
+              "id": "focal-lighting",
+              "name": "Focal Lighting",
+              "definition": "A single light source picks out the subject while everything else falls to shadow.",
+              "communicates": "Drama and reverence; this is the moment.",
+              "use_when": "Product heroes, launches, theatre, and food.",
+              "watch_out": "Keep shadow detail where the story needs it; pure black swallows context.",
+              "example_prompt": "Brief: a headphone launch. Visual: headphones lit like a museum piece in a dark room.",
+              "moods": [
+                "premium",
+                "bold"
+              ]
+            },
+            {
+              "id": "repetition-with-one-break",
+              "name": "Repetition with One Break",
+              "definition": "A pattern repeats until one element breaks it, and the break becomes the subject.",
+              "communicates": "The exception, the individual, the one that is different.",
+              "use_when": "Diversity, personalisation, and 'spot the difference' ideas.",
+              "watch_out": "The pattern must be truly regular before the break, or the break is lost.",
+              "example_prompt": "Brief: a recruitment campaign. Visual: rows of identical grey chairs, one painted bright red.",
+              "moods": [
+                "bold",
+                "human"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "semantic",
+          "name": "Semantic",
+          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "techniques": [
+            {
+              "id": "literal-amplification",
+              "name": "Literal Amplification",
+              "definition": "The product's key attribute is exaggerated to absurd physical scale or quantity.",
+              "communicates": "The benefit, memorably overstated.",
+              "use_when": "Single-benefit products: capacity, speed, softness, strength.",
+              "watch_out": "Exaggeration should stay charming, not deceptive; keep claims honest.",
+              "example_prompt": "Brief: a storage service. Visual: a single box containing a whole house, sofa poking out of the top.",
+              "moods": [
+                "playful",
+                "bold"
+              ]
+            },
+            {
+              "id": "hyperbole-of-function",
+              "name": "Hyperbole of Function",
+              "definition": "The product is shown doing its job on an impossible object or in an impossible place.",
+              "communicates": "Capability beyond the everyday use case.",
+              "use_when": "Tools, adhesives, cleaning, and durability stories.",
+              "watch_out": "The impossible task should still be the product's real job, scaled up.",
+              "example_prompt": "Brief: a waterproof jacket. Visual: a commuter reading a newspaper dry under a waterfall.",
+              "moods": [
+                "playful",
+                "urgent"
+              ]
+            },
+            {
+              "id": "name-as-image",
+              "name": "Name as Image",
+              "definition": "The brand or product name is typeset so the letterforms themselves picture the meaning.",
+              "communicates": "Memorability; the name becomes the logo in the mind.",
+              "use_when": "Naming launches, posters, and editorial covers.",
+              "watch_out": "Legibility first: if the name cannot be read, the trick has eaten the message.",
+              "example_prompt": "Brief: a bakery called Rise. Visual: the word RISE with the I replaced by a loaf swelling upward.",
+              "moods": [
+                "playful",
+                "human"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cultural",
+          "name": "Cultural",
+          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
+          "techniques": [
+            {
+              "id": "monumentalising-the-mundane",
+              "name": "Monumentalising the Mundane",
+              "definition": "An everyday object is treated with the scale and ceremony usually reserved for monuments.",
+              "communicates": "Reverence for ordinary life; this small thing matters.",
+              "use_when": "Food staples, tools, local institutions, and craft brands.",
+              "watch_out": "Tone must stay sincere; irony collapses the effect.",
+              "example_prompt": "Brief: a tea brand. Visual: a teapot photographed like a cathedral against a dawn sky.",
+              "moods": [
+                "human",
+                "nostalgic",
+                "calm"
+              ]
+            },
+            {
+              "id": "ceremonial-framing",
+              "name": "Ceremonial Framing",
+              "definition": "Ropes, plinths, curtains, or procession cues frame the subject as an honoured guest.",
+              "communicates": "Occasion and value; this is an event, not a product.",
+              "use_when": "Limited editions, anniversaries, and launches.",
+              "watch_out": "Ceremony borrowed without occasion reads as pomposity.",
+              "example_prompt": "Brief: a limited sneaker drop. Visual: the shoe on a plinth behind a velvet rope, crowd blurred behind.",
+              "moods": [
+                "premium",
+                "bold"
+              ]
+            },
+            {
+              "id": "iconic-silhouette",
+              "name": "Iconic Silhouette",
+              "definition": "The subject is reduced to a single recognisable outline, stripped of detail.",
+              "communicates": "Instant recognition and ownable shape.",
+              "use_when": "Brands with a distinctive form, and poster or merch contexts.",
+              "watch_out": "The silhouette must be distinctive before you strip it; test at favicon size.",
+              "example_prompt": "Brief: a kettle redesign. Visual: the kettle's outline alone, full-bleed, in brand colour.",
+              "moods": [
+                "bold",
+                "premium"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connect",
+      "name": "Connect",
+      "question": "What belongs together, and why?",
+      "description": "Show a relationship between things that are usually seen apart.",
+      "domains": [
+        {
+          "id": "feature",
+          "name": "Feature",
+          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "techniques": [
+            {
+              "id": "complementary-pairing",
+              "name": "Complementary Pairing",
+              "definition": "Two elements are matched by complementary colour, shape, or proportion so each completes the other.",
+              "communicates": "Fit, harmony, 'these two belong together'.",
+              "use_when": "Pairings: product plus accessory, two audiences, two flavours.",
+              "watch_out": "Complementarity should be visible without explanation; avoid near-misses.",
+              "example_prompt": "Brief: a meal-kit for two. Visual: two bowls whose steam curls form a single heart-like loop.",
+              "moods": [
+                "human",
+                "calm"
+              ]
+            },
+            {
+              "id": "shared-contour",
+              "name": "Shared Contour",
+              "definition": "Two subjects share one outline or edge, so their boundary is also their connection.",
+              "communicates": "Unity, interdependence, one system.",
+              "use_when": "Partnerships, ecosystems, and 'better together' stories.",
+              "watch_out": "The shared edge must be clean; muddy contours read as a printing error.",
+              "example_prompt": "Brief: a co-working brand. Visual: two desks whose facing edges form one continuous table line.",
+              "moods": [
+                "technical",
+                "human"
+              ]
+            },
+            {
+              "id": "rhythm-matching",
+              "name": "Rhythm Matching",
+              "definition": "Repeated shapes, beats, or intervals echo across elements, tying separate things into one tempo.",
+              "communicates": "Cohesion, musicality, a system in sync.",
+              "use_when": "Music, sport, interfaces, and multi-product ranges.",
+              "watch_out": "Rhythm needs at least three beats to register as rhythm.",
+              "example_prompt": "Brief: a fitness app. Visual: heartbeat line, footsteps, and progress bars all pulsing on the same grid.",
+              "moods": [
+                "urgent",
+                "technical"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "semantic",
+          "name": "Semantic",
+          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "techniques": [
+            {
+              "id": "visual-pun",
+              "name": "Visual Pun",
+              "definition": "An image plays on a double meaning, so the joke and the message arrive together.",
+              "communicates": "Wit and memorability; the brand is quick.",
+              "use_when": "Social, outdoor, and any context rewarding a second look.",
+              "watch_out": "Puns are language- and culture-bound; check they travel.",
+              "example_prompt": "Brief: a plant-based burger. Visual: a burger where the lettuce leaf is shaped like a speech bubble saying nothing.",
+              "moods": [
+                "playful",
+                "human"
+              ]
+            },
+            {
+              "id": "cause-and-effect-chain",
+              "name": "Cause and Effect Chain",
+              "definition": "A sequence shows one action triggering the next, making a system or consequence visible.",
+              "communicates": "Understanding; this is how it works, and why it matters.",
+              "use_when": "Explainers, sustainability, and process stories.",
+              "watch_out": "Each link must be unambiguous, or the chain argues the wrong thing.",
+              "example_prompt": "Brief: a recycling scheme. Visual: bottle to flake to thread to jacket in four linked frames.",
+              "moods": [
+                "technical",
+                "trustworthy"
+              ]
+            },
+            {
+              "id": "analogy-diagram",
+              "name": "Analogy Diagram",
+              "definition": "An unfamiliar system is mapped onto a familiar one so its structure can be borrowed wholesale.",
+              "communicates": "Comprehension of something complex, fast.",
+              "use_when": "Data, infrastructure, and abstract services.",
+              "watch_out": "Analogies break somewhere; know where yours stops being true.",
+              "example_prompt": "Brief: cloud storage. Visual: files drawn as a city map with districts, routes, and landmarks.",
+              "moods": [
+                "technical",
+                "trustworthy"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cultural",
+          "name": "Cultural",
+          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
+          "techniques": [
+            {
+              "id": "shared-ritual",
+              "name": "Shared Ritual",
+              "definition": "Different people are shown performing the same ritual, connecting strangers through a common act.",
+              "communicates": "Community and belonging across difference.",
+              "use_when": "National, seasonal, and community campaigns.",
+              "watch_out": "Keep the ritual genuinely shared, not staged diversity around a logo.",
+              "example_prompt": "Brief: a tea brand. Visual: twelve kitchens at dawn, twelve kettles, one shared moment.",
+              "moods": [
+                "human",
+                "calm",
+                "nostalgic"
+              ]
+            },
+            {
+              "id": "generational-bridge",
+              "name": "Generational Bridge",
+              "definition": "An object, gesture, or phrase passes between generations in one image.",
+              "communicates": "Continuity, inheritance, trust over time.",
+              "use_when": "Family, finance, heritage, and education brands.",
+              "watch_out": "Avoid sentimentality doing all the work; give the handover a specific detail.",
+              "example_prompt": "Brief: a savings account. Visual: a grandmother's recipe card being scanned by her granddaughter.",
+              "moods": [
+                "human",
+                "nostalgic",
+                "trustworthy"
+              ]
+            },
+            {
+              "id": "place-as-character",
+              "name": "Place as Character",
+              "definition": "A location is given agency or personality, connecting product and place as co-stars.",
+              "communicates": "Rootedness and local pride.",
+              "use_when": "Regional brands, tourism, and place-based products.",
+              "watch_out": "Locals will spot fakes instantly; get the details right or involve them.",
+              "example_prompt": "Brief: a regional brewery. Visual: the harbour at closing time, boats and brewery windows lit the same amber.",
+              "moods": [
+                "human",
+                "nostalgic"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transform",
+      "name": "Transform",
+      "question": "What is this becoming?",
+      "description": "Show change of state, material, scale, or role over time or in a single frame.",
+      "domains": [
+        {
+          "id": "feature",
+          "name": "Feature",
+          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "techniques": [
+            {
+              "id": "material-swap",
+              "name": "Material Swap",
+              "definition": "A familiar object is remade in an unexpected material, changing its meaning while keeping its form.",
+              "communicates": "Surprise and revaluation; see it fresh.",
+              "use_when": "Sustainability, craft, and premium reinterpretations.",
+              "watch_out": "The new material must comment on the object, not just decorate it.",
+              "example_prompt": "Brief: a furniture maker using reclaimed ocean plastic. Visual: a classic chair cast in translucent blue-green plastic.",
+              "moods": [
+                "bold",
+                "premium"
+              ]
+            },
+            {
+              "id": "scale-shift",
+              "name": "Scale Shift",
+              "definition": "The subject changes size relative to its world, turning the ordinary into landscape or miniature.",
+              "communicates": "Wonder and a new point of view.",
+              "use_when": "Children's, travel, food, and technology stories.",
+              "watch_out": "Keep one familiar reference object so the shift can be measured.",
+              "example_prompt": "Brief: a cereal brand. Visual: a child sailing a spoon across a bowl like a lake.",
+              "moods": [
+                "playful",
+                "human"
+              ]
+            },
+            {
+              "id": "morph-sequence",
+              "name": "Morph Sequence",
+              "definition": "A series of frames shows one form gradually becoming another.",
+              "communicates": "Process, growth, and inevitability of change.",
+              "use_when": "Education, health, technology evolution, and rebrands.",
+              "watch_out": "Steps should be even; a jump in the sequence breaks the spell.",
+              "example_prompt": "Brief: a coding school. Visual: a question mark morphing frame by frame into a pair of brackets.",
+              "moods": [
+                "technical",
+                "playful"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "semantic",
+          "name": "Semantic",
+          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "techniques": [
+            {
+              "id": "metaphor-made-literal",
+              "name": "Metaphor Made Literal",
+              "definition": "A figure of speech is staged as if physically true: carrying the weight, breaking the ice.",
+              "communicates": "The abstract made tangible and memorable.",
+              "use_when": "Emotional benefits, wellbeing, and abstract services.",
+              "watch_out": "Choose metaphors the audience already uses; invented ones need explaining.",
+              "example_prompt": "Brief: a debt advice charity. Visual: a person setting down an enormous backpack labelled with monthly bills.",
+              "moods": [
+                "human",
+                "trustworthy"
+              ]
+            },
+            {
+              "id": "role-reversal",
+              "name": "Role Reversal",
+              "definition": "Subject and object swap places: the pet walks the owner, the product interviews the customer.",
+              "communicates": "Empathy and a fresh angle on a familiar dynamic.",
+              "use_when": "Service, pet, education, and customer-first stories.",
+              "watch_out": "Reversal should reveal something true, not just be cute.",
+              "example_prompt": "Brief: a vet practice. Visual: a dog in a white coat taking its owner's pulse.",
+              "moods": [
+                "playful",
+                "human"
+              ]
+            },
+            {
+              "id": "before-after-reframe",
+              "name": "Before/After Reframe",
+              "definition": "The same scene is shown twice with one variable changed, reframing what the scene means.",
+              "communicates": "Proof of change and the value of the difference.",
+              "use_when": "Renovation, health, finance, and social impact.",
+              "watch_out": "Keep camera, light, and framing identical so only the change speaks.",
+              "example_prompt": "Brief: a street-tree charity. Visual: the same street in summer, bare, then canopied in green.",
+              "moods": [
+                "trustworthy",
+                "human"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cultural",
+          "name": "Cultural",
+          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
+          "techniques": [
+            {
+              "id": "tradition-remixed",
+              "name": "Tradition Remixed",
+              "definition": "A traditional form is kept recognisable but updated with contemporary materials, people, or context.",
+              "communicates": "Continuity without stagnation; heritage that lives.",
+              "use_when": "Heritage brands and cultural institutions reaching new audiences.",
+              "watch_out": "Remix with respect and, where possible, with the tradition's own practitioners.",
+              "example_prompt": "Brief: a folk festival. Visual: traditional dancers in costume paired with trainers, mid-step.",
+              "moods": [
+                "human",
+                "bold",
+                "nostalgic"
+              ]
+            },
+            {
+              "id": "vernacular-elevated",
+              "name": "Vernacular Elevated",
+              "definition": "Everyday local design — signage, packaging, hand-painted type — is presented with gallery care.",
+              "communicates": "Pride in the overlooked; authenticity as craft.",
+              "use_when": "Local brands, publishing, and place-based identity.",
+              "watch_out": "Elevation must not become mockery; credit the makers where you can.",
+              "example_prompt": "Brief: a city guide. Visual: hand-painted shop signs photographed and sequenced like a type specimen.",
+              "moods": [
+                "human",
+                "nostalgic"
+              ]
+            },
+            {
+              "id": "myth-retold",
+              "name": "Myth Retold",
+              "definition": "A well-known story or archetype is recast with the product or audience in the hero's role.",
+              "communicates": "Instant narrative depth borrowed from a story everyone knows.",
+              "use_when": "Launches and campaigns needing epic scale on a small budget.",
+              "watch_out": "The myth must fit the brand's actual role, or the borrowing feels stolen.",
+              "example_prompt": "Brief: a navigation app. Visual: a modern traveller following a thread of light through a labyrinth of streets.",
+              "moods": [
+                "bold",
+                "human"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "name": "Reveal",
+      "question": "What was hidden that changes the reading?",
+      "description": "Withhold, then disclose, so the second look rewrites the first.",
+      "domains": [
+        {
+          "id": "feature",
+          "name": "Feature",
+          "description": "Formal properties: scale, colour, shape, texture, light, motion, composition.",
+          "techniques": [
+            {
+              "id": "layer-peel",
+              "name": "Layer Peel",
+              "definition": "A surface is peeled, unzipped, or lifted to show what is underneath.",
+              "communicates": "Discovery and honesty; nothing to hide.",
+              "use_when": "Food, materials, skincare, and construction stories.",
+              "watch_out": "The revealed layer must reward the peel; do not hide the ordinary.",
+              "example_prompt": "Brief: a mattress brand. Visual: the cover unzipped and folded back to show each foam layer labelled.",
+              "moods": [
+                "trustworthy",
+                "technical"
+              ]
+            },
+            {
+              "id": "x-ray-cutaway",
+              "name": "X-Ray Cutaway",
+              "definition": "The subject is sectioned or made transparent so internal structure becomes the image.",
+              "communicates": "Engineering credibility and fascination with how things work.",
+              "use_when": "Technology, automotive, anatomy, and product design.",
+              "watch_out": "Cutaways need accuracy; enthusiasts will check.",
+              "example_prompt": "Brief: a bicycle launch. Visual: a frame cutaway showing cable routing glowing inside the tubes.",
+              "moods": [
+                "technical",
+                "premium"
+              ]
+            },
+            {
+              "id": "light-sweep",
+              "name": "Light Sweep",
+              "definition": "Darkness gives way to a moving band of light that discloses the subject piece by piece.",
+              "communicates": "Anticipation and drama; the reveal as event.",
+              "use_when": "Launches, film, automotive, and evening occasions.",
+              "watch_out": "Works best in motion; in stills, imply the sweep with a hard light edge.",
+              "example_prompt": "Brief: a car reveal. Visual: a headlight beam sweeping across a dark studio, finding the car's shoulder line.",
+              "moods": [
+                "premium",
+                "bold"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "semantic",
+          "name": "Semantic",
+          "description": "Meaning: symbols, language, categories, logic, and what things stand for.",
+          "techniques": [
+            {
+              "id": "hidden-label",
+              "name": "Hidden Label",
+              "definition": "A second message is concealed in the first and found on closer reading.",
+              "communicates": "Cleverness rewarded; the viewer feels let in on it.",
+              "use_when": "Posters, packaging, and social content built for dwell time.",
+              "watch_out": "The first reading must work alone; the hidden layer is a bonus, not the message.",
+              "example_prompt": "Brief: a bookshop. Visual: a poster whose book spines, read in order, spell a short poem.",
+              "moods": [
+                "playful",
+                "human"
+              ]
+            },
+            {
+              "id": "double-reading",
+              "name": "Double Reading",
+              "definition": "One image supports two valid interpretations, and flipping between them is the pleasure.",
+              "communicates": "Ambiguity, wit, and shareability.",
+              "use_when": "Editorial covers and brands comfortable with ambiguity.",
+              "watch_out": "Both readings must be genuinely available, not one strong and one forced.",
+              "example_prompt": "Brief: a psychology magazine. Visual: a face in profile that is also two figures in conversation.",
+              "moods": [
+                "playful",
+                "technical"
+              ]
+            },
+            {
+              "id": "data-made-visible",
+              "name": "Data Made Visible",
+              "definition": "Numbers are turned into physical, spatial, or human form so scale can be felt.",
+              "communicates": "Comprehension and emotional weight for abstract quantities.",
+              "use_when": "Annual reports, climate, health, and Wrapped-style recaps.",
+              "watch_out": "Visual scale must stay honest; distorted data destroys trust.",
+              "example_prompt": "Brief: a climate charity. Visual: a year's emissions stacked as physical blocks beside a family home.",
+              "moods": [
+                "technical",
+                "trustworthy",
+                "urgent"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cultural",
+          "name": "Cultural",
+          "description": "Shared codes: genres, rituals, eras, identities, and insider knowledge.",
+          "techniques": [
+            {
+              "id": "behind-the-curtain",
+              "name": "Behind the Curtain",
+              "definition": "The backstage, workshop, or rehearsal is shown instead of the polished performance.",
+              "communicates": "Authenticity and respect for the work behind the result.",
+              "use_when": "Craft, performance, hospitality, and maker brands.",
+              "watch_out": "Backstage must be real; staged mess is easy to spot.",
+              "example_prompt": "Brief: a theatre company. Visual: stagehands and a half-built set in work light, an hour before doors.",
+              "moods": [
+                "human",
+                "trustworthy"
+              ]
+            },
+            {
+              "id": "archive-unearthed",
+              "name": "Archive Unearthed",
+              "definition": "Historical material — photos, documents, artefacts — is presented as newly found evidence.",
+              "communicates": "Lineage and rediscovery; this story goes back further than you thought.",
+              "use_when": "Anniversaries, heritage, and documentary-led brands.",
+              "watch_out": "Date and source the archive honestly; invented heritage backfires.",
+              "example_prompt": "Brief: a boot maker at 100 years. Visual: a 1926 workshop photograph beside the same bench today.",
+              "moods": [
+                "nostalgic",
+                "trustworthy"
+              ]
+            },
+            {
+              "id": "process-as-proof",
+              "name": "Process as Proof",
+              "definition": "The making is documented step by step so the process itself evidences the claim.",
+              "communicates": "Trust through transparency.",
+              "use_when": "Food, craft, sustainability, and quality claims.",
+              "watch_out": "Show the unglamorous steps too, or it reads as advertising.",
+              "example_prompt": "Brief: a bakery. Visual: a contact sheet of one loaf from flour to shelf, timestamps included.",
+              "moods": [
+                "human",
+                "trustworthy"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
