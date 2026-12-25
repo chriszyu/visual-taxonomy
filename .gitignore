@@ -1,0 +1,13 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Local exports from the classifier
+classified-references.json
+
+# No build step, but just in case
+node_modules/
+dist/

@@ -1,0 +1,202 @@
+{
+  "title": "Classified references — saves by technique",
+  "version": "0.2.0",
+  "note": "Seed references classified by technique id (see data/taxonomy.json). Imported and hand-classified references are stored in the browser and merged with these seeds in the app.",
+  "references": [
+    {
+      "id": "save-fine-acts",
+      "title": "Fine Acts",
+      "url": "http://fineacts.co/",
+      "source_post": "https://www.instagram.com/p/Dg7wib4jXBP/",
+      "creator": "@holographik.co",
+      "notes": "Social-impact studio site with oversized headlines, shifting yellow/pink/black/pale-blue sections, and spinning wheels for exploring work by category and topic.",
+      "technique_ids": [
+        "chromatic-opposition",
+        "name-as-image",
+        "analogy-diagram"
+      ],
+      "provenance": "stated in caption",
+      "saved_context": "Saved post, Dec 14 2026; Awwwards Site of the Day / Developer Award winner."
+    },
+    {
+      "id": "save-aqua-ink",
+      "title": "Aqua Ink",
+      "url": "https://etienne.design/tools/Aqua_Ink/",
+      "source_post": "https://www.instagram.com/reel/DhLi3LsI7q0/",
+      "creator": "Étienne Mineur",
+      "notes": "Liquid-typography generator where a typed letter forms in ink and water in real time; hover to stir it, drag to rotate, scroll to zoom.",
+      "technique_ids": [
+        "material-swap",
+        "morph-sequence",
+        "name-as-image"
+      ],
+      "provenance": "stated in caption",
+      "saved_context": "Saved reel, posted Dec 20 2026."
+    },
+    {
+      "id": "save-vuesax",
+      "title": "Vuesax",
+      "url": "https://vuesax.com/",
+      "source_post": "https://www.instagram.com/reel/Dgfusehxd-R/",
+      "creator": "@manuelroviradesign",
+      "notes": "Library of complete animated websites, components and animations to prompt from; technique fit is loose — the tags describe the showcased sites (motion and rhythm) more than the library itself.",
+      "technique_ids": [
+        "motion-trail",
+        "rhythm-matching",
+        "texture-contrast"
+      ],
+      "provenance": "creator bio link",
+      "saved_context": "Saved 'comment PROMPT' reel; added to UX resources table Dec 6 2026."
+    },
+    {
+      "id": "save-saved-index",
+      "title": "Saved Index (reel)",
+      "url": "https://www.instagram.com/reel/DggSGIdvoUL/",
+      "source_post": "https://www.instagram.com/reel/DggSGIdvoUL/",
+      "creator": "@theblondecadio",
+      "notes": "Instagram saves sorted by Claude into user-chosen categories on one zoomable map; tapping an image gathers its look-alikes around it.",
+      "technique_ids": [
+        "data-made-visible",
+        "analogy-diagram",
+        "complementary-pairing"
+      ],
+      "provenance": "the reel itself; access is comment-INDEX DM-only",
+      "saved_context": "Shared Dec 21 2026; inspiration for this merged saves layer."
+    },
+    {
+      "id": "save-taxonomy-of-visuals",
+      "title": "Taxonomy of Visuals (reel)",
+      "url": "https://www.instagram.com/reel/Dee4c-QgT1g/",
+      "source_post": "https://www.instagram.com/reel/Dee4c-QgT1g/",
+      "creator": "@jason_swet",
+      "notes": "Classifying references by the mechanism behind them — operation, domain, technique — modelled on biological classification, rather than by aesthetic.",
+      "technique_ids": [
+        "analogy-diagram",
+        "semantic-contrast",
+        "visual-syllogism"
+      ],
+      "provenance": "the reel itself; tool in beta, comment-IRIS waitlist",
+      "saved_context": "Shared Dec 25 2026; inspiration for the taxonomy layer."
+    },
+    {
+      "id": "save-mobbin",
+      "title": "Mobbin",
+      "url": "https://mobbin.com/",
+      "source_post": "",
+      "creator": "",
+      "notes": "Searchable library of real screens and flows from shipped apps; tags describe what it surfaces (flows and familiar patterns), since it is a reference tool rather than a single visual.",
+      "technique_ids": [
+        "cause-and-effect-chain",
+        "process-as-proof",
+        "ritual-cue"
+      ],
+      "provenance": "from UX resources table (mixed: stated in some posts, found by Muse in others)",
+      "saved_context": "Most-saved resource in the UX table, saved x5."
+    },
+    {
+      "id": "save-awwwards",
+      "title": "Awwwards",
+      "url": "https://www.awwwards.com/",
+      "source_post": "",
+      "creator": "",
+      "notes": "Award-level marketing sites presented with ceremony; useful as the expressive end of the spectrum when a brief needs to stand out.",
+      "technique_ids": [
+        "ceremonial-framing",
+        "status-signal",
+        "scale-break"
+      ],
+      "provenance": "from UX resources table (found by Muse via search)",
+      "saved_context": "Saved x2 in the UX table."
+    },
+    {
+      "id": "save-shadergradient",
+      "title": "ShaderGradient",
+      "url": "https://github.com/ruucm/shadergradient",
+      "source_post": "",
+      "creator": "ruucm",
+      "notes": "Customisable animated 3D gradient for hero sections; colour and light do the work while the layout stays quiet.",
+      "technique_ids": [
+        "texture-contrast",
+        "light-sweep",
+        "isolation-in-negative-space"
+      ],
+      "provenance": "from UX resources table",
+      "saved_context": "Saved x1 in the UX table."
+    },
+    {
+      "id": "save-laws-of-ux",
+      "title": "Laws of UX",
+      "url": "https://lawsofux.com",
+      "source_post": "",
+      "creator": "",
+      "notes": "Principles reference (Hick's, Fitts's, Jakob's law and friends); technique fit is weak because it is a reference text, tagged for the reasoning patterns it teaches.",
+      "technique_ids": [
+        "visual-syllogism",
+        "analogy-diagram",
+        "semantic-contrast"
+      ],
+      "provenance": "from UX resources table",
+      "saved_context": "Saved x2 in the UX table."
+    },
+    {
+      "id": "save-flower-generator",
+      "title": "Flower generator (reel)",
+      "url": "https://www.instagram.com/reel/Dg7sxvpNLqd/",
+      "source_post": "https://www.instagram.com/reel/Dg7sxvpNLqd/",
+      "creator": "@theappliedcraft",
+      "notes": "Procedural flower generator — petals, curl and layers — where you can stop a bloom mid-opening; no outward tool link in the caption.",
+      "technique_ids": [
+        "morph-sequence",
+        "scale-shift",
+        "partial-occlusion"
+      ],
+      "provenance": "no outward link in caption; reel only",
+      "saved_context": "Saved post, Dec 14 2026."
+    },
+    {
+      "id": "example-ipod-silhouette",
+      "title": "Apple iPod silhouette campaign (2000s)",
+      "url": "",
+      "source_post": "",
+      "creator": "",
+      "notes": "Black dancing figures with white earbuds against flat saturated colour fields; identity comes from posture and colour, not detail.",
+      "technique_ids": [
+        "iconic-silhouette",
+        "chromatic-opposition",
+        "subculture-code-switch"
+      ],
+      "provenance": "worked example (not a save)",
+      "saved_context": "Seeded example from the original taxonomy app."
+    },
+    {
+      "id": "example-spotify-wrapped",
+      "title": "Spotify Wrapped annual recap",
+      "url": "",
+      "source_post": "",
+      "creator": "",
+      "notes": "A year of listening data turned into bold personal statistics, designed to be screenshotted and shared as a seasonal ritual.",
+      "technique_ids": [
+        "data-made-visible",
+        "ritual-cue",
+        "repetition-with-one-break"
+      ],
+      "provenance": "worked example (not a save)",
+      "saved_context": "Seeded example from the original taxonomy app."
+    },
+    {
+      "id": "example-underground-map",
+      "title": "London Underground map (Harry Beck, 1933)",
+      "url": "",
+      "source_post": "",
+      "creator": "",
+      "notes": "Geography abandoned for circuit-diagram logic: 45-degree lines and evenly spaced stations make a complex network legible.",
+      "technique_ids": [
+        "analogy-diagram",
+        "data-made-visible",
+        "shared-contour"
+      ],
+      "provenance": "worked example (not a save)",
+      "saved_context": "Seeded example from the original taxonomy app."
+    }
+  ]
+}
