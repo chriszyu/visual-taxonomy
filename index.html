@@ -1,145 +1,271 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="obsidian">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Visual Taxonomy — your saves by technique, not aesthetic</title>
-<meta name="description" content="An original, open taxonomy for classifying visual references by underlying technique — and your own saves classified by mechanism, so they resurface when a brief needs them.">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual Taxonomy — Interactive Mechanism Graph</title>
+  <meta name="description" content="Explore visual references classified by the mechanism underneath them — Operation → Domain → Technique → Execution — across an interactive Radial, Flow, Orbit, and Matrix node graph.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap header-inner">
-    <div>
-      <p class="eyebrow">Operation → Domain → Technique → What it communicates</p>
-      <h1>Visual Taxonomy</h1>
-      <p class="lede">Classify visual references by the <em>mechanism</em> underneath them, not the aesthetic on top. Your saves, filed by technique, resurface when a brief needs that mechanism — not just when something looks similar.</p>
+  <div id="app" class="app-shell">
+    <!-- Main Interactive Stage -->
+    <main id="stage" class="stage" aria-label="Interactive visual taxonomy node graph">
+      <canvas id="bg-canvas" class="stage-canvas" aria-hidden="true"></canvas>
+      <canvas id="edge-canvas" class="stage-canvas" aria-hidden="true"></canvas>
+      <div id="node-layer" class="node-layer"></div>
+      <canvas id="lens-canvas" class="stage-canvas stage-canvas-top" aria-hidden="true"></canvas>
+    </main>
+
+    <!-- Top-Left Floating Path HUD Card (Video 2 inspired) -->
+    <aside id="pathHud" class="path-hud" aria-live="polite" aria-label="Active taxonomy path">
+      <div class="hud-head">
+        <span class="hud-brand">VISUAL TAXONOMY</span>
+        <span id="hudStatus" class="hud-status">HOVER OR PIN</span>
+      </div>
+      <div id="hudBody" class="hud-body">
+        <div class="hud-step">
+          <span class="hud-step-idx">01</span>
+          <span class="hud-step-label">Operation</span>
+          <span class="hud-step-val muted">6 mechanisms</span>
+        </div>
+        <div class="hud-step">
+          <span class="hud-step-idx">02</span>
+          <span class="hud-step-label">Domain</span>
+          <span class="hud-step-val muted">Feature · Semantic · Cultural</span>
+        </div>
+        <div class="hud-step">
+          <span class="hud-step-idx">03</span>
+          <span class="hud-step-label">Technique</span>
+          <span class="hud-step-val muted">54 named moves</span>
+        </div>
+        <div class="hud-step">
+          <span class="hud-step-idx">04</span>
+          <span class="hud-step-label">Execution</span>
+          <span class="hud-step-val muted" id="hudSaveDefault">10 curated saves</span>
+        </div>
+      </div>
+      <div id="hudActions" class="hud-actions" hidden>
+        <button id="hudInspectBtn" type="button" class="hud-btn hud-btn-primary">Inspect →</button>
+        <button id="hudOrbitBtn" type="button" class="hud-btn">Orbit</button>
+        <button id="hudClearBtn" type="button" class="hud-btn">Clear</button>
+      </div>
+    </aside>
+
+    <!-- Top-Center Floating Command & Brief Bar -->
+    <div id="commandWrap" class="command-wrap">
+      <div id="commandBar" class="command-bar" role="search">
+        <svg class="cmd-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.35"/>
+          <line x1="10.4" y1="10.4" x2="13.8" y2="13.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search techniques, saves, creators…" autocomplete="off" aria-label="Search techniques and saves">
+        <span id="searchCount" class="cmd-count" aria-live="polite"></span>
+        <button id="clearSearch" class="cmd-clear" type="button" hidden aria-label="Clear search">×</button>
+        <span class="cmd-sep" aria-hidden="true"></span>
+        <button id="briefToggle" class="cmd-brief-btn" type="button" aria-expanded="false" aria-controls="briefPopover">
+          <span>Brief</span>
+        </button>
+      </div>
+
+      <!-- Brief Translator Popover -->
+      <section id="briefPopover" class="brief-popover" hidden aria-label="Brief translator">
+        <div class="brief-head">
+          <h2>Brief translator</h2>
+          <span class="mono-tag">LIGHT UP THE GRAPH</span>
+        </div>
+        <label class="field-label" for="briefGoal">Goal / operation</label>
+        <select id="briefGoal" class="field-input"></select>
+        <div class="field-label">Mood words</div>
+        <div id="briefMoods" class="mood-chips"></div>
+        <label class="field-label" for="briefText">Brief line <span class="muted">(optional)</span></label>
+        <textarea id="briefText" class="field-input" rows="2" placeholder="e.g. calm product launch that feels unmistakably crafted"></textarea>
+        <div class="brief-actions">
+          <button id="briefRun" type="button" class="rail-btn is-accent">Highlight matches</button>
+          <button id="briefOrbit" type="button" class="rail-btn" hidden>Orbit top match</button>
+          <button id="briefClear" type="button" class="rail-btn" hidden>Clear</button>
+        </div>
+        <div id="briefResults" class="brief-results"></div>
+      </section>
     </div>
-    <div class="header-stat" id="headerStat" aria-live="polite"></div>
+
+    <!-- Right Rail Collapsed Trigger -->
+    <button id="railToggle" class="rail-toggle" type="button" aria-expanded="true" aria-controls="directorRail" title="Toggle controls [H]">
+      <span>Controls</span>
+      <kbd>H</kbd>
+    </button>
+
+    <!-- Collapsible Right Director Rail -->
+    <aside id="directorRail" class="director-rail" aria-label="Director controls">
+      <div class="rail-section">
+        <div class="rail-head">
+          <span>View</span>
+          <kbd>V</kbd>
+        </div>
+        <div class="seg-grid seg-2" id="viewButtons">
+          <button type="button" class="seg-btn is-active" data-view="radial">Radial</button>
+          <button type="button" class="seg-btn" data-view="flow">Flow</button>
+          <button type="button" class="seg-btn" data-view="orbit">Orbit</button>
+          <button type="button" class="seg-btn" data-view="matrix">Matrix</button>
+        </div>
+      </div>
+
+      <div class="rail-section" id="sortSection" hidden>
+        <div class="rail-head">
+          <span>Sort matrix</span>
+        </div>
+        <div class="seg-grid seg-3" id="sortButtons">
+          <button type="button" class="seg-btn is-active" data-sort="taxonomy">Order</button>
+          <button type="button" class="seg-btn" data-sort="saves">Saves</button>
+          <button type="button" class="seg-btn" data-sort="brief">Brief</button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-head">
+          <span>Dataset</span>
+          <kbd>D</kbd>
+        </div>
+        <div class="seg-grid seg-2" id="datasetButtons">
+          <button type="button" class="seg-btn is-active" data-dataset="curated" id="btnCurated">Curated (10)</button>
+          <button type="button" class="seg-btn" data-dataset="archive" id="btnArchive">All (275)</button>
+        </div>
+        <p id="datasetNote" class="rail-note">Hand-curated entries from <code>entries/</code>.</p>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-head">
+          <span>Theme</span>
+          <kbd>T</kbd>
+        </div>
+        <div class="seg-grid seg-2" id="themeButtons">
+          <button type="button" class="seg-btn is-active" data-theme="obsidian">Obsidian</button>
+          <button type="button" class="seg-btn" data-theme="paper">Paper</button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-head">
+          <span>Optics</span>
+          <span class="mono-val" id="zoomReadout">72%</span>
+        </div>
+        <label class="tick-control">
+          <span class="tick-meta"><span>Zoom</span><span id="zoomVal">72%</span></span>
+          <input id="zoomSlider" class="tick-slider" type="range" min="25" max="220" step="1" value="72">
+        </label>
+        <label class="tick-control">
+          <span class="tick-meta"><span>Lens aperture</span><span id="lensVal">148px</span></span>
+          <input id="lensSlider" class="tick-slider" type="range" min="0" max="260" step="4" value="148">
+        </label>
+        <label class="tick-control">
+          <span class="tick-meta"><span>Response speed</span><span id="speedVal">Crisp</span></span>
+          <input id="speedSlider" class="tick-slider" type="range" min="6" max="32" step="1" value="16">
+        </label>
+        <div class="seg-grid seg-2 rail-gap-top">
+          <button type="button" class="rail-btn" id="fitBtn">Fit view</button>
+          <button type="button" class="rail-btn" id="resetBtn">Reset <kbd>R</kbd></button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-head">
+          <span>Sound</span>
+          <kbd>M</kbd>
+        </div>
+        <div class="seg-grid seg-2" id="soundButtons">
+          <button type="button" class="seg-btn is-active" data-sound="off">Off</button>
+          <button type="button" class="seg-btn" data-sound="on">Subtle</button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-head">
+          <span>Library</span>
+        </div>
+        <div class="rail-stack">
+          <button type="button" class="rail-btn is-accent" id="addDrawerBtn">+ Add / Import saves</button>
+          <button type="button" class="rail-btn" id="exportBtn">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="rail-footer">
+        <a href="https://github.com/chriszyu/visual-taxonomy" target="_blank" rel="noopener noreferrer">GitHub repo ↗</a>
+        <span class="muted">·</span>
+        <a href="https://github.com/chriszyu/visual-taxonomy#for-ai-agents" target="_blank" rel="noopener noreferrer">Agent PR guide ↗</a>
+      </div>
+    </aside>
+
+    <!-- Bottom Telemetry Bar -->
+    <footer id="telemetry" class="telemetry" aria-live="polite">
+      <div class="tele-left">
+        <span id="teleView" class="tele-chip">RADIAL</span>
+        <span id="teleStats" class="tele-stats">Loading taxonomy…</span>
+        <span id="telePin" class="tele-pin" hidden></span>
+      </div>
+      <div class="tele-right">
+        <span class="key-hint"><kbd>V</kbd> view</span>
+        <span class="key-hint"><kbd>F</kbd> search</span>
+        <span class="key-hint"><kbd>D</kbd> dataset</span>
+        <span class="key-hint"><kbd>T</kbd> theme</span>
+        <span class="key-hint"><kbd>H</kbd> panel</span>
+        <span class="key-hint"><kbd>Esc</kbd> clear</span>
+      </div>
+    </footer>
+
+    <!-- Slide-Over Drawer (Inspector / Add / Import) -->
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+    <aside id="drawer" class="drawer" hidden aria-label="Reference inspector and library tools">
+      <div class="drawer-head">
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" class="dtab is-active" data-dtab="inspect" role="tab">Inspect</button>
+          <button type="button" class="dtab" data-dtab="add" role="tab">Add save</button>
+          <button type="button" class="dtab" data-dtab="import" role="tab">Import</button>
+        </div>
+        <button type="button" id="drawerClose" class="drawer-close" aria-label="Close panel">×</button>
+      </div>
+
+      <div id="dpanel-inspect" class="drawer-panel">
+        <div id="inspectContent" class="inspect-content">
+          <p class="muted">Click any operation, domain, technique, or save node twice (or press <strong>Inspect →</strong> in the Path HUD) to open its full breakdown.</p>
+        </div>
+      </div>
+
+      <div id="dpanel-add" class="drawer-panel" hidden>
+        <h2 class="drawer-title">Classify a reference</h2>
+        <p class="drawer-sub">Saved locally in this browser (<code>localStorage</code>) and added live to the graph. Export JSON or open a PR with <code>entries/&lt;slug&gt;/index.md</code> to share it.</p>
+        <form id="classifyForm" class="drawer-form">
+          <label class="field-label" for="refTitle">Title *</label>
+          <input id="refTitle" class="field-input" type="text" required placeholder="e.g. Linear issue list typography">
+          <label class="field-label" for="refUrl">Resource URL</label>
+          <input id="refUrl" class="field-input" type="url" placeholder="https://…">
+          <label class="field-label" for="refSource">Source post URL</label>
+          <input id="refSource" class="field-input" type="url" placeholder="https://www.instagram.com/…">
+          <label class="field-label" for="refCreator">Creator</label>
+          <input id="refCreator" class="field-input" type="text" placeholder="@handle or studio">
+          <label class="field-label" for="refNotes">What it is &amp; why it works</label>
+          <textarea id="refNotes" class="field-input" rows="3" placeholder="Describe the mechanism, not just the look…"></textarea>
+          <label class="field-label" for="refTechniques">Techniques * <span class="muted">(Cmd/Ctrl-click for several)</span></label>
+          <select id="refTechniques" class="field-input" multiple size="8" required></select>
+          <p id="classifyError" class="form-error" role="alert" hidden></p>
+          <button type="submit" class="rail-btn is-accent full-btn">Add to graph</button>
+        </form>
+      </div>
+
+      <div id="dpanel-import" class="drawer-panel" hidden>
+        <h2 class="drawer-title">Import saves</h2>
+        <p class="drawer-sub">Supports Instagram saved-posts JSON, <code>data/ux-resources.json</code>, CSV with title/url columns, or this app's exported JSON. Keyword suggestions are shown transparently for review before saving.</p>
+        <label class="field-label" for="importFile">Select file (.json or .csv)</label>
+        <input id="importFile" class="field-file" type="file" accept=".json,.csv,application/json,text/csv">
+        <p id="importStatus" class="drawer-sub" aria-live="polite"></p>
+        <div id="importReview" class="import-review"></div>
+      </div>
+    </aside>
   </div>
-  <nav class="wrap tabs" role="tablist" aria-label="Sections">
-    <button role="tab" aria-selected="true" data-tab="browse" class="tab is-active">Browse taxonomy</button>
-    <button role="tab" aria-selected="false" data-tab="saves" class="tab">Your saves by technique</button>
-    <button role="tab" aria-selected="false" data-tab="translate" class="tab">Brief translator</button>
-    <button role="tab" aria-selected="false" data-tab="add" class="tab">Add / import saves</button>
-  </nav>
-</header>
 
-<main class="wrap">
-  <!-- BROWSE -->
-  <section id="panel-browse" class="panel" role="tabpanel">
-    <div class="search-row">
-      <label class="search-label" for="searchInput">Search techniques</label>
-      <input id="searchInput" type="search" placeholder="Try “shadow”, “ritual”, “scale”, “trust”…" autocomplete="off">
-      <button id="clearSearch" class="btn btn-ghost" type="button" hidden>Clear</button>
-      <span id="searchCount" class="muted" aria-live="polite"></span>
-    </div>
-
-    <div class="browse-grid">
-      <div class="column">
-        <h2><span class="step">1</span> Operation</h2>
-        <p class="col-hint">What the image is trying to do.</p>
-        <div id="operationList" class="option-list"></div>
-      </div>
-      <div class="column">
-        <h2><span class="step">2</span> Domain</h2>
-        <p class="col-hint">Where the mechanism operates.</p>
-        <div id="domainList" class="option-list"></div>
-      </div>
-      <div class="column">
-        <h2><span class="step">3</span> Technique</h2>
-        <p class="col-hint" id="techniqueHint">Pick a technique for its detail.</p>
-        <div id="techniqueList" class="option-list"></div>
-      </div>
-      <article class="column detail" id="detailPanel" aria-live="polite"></article>
-    </div>
-  </section>
-
-  <!-- YOUR SAVES -->
-  <section id="panel-saves" class="panel" role="tabpanel" hidden>
-    <div class="results-head">
-      <h2 class="results-title">Your saves by technique</h2>
-      <button id="exportBtn" class="btn btn-ghost" type="button">Export references JSON</button>
-    </div>
-    <p class="muted">Seed saves from your collection, merged with anything you add or import in this browser. References resurface by mechanism: filter by operation or technique, or click a technique tag on any card.</p>
-    <div class="saves-controls">
-      <div id="savesFilters" class="chips" aria-label="Filter saves by operation"></div>
-      <label class="saves-tech-label">Technique
-        <select id="savesTechniqueSelect"></select>
-      </label>
-    </div>
-    <p id="savesFilterNote" class="muted" aria-live="polite"></p>
-    <div id="savesList" class="results"></div>
-  </section>
-
-  <!-- TRANSLATE -->
-  <section id="panel-translate" class="panel" role="tabpanel" hidden>
-    <div class="two-col">
-      <form id="translateForm" class="card">
-        <h2>Brief translator</h2>
-        <p class="muted">Pick the job the visual has to do, add the mood it should carry, and optionally paste a line from the brief. You get technique paths with the reasoning attached.</p>
-        <label for="goalSelect">Goal / operation</label>
-        <select id="goalSelect"></select>
-        <fieldset>
-          <legend>Mood words</legend>
-          <div id="moodChips" class="chips"></div>
-        </fieldset>
-        <label for="briefText">Brief line <span class="muted">(optional keywords)</span></label>
-        <textarea id="briefText" rows="3" placeholder="e.g. launch a premium headphone for commuters, needs to feel calm but unmistakable"></textarea>
-        <button class="btn btn-primary" type="submit">Suggest technique paths</button>
-      </form>
-      <div>
-        <h2 class="results-title">Suggested paths</h2>
-        <div id="translateResults" class="results">
-          <p class="muted empty">No suggestions yet — choose a goal and mood, then run the translator.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ADD / IMPORT -->
-  <section id="panel-add" class="panel" role="tabpanel" hidden>
-    <div class="two-col">
-      <form id="classifyForm" class="card">
-        <h2>Classify a reference</h2>
-        <p class="muted">Save a reference and tag the techniques it uses. It joins “Your saves by technique”, stored only in this browser (localStorage).</p>
-        <label for="refTitle">Title *</label>
-        <input id="refTitle" type="text" required placeholder="e.g. Airport wayfinding poster, yellow on black">
-        <label for="refUrl">Resource / page URL</label>
-        <input id="refUrl" type="url" placeholder="https://…">
-        <label for="refSource">Source post URL <span class="muted">(e.g. the Instagram post you saved)</span></label>
-        <input id="refSource" type="url" placeholder="https://www.instagram.com/…">
-        <label for="refCreator">Creator</label>
-        <input id="refCreator" type="text" placeholder="@handle or name">
-        <label for="refNotes">Notes — what is happening in it, in words</label>
-        <textarea id="refNotes" rows="3" placeholder="Describe the mechanism, not just the look…"></textarea>
-        <label for="refTechniques">Techniques * <span class="muted">(Ctrl/Cmd-click for several)</span></label>
-        <select id="refTechniques" multiple size="10" required></select>
-        <p class="form-error" id="classifyError" role="alert" hidden></p>
-        <button class="btn btn-primary" type="submit">Save reference</button>
-      </form>
-      <div>
-        <div class="card">
-          <h2>Import your saves</h2>
-          <p class="muted">Bring in a whole collection at once. Accepted: an Instagram data-export saved-posts JSON (Accounts Center → Download your information → Saved, JSON format), a CSV with title/name and url columns (like a UX resources table), or this app's own exported references JSON.</p>
-          <p class="muted">Technique tags are suggested by transparent keyword matching against the taxonomy — you review and edit them before anything is saved. Imported references merge with the seed saves in “Your saves by technique”, and export includes both.</p>
-          <label for="importFile">Import file (.json or .csv)</label>
-          <input id="importFile" type="file" accept=".json,.csv,application/json,text/csv">
-          <p id="importStatus" class="muted" aria-live="polite"></p>
-        </div>
-        <div id="importReview" class="results import-review"></div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="wrap site-footer">
-  <p>An original taxonomy plus a saves-by-technique layer, built as a working tool. Inspired by the publicly shared concepts in Jason Murray's “Taxonomy of Visuals” reel and Andrea Cadioli's “Saved Index” reel — see the README for credit. Not affiliated with, or endorsed by, either creator.</p>
-  <p class="muted">Data lives in <code>data/taxonomy.json</code> and <code>data/references.json</code>. References you add or import never leave this browser unless you export them.</p>
-</footer>
-
-<script type="application/json" id="taxonomy-embedded">{"title":"Visual Taxonomy","version":"0.1.0","note":"An original taxonomy for classifying visual references by underlying technique rather than aesthetic. Path: operation -> domain -> technique -> what it communicates.","operations":[{"id":"differentiate","name":"Differentiate","question":"What makes this unlike the alternatives?","description":"Separate one thing from its set so the difference itself becomes the message.","domains":[{"id":"feature","name":"Feature","description":"Formal properties: scale, colour, shape, texture, light, motion, composition.","techniques":[{"id":"scale-break","name":"Scale Break","definition":"One element is rendered far larger or smaller than everything around it, breaking the expected size relationship.","communicates":"Confidence and hierarchy; this one matters more.","use_when":"A hero product must dominate a crowded category shot.","watch_out":"If everything is oversized, nothing is; keep the supporting cast genuinely small.","example_prompt":"Brief: a challenger bank. Visual: one oversized card standing like a monolith among miniature competitor cards.","moods":["bold","premium"]},{"id":"chromatic-opposition","name":"Chromatic Opposition","definition":"A single saturated colour is set against a muted or complementary field so the eye lands there first.","communicates":"Energy, defiance, instant recognition.","use_when":"Shelf, feed, or street contexts where you get half a second.","watch_out":"Check colour-blind legibility and that the colour is ownable, not generic category red.","example_prompt":"Brief: a new energy drink. Visual: acid-yellow can in a sea of desaturated blue-grey competitors.","moods":["bold","urgent","playful"]},{"id":"texture-contrast","name":"Texture Contrast","definition":"Smooth is placed against rough, matte against gloss, organic against machined, so difference is felt before it is read.","communicates":"Craft, tactility, quality of materials.","use_when":"Premium or handmade positioning where finish is the argument.","watch_out":"Texture needs close cropping and good light; at thumbnail size it disappears.","example_prompt":"Brief: a skincare launch. Visual: a glossy serum drop on cracked dry earth.","moods":["premium","calm","human"]}]},{"id":"semantic","name":"Semantic","description":"Meaning: symbols, language, categories, logic, and what things stand for.","techniques":[{"id":"semantic-contrast","name":"Semantic Contrast","definition":"Two ideas that oppose each other in meaning are shown together so each defines the other: before/after, chaos/order, old/new.","communicates":"Clarity of positioning; the choice is obvious.","use_when":"Comparison or switching campaigns.","watch_out":"The contrast must be fair enough to be believed, not a straw man.","example_prompt":"Brief: project software. Visual: a tangled ball of sticky notes resolving into one clean line.","moods":["technical","trustworthy","bold"]},{"id":"category-violation","name":"Category Violation","definition":"An object is placed in a category it does not belong to, forcing a re-read of what it is.","communicates":"Originality; this is not like the others in its class.","use_when":"Launching something that genuinely breaks a category rule.","watch_out":"Violation without a payoff reads as a mistake. Land the reason in the same frame.","example_prompt":"Brief: a mattress brand. Visual: a bed installed in a boardroom, executives asleep mid-meeting.","moods":["playful","rebellious"]},{"id":"label-reversal","name":"Label Reversal","definition":"Familiar words or labels are swapped, negated, or reassigned so language itself carries the difference.","communicates":"Wit and a point of view; the brand has an opinion.","use_when":"Tone-led brands with something to say about their category.","watch_out":"Keep it to one reversal per execution or it becomes a puzzle.","example_prompt":"Brief: a gym for beginners. Visual: signage reading 'No mirrors. No egos. Just Tuesdays.'","moods":["playful","human","rebellious"]}]},{"id":"cultural","name":"Cultural","description":"Shared codes: genres, rituals, eras, identities, and insider knowledge.","techniques":[{"id":"subculture-code-switch","name":"Subculture Code-Switch","definition":"Visual codes from one subculture are applied to a product from another world.","communicates":"Belonging for insiders; borrowed credibility and edge.","use_when":"Reaching a specific scene rather than a demographic.","watch_out":"Borrowed codes without genuine participation read as costume. Involve the community.","example_prompt":"Brief: a bank for skaters. Visual: account statements printed like gig flyers, wheat-pasted on a wall.","moods":["rebellious","bold"]},{"id":"era-collision","name":"Era Collision","definition":"Two distinct periods are composited in one image so the friction between them is the idea.","communicates":"Timelessness, or a deliberate break with the past.","use_when":"Heritage brands relaunching, or new brands claiming lineage.","watch_out":"Pick eras the audience can actually tell apart at a glance.","example_prompt":"Brief: a reissued 1970s trainer. Visual: the shoe photographed half on a 1974 track, half on a modern one.","moods":["nostalgic","bold"]},{"id":"insider-marker","name":"Insider Marker","definition":"A small detail only the intended audience will recognise signals 'this is for people like us'.","communicates":"Recognition and loyalty; we see you.","use_when":"Community, fandom, professional, or regional audiences.","watch_out":"Too subtle and it is invisible; too loud and it stops being insider.","example_prompt":"Brief: software for film editors. Visual: a poster whose layout is a timeline with one perfect cut marked.","moods":["technical","human"]}]}]},{"id":"infer","name":"Infer","question":"What can the viewer work out without being told?","description":"Leave a deliberate gap and let the viewer complete the meaning.","domains":[{"id":"feature","name":"Feature","description":"Formal properties: scale, colour, shape, texture, light, motion, composition.","techniques":[{"id":"partial-occlusion","name":"Partial Occlusion","definition":"The subject is cropped, covered, or turned away so the viewer reconstructs the whole.","communicates":"Curiosity and sophistication; restraint as confidence.","use_when":"Teasers and premium brands that can afford understatement.","watch_out":"The visible fragment must be distinctive enough to reconstruct from.","example_prompt":"Brief: a fragrance teaser. Visual: only the bottle's shadow and one curved highlight on a wall.","moods":["premium","calm"]},{"id":"motion-trail","name":"Motion Trail","definition":"Blur, ghosting, or repeated echoes of a moving subject imply speed and path without showing a start or finish.","communicates":"Velocity, energy, progress.","use_when":"Transport, sport, performance, and delivery stories.","watch_out":"Trail direction must match the reading direction or it feels like retreat.","example_prompt":"Brief: a courier service. Visual: a parcel shown as five ghosted positions arcing across a city block.","moods":["urgent","bold"]},{"id":"shadow-evidence","name":"Shadow Evidence","definition":"The subject is absent but its shadow, reflection, or footprint proves it was there.","communicates":"Intrigue; something significant just happened or is coming.","use_when":"Launches, mysteries, and 'the missing thing' narratives.","watch_out":"Shadow shape must be readable as the subject, not abstract decoration.","example_prompt":"Brief: a new SUV launch. Visual: an empty driveway with only the vehicle's long evening shadow.","moods":["bold","premium"]}]},{"id":"semantic","name":"Semantic","description":"Meaning: symbols, language, categories, logic, and what things stand for.","techniques":[{"id":"metonymy","name":"Metonymy","definition":"A part or associated object stands for the whole: a crown for monarchy, a stethoscope for care.","communicates":"Economy of meaning; one image carries a whole world.","use_when":"Icons, covers, and any space too small for explanation.","watch_out":"The association must be instant for your audience, not just for you.","example_prompt":"Brief: a legal aid charity. Visual: a single set of balanced scales built from household objects.","moods":["trustworthy","human"]},{"id":"visual-syllogism","name":"Visual Syllogism","definition":"Two premises are shown and the conclusion is left for the viewer to draw: A plus B, therefore C.","communicates":"Intelligence and respect for the audience.","use_when":"B2B and technical products whose buyers pride themselves on reasoning.","watch_out":"If the logic needs a caption, the syllogism has failed. Test it cold.","example_prompt":"Brief: cybersecurity. Visual: a locked door, an open window, no third panel.","moods":["technical","trustworthy"]},{"id":"the-missing-middle","name":"The Missing Middle","definition":"The first and last states are shown; the transformation between them is omitted.","communicates":"Transformation the viewer gets to imagine as their own.","use_when":"Fitness, education, finance, and any before/after story.","watch_out":"Both endpoints must clearly be the same subject, or it reads as two unrelated images.","example_prompt":"Brief: a language app. Visual: a traveller pointing at a menu, then the same traveller laughing with locals.","moods":["human","playful"]}]},{"id":"cultural","name":"Cultural","description":"Shared codes: genres, rituals, eras, identities, and insider knowledge.","techniques":[{"id":"ritual-cue","name":"Ritual Cue","definition":"A fragment of a familiar ritual — the first pour, the starting whistle, the signing — implies the whole ceremony.","communicates":"Shared experience and anticipation.","use_when":"Food, sport, celebration, and seasonal campaigns.","watch_out":"Rituals vary by culture and generation; check whose ritual you are showing.","example_prompt":"Brief: a coffee brand. Visual: steam rising in a dark kitchen, nobody in frame, day about to start.","moods":["calm","human","nostalgic"]},{"id":"status-signal","name":"Status Signal","definition":"Objects and settings associated with a desired status imply the product belongs in that world.","communicates":"Aspiration without claiming it outright.","use_when":"Premium positioning where direct claims would cheapen the brand.","watch_out":"Signals date quickly and can tip into parody. Underplay them.","example_prompt":"Brief: a watch launch. Visual: the watch beside a worn leather notebook and a train window, no logos.","moods":["premium","calm"]},{"id":"nostalgia-trigger","name":"Nostalgia Trigger","definition":"A period-specific detail — a font, a format, a texture — summons a whole remembered era.","communicates":"Warmth, trust, 'the way it used to be done'.","use_when":"Heritage, comfort, and intergenerational products.","watch_out":"Nostalgia is audience-specific; a trigger for one generation is invisible to another.","example_prompt":"Brief: a bakery chain. Visual: packaging set like a 1960s recipe card, complete with typewriter type.","moods":["nostalgic","human"]}]}]},{"id":"emphasize","name":"Emphasize","question":"What deserves disproportionate attention?","description":"Give one element more visual weight than its surroundings earn.","domains":[{"id":"feature","name":"Feature","description":"Formal properties: scale, colour, shape, texture, light, motion, composition.","techniques":[{"id":"isolation-in-negative-space","name":"Isolation in Negative Space","definition":"The subject sits alone in a large empty field so emptiness itself creates importance.","communicates":"Calm authority; nothing here needs to shout.","use_when":"Premium, minimal, or single-message executions.","watch_out":"Empty space must feel composed, not like missing content.","example_prompt":"Brief: a meditation app. Visual: one small breathing circle centred in a vast off-white poster.","moods":["calm","premium"]},{"id":"focal-lighting","name":"Focal Lighting","definition":"A single light source picks out the subject while everything else falls to shadow.","communicates":"Drama and reverence; this is the moment.","use_when":"Product heroes, launches, theatre, and food.","watch_out":"Keep shadow detail where the story needs it; pure black swallows context.","example_prompt":"Brief: a headphone launch. Visual: headphones lit like a museum piece in a dark room.","moods":["premium","bold"]},{"id":"repetition-with-one-break","name":"Repetition with One Break","definition":"A pattern repeats until one element breaks it, and the break becomes the subject.","communicates":"The exception, the individual, the one that is different.","use_when":"Diversity, personalisation, and 'spot the difference' ideas.","watch_out":"The pattern must be truly regular before the break, or the break is lost.","example_prompt":"Brief: a recruitment campaign. Visual: rows of identical grey chairs, one painted bright red.","moods":["bold","human"]}]},{"id":"semantic","name":"Semantic","description":"Meaning: symbols, language, categories, logic, and what things stand for.","techniques":[{"id":"literal-amplification","name":"Literal Amplification","definition":"The product's key attribute is exaggerated to absurd physical scale or quantity.","communicates":"The benefit, memorably overstated.","use_when":"Single-benefit products: capacity, speed, softness, strength.","watch_out":"Exaggeration should stay charming, not deceptive; keep claims honest.","example_prompt":"Brief: a storage service. Visual: a single box containing a whole house, sofa poking out of the top.","moods":["playful","bold"]},{"id":"hyperbole-of-function","name":"Hyperbole of Function","definition":"The product is shown doing its job on an impossible object or in an impossible place.","communicates":"Capability beyond the everyday use case.","use_when":"Tools, adhesives, cleaning, and durability stories.","watch_out":"The impossible task should still be the product's real job, scaled up.","example_prompt":"Brief: a waterproof jacket. Visual: a commuter reading a newspaper dry under a waterfall.","moods":["playful","urgent"]},{"id":"name-as-image","name":"Name as Image","definition":"The brand or product name is typeset so the letterforms themselves picture the meaning.","communicates":"Memorability; the name becomes the logo in the mind.","use_when":"Naming launches, posters, and editorial covers.","watch_out":"Legibility first: if the name cannot be read, the trick has eaten the message.","example_prompt":"Brief: a bakery called Rise. Visual: the word RISE with the I replaced by a loaf swelling upward.","moods":["playful","human"]}]},{"id":"cultural","name":"Cultural","description":"Shared codes: genres, rituals, eras, identities, and insider knowledge.","techniques":[{"id":"monumentalising-the-mundane","name":"Monumentalising the Mundane","definition":"An everyday object is treated with the scale and ceremony usually reserved for monuments.","communicates":"Reverence for ordinary life; this small thing matters.","use_when":"Food staples, tools, local institutions, and craft brands.","watch_out":"Tone must stay sincere; irony collapses the effect.","example_prompt":"Brief: a tea brand. Visual: a teapot photographed like a cathedral against a dawn sky.","moods":["human","nostalgic","calm"]},{"id":"ceremonial-framing","name":"Ceremonial Framing","definition":"Ropes, plinths, curtains, or procession cues frame the subject as an honoured guest.","communicates":"Occasion and value; this is an event, not a product.","use_when":"Limited editions, anniversaries, and launches.","watch_out":"Ceremony borrowed without occasion reads as pomposity.","example_prompt":"Brief: a limited sneaker drop. Visual: the shoe on a plinth behind a velvet rope, crowd blurred behind.","moods":["premium","bold"]},{"id":"iconic-silhouette","name":"Iconic Silhouette","definition":"The subject is reduced to a single recognisable outline, stripped of detail.","communicates":"Instant recognition and ownable shape.","use_when":"Brands with a distinctive form, and poster or merch contexts.","watch_out":"The silhouette must be distinctive before you strip it; test at favicon size.","example_prompt":"Brief: a kettle redesign. Visual: the kettle's outline alone, full-bleed, in brand colour.","moods":["bold","premium"]}]}]},{"id":"connect","name":"Connect","question":"What belongs together, and why?","description":"Show a relationship between things that are usually seen apart.","domains":[{"id":"feature","name":"Feature","description":"Formal properties: scale, colour, shape, texture, light, motion, composition.","techniques":[{"id":"complementary-pairing","name":"Complementary Pairing","definition":"Two elements are matched by complementary colour, shape, or proportion so each completes the other.","communicates":"Fit, harmony, 'these two belong together'.","use_when":"Pairings: product plus accessory, two audiences, two flavours.","watch_out":"Complementarity should be visible without explanation; avoid near-misses.","example_prompt":"Brief: a meal-kit for two. Visual: two bowls whose steam curls form a single heart-like loop.","moods":["human","calm"]},{"id":"shared-contour","name":"Shared Contour","definition":"Two subjects share one outline or edge, so their boundary is also their connection.","communicates":"Unity, interdependence, one system.","use_when":"Partnerships, ecosystems, and 'better together' stories.","watch_out":"The shared edge must be clean; muddy contours read as a printing error.","example_prompt":"Brief: a co-working brand. Visual: two desks whose facing edges form one continuous table line.","moods":["technical","human"]},{"id":"rhythm-matching","name":"Rhythm Matching","definition":"Repeated shapes, beats, or intervals echo across elements, tying separate things into one tempo.","communicates":"Cohesion, musicality, a system in sync.","use_when":"Music, sport, interfaces, and multi-product ranges.","watch_out":"Rhythm needs at least three beats to register as rhythm.","example_prompt":"Brief: a fitness app. Visual: heartbeat line, footsteps, and progress bars all pulsing on the same grid.","moods":["urgent","technical"]}]},{"id":"semantic","name":"Semantic","description":"Meaning: symbols, language, categories, logic, and what things stand for.","techniques":[{"id":"visual-pun","name":"Visual Pun","definition":"An image plays on a double meaning, so the joke and the message arrive together.","communicates":"Wit and memorability; the brand is quick.","use_when":"Social, outdoor, and any context rewarding a second look.","watch_out":"Puns are language- and culture-bound; check they travel.","example_prompt":"Brief: a plant-based burger. Visual: a burger where the lettuce leaf is shaped like a speech bubble saying nothing.","moods":["playful","human"]},{"id":"cause-and-effect-chain","name":"Cause and Effect Chain","definition":"A sequence shows one action triggering the next, making a system or consequence visible.","communicates":"Understanding; this is how it works, and why it matters.","use_when":"Explainers, sustainability, and process stories.","watch_out":"Each link must be unambiguous, or the chain argues the wrong thing.","example_prompt":"Brief: a recycling scheme. Visual: bottle to flake to thread to jacket in four linked frames.","moods":["technical","trustworthy"]},{"id":"analogy-diagram","name":"Analogy Diagram","definition":"An unfamiliar system is mapped onto a familiar one so its structure can be borrowed wholesale.","communicates":"Comprehension of something complex, fast.","use_when":"Data, infrastructure, and abstract services.","watch_out":"Analogies break somewhere; know where yours stops being true.","example_prompt":"Brief: cloud storage. Visual: files drawn as a city map with districts, routes, and landmarks.","moods":["technical","trustworthy"]}]},{"id":"cultural","name":"Cultural","description":"Shared codes: genres, rituals, eras, identities, and insider knowledge.","techniques":[{"id":"shared-ritual","name":"Shared Ritual","definition":"Different people are shown performing the same ritual, connecting strangers through a common act.","communicates":"Community and belonging across difference.","use_when":"National, seasonal, and community campaigns.","watch_out":"Keep the ritual genuinely shared, not staged diversity around a logo.","example_prompt":"Brief: a tea brand. Visual: twelve kitchens at dawn, twelve kettles, one shared moment.","moods":["human","calm","nostalgic"]},{"id":"generational-bridge","name":"Generational Bridge","definition":"An object, gesture, or phrase passes between generations in one image.","communicates":"Continuity, inheritance, trust over time.","use_when":"Family, finance, heritage, and education brands.","watch_out":"Avoid sentimentality doing all the work; give the handover a specific detail.","example_prompt":"Brief: a savings account. Visual: a grandmother's recipe card being scanned by her granddaughter.","moods":["human","nostalgic","trustworthy"]},{"id":"place-as-character","name":"Place as Character","definition":"A location is given agency or personality, connecting product and place as co-stars.","communicates":"Rootedness and local pride.","use_when":"Regional brands, tourism, and place-based products.","watch_out":"Locals will spot fakes instantly; get the details right or involve them.","example_prompt":"Brief: a regional brewery. Visual: the harbour at closing time, boats and brewery windows lit the same amber.","moods":["human","nostalgic"]}]}]},{"id":"transform","name":"Transform","question":"What is this becoming?","description":"Show change of state, material, scale, or role over time or in a single frame.","domains":[{"id":"feature","name":"Feature","description":"Formal properties: scale, colour, shape, texture, light, motion, composition.","techniques":[{"id":"material-swap","name":"Material Swap","definition":"A familiar object is remade in an unexpected material, changing its meaning while keeping its form.","communicates":"Surprise and revaluation; see it fresh.","use_when":"Sustainability, craft, and premium reinterpretations.","watch_out":"The new material must comment on the object, not just decorate it.","example_prompt":"Brief: a furniture maker using reclaimed ocean plastic. Visual: a classic chair cast in translucent blue-green plastic.","moods":["bold","premium"]},{"id":"scale-shift","name":"Scale Shift","definition":"The subject changes size relative to its world, turning the ordinary into landscape or miniature.","communicates":"Wonder and a new point of view.","use_when":"Children's, travel, food, and technology stories.","watch_out":"Keep one familiar reference object so the shift can be measured.","example_prompt":"Brief: a cereal brand. Visual: a child sailing a spoon across a bowl like a lake.","moods":["playful","human"]},{"id":"morph-sequence","name":"Morph Sequence","definition":"A series of frames shows one form gradually becoming another.","communicates":"Process, growth, and inevitability of change.","use_when":"Education, health, technology evolution, and rebrands.","watch_out":"Steps should be even; a jump in the sequence breaks the spell.","example_prompt":"Brief: a coding school. Visual: a question mark morphing frame by frame into a pair of brackets.","moods":["technical","playful"]}]},{"id":"semantic","name":"Semantic","description":"Meaning: symbols, language, categories, logic, and what things stand for.","techniques":[{"id":"metaphor-made-literal","name":"Metaphor Made Literal","definition":"A figure of speech is staged as if physically true: carrying the weight, breaking the ice.","communicates":"The abstract made tangible and memorable.","use_when":"Emotional benefits, wellbeing, and abstract services.","watch_out":"Choose metaphors the audience already uses; invented ones need explaining.","example_prompt":"Brief: a debt advice charity. Visual: a person setting down an enormous backpack labelled with monthly bills.","moods":["human","trustworthy"]},{"id":"role-reversal","name":"Role Reversal","definition":"Subject and object swap places: the pet walks the owner, the product interviews the customer.","communicates":"Empathy and a fresh angle on a familiar dynamic.","use_when":"Service, pet, education, and customer-first stories.","watch_out":"Reversal should reveal something true, not just be cute.","example_prompt":"Brief: a vet practice. Visual: a dog in a white coat taking its owner's pulse.","moods":["playful","human"]},{"id":"before-after-reframe","name":"Before/After Reframe","definition":"The same scene is shown twice with one variable changed, reframing what the scene means.","communicates":"Proof of change and the value of the difference.","use_when":"Renovation, health, finance, and social impact.","watch_out":"Keep camera, light, and framing identical so only the change speaks.","example_prompt":"Brief: a street-tree charity. Visual: the same street in summer, bare, then canopied in green.","moods":["trustworthy","human"]}]},{"id":"cultural","name":"Cultural","description":"Shared codes: genres, rituals, eras, identities, and insider knowledge.","techniques":[{"id":"tradition-remixed","name":"Tradition Remixed","definition":"A traditional form is kept recognisable but updated with contemporary materials, people, or context.","communicates":"Continuity without stagnation; heritage that lives.","use_when":"Heritage brands and cultural institutions reaching new audiences.","watch_out":"Remix with respect and, where possible, with the tradition's own practitioners.","example_prompt":"Brief: a folk festival. Visual: traditional dancers in costume paired with trainers, mid-step.","moods":["human","bold","nostalgic"]},{"id":"vernacular-elevated","name":"Vernacular Elevated","definition":"Everyday local design — signage, packaging, hand-painted type — is presented with gallery care.","communicates":"Pride in the overlooked; authenticity as craft.","use_when":"Local brands, publishing, and place-based identity.","watch_out":"Elevation must not become mockery; credit the makers where you can.","example_prompt":"Brief: a city guide. Visual: hand-painted shop signs photographed and sequenced like a type specimen.","moods":["human","nostalgic"]},{"id":"myth-retold","name":"Myth Retold","definition":"A well-known story or archetype is recast with the product or audience in the hero's role.","communicates":"Instant narrative depth borrowed from a story everyone knows.","use_when":"Launches and campaigns needing epic scale on a small budget.","watch_out":"The myth must fit the brand's actual role, or the borrowing feels stolen.","example_prompt":"Brief: a navigation app. Visual: a modern traveller following a thread of light through a labyrinth of streets.","moods":["bold","human"]}]}]},{"id":"reveal","name":"Reveal","question":"What was hidden that changes the reading?","description":"Withhold, then disclose, so the second look rewrites the first.","domains":[{"id":"feature","name":"Feature","description":"Formal properties: scale, colour, shape, texture, light, motion, composition.","techniques":[{"id":"layer-peel","name":"Layer Peel","definition":"A surface is peeled, unzipped, or lifted to show what is underneath.","communicates":"Discovery and honesty; nothing to hide.","use_when":"Food, materials, skincare, and construction stories.","watch_out":"The revealed layer must reward the peel; do not hide the ordinary.","example_prompt":"Brief: a mattress brand. Visual: the cover unzipped and folded back to show each foam layer labelled.","moods":["trustworthy","technical"]},{"id":"x-ray-cutaway","name":"X-Ray Cutaway","definition":"The subject is sectioned or made transparent so internal structure becomes the image.","communicates":"Engineering credibility and fascination with how things work.","use_when":"Technology, automotive, anatomy, and product design.","watch_out":"Cutaways need accuracy; enthusiasts will check.","example_prompt":"Brief: a bicycle launch. Visual: a frame cutaway showing cable routing glowing inside the tubes.","moods":["technical","premium"]},{"id":"light-sweep","name":"Light Sweep","definition":"Darkness gives way to a moving band of light that discloses the subject piece by piece.","communicates":"Anticipation and drama; the reveal as event.","use_when":"Launches, film, automotive, and evening occasions.","watch_out":"Works best in motion; in stills, imply the sweep with a hard light edge.","example_prompt":"Brief: a car reveal. Visual: a headlight beam sweeping across a dark studio, finding the car's shoulder line.","moods":["premium","bold"]}]},{"id":"semantic","name":"Semantic","description":"Meaning: symbols, language, categories, logic, and what things stand for.","techniques":[{"id":"hidden-label","name":"Hidden Label","definition":"A second message is concealed in the first and found on closer reading.","communicates":"Cleverness rewarded; the viewer feels let in on it.","use_when":"Posters, packaging, and social content built for dwell time.","watch_out":"The first reading must work alone; the hidden layer is a bonus, not the message.","example_prompt":"Brief: a bookshop. Visual: a poster whose book spines, read in order, spell a short poem.","moods":["playful","human"]},{"id":"double-reading","name":"Double Reading","definition":"One image supports two valid interpretations, and flipping between them is the pleasure.","communicates":"Ambiguity, wit, and shareability.","use_when":"Editorial covers and brands comfortable with ambiguity.","watch_out":"Both readings must be genuinely available, not one strong and one forced.","example_prompt":"Brief: a psychology magazine. Visual: a face in profile that is also two figures in conversation.","moods":["playful","technical"]},{"id":"data-made-visible","name":"Data Made Visible","definition":"Numbers are turned into physical, spatial, or human form so scale can be felt.","communicates":"Comprehension and emotional weight for abstract quantities.","use_when":"Annual reports, climate, health, and Wrapped-style recaps.","watch_out":"Visual scale must stay honest; distorted data destroys trust.","example_prompt":"Brief: a climate charity. Visual: a year's emissions stacked as physical blocks beside a family home.","moods":["technical","trustworthy","urgent"]}]},{"id":"cultural","name":"Cultural","description":"Shared codes: genres, rituals, eras, identities, and insider knowledge.","techniques":[{"id":"behind-the-curtain","name":"Behind the Curtain","definition":"The backstage, workshop, or rehearsal is shown instead of the polished performance.","communicates":"Authenticity and respect for the work behind the result.","use_when":"Craft, performance, hospitality, and maker brands.","watch_out":"Backstage must be real; staged mess is easy to spot.","example_prompt":"Brief: a theatre company. Visual: stagehands and a half-built set in work light, an hour before doors.","moods":["human","trustworthy"]},{"id":"archive-unearthed","name":"Archive Unearthed","definition":"Historical material — photos, documents, artefacts — is presented as newly found evidence.","communicates":"Lineage and rediscovery; this story goes back further than you thought.","use_when":"Anniversaries, heritage, and documentary-led brands.","watch_out":"Date and source the archive honestly; invented heritage backfires.","example_prompt":"Brief: a boot maker at 100 years. Visual: a 1926 workshop photograph beside the same bench today.","moods":["nostalgic","trustworthy"]},{"id":"process-as-proof","name":"Process as Proof","definition":"The making is documented step by step so the process itself evidences the claim.","communicates":"Trust through transparency.","use_when":"Food, craft, sustainability, and quality claims.","watch_out":"Show the unglamorous steps too, or it reads as advertising.","example_prompt":"Brief: a bakery. Visual: a contact sheet of one loaf from flour to shelf, timestamps included.","moods":["human","trustworthy"]}]}]}]}</script>
-<script type="application/json" id="references-embedded">{"title":"Classified references — saves by technique","version":"0.2.0","note":"Seed references classified by technique id (see data/taxonomy.json). Imported and hand-classified references are stored in the browser and merged with these seeds in the app.","references":[{"id":"save-fine-acts","title":"Fine Acts","url":"http://fineacts.co/","source_post":"https://www.instagram.com/p/Dg7wib4jXBP/","creator":"@holographik.co","notes":"Social-impact studio site with oversized headlines, shifting yellow/pink/black/pale-blue sections, and spinning wheels for exploring work by category and topic.","technique_ids":["chromatic-opposition","name-as-image","analogy-diagram"],"provenance":"stated in caption","saved_context":"Saved post, Dec 14 2026; Awwwards Site of the Day / Developer Award winner."},{"id":"save-aqua-ink","title":"Aqua Ink","url":"https://etienne.design/tools/Aqua_Ink/","source_post":"https://www.instagram.com/reel/DhLi3LsI7q0/","creator":"Étienne Mineur","notes":"Liquid-typography generator where a typed letter forms in ink and water in real time; hover to stir it, drag to rotate, scroll to zoom.","technique_ids":["material-swap","morph-sequence","name-as-image"],"provenance":"stated in caption","saved_context":"Saved reel, posted Dec 20 2026."},{"id":"save-vuesax","title":"Vuesax","url":"https://vuesax.com/","source_post":"https://www.instagram.com/reel/Dgfusehxd-R/","creator":"@manuelroviradesign","notes":"Library of complete animated websites, components and animations to prompt from; technique fit is loose — the tags describe the showcased sites (motion and rhythm) more than the library itself.","technique_ids":["motion-trail","rhythm-matching","texture-contrast"],"provenance":"creator bio link","saved_context":"Saved 'comment PROMPT' reel; added to UX resources table Dec 6 2026."},{"id":"save-saved-index","title":"Saved Index (reel)","url":"https://www.instagram.com/reel/DggSGIdvoUL/","source_post":"https://www.instagram.com/reel/DggSGIdvoUL/","creator":"@theblondecadio","notes":"Instagram saves sorted by Claude into user-chosen categories on one zoomable map; tapping an image gathers its look-alikes around it.","technique_ids":["data-made-visible","analogy-diagram","complementary-pairing"],"provenance":"the reel itself; access is comment-INDEX DM-only","saved_context":"Shared Dec 21 2026; inspiration for this merged saves layer."},{"id":"save-taxonomy-of-visuals","title":"Taxonomy of Visuals (reel)","url":"https://www.instagram.com/reel/Dee4c-QgT1g/","source_post":"https://www.instagram.com/reel/Dee4c-QgT1g/","creator":"@jason_swet","notes":"Classifying references by the mechanism behind them — operation, domain, technique — modelled on biological classification, rather than by aesthetic.","technique_ids":["analogy-diagram","semantic-contrast","visual-syllogism"],"provenance":"the reel itself; tool in beta, comment-IRIS waitlist","saved_context":"Shared Dec 25 2026; inspiration for the taxonomy layer."},{"id":"save-mobbin","title":"Mobbin","url":"https://mobbin.com/","source_post":"","creator":"","notes":"Searchable library of real screens and flows from shipped apps; tags describe what it surfaces (flows and familiar patterns), since it is a reference tool rather than a single visual.","technique_ids":["cause-and-effect-chain","process-as-proof","ritual-cue"],"provenance":"from UX resources table (mixed: stated in some posts, found by Muse in others)","saved_context":"Most-saved resource in the UX table, saved x5."},{"id":"save-awwwards","title":"Awwwards","url":"https://www.awwwards.com/","source_post":"","creator":"","notes":"Award-level marketing sites presented with ceremony; useful as the expressive end of the spectrum when a brief needs to stand out.","technique_ids":["ceremonial-framing","status-signal","scale-break"],"provenance":"from UX resources table (found by Muse via search)","saved_context":"Saved x2 in the UX table."},{"id":"save-shadergradient","title":"ShaderGradient","url":"https://github.com/ruucm/shadergradient","source_post":"","creator":"ruucm","notes":"Customisable animated 3D gradient for hero sections; colour and light do the work while the layout stays quiet.","technique_ids":["texture-contrast","light-sweep","isolation-in-negative-space"],"provenance":"from UX resources table","saved_context":"Saved x1 in the UX table."},{"id":"save-laws-of-ux","title":"Laws of UX","url":"https://lawsofux.com","source_post":"","creator":"","notes":"Principles reference (Hick's, Fitts's, Jakob's law and friends); technique fit is weak because it is a reference text, tagged for the reasoning patterns it teaches.","technique_ids":["visual-syllogism","analogy-diagram","semantic-contrast"],"provenance":"from UX resources table","saved_context":"Saved x2 in the UX table."},{"id":"save-flower-generator","title":"Flower generator (reel)","url":"https://www.instagram.com/reel/Dg7sxvpNLqd/","source_post":"https://www.instagram.com/reel/Dg7sxvpNLqd/","creator":"@theappliedcraft","notes":"Procedural flower generator — petals, curl and layers — where you can stop a bloom mid-opening; no outward tool link in the caption.","technique_ids":["morph-sequence","scale-shift","partial-occlusion"],"provenance":"no outward link in caption; reel only","saved_context":"Saved post, Dec 14 2026."},{"id":"example-ipod-silhouette","title":"Apple iPod silhouette campaign (2000s)","url":"","source_post":"","creator":"","notes":"Black dancing figures with white earbuds against flat saturated colour fields; identity comes from posture and colour, not detail.","technique_ids":["iconic-silhouette","chromatic-opposition","subculture-code-switch"],"provenance":"worked example (not a save)","saved_context":"Seeded example from the original taxonomy app."},{"id":"example-spotify-wrapped","title":"Spotify Wrapped annual recap","url":"","source_post":"","creator":"","notes":"A year of listening data turned into bold personal statistics, designed to be screenshotted and shared as a seasonal ritual.","technique_ids":["data-made-visible","ritual-cue","repetition-with-one-break"],"provenance":"worked example (not a save)","saved_context":"Seeded example from the original taxonomy app."},{"id":"example-underground-map","title":"London Underground map (Harry Beck, 1933)","url":"","source_post":"","creator":"","notes":"Geography abandoned for circuit-diagram logic: 45-degree lines and evenly spaced stations make a complex network legible.","technique_ids":["analogy-diagram","data-made-visible","shared-contour"],"provenance":"worked example (not a save)","saved_context":"Seeded example from the original taxonomy app."}]}</script>
-<script src="app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

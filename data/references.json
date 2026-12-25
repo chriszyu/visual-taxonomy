@@ -1,202 +1,317 @@
 {
-  "title": "Classified references — saves by technique",
-  "version": "0.2.0",
-  "note": "Seed references classified by technique id (see data/taxonomy.json). Imported and hand-classified references are stored in the browser and merged with these seeds in the app.",
+  "title": "Curated references — saves by technique",
+  "version": "1.0.0",
+  "note": "Generated from entries/*/index.md by scripts/sync_entries.py. Do not edit by hand.",
   "references": [
     {
-      "id": "save-fine-acts",
-      "title": "Fine Acts",
-      "url": "http://fineacts.co/",
-      "source_post": "https://www.instagram.com/p/Dg7wib4jXBP/",
-      "creator": "@holographik.co",
-      "notes": "Social-impact studio site with oversized headlines, shifting yellow/pink/black/pale-blue sections, and spinning wheels for exploring work by category and topic.",
-      "technique_ids": [
-        "chromatic-opposition",
-        "name-as-image",
-        "analogy-diagram"
-      ],
-      "provenance": "stated in caption",
-      "saved_context": "Saved post, Dec 14 2026; Awwwards Site of the Day / Developer Award winner."
-    },
-    {
       "id": "save-aqua-ink",
+      "slug": "aqua-ink",
+      "entry_path": "entries/aqua-ink/index.md",
       "title": "Aqua Ink",
       "url": "https://etienne.design/tools/Aqua_Ink/",
       "source_post": "https://www.instagram.com/reel/DhLi3LsI7q0/",
+      "image_url": "assets/thumbs/aqua-ink.webp",
+      "image_link_url": "https://etienne.design/tools/Aqua_Ink/",
       "creator": "Étienne Mineur",
-      "notes": "Liquid-typography generator where a typed letter forms in ink and water in real time; hover to stir it, drag to rotate, scroll to zoom.",
+      "medium": "typography",
+      "tags": [
+        "typography",
+        "generative",
+        "interaction",
+        "3d"
+      ],
       "technique_ids": [
         "material-swap",
         "morph-sequence",
         "name-as-image"
       ],
-      "provenance": "stated in caption",
-      "saved_context": "Saved reel, posted Dec 20 2026."
-    },
-    {
-      "id": "save-vuesax",
-      "title": "Vuesax",
-      "url": "https://vuesax.com/",
-      "source_post": "https://www.instagram.com/reel/Dgfusehxd-R/",
-      "creator": "@manuelroviradesign",
-      "notes": "Library of complete animated websites, components and animations to prompt from; technique fit is loose — the tags describe the showcased sites (motion and rhythm) more than the library itself.",
-      "technique_ids": [
-        "motion-trail",
-        "rhythm-matching",
-        "texture-contrast"
-      ],
-      "provenance": "creator bio link",
-      "saved_context": "Saved 'comment PROMPT' reel; added to UX resources table Dec 6 2026."
-    },
-    {
-      "id": "save-saved-index",
-      "title": "Saved Index (reel)",
-      "url": "https://www.instagram.com/reel/DggSGIdvoUL/",
-      "source_post": "https://www.instagram.com/reel/DggSGIdvoUL/",
-      "creator": "@theblondecadio",
-      "notes": "Instagram saves sorted by Claude into user-chosen categories on one zoomable map; tapping an image gathers its look-alikes around it.",
-      "technique_ids": [
-        "data-made-visible",
-        "analogy-diagram",
-        "complementary-pairing"
-      ],
-      "provenance": "the reel itself; access is comment-INDEX DM-only",
-      "saved_context": "Shared Dec 21 2026; inspiration for this merged saves layer."
-    },
-    {
-      "id": "save-taxonomy-of-visuals",
-      "title": "Taxonomy of Visuals (reel)",
-      "url": "https://www.instagram.com/reel/Dee4c-QgT1g/",
-      "source_post": "https://www.instagram.com/reel/Dee4c-QgT1g/",
-      "creator": "@jason_swet",
-      "notes": "Classifying references by the mechanism behind them — operation, domain, technique — modelled on biological classification, rather than by aesthetic.",
-      "technique_ids": [
-        "analogy-diagram",
-        "semantic-contrast",
-        "visual-syllogism"
-      ],
-      "provenance": "the reel itself; tool in beta, comment-IRIS waitlist",
-      "saved_context": "Shared Dec 25 2026; inspiration for the taxonomy layer."
-    },
-    {
-      "id": "save-mobbin",
-      "title": "Mobbin",
-      "url": "https://mobbin.com/",
-      "source_post": "",
-      "creator": "",
-      "notes": "Searchable library of real screens and flows from shipped apps; tags describe what it surfaces (flows and familiar patterns), since it is a reference tool rather than a single visual.",
-      "technique_ids": [
-        "cause-and-effect-chain",
-        "process-as-proof",
-        "ritual-cue"
-      ],
-      "provenance": "from UX resources table (mixed: stated in some posts, found by Muse in others)",
-      "saved_context": "Most-saved resource in the UX table, saved x5."
+      "notes": "A liquid-typography generator by Étienne Mineur: type a letter and it forms in ink and water in real time. Hover to stir it, drag to rotate, scroll to zoom, Alt+1/2/3 changes the weight; newer versions add a text mode, a 3D poster mode, and export to MP4 or standalone HTML.",
+      "what_it_is": "A liquid-typography generator by Étienne Mineur: type a letter and it forms in ink and water in real time. Hover to stir it, drag to rotate, scroll to zoom, Alt+1/2/3 changes the weight; newer versions add a text mode, a 3D poster mode, and export to MP4 or standalone HTML.",
+      "why_it_works": "The letterform is rendered in the wrong material — ink suspended in water — and that material swap is the whole idea: you read the glyph and watch it dissolve at the same time. Because it is simulated live, the form is never finished; every stir is a morph sequence the viewer authors, which makes a static alphabet feel tactile. The character is the image, with no supporting illustration needed.",
+      "when_to_use": "Reference for hero type, title sequences, or any moment where a word should feel physical and unstable. Avoid for legibility-critical text: the effect trades reading speed for sensation, and it needs a quiet layout around it to register.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
     },
     {
       "id": "save-awwwards",
+      "slug": "awwwards",
+      "entry_path": "entries/awwwards/index.md",
       "title": "Awwwards",
       "url": "https://www.awwwards.com/",
       "source_post": "",
-      "creator": "",
-      "notes": "Award-level marketing sites presented with ceremony; useful as the expressive end of the spectrum when a brief needs to stand out.",
+      "image_url": "",
+      "image_link_url": "https://www.awwwards.com/",
+      "creator": "Awwwards",
+      "medium": "web",
+      "tags": [
+        "awards",
+        "marketing-sites",
+        "inspiration",
+        "expressive"
+      ],
       "technique_ids": [
         "ceremonial-framing",
         "status-signal",
         "scale-break"
       ],
-      "provenance": "from UX resources table (found by Muse via search)",
-      "saved_context": "Saved x2 in the UX table."
+      "notes": "Web design awards platform and gallery of award-winning sites; saved x2 in the owner's UX table as the expressive end of the reference spectrum.",
+      "what_it_is": "Web design awards platform and gallery of award-winning sites; saved x2 in the owner's UX table as the expressive end of the reference spectrum.",
+      "why_it_works": "The ceremony is the mechanism: Site of the Day framing, scores and laurels turn a website into an occasion, and that status signal changes how the work is read before a pixel is judged. The featured sites themselves lean on scale-break — type and imagery pushed past comfortable proportion — because the gallery context rewards the memorable over the usable.",
+      "when_to_use": "Reference when a brief needs to stand out and you want the current ceiling of expressive marketing design. Avoid as a usability benchmark: award context selects for spectacle, and patterns that win here often fail quietly in product contexts.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
     },
     {
-      "id": "save-shadergradient",
-      "title": "ShaderGradient",
-      "url": "https://github.com/ruucm/shadergradient",
-      "source_post": "",
-      "creator": "ruucm",
-      "notes": "Customisable animated 3D gradient for hero sections; colour and light do the work while the layout stays quiet.",
-      "technique_ids": [
-        "texture-contrast",
-        "light-sweep",
-        "isolation-in-negative-space"
+      "id": "save-fine-acts",
+      "slug": "fine-acts",
+      "entry_path": "entries/fine-acts/index.md",
+      "title": "Fine Acts",
+      "url": "http://fineacts.co/",
+      "source_post": "https://www.instagram.com/p/Dg7wib4jXBP/",
+      "image_url": "",
+      "image_link_url": "http://fineacts.co/",
+      "creator": "@holographik.co",
+      "medium": "web",
+      "tags": [
+        "typography",
+        "color",
+        "editorial",
+        "interaction"
       ],
-      "provenance": "from UX resources table",
-      "saved_context": "Saved x1 in the UX table."
-    },
-    {
-      "id": "save-laws-of-ux",
-      "title": "Laws of UX",
-      "url": "https://lawsofux.com",
-      "source_post": "",
-      "creator": "",
-      "notes": "Principles reference (Hick's, Fitts's, Jakob's law and friends); technique fit is weak because it is a reference text, tagged for the reasoning patterns it teaches.",
       "technique_ids": [
-        "visual-syllogism",
-        "analogy-diagram",
-        "semantic-contrast"
+        "chromatic-opposition",
+        "name-as-image",
+        "analogy-diagram"
       ],
-      "provenance": "from UX resources table",
-      "saved_context": "Saved x2 in the UX table."
+      "notes": "Website for Fine Acts, a social-impact creative studio, designed by Holographik; it won Awwwards Site of the Day and the Developer Award. Oversized headlines sit on shifting yellow, pink, black and pale-blue sections, with an editorial Journal and a pair of spinning wheels near the bottom for exploring work by category and topic.",
+      "what_it_is": "Website for Fine Acts, a social-impact creative studio, designed by Holographik; it won Awwwards Site of the Day and the Developer Award. Oversized headlines sit on shifting yellow, pink, black and pale-blue sections, with an editorial Journal and a pair of spinning wheels near the bottom for exploring work by category and topic.",
+      "why_it_works": "The colour fields do the differentiating: each section change is a hard chromatic opposition rather than a gradient or divider, so scrolling feels like flipping posters. Headlines are set large enough to become the image itself (name-as-image) instead of labelling one. The spinning wheels turn browsing into a small diagram of the studio's own categories — navigation as an analogy for how they think, not a menu.",
+      "when_to_use": "Reference when a brief needs expressive, campaign-grade energy on the web, or when navigation itself should demonstrate a point of view. Avoid borrowing the palette shifts for product UI that needs calm scanning — the opposition is tuned for persuasion, not task completion.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
     },
     {
       "id": "save-flower-generator",
-      "title": "Flower generator (reel)",
+      "slug": "flower-generator",
+      "entry_path": "entries/flower-generator/index.md",
+      "title": "Flower generator",
       "url": "https://www.instagram.com/reel/Dg7sxvpNLqd/",
       "source_post": "https://www.instagram.com/reel/Dg7sxvpNLqd/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/Dg7sxvpNLqd/",
       "creator": "@theappliedcraft",
-      "notes": "Procedural flower generator — petals, curl and layers — where you can stop a bloom mid-opening; no outward tool link in the caption.",
+      "medium": "3d",
+      "tags": [
+        "generative",
+        "procedural",
+        "nature",
+        "interaction"
+      ],
       "technique_ids": [
         "morph-sequence",
         "scale-shift",
         "partial-occlusion"
       ],
-      "provenance": "no outward link in caption; reel only",
-      "saved_context": "Saved post, Dec 14 2026."
+      "notes": "A procedural flower generator shown in @theappliedcraft's reel — petals, curl and layers as parameters — where you can stop a bloom mid-opening. No outward tool link in the caption; the reel is the only source.",
+      "what_it_is": "A procedural flower generator shown in @theappliedcraft's reel — petals, curl and layers as parameters — where you can stop a bloom mid-opening. No outward tool link in the caption; the reel is the only source.",
+      "why_it_works": "The bloom is a morph sequence you can freeze: the interesting frame is not the open flower but the arrested middle state, petals still curled and overlapping (partial occlusion), which reads as anticipation rather than decoration. Parameterising petals/curl/layers turns a natural form into a scale-shifted system — one generator, a family of specimens — so variation itself becomes the visual.",
+      "when_to_use": "Reference for generative identity systems, seasonal campaign art, or any brief where a natural process should be controllable. Avoid if you need the tool itself: there is no public link, so this entry archives the mechanism, not a resource.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
     },
     {
-      "id": "example-ipod-silhouette",
-      "title": "Apple iPod silhouette campaign (2000s)",
-      "url": "",
+      "id": "save-laws-of-ux",
+      "slug": "laws-of-ux",
+      "entry_path": "entries/laws-of-ux/index.md",
+      "title": "Laws of UX",
+      "url": "https://lawsofux.com",
       "source_post": "",
-      "creator": "",
-      "notes": "Black dancing figures with white earbuds against flat saturated colour fields; identity comes from posture and colour, not detail.",
-      "technique_ids": [
-        "iconic-silhouette",
-        "chromatic-opposition",
-        "subculture-code-switch"
+      "image_url": "assets/thumbs/laws-of-ux.webp",
+      "image_link_url": "https://lawsofux.com",
+      "creator": "Laws of UX",
+      "medium": "editorial",
+      "tags": [
+        "principles",
+        "psychology",
+        "reference",
+        "ux"
       ],
-      "provenance": "worked example (not a save)",
-      "saved_context": "Seeded example from the original taxonomy app."
+      "technique_ids": [
+        "visual-syllogism",
+        "analogy-diagram",
+        "semantic-contrast"
+      ],
+      "notes": "A principles reference covering laws like Hick's, Fitts's and Jakob's, each with a plain-language explanation and design takeaways; saved x2 in the owner's UX table.",
+      "what_it_is": "A principles reference covering laws like Hick's, Fitts's and Jakob's, each with a plain-language explanation and design takeaways; saved x2 in the owner's UX table.",
+      "why_it_works": "Honest flag: the technique fit is weak because this is a reference text, not a visual. It is tagged for the reasoning patterns it teaches — each law is a small visual syllogism (premise about behaviour, conclusion about layout), the collection works by analogy to physical laws, and several laws are themselves about semantic contrast between options. Its craft is editorial: one idea per page, named, memorable, citable in a design review.",
+      "when_to_use": "Reference as guardrails during product work and as shared vocabulary when defending a decision. Avoid treating the laws as a style: they constrain choices, they do not generate a look, and citing them in place of looking at references is how work gets correct and forgettable.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
     },
     {
-      "id": "example-spotify-wrapped",
-      "title": "Spotify Wrapped annual recap",
-      "url": "",
+      "id": "save-mobbin",
+      "slug": "mobbin",
+      "entry_path": "entries/mobbin/index.md",
+      "title": "Mobbin",
+      "url": "https://mobbin.com/",
       "source_post": "",
-      "creator": "",
-      "notes": "A year of listening data turned into bold personal statistics, designed to be screenshotted and shared as a seasonal ritual.",
+      "image_url": "assets/thumbs/mobbin.webp",
+      "image_link_url": "https://mobbin.com/",
+      "creator": "Mobbin",
+      "medium": "mobile",
+      "tags": [
+        "ui-patterns",
+        "flows",
+        "reference-library",
+        "product"
+      ],
+      "technique_ids": [
+        "cause-and-effect-chain",
+        "process-as-proof",
+        "ritual-cue"
+      ],
+      "notes": "A searchable library of real screens and user flows from shipped mobile and web apps. The most-saved resource in the owner's UX table (saved x5), which is itself a signal about where pattern questions get answered first.",
+      "what_it_is": "A searchable library of real screens and user flows from shipped mobile and web apps. The most-saved resource in the owner's UX table (saved x5), which is itself a signal about where pattern questions get answered first.",
+      "why_it_works": "Honest flag: Mobbin is a reference tool rather than a single visual, so the tags describe what it surfaces. Flows are shown as cause-and-effect chains — tap, transition, result — which is the unit product designers actually reason in. Seeing the same pattern repeated across shipped apps turns convention into evidence (process-as-proof, ritual-cue): the familiar move reads as trustworthy because everyone already performs it.",
+      "when_to_use": "Reference before inventing a product pattern: check how shipped apps sequence onboarding, paywalls, empty states. Avoid as an inspiration source for expressive work — it optimises for the proven centre, and copying it wholesale produces the generic defaults this library exists to prevent.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-saved-index",
+      "slug": "saved-index",
+      "entry_path": "entries/saved-index/index.md",
+      "title": "Saved Index",
+      "url": "https://www.instagram.com/reel/DggSGIdvoUL/",
+      "source_post": "https://www.instagram.com/reel/DggSGIdvoUL/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DggSGIdvoUL/",
+      "creator": "@theblondecadio",
+      "medium": "web",
+      "tags": [
+        "archive",
+        "categorisation",
+        "zoomable-map",
+        "ai-tool"
+      ],
       "technique_ids": [
         "data-made-visible",
-        "ritual-cue",
-        "repetition-with-one-break"
+        "analogy-diagram",
+        "complementary-pairing"
       ],
-      "provenance": "worked example (not a save)",
-      "saved_context": "Seeded example from the original taxonomy app."
+      "notes": "Andrea Cadioli's free Claude plugin that turns Instagram saves into a visual index: Claude looks at what you save, suggests categories, you make them yours, and it sorts everything onto a zoomable map. Tapping any image gathers its look-alikes around it — same light, same material, same mood. Access is comment-INDEX DM-only; a later update added Pinterest pins alongside saves.",
+      "what_it_is": "Andrea Cadioli's free Claude plugin that turns Instagram saves into a visual index: Claude looks at what you save, suggests categories, you make them yours, and it sorts everything onto a zoomable map. Tapping any image gathers its look-alikes around it — same light, same material, same mood. Access is comment-INDEX DM-only; a later update added Pinterest pins alongside saves.",
+      "why_it_works": "The archive is made visible as a spatial field rather than a list, so the shape of your own taste becomes something you can see and navigate (data-made-visible). Categories are proposed by the model but owned by the user, which keeps the analogy — saves as a map, not a folder tree — under human control. Look-alike clustering pairs images by shared traits instead of shared labels.",
+      "when_to_use": "Reference for any personal-archive or reference-library design, especially the suggest-then-own categorisation loop. Avoid copying the similarity-only filing: look-alikes resurface by appearance, which is exactly what technique tagging in this repo is meant to complement.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
     },
     {
-      "id": "example-underground-map",
-      "title": "London Underground map (Harry Beck, 1933)",
-      "url": "",
+      "id": "save-shadergradient",
+      "slug": "shadergradient",
+      "entry_path": "entries/shadergradient/index.md",
+      "title": "ShaderGradient",
+      "url": "https://github.com/ruucm/shadergradient",
       "source_post": "",
-      "creator": "",
-      "notes": "Geography abandoned for circuit-diagram logic: 45-degree lines and evenly spaced stations make a complex network legible.",
+      "image_url": "",
+      "image_link_url": "https://github.com/ruucm/shadergradient",
+      "creator": "ruucm",
+      "medium": "web",
+      "tags": [
+        "gradient",
+        "hero",
+        "webgl",
+        "background"
+      ],
+      "technique_ids": [
+        "texture-contrast",
+        "light-sweep",
+        "isolation-in-negative-space"
+      ],
+      "notes": "A customisable animated 3D gradient component (open source, by ruucm) for hero sections and backgrounds, saved from the owner's UX resources.",
+      "what_it_is": "A customisable animated 3D gradient component (open source, by ruucm) for hero sections and backgrounds, saved from the owner's UX resources.",
+      "why_it_works": "Colour and light do all the work while the layout stays quiet: a slow light sweep across a textured gradient field gives a hero atmosphere without imagery, illustration or copy competing for attention. The isolation is the point — one moving surface in negative space reads as premium precisely because nothing else is asking to be looked at. Texture contrast between the grainy gradient and crisp type on top keeps it from feeling like a stock backdrop.",
+      "when_to_use": "Reference for heroes that need mood and motion with minimal assets, especially tech/AI products. Avoid as a default: the animated-gradient hero is now a genre convention, so it signals category membership more than difference unless the palette or behaviour is made specific.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-taxonomy-of-visuals",
+      "slug": "taxonomy-of-visuals",
+      "entry_path": "entries/taxonomy-of-visuals/index.md",
+      "title": "Taxonomy of Visuals",
+      "url": "https://www.instagram.com/reel/Dee4c-QgT1g/",
+      "source_post": "https://www.instagram.com/reel/Dee4c-QgT1g/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/Dee4c-QgT1g/",
+      "creator": "@jason_swet",
+      "medium": "editorial",
+      "tags": [
+        "art-direction",
+        "framework",
+        "classification",
+        "semiotics"
+      ],
       "technique_ids": [
         "analogy-diagram",
-        "data-made-visible",
-        "shared-contour"
+        "semantic-contrast",
+        "visual-syllogism"
       ],
-      "provenance": "worked example (not a save)",
-      "saved_context": "Seeded example from the original taxonomy app."
+      "notes": "Jason Murray's in-development framework for classifying visuals by the techniques and ideas behind them — operation, domain, technique — modelled on biological classification from domain to species. The tool is in beta with his bootcamp students; comment IRIS joins a waitlist.",
+      "what_it_is": "Jason Murray's in-development framework for classifying visuals by the techniques and ideas behind them — operation, domain, technique — modelled on biological classification from domain to species. The tool is in beta with his bootcamp students; comment IRIS joins a waitlist.",
+      "why_it_works": "The biological-classification analogy does real work: it promises that two images with nothing in common visually can be close relatives mechanically, and that a brief can be translated down the tree into a visual move. Semantic contrast is his worked example — differentiating through meaning rather than colour or shape — and the argument is structured as a syllogism: references are collected, mechanisms are understood, therefore file by mechanism.",
+      "when_to_use": "Reference whenever a reference library or moodboard needs a filing logic beyond aesthetic labels, and when explaining creative choices to a client. Avoid presenting it as a finished system: he is explicit that it is a work in progress, and this repo's taxonomy is an original implementation inspired by it, not his.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-vuesax",
+      "slug": "vuesax",
+      "entry_path": "entries/vuesax/index.md",
+      "title": "Vuesax",
+      "url": "https://vuesax.com/",
+      "source_post": "https://www.instagram.com/reel/Dgfusehxd-R/",
+      "image_url": "assets/thumbs/vuesax.webp",
+      "image_link_url": "https://vuesax.com/",
+      "creator": "@manuelroviradesign",
+      "medium": "web",
+      "tags": [
+        "components",
+        "animation",
+        "templates",
+        "prompting"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "rhythm-matching",
+        "texture-contrast"
+      ],
+      "notes": "A paid library of complete animated websites, components and animations, with source and MCP access for prompting tools like Claude and Cursor; surfaced via Manuel Rovira's 'comment PROMPT' reel, where the specific prompt link is DM-only and the public route is the bio link.",
+      "what_it_is": "A paid library of complete animated websites, components and animations, with source and MCP access for prompting tools like Claude and Cursor; surfaced via Manuel Rovira's 'comment PROMPT' reel, where the specific prompt link is DM-only and the public route is the bio link.",
+      "why_it_works": "Honest flag: the technique fit is loose. Vuesax is a library, not a single visual, so the tags describe the showcased sites — motion trails, rhythmic scroll pacing, texture contrast — more than the library itself. What is worth studying is the catalogue as a survey of current animated-marketing conventions: what a 'premium' landing page is expected to do in 2026, gathered in one place.",
+      "when_to_use": "Reference as a starting-point library and a read on prevailing motion conventions when prototyping marketing pages. Avoid treating its templates as taste: they encode the average of the genre, so anything shipped from them needs a differentiating move of its own.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-25"
     }
   ]
 }
