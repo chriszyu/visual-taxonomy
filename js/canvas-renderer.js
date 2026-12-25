@@ -1,0 +1,487 @@
+/**
+ * Pure Canvas 2D renderer for Visual Taxonomy's hybrid graph stage.
+ * Draws:
+ *   - background crosshair grid with optical lens refraction + view guides
+ *   - batched bezier edges (<=6 dim strokes per frame) + non-promoted nodes
+ *   - segmented optical reticle + corner lock-on brackets
+ */
+
+const GRID_BASE = 24;
+const GRID_RATIO = 4;
+const GRID_MIN = 12;
+
+export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+export const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+export const smoothstep = (x) => {
+  const c = clamp01(x);
+  return c * c * (3 - 2 * c);
+};
+
+function parseHexRgb(hex) {
+  const h = hex.replace("#", "");
+  return `${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)}`;
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function drawCornerBrackets(ctx, x, y, w, h, leg) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + leg);
+  ctx.lineTo(x, y);
+  ctx.lineTo(x + leg, y);
+  ctx.moveTo(x + w - leg, y);
+  ctx.lineTo(x + w, y);
+  ctx.lineTo(x + w, y + leg);
+  ctx.moveTo(x, y + h - leg);
+  ctx.lineTo(x, y + h);
+  ctx.lineTo(x + leg, y + h);
+  ctx.moveTo(x + w - leg, y + h);
+  ctx.lineTo(x + w, y + h);
+  ctx.lineTo(x + w, y + h - leg);
+  ctx.stroke();
+}
+
+function fitText(ctx, text, maxW) {
+  if (!text || maxW < 12) return "";
+  if (ctx.measureText(text).width <= maxW) return text;
+  let lo = 0;
+  let hi = text.length;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (ctx.measureText(text.slice(0, mid) + "…").width <= maxW) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo > 1 ? text.slice(0, lo) + "…" : "";
+}
+
+export function buildThemePalette(theme, opColors) {
+  const isPaper = theme === "paper";
+  const opHex = {};
+  const opRgb = {};
+  for (const [opId, pair] of Object.entries(opColors)) {
+    const hex = isPaper ? pair.paper : pair.obsidian;
+    opHex[opId] = hex;
+    opRgb[opId] = parseHexRgb(hex);
+  }
+  if (isPaper) {
+    return {
+      isPaper: true,
+      nodeBg: "#ffffff",
+      ink: "#191816",
+      inkDim: "rgba(25,24,22,0.68)",
+      border: "rgba(25,24,22,0.16)",
+      gridRgb: "25,24,22",
+      accentRgb: "25,24,22",
+      guide: "rgba(25,24,22,0.09)",
+      label: "rgba(25,24,22,0.42)",
+      opHex,
+      opRgb,
+    };
+  }
+  return {
+    isPaper: false,
+    nodeBg: "#0f131a",
+    ink: "#eceae4",
+    inkDim: "rgba(236,234,228,0.68)",
+    border: "rgba(236,234,228,0.14)",
+    gridRgb: "236,234,228",
+    accentRgb: "236,234,228",
+    guide: "rgba(236,234,228,0.07)",
+    label: "rgba(236,234,228,0.34)",
+    opHex,
+    opRgb,
+  };
+}
+
+export function drawBackground(ctx, s) {
+  const { vw, vh, dpr, cam, lens, fullBlend, palette: pal, meta, focusNode } = s;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, vw, vh);
+
+  const z = cam.zoom;
+  const k = Math.ceil(Math.log(GRID_MIN / (GRID_BASE * z)) / Math.log(GRID_RATIO));
+  const minorW = GRID_BASE * Math.pow(GRID_RATIO, k);
+  const majorW = minorW * GRID_RATIO;
+  const t = Math.sqrt(clamp01(Math.log((minorW * z) / GRID_MIN) / Math.log(GRID_RATIO)));
+
+  const wL = cam.x - vw / (2 * z);
+  const wR = cam.x + vw / (2 * z);
+  const wT = cam.y - vh / (2 * z);
+  const wB = cam.y + vh / (2 * z);
+
+  const lStr = lens.strength * (1 - fullBlend);
+  const lx = lens.sx;
+  const ly = lens.sy;
+  const R = lens.radius;
+  const R2 = R * R;
+  const glowRgb = focusNode ? (pal.opRgb[focusNode.opId] || pal.opRgb.differentiate) : pal.accentRgb;
+
+  const refract = (sx, sy) => {
+    if (lStr < 0.02 || R < 10) return { x: sx, y: sy, g: 0 };
+    const dx = sx - lx;
+    const dy = sy - ly;
+    const d2 = dx * dx + dy * dy;
+    if (d2 >= R2 || d2 < 1) return { x: sx, y: sy, g: d2 < R2 ? lStr : 0 };
+    const d = Math.sqrt(d2);
+    const u = 1 - d / R;
+    const push = Math.sin(u * Math.PI) * 10 * lStr;
+    return { x: sx + (dx / d) * push, y: sy + (dy / d) * push, g: u * u * (3 - 2 * u) * lStr };
+  };
+
+  const toSX = (wx) => (wx - cam.x) * z + vw * 0.5;
+  const toSY = (wy) => (wy - cam.y) * z + vh * 0.5;
+
+  // Minor dots
+  const aMin = (pal.isPaper ? 0.14 : 0.11) * t;
+  if (aMin > 0.015) {
+    const sIx = Math.floor(wL / minorW);
+    const eIx = Math.ceil(wR / minorW);
+    const sIy = Math.floor(wT / minorW);
+    const eIy = Math.ceil(wB / minorW);
+    const baseFill = `rgba(${pal.gridRgb},${aMin.toFixed(3)})`;
+    ctx.fillStyle = baseFill;
+    for (let ix = sIx; ix <= eIx; ix++) {
+      const xMaj = ix % GRID_RATIO === 0;
+      const sx = toSX(ix * minorW);
+      for (let iy = sIy; iy <= eIy; iy++) {
+        if (xMaj && iy % GRID_RATIO === 0) continue;
+        const p = refract(sx, toSY(iy * minorW));
+        if (p.g > 0.12) {
+          ctx.fillStyle = `rgba(${glowRgb},${(aMin + p.g * 0.28).toFixed(3)})`;
+          ctx.fillRect(p.x - 0.5, p.y - 0.5, 1.5, 1.5);
+          ctx.fillStyle = baseFill;
+        } else {
+          ctx.fillRect(p.x - 0.5, p.y - 0.5, 1, 1);
+        }
+      }
+    }
+  }
+
+  // Major (+) crosshairs
+  const mSIx = Math.floor(wL / majorW);
+  const mEIx = Math.ceil(wR / majorW);
+  const mSIy = Math.floor(wT / majorW);
+  const mEIy = Math.ceil(wB / majorW);
+  const aMaj = (pal.isPaper ? 0.14 : 0.12) + 0.1 * t;
+  const majFill = `rgba(${pal.gridRgb},${aMaj.toFixed(3)})`;
+  ctx.fillStyle = majFill;
+  for (let ix = mSIx; ix <= mEIx; ix++) {
+    const sx = toSX(ix * majorW);
+    for (let iy = mSIy; iy <= mEIy; iy++) {
+      const p = refract(sx, toSY(iy * majorW));
+      if (p.g > 0.08) {
+        ctx.fillStyle = `rgba(${glowRgb},${(aMaj + p.g * 0.34).toFixed(3)})`;
+        ctx.fillRect(p.x - 3, p.y - 0.5, 7, 1);
+        ctx.fillRect(p.x - 0.5, p.y - 3, 1, 7);
+        ctx.fillStyle = majFill;
+      } else {
+        ctx.fillRect(p.x - 2.5, p.y - 0.5, 6, 1);
+        ctx.fillRect(p.x - 0.5, p.y - 2.5, 1, 6);
+      }
+    }
+  }
+
+  // View-specific architectural guides (fade out during immersion)
+  const guideAlpha = 1 - smoothstep((fullBlend - 0.1) / 0.55);
+  if (guideAlpha < 0.02) return;
+  ctx.save();
+  ctx.globalAlpha = guideAlpha;
+  ctx.strokeStyle = pal.guide;
+  ctx.fillStyle = pal.label;
+  ctx.lineWidth = 1;
+  ctx.font = `600 10px "IBM Plex Mono", ui-monospace, monospace`;
+
+  const ox = toSX(0);
+  const oy = toSY(0);
+  if (meta.view === "radial" && meta.radii) {
+    for (const r of meta.radii) {
+      ctx.beginPath();
+      ctx.setLineDash(r > 700 ? [3, 6] : []);
+      ctx.arc(ox, oy, r * z, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  } else if (meta.view === "orbit" && meta.rings) {
+    ctx.textAlign = "left";
+    for (const ring of meta.rings) {
+      ctx.beginPath();
+      ctx.setLineDash([4, 6]);
+      ctx.arc(ox, oy, ring.r * z, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillText(ring.label, ox + Math.cos(-0.82) * ring.r * z + 6, oy + Math.sin(-0.82) * ring.r * z - 4);
+    }
+    ctx.setLineDash([]);
+  } else if (meta.view === "flow" && meta.rows) {
+    ctx.textAlign = "left";
+    for (const row of meta.rows) {
+      const pLx = toSX(-meta.spanX);
+      const pRx = toSX(meta.spanX);
+      const py = toSY(row.y);
+      ctx.beginPath();
+      ctx.setLineDash([3, 6]);
+      ctx.moveTo(pLx, py);
+      ctx.lineTo(pRx, py);
+      ctx.stroke();
+      ctx.fillText(row.label, pLx, py - 8);
+    }
+    ctx.setLineDash([]);
+  } else if (meta.view === "matrix" && meta.colHeaders) {
+    ctx.textAlign = "center";
+    for (const ch of meta.colHeaders) {
+      ctx.fillText(ch.label, toSX(ch.x), toSY(ch.y));
+    }
+  }
+  ctx.restore();
+}
+
+export function drawEdgesAndCanvasNodes(ctx, s) {
+  const {
+    vw,
+    vh,
+    dpr,
+    cam,
+    fullBlend,
+    palette: pal,
+    meta,
+    nodes,
+    nodeMap,
+    edges,
+    edgesByOp,
+    hasFocus,
+    filterSet,
+    activeNodes,
+    activeEdges,
+    promotedSet,
+    thumbCache,
+  } = s;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, vw, vh);
+
+  const bgNodeOpacity = 1 - smoothstep((fullBlend - 0.12) / 0.65);
+  if (bgNodeOpacity < 0.02) return;
+
+  const hasFilter = Boolean(filterSet);
+  const isFlow = meta.view === "flow";
+  const isMatrix = meta.view === "matrix";
+  const ox = vw * 0.5 - cam.x * cam.zoom;
+  const oy = vh * 0.5 - cam.y * cam.zoom;
+
+  const traceEdge = (e) => {
+    const a = nodeMap.get(e.from);
+    const b = nodeMap.get(e.to);
+    if (!a || !b) return;
+    ctx.moveTo(a.sx, a.sy);
+    if (isFlow) {
+      const midY = (a.sy + b.sy) * 0.5;
+      ctx.bezierCurveTo(a.sx, midY, b.sx, midY, b.sx, b.sy);
+    } else {
+      const pull = e.kind === "tech-save" ? 0.34 : 0.22;
+      const c1x = a.sx + (ox - a.sx) * (e.kind === "op-dom" ? 0.15 : -0.1) * pull;
+      const c1y = a.sy + (oy - a.sy) * (e.kind === "op-dom" ? 0.15 : -0.1) * pull;
+      const c2x = b.sx + (ox - b.sx) * pull * 0.5;
+      const c2y = b.sy + (oy - b.sy) * pull * 0.5;
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, b.sx, b.sy);
+    }
+  };
+
+  // 1. Batched dimmed edges (at most 6 stroke calls — one per operation)
+  if (!isMatrix || hasFocus) {
+    const dimAlpha = hasFocus
+      ? pal.isPaper ? 0.055 : 0.048
+      : hasFilter
+      ? 0.048
+      : edges.length > 140
+      ? pal.isPaper ? 0.13 : 0.11
+      : pal.isPaper ? 0.24 : 0.22;
+
+    ctx.save();
+    ctx.globalAlpha = bgNodeOpacity;
+    ctx.lineWidth = hasFocus || hasFilter ? 0.85 : 1.05;
+    for (const [opId, list] of edgesByOp.entries()) {
+      ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.opRgb.differentiate},${dimAlpha})`;
+      ctx.beginPath();
+      for (let i = 0; i < list.length; i++) {
+        const e = list[i];
+        if (hasFocus && activeEdges.has(e)) continue;
+        if (!hasFocus && hasFilter && filterSet.has(e.from) && filterSet.has(e.to)) continue;
+        traceEdge(e);
+      }
+      ctx.stroke();
+    }
+
+    // 2. Highlighted active or filtered edges on top
+    if (hasFocus || hasFilter) {
+      const hiList = hasFocus ? [...activeEdges] : edges.filter((e) => filterSet.has(e.from) && filterSet.has(e.to));
+      const hiAlpha = hasFocus ? 0.92 : 0.74;
+      const byOpHi = new Map();
+      for (const e of hiList) {
+        let b = byOpHi.get(e.opId);
+        if (!b) {
+          b = [];
+          byOpHi.set(e.opId, b);
+        }
+        b.push(e);
+      }
+      ctx.lineWidth = hasFocus ? 1.85 : 1.5;
+      for (const [opId, list] of byOpHi.entries()) {
+        ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.opRgb.differentiate},${hiAlpha})`;
+        ctx.beginPath();
+        for (let i = 0; i < list.length; i++) traceEdge(list[i]);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // 3. Canvas-drawn non-promoted nodes
+  ctx.save();
+  ctx.textBaseline = "middle";
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    if (promotedSet.has(n.key)) continue;
+    const w = n.curW;
+    const h = n.curH;
+    const x = n.sx - w * 0.5;
+    const y = n.sy - h * 0.5;
+    if (x + w < -20 || x > vw + 20 || y + h < -20 || y > vh + 20) continue;
+
+    const isMatch = !hasFilter || filterSet.has(n.key);
+    const isActive = hasFocus && activeNodes.has(n.key);
+    const isDimmed = (hasFocus && !isActive) || (!hasFocus && hasFilter && !isMatch);
+    const alpha = n.alpha * bgNodeOpacity * (isDimmed ? 0.22 : 1);
+    if (alpha < 0.03) continue;
+
+    ctx.globalAlpha = alpha;
+    const opRgb = pal.opRgb[n.opId] || pal.opRgb.differentiate;
+    const opHex = pal.opHex[n.opId] || pal.opHex.differentiate;
+    const rad = n.kind === "operation" ? h * 0.5 : n.micro ? 3 : 5;
+
+    ctx.beginPath();
+    drawRoundedRectPath(ctx, x, y, w, h, rad);
+    ctx.fillStyle = pal.nodeBg;
+    ctx.fill();
+
+    if (n.kind === "save") {
+      const ref = n.data;
+      const img = ref.image_url ? thumbCache.get(ref.image_url) : null;
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.save();
+        ctx.clip();
+        ctx.drawImage(img, x, y, w, h);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = `rgba(${opRgb},${pal.isPaper ? 0.11 : 0.15})`;
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = opHex;
+        ctx.beginPath();
+        ctx.arc(n.sx, y + (h > 42 ? h * 0.42 : h * 0.5), Math.max(2, Math.min(4.5, h * 0.11)), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    ctx.beginPath();
+    drawRoundedRectPath(ctx, x, y, w, h, rad);
+    ctx.lineWidth = n.kind === "operation" || (hasFilter && isMatch) ? 1.4 : 1;
+    ctx.strokeStyle =
+      n.kind === "operation" || isActive || (hasFilter && isMatch)
+        ? `rgba(${opRgb},${hasFilter && isMatch ? 0.95 : 0.72})`
+        : pal.border;
+    ctx.stroke();
+
+    if ((n.kind === "domain" || n.kind === "technique") && h > 10) {
+      ctx.fillStyle = opHex;
+      ctx.fillRect(x, y + 2, 2.2, h - 4);
+    }
+
+    if (w >= 46 && h >= 14 && !(n.kind === "save" && n.micro && h < 28)) {
+      const fontSize = n.kind === "operation" ? clamp(w * 0.088, 7.5, 12.5) : n.kind === "domain" ? clamp(w * 0.09, 6.8, 9.5) : clamp(w * 0.082, 6.8, 10.5);
+      ctx.font = `${n.kind === "operation" ? 600 : 500} ${fontSize.toFixed(1)}px ${n.kind === "domain" ? '"IBM Plex Mono", monospace' : '"Space Grotesk", sans-serif'}`;
+      ctx.fillStyle = n.kind === "domain" ? pal.inkDim : pal.ink;
+      if (n.kind === "save") {
+        if (h >= 34 && w >= 66) {
+          ctx.fillStyle = pal.isPaper ? "rgba(255,255,255,0.88)" : "rgba(15,19,26,0.88)";
+          ctx.fillRect(x + 1, y + h - 16, w - 2, 15);
+          ctx.fillStyle = pal.ink;
+          ctx.textAlign = "left";
+          ctx.font = `600 8.5px "Space Grotesk", sans-serif`;
+          const txt = fitText(ctx, n.label, w - 10);
+          if (txt) ctx.fillText(txt, x + 5, y + h - 8.5);
+        }
+      } else {
+        ctx.textAlign = "center";
+        const label = n.kind === "domain" ? n.label.toUpperCase() : n.label;
+        const txt = fitText(ctx, label, w - 12);
+        if (txt) ctx.fillText(txt, n.sx + (n.kind === "domain" || n.kind === "technique" ? 1 : 0), n.sy + 0.5);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+export function drawReticleAndBrackets(ctx, s) {
+  const { vw, vh, dpr, lens, fullBlend, palette: pal, focusNode, immersionKey, draggingCam, draggingNode } = s;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, vw, vh);
+
+  const fade = 1 - smoothstep((fullBlend - 0.05) / 0.45);
+  if (fade < 0.02) return;
+
+  const activeRgb = focusNode ? (pal.opRgb[focusNode.opId] || pal.opRgb.differentiate) : pal.accentRgb;
+
+  // 1. Segmented optical reticle ring
+  const ringOp = lens.strength * fade;
+  if (ringOp > 0.02 && lens.radius >= 20 && !draggingCam && !draggingNode) {
+    const { sx, sy, radius: r } = lens;
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = `rgba(${activeRgb},${(0.22 * ringOp).toFixed(3)})`;
+    for (let q = 0; q < 4; q++) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, q * (Math.PI / 2) + 0.26, (q + 1) * (Math.PI / 2) - 0.26);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = `rgba(${activeRgb},${(0.36 * ringOp).toFixed(3)})`;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      ctx.moveTo(sx + Math.cos(a) * (r - 6), sy + Math.sin(a) * (r - 6));
+      ctx.lineTo(sx + Math.cos(a) * (r + 3), sy + Math.sin(a) * (r + 3));
+    }
+    ctx.moveTo(sx - 4, sy);
+    ctx.lineTo(sx + 4, sy);
+    ctx.moveTo(sx, sy - 4);
+    ctx.lineTo(sx, sy + 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 2. Corner lock-on brackets around hovered / pinned / dragged node
+  if (focusNode && focusNode.key !== immersionKey) {
+    const gap = 5;
+    const leg = Math.min(10, Math.max(5, Math.round(Math.min(focusNode.curW, focusNode.curH) * 0.26)));
+    ctx.save();
+    ctx.lineWidth = 1.35;
+    ctx.strokeStyle = `rgba(${activeRgb},${(0.88 * fade).toFixed(3)})`;
+    drawCornerBrackets(
+      ctx,
+      Math.round(focusNode.sx - focusNode.curW * 0.5) - gap,
+      Math.round(focusNode.sy - focusNode.curH * 0.5) - gap,
+      Math.round(focusNode.curW) + gap * 2,
+      Math.round(focusNode.curH) + gap * 2,
+      leg
+    );
+    ctx.restore();
+  }
+}

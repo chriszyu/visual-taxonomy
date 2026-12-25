@@ -57,11 +57,7 @@ def parse_frontmatter(path: Path) -> dict[str, str]:
 
 def is_bot_gate(title: str, body_snippet: str) -> bool:
     hay = f"{title}\n{body_snippet}".lower()
-    if any(p in hay for p in ("just a moment", "checking your browser", "verify you are human", "attention required", "cf-browser-verification")):
-        return True
-    if "access denied" in title.lower() or "captcha" in title.lower():
-        return True
-    return False
+    return any(p in hay for p in CHALLENGE_PATTERNS)
 
 
 def main() -> int:

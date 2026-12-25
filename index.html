@@ -14,7 +14,7 @@
 <body>
   <div id="app" class="app-shell">
     <!-- Main Interactive Stage -->
-    <main id="stage" class="stage" aria-label="Interactive visual taxonomy node graph">
+    <main id="stage" class="stage" tabindex="0" aria-label="Interactive visual taxonomy node graph">
       <canvas id="bg-canvas" class="stage-canvas" aria-hidden="true"></canvas>
       <canvas id="edge-canvas" class="stage-canvas" aria-hidden="true"></canvas>
       <div id="node-layer" class="node-layer"></div>
@@ -155,7 +155,7 @@
         </div>
         <label class="tick-control">
           <span class="tick-meta"><span>Zoom</span><span id="zoomVal">72%</span></span>
-          <input id="zoomSlider" class="tick-slider" type="range" min="25" max="220" step="1" value="72">
+          <input id="zoomSlider" class="tick-slider" type="range" min="20" max="360" step="1" value="72">
         </label>
         <label class="tick-control">
           <span class="tick-meta"><span>Lens aperture</span><span id="lensVal">148px</span></span>
@@ -221,20 +221,13 @@
     <aside id="drawer" class="drawer" hidden aria-label="Reference inspector and library tools">
       <div class="drawer-head">
         <div class="drawer-tabs" role="tablist">
-          <button type="button" class="dtab is-active" data-dtab="inspect" role="tab">Inspect</button>
-          <button type="button" class="dtab" data-dtab="add" role="tab">Add save</button>
+          <button type="button" class="dtab is-active" data-dtab="add" role="tab">Add save</button>
           <button type="button" class="dtab" data-dtab="import" role="tab">Import</button>
         </div>
         <button type="button" id="drawerClose" class="drawer-close" aria-label="Close panel">×</button>
       </div>
 
-      <div id="dpanel-inspect" class="drawer-panel">
-        <div id="inspectContent" class="inspect-content">
-          <p class="muted">Click any operation, domain, technique, or save node twice (or press <strong>Inspect →</strong> in the Path HUD) to open its full breakdown.</p>
-        </div>
-      </div>
-
-      <div id="dpanel-add" class="drawer-panel" hidden>
+      <div id="dpanel-add" class="drawer-panel">
         <h2 class="drawer-title">Classify a reference</h2>
         <p class="drawer-sub">Saved locally in this browser (<code>localStorage</code>) and added live to the graph. Export JSON or open a PR with <code>entries/&lt;slug&gt;/index.md</code> to share it.</p>
         <form id="classifyForm" class="drawer-form">

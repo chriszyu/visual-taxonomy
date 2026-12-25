@@ -14,6 +14,7 @@ import {
   normalizeRef,
   parseCsv,
   parseImportedJson,
+  safeHttpUrl,
   saveLocalReferences,
   scoreBrief,
   suggestTechniques,
@@ -92,7 +93,9 @@ function updateTelemetry() {
   }
   const curatedCount = appState.localRefs.length + appState.seedRefs.length;
   $("btnCurated").textContent = `Curated (${curatedCount})`;
-  $("btnArchive").textContent = `All (${appState.archiveTotalRaw})`;
+  $("btnArchive").textContent = appState.archiveRefs.length
+    ? `All (${curatedCount + appState.archiveRefs.length})`
+    : `All (${appState.archiveTotalRaw})`;
   const hudDef = $("hudSaveDefault");
   if (hudDef) {
     hudDef.textContent =
@@ -159,15 +162,15 @@ function updatePathHud(node, isPinned = false) {
       <div class="hud-step">
         <span class="hud-step-idx">04</span>
         <span class="hud-step-label">Execution</span>
-        <span class="hud-step-val muted">${saves.length} ${appState.dataset === "archive" ? "archive" : "curated"} saves</span>
+        <span class="hud-step-val muted" id="hudSaveDefault">${saves.length} ${appState.dataset === "archive" ? "archive" : "curated"} saves</span>
       </div>`;
     return;
   }
 
   appState.activeNode = node;
   const color = opColor(node.opId);
-  status.textContent = isPinned ? "PINNED" : "PREVIEW";
-  actions.hidden = !isPinned && node.kind !== "save" && node.kind !== "technique";
+  status.textContent = isPinned ? "PINNED" : "CLICK TO PIN";
+  actions.hidden = !isPinned;
 
   let op = null;
   let dom = null;
@@ -258,7 +261,7 @@ function setRailOpen(open) {
 
 async function setDataset(mode) {
   if (mode === "archive" && !appState.archiveRefs.length) {
-    $("datasetNote").textContent = "Loading 275 archive saves…";
+    $("datasetNote").textContent = "Loading archive saves…";
     try {
       const { totalRaw, saves } = await loadArchiveSaves(appState.index, [
         ...appState.localRefs,
@@ -277,7 +280,7 @@ async function setDataset(mode) {
   });
   $("datasetNote").innerHTML =
     mode === "archive"
-      ? `Curated + <code>ux-resources.json</code> (${appState.archiveRefs.length} auto-tagged).`
+      ? `Curated + deduped <code>ux-resources.json</code> (${appState.archiveRefs.length} auto-tagged).`
       : `Hand-curated entries from <code>entries/</code>.`;
   refreshGraph(false, true);
   playLayout();
@@ -291,7 +294,6 @@ function applyFilterHighlight() {
   if (!q && !briefSet) {
     appState.engine.setFilterSet(null);
     $("searchCount").textContent = "";
-    appState.engine.updateHighlightClasses();
     return;
   }
 
@@ -354,17 +356,16 @@ function applyFilterHighlight() {
 
   $("searchCount").textContent = countLabel;
   appState.engine.setFilterSet(matched);
-  appState.engine.updateHighlightClasses();
 }
 
 /* ---------- Slide-Over Drawer ---------- */
-function openDrawer(tab = "inspect") {
+function openDrawer(tab = "add") {
   $("drawer").hidden = false;
   $("drawerBackdrop").hidden = false;
   document.querySelectorAll(".dtab").forEach((b) => {
     b.classList.toggle("is-active", b.dataset.dtab === tab);
   });
-  ["inspect", "add", "import"].forEach((name) => {
+  ["add", "import"].forEach((name) => {
     $(`dpanel-${name}`).hidden = name !== tab;
   });
 }
@@ -378,79 +379,109 @@ function jumpToNode(key, orbit = false) {
   const n = appState.engine.nodeMap.get(key);
   if (!n) return;
   appState.focusKey = key;
-  appState.engine.setPinned(key);
   updatePathHud(n, true);
   if (orbit) {
+    appState.engine.exitImmersion(false);
+    appState.engine.setPinned(key);
     setView("orbit");
   } else {
-    appState.engine.cam.tx = n.tx;
-    appState.engine.cam.ty = n.ty;
-    appState.engine.cam.tz = Math.max(0.88, appState.engine.cam.tz);
-    $("zoomSlider").value = String(Math.round(appState.engine.cam.tz * 100));
-    $("zoomVal").textContent = `${Math.round(appState.engine.cam.tz * 100)}%`;
-    $("zoomReadout").textContent = `${Math.round(appState.engine.cam.tz * 100)}%`;
+    appState.engine.focusNode(key, 1.2);
   }
   updateTelemetry();
 }
 
-function renderInspector(node) {
-  const box = $("inspectContent");
-  if (!node) return;
+function buildDossierParts(node) {
   const color = opColor(node.opId);
   const saves = currentSaves();
 
   if (node.kind === "operation") {
     const op = node.data;
-    const doms = op.domains.map((d) => `<button class="tag-pill is-op" style="--op-color:${color}" data-jump="dom:${op.id}::${d.id}">${esc(d.name)}</button>`).join("");
-    box.innerHTML = `
-      <div class="inspect-eyebrow" style="--op-color:${color}">${glyphSvg("operation", op.id)} 01 Operation</div>
-      <h2 class="inspect-title">${esc(op.name)}</h2>
-      <p class="inspect-creator">${esc(op.question)}</p>
-      <div class="inspect-section"><h3>Description</h3><p>${esc(op.description)}</p></div>
-      <div class="inspect-section"><h3>Domains</h3><div class="inspect-tags">${doms}</div></div>`;
-  } else if (node.kind === "domain") {
+    const doms = op.domains
+      .map((d) => `<button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="dom:${op.id}::${d.id}">${esc(d.name)}</button>`)
+      .join("");
+    const techs = op.domains
+      .flatMap((d) => d.techniques.map((t) => `<button type="button" class="tag-pill" data-jump="tech:${t.id}">${esc(t.name)}</button>`))
+      .join("");
+    return {
+      eyebrow: `${glyphSvg("operation", op.id)} 01 Operation`,
+      title: op.name,
+      sub: op.question,
+      left: `<div class="inspect-section"><h3>Description</h3><p>${esc(op.description)}</p></div>`,
+      right: `
+        <div class="inspect-section"><h3>Domains</h3><div class="inspect-tags">${doms}</div></div>
+        <div class="inspect-section"><h3>Techniques (${op.domains.reduce((s, d) => s + d.techniques.length, 0)})</h3><div class="inspect-tags">${techs}</div></div>`,
+      foot: `6 Operations · 18 Domains · 54 Techniques`,
+      color,
+    };
+  }
+
+  if (node.kind === "domain") {
     const { operation: op, domain: dom } = node.data;
-    const techs = dom.techniques.map((t) => `<button class="tag-pill is-op" style="--op-color:${color}" data-jump="tech:${t.id}">${esc(t.name)}</button>`).join("");
-    box.innerHTML = `
-      <div class="inspect-eyebrow" style="--op-color:${color}">${glyphSvg("domain", dom.id)} ${esc(op.name)} → 02 Domain</div>
-      <h2 class="inspect-title">${esc(dom.name)}</h2>
-      <div class="inspect-section"><h3>Description</h3><p>${esc(dom.description)}</p></div>
-      <div class="inspect-section"><h3>Techniques</h3><div class="inspect-tags">${techs}</div></div>`;
-  } else if (node.kind === "technique") {
+    const techs = dom.techniques
+      .map((t) => `<button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="tech:${t.id}">${esc(t.name)}</button>`)
+      .join("");
+    return {
+      eyebrow: `${glyphSvg("domain", dom.id)} ${esc(op.name)} → 02 Domain`,
+      title: dom.name,
+      sub: `Operation: ${op.name}`,
+      left: `<div class="inspect-section"><h3>Description</h3><p>${esc(dom.description)}</p></div>`,
+      right: `<div class="inspect-section"><h3>Techniques (${dom.techniques.length})</h3><div class="inspect-tags">${techs}</div></div>`,
+      foot: `Click any technique to expand its full breakdown`,
+      color,
+    };
+  }
+
+  if (node.kind === "technique") {
     const { operation: op, domain: dom, technique: t } = node.data;
     const linked = saves.filter((r) => r.technique_ids.includes(t.id));
-    box.innerHTML = `
-      <div class="inspect-eyebrow" style="--op-color:${color}">${glyphSvg("technique", t.id)} ${esc(op.name)} → ${esc(dom.name)}</div>
-      <h2 class="inspect-title">${esc(t.name)}</h2>
-      <div class="inspect-section"><h3>Definition</h3><p>${esc(t.definition)}</p></div>
-      <div class="inspect-section"><h3>What it communicates</h3><p>${esc(t.communicates)}</p></div>
-      <div class="inspect-section"><h3>Use when</h3><p>${esc(t.use_when)}</p></div>
-      <div class="inspect-section"><h3>Watch out</h3><p>${esc(t.watch_out)}</p></div>
-      <div class="inspect-section"><h3>Try it — brief to visual</h3><p class="inspect-prompt" style="--op-color:${color}">${esc(t.example_prompt)}</p></div>
-      <div class="inspect-section"><h3>Moods</h3><div class="inspect-tags">${(t.moods || []).map((m) => `<span class="tag-pill">${esc(m)}</span>`).join("")}</div></div>
-      <div class="inspect-section">
-        <h3>Linked saves (${linked.length})</h3>
-        ${linked.length ? `<div class="inspect-tags">${linked.map((r) => `<button class="tag-pill" data-jump="save:${esc(r.id)}">${esc(r.title)}</button>`).join("")}</div>` : `<p class="muted">No saves mapped to this technique yet.</p>`}
-      </div>
-      <div class="inspect-links">
-        <button class="rail-btn is-accent" data-orbit="tech:${esc(t.id)}">Orbit connections</button>
-      </div>`;
-  } else {
-    const ref = node.data;
-    const dom = domainFromUrl(ref.url || ref.source_post);
-    const techs = ref.technique_ids
-      .map((id) => {
-        const f = appState.index.techMap.get(id);
-        if (!f) return "";
-        return `<button class="tag-pill is-op" style="--op-color:${opColor(f.operation.id)}" data-jump="tech:${id}">${esc(f.technique.name)}</button>`;
-      })
-      .join("");
-    box.innerHTML = `
-      <div class="inspect-eyebrow" style="--op-color:${color}">04 Execution · ${esc(ref.origin === "seed" ? "Curated" : ref.origin === "archive" ? "Archive (auto-tagged)" : "Local")}</div>
-      <h2 class="inspect-title">${esc(ref.title)}</h2>
-      <p class="inspect-creator">${esc([ref.creator, dom, ref.medium].filter(Boolean).join(" · "))}</p>
-      ${ref.image_url ? `<img class="inspect-media" src="${esc(ref.image_url)}" alt="${esc(ref.title)}">` : ""}
-      ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}
+    return {
+      eyebrow: `${glyphSvg("technique", t.id)} ${esc(op.name)} → ${esc(dom.name)}`,
+      title: t.name,
+      sub: `03 Technique · ${linked.length} linked save${linked.length === 1 ? "" : "s"}`,
+      left: `
+        <div class="inspect-section"><h3>Definition</h3><p>${esc(t.definition)}</p></div>
+        <div class="inspect-section"><h3>What it communicates</h3><p>${esc(t.communicates)}</p></div>
+        <div class="inspect-section"><h3>Try it — brief to visual</h3><p class="inspect-prompt" style="--op-color:${color}">${esc(t.example_prompt)}</p></div>`,
+      right: `
+        <div class="inspect-section"><h3>Use when</h3><p>${esc(t.use_when)}</p></div>
+        <div class="inspect-section"><h3>Watch out</h3><p>${esc(t.watch_out)}</p></div>
+        <div class="inspect-section"><h3>Moods</h3><div class="inspect-tags">${(t.moods || []).map((m) => `<span class="tag-pill">${esc(m)}</span>`).join("")}</div></div>
+        <div class="inspect-section">
+          <h3>Linked saves (${linked.length})</h3>
+          ${linked.length ? `<div class="inspect-tags">${linked.map((r) => `<button type="button" class="tag-pill" data-jump="save:${esc(r.id)}">${esc(r.title)}</button>`).join("")}</div>` : `<p class="muted">No saves mapped to this technique yet.</p>`}
+        </div>
+        <div class="inspect-links">
+          <button type="button" class="rail-btn is-accent" data-orbit="tech:${esc(t.id)}">Orbit connections</button>
+        </div>`,
+      foot: `01 ${op.name} → 02 ${dom.name} → 03 ${t.name}`,
+      color,
+    };
+  }
+
+  const ref = node.data;
+  const safeUrl = safeHttpUrl(ref.url, false);
+  const safeSource = safeHttpUrl(ref.source_post, false);
+  const safeImg = safeHttpUrl(ref.image_url, true);
+  const dom = domainFromUrl(safeUrl || safeSource);
+  const techs = ref.technique_ids
+    .map((id) => {
+      const f = appState.index.techMap.get(id);
+      if (!f) return "";
+      return `<button type="button" class="tag-pill is-op" style="--op-color:${opColor(f.operation.id)}" data-jump="tech:${id}">${esc(f.technique.name)}</button>`;
+    })
+    .join("");
+  const media = safeImg
+    ? `<img class="node-full-media" src="${esc(safeImg)}" alt="${esc(ref.title)}">`
+    : `<div class="node-full-placeholder" style="--op-color:${color}">${glyphSvg("technique", ref.technique_ids[0] || "", "glyph glyph-lg")}<span class="mono-tag">${esc(dom || ref.medium || "reference")}</span></div>`;
+
+  return {
+    eyebrow: `04 Execution · ${esc(ref.origin === "seed" ? "Curated" : ref.origin === "archive" ? "Archive (auto-tagged)" : "Local")}`,
+    title: ref.title,
+    sub: [ref.creator, dom, ref.medium].filter(Boolean).join(" · "),
+    left: `
+      ${media}
+      ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}`,
+    right: `
       ${ref.why_it_works ? `<div class="inspect-section"><h3>Why it works</h3><p>${esc(ref.why_it_works)}</p></div>` : ""}
       ${ref.when_to_use ? `<div class="inspect-section"><h3>When to reference / avoid</h3><p>${esc(ref.when_to_use)}</p></div>` : ""}
       <div class="inspect-section">
@@ -461,37 +492,59 @@ function renderInspector(node) {
       ${ref.tags?.length ? `<div class="inspect-section"><h3>Tags</h3><div class="inspect-tags">${ref.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join("")}</div></div>` : ""}
       ${ref.entry_path ? `<div class="inspect-section"><h3>Repository entry</h3><p><code>${esc(ref.entry_path)}</code></p></div>` : ""}
       <div class="inspect-links">
-        ${ref.url ? `<a class="rail-btn is-accent" href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">Open resource ↗</a>` : ""}
-        ${ref.source_post && ref.source_post !== ref.url ? `<a class="rail-btn" href="${esc(ref.source_post)}" target="_blank" rel="noopener noreferrer">Source post ↗</a>` : ""}
-        <button class="rail-btn" data-orbit="save:${esc(ref.id)}">Orbit</button>
-        ${ref.origin === "local" ? `<button class="rail-btn is-danger" data-delete="${esc(ref.id)}">Delete local save</button>` : ""}
-      </div>`;
-  }
+        ${safeUrl ? `<a class="rail-btn is-accent" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Open resource ↗</a>` : ""}
+        ${safeSource && safeSource !== safeUrl ? `<a class="rail-btn" href="${esc(safeSource)}" target="_blank" rel="noopener noreferrer">Source post ↗</a>` : ""}
+        <button type="button" class="rail-btn" data-orbit="save:${esc(ref.id)}">Orbit</button>
+        ${ref.origin === "local" ? `<button type="button" class="rail-btn is-danger" data-delete="${esc(ref.id)}">Delete local save</button>` : ""}
+      </div>`,
+    foot: ref.entry_path || ref.saved_context || "Visual Taxonomy Reference",
+    color,
+  };
+}
 
-  box.querySelectorAll("[data-jump]").forEach((b) =>
-    b.addEventListener("click", () => {
-      jumpToNode(b.dataset.jump, false);
-      const target = appState.engine.nodeMap.get(b.dataset.jump);
-      if (target) renderInspector(target);
-    })
-  );
-  box.querySelectorAll("[data-orbit]").forEach((b) =>
-    b.addEventListener("click", () => {
-      jumpToNode(b.dataset.orbit, true);
-      closeDrawer();
-    })
-  );
-  box.querySelectorAll("[data-delete]").forEach((b) =>
-    b.addEventListener("click", () => {
-      appState.localRefs = appState.localRefs.filter((r) => r.id !== b.dataset.delete);
-      saveLocalReferences(appState.localRefs);
-      appState.engine.setPinned(null);
-      updatePathHud(null, false);
-      refreshGraph(false, false);
-      closeDrawer();
-    })
-  );
-  openDrawer("inspect");
+function buildFullHtml(node) {
+  const p = buildDossierParts(node);
+  return `
+    <div class="node-full-head" style="--op-color:${p.color}">
+      <div>
+        <div class="inspect-eyebrow" style="--op-color:${p.color}">${p.eyebrow}</div>
+        <h2 class="inspect-title">${esc(p.title)}</h2>
+        ${p.sub ? `<p class="inspect-creator">${esc(p.sub)}</p>` : ""}
+      </div>
+      <button type="button" class="node-full-exit" data-exit-full>← FIELD [ESC]</button>
+    </div>
+    <div class="node-full-scroll">
+      <div class="node-full-grid">
+        <div>${p.left}</div>
+        <div>${p.right}</div>
+      </div>
+    </div>
+    <div class="node-full-foot">
+      <span>${esc(p.foot)}</span>
+      <span>SCROLL OUT OR PRESS ESC TO RETURN</span>
+    </div>`;
+}
+
+function deleteLocalSave(id) {
+  appState.localRefs = appState.localRefs.filter((r) => r.id !== id);
+  saveLocalReferences(appState.localRefs);
+  appState.engine.exitImmersion(true);
+  appState.engine.setPinned(null);
+  appState.focusKey = null;
+  updatePathHud(null, false);
+  refreshGraph(false, false);
+  closeDrawer();
+}
+
+function clearBriefState() {
+  appState.briefResult = null;
+  appState.briefMoods.clear();
+  $("briefMoods").querySelectorAll(".mood-chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+  $("briefText").value = "";
+  $("briefResults").innerHTML = "";
+  $("briefOrbit").hidden = true;
+  $("briefClear").hidden = true;
+  applyFilterHighlight();
 }
 
 /* ---------- Brief Translator ---------- */
@@ -554,16 +607,7 @@ function setupBriefTranslator() {
     jumpToNode(`tech:${top.id}`, true);
   });
 
-  $("briefClear").addEventListener("click", () => {
-    appState.briefResult = null;
-    appState.briefMoods.clear();
-    $("briefMoods").querySelectorAll(".mood-chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
-    $("briefText").value = "";
-    $("briefResults").innerHTML = "";
-    $("briefOrbit").hidden = true;
-    $("briefClear").hidden = true;
-    applyFilterHighlight();
-  });
+  $("briefClear").addEventListener("click", clearBriefState);
 }
 
 /* ---------- Classify & Import ---------- */
@@ -721,6 +765,7 @@ async function init() {
       nodeLayer: $("node-layer"),
     },
     {
+      buildFullHtml: (n) => buildFullHtml(n),
       onHover: (n) => {
         if (n) updatePathHud(n, n.key === appState.engine.pinnedKey);
         else {
@@ -741,10 +786,18 @@ async function init() {
         }
         updateTelemetry();
       },
-      onInspect: (n) => renderInspector(n),
+      onImmersionChange: (n) => {
+        if (n) {
+          appState.focusKey = n.key;
+          updatePathHud(n, true);
+        }
+        updateTelemetry();
+      },
+      onOrbit: (key) => jumpToNode(key, true),
+      onDelete: (id) => deleteLocalSave(id),
       onZoomChange: (z) => {
         const pct = Math.round(z * 100);
-        $("zoomSlider").value = String(Math.max(25, Math.min(220, pct)));
+        $("zoomSlider").value = String(Math.max(20, Math.min(360, pct)));
         $("zoomVal").textContent = `${pct}%`;
         $("zoomReadout").textContent = `${pct}%`;
       },
@@ -756,14 +809,15 @@ async function init() {
   setupBriefTranslator();
   setupAddAndImport();
 
-  // HUD action buttons
+  // HUD action buttons (Inspect expands continuously into full-page view)
   $("hudInspectBtn").addEventListener("click", () => {
-    if (appState.activeNode) renderInspector(appState.activeNode);
+    if (appState.activeNode) appState.engine.expandNode(appState.activeNode.key);
   });
   $("hudOrbitBtn").addEventListener("click", () => {
     if (appState.activeNode) jumpToNode(appState.activeNode.key, true);
   });
   $("hudClearBtn").addEventListener("click", () => {
+    appState.engine.exitImmersion(true);
     appState.engine.setPinned(null);
     appState.focusKey = null;
     updatePathHud(null, false);
@@ -825,15 +879,19 @@ async function init() {
   $("speedSlider").addEventListener("input", (e) => {
     const val = Number(e.target.value);
     $("speedVal").textContent = val >= 22 ? "Snappy" : val >= 14 ? "Crisp" : "Soft";
-    appState.engine.setResponseSpeed(val / 100);
+    appState.engine.setResponseSpeed(val);
   });
   $("fitBtn").addEventListener("click", () => appState.engine.fitToView(56, rightInsetPx(), false));
   $("resetBtn").addEventListener("click", () => {
     appState.query = "";
     $("searchInput").value = "";
     $("clearSearch").hidden = true;
-    appState.briefResult = null;
-    appState.engine.setFilterSet(null);
+    appState.sortMode = "taxonomy";
+    document.querySelectorAll("#sortButtons [data-sort]").forEach((x) =>
+      x.classList.toggle("is-active", x.dataset.sort === "taxonomy")
+    );
+    clearBriefState();
+    appState.engine.exitImmersion(false);
     appState.engine.setPinned(null);
     appState.focusKey = null;
     updatePathHud(null, false);
@@ -853,8 +911,11 @@ async function init() {
   window.addEventListener("keydown", (e) => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
     if (e.key === "Escape") {
-      if (!$("drawer").hidden) closeDrawer();
-      else if (!$("briefPopover").hidden) {
+      if (appState.engine?.immersionKey) {
+        appState.engine.exitImmersion(true);
+      } else if (!$("drawer").hidden) {
+        closeDrawer();
+      } else if (!$("briefPopover").hidden) {
         $("briefPopover").hidden = true;
         $("briefToggle").setAttribute("aria-expanded", "false");
       } else {

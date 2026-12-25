@@ -65,6 +65,20 @@ const STOPWORDS = new Set(
   ).split(" ")
 );
 
+export function safeHttpUrl(url, allowRelative = false) {
+  const s = String(url ?? "").trim();
+  if (!s) return "";
+  if (allowRelative && /^(assets|entries)\/[a-zA-Z0-9._\-/]+$/.test(s) && !s.includes("..")) {
+    return s;
+  }
+  try {
+    const parsed = new URL(s);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
 export function normalizeUrl(url) {
   if (!url) return "";
   try {
@@ -195,8 +209,10 @@ export function normalizeRef(index, raw, origin = "local") {
     ),
   ];
 
-  const url = raw.url || raw.external_url || "";
-  const sourcePost = raw.source_post || raw.source_post_url || "";
+  const url = safeHttpUrl(raw.url || raw.external_url || "", false);
+  const sourcePost = safeHttpUrl(raw.source_post || raw.source_post_url || "", false);
+  const imageUrl = safeHttpUrl(raw.image_url || raw.thumbnail_url || raw.preview_url || "", true);
+  const imageLinkUrl = safeHttpUrl(raw.image_link_url || url || sourcePost || "", false) || url || sourcePost;
   const creator = raw.creator || (raw.creator_username ? `@${raw.creator_username.replace(/^@/, "")}` : "");
 
   return {
@@ -206,8 +222,8 @@ export function normalizeRef(index, raw, origin = "local") {
     title: raw.title || raw.name || raw.resource_name || url || "Untitled reference",
     url,
     source_post: sourcePost,
-    image_url: raw.image_url || raw.thumbnail_url || raw.preview_url || "",
-    image_link_url: raw.image_link_url || url || sourcePost || "",
+    image_url: imageUrl,
+    image_link_url: imageLinkUrl,
     creator,
     medium: raw.medium || raw.resource_type || "web",
     tags: Array.isArray(raw.tags) ? raw.tags : [],
@@ -258,6 +274,8 @@ export async function loadArchiveSaves(index, existingRefs) {
     if ((normUrl && existingUrls.has(normUrl)) || (titleKey && existingTitles.has(titleKey))) {
       return;
     }
+    if (normUrl) existingUrls.add(normUrl);
+    if (titleKey) existingTitles.add(titleKey);
     const text = [raw.title, raw.notes, raw.resource_type, raw.external_url].join(" ");
     const suggestions = suggestTechniques(index, text, 2);
     let techIds = suggestions.map((s) => s.id);
