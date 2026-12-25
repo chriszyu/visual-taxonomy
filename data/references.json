@@ -35,6 +35,37 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-artlist-reframe-vertical",
+      "slug": "artlist-reframe-vertical",
+      "entry_path": "entries/artlist-reframe-vertical/index.md",
+      "title": "Artlist Reframe — Extend, Don't Crop",
+      "url": "https://www.instagram.com/reel/Da0yx30CwSq/",
+      "source_post": "https://www.instagram.com/reel/Da0yx30CwSq/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/Da0yx30CwSq/",
+      "creator": "Ohneis (@ohneis652)",
+      "medium": "tool",
+      "tags": [
+        "video",
+        "vertical",
+        "reframing",
+        "workflow"
+      ],
+      "technique_ids": [
+        "before-after-reframe",
+        "isolation-in-negative-space",
+        "process-as-proof"
+      ],
+      "notes": "A workflow post about Artlist Reframe: instead of reshooting for vertical or accepting bad crops, it extends the image at top and bottom so the focal point stays put while format changes around it, with saved settings for team consistency. No external link stated; source is the post.",
+      "what_it_is": "A workflow post about Artlist Reframe: instead of reshooting for vertical or accepting bad crops, it extends the image at top and bottom so the focal point stays put while format changes around it, with saved settings for team consistency. No external link stated; source is the post.",
+      "why_it_works": "Before-after-reframe as a composition argument: cropping destroys intent, extension preserves it. The saved-settings detail matters — reframing becomes a brand system decision made once, not a per-editor judgement call.",
+      "when_to_use": "Reference for multi-format video pipelines and format-adaptation UX. Avoid when generated extension would fabricate content in documentary or news contexts.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-07-15",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-07-15"
+    },
+    {
       "id": "save-awwwards",
       "slug": "awwwards",
       "entry_path": "entries/awwwards/index.md",
@@ -66,6 +97,37 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-beeple-power-combine",
+      "slug": "beeple-power-combine",
+      "entry_path": "entries/beeple-power-combine/index.md",
+      "title": "Beeple — POWER COMBINE (Everyday)",
+      "url": "https://www.instagram.com/p/BzeyZvaAbeX/",
+      "source_post": "https://www.instagram.com/p/BzeyZvaAbeX/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BzeyZvaAbeX/",
+      "creator": "Beeple (@beeple_crap)",
+      "medium": "3d",
+      "tags": [
+        "everyday",
+        "render",
+        "sci-fi",
+        "series"
+      ],
+      "technique_ids": [
+        "ritual-cue",
+        "era-collision",
+        "monumentalising-the-mundane"
+      ],
+      "notes": "One instalment of Beeple's Everyday series, saved in 2019 — a daily 3D render practice sustained for years. Caption is just the title and #everyday; source is the post.",
+      "what_it_is": "One instalment of Beeple's Everyday series, saved in 2019 — a daily 3D render practice sustained for years. Caption is just the title and #everyday; source is the post.",
+      "why_it_works": "The mechanism is ritual-cue: the work's meaning accumulates through daily repetition, so any single frame reads as both image and evidence of discipline. Saved pre-NFT-boom, it also marks an era-collision point for digital art's value story.",
+      "when_to_use": "Reference for daily-practice series, render aesthetics, and building a body of work in public. Avoid judging single frames in isolation; the series is the artwork.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-07-03",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-07-03"
+    },
+    {
       "id": "save-continuous-ui",
       "slug": "continuous-ui",
       "entry_path": "entries/continuous-ui/index.md",
@@ -95,6 +157,37 @@
       "saved_context": "Saved 2026-12-22",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-22"
+    },
+    {
+      "id": "save-djamila-knopf-silent-walk",
+      "slug": "djamila-knopf-silent-walk",
+      "entry_path": "entries/djamila-knopf-silent-walk/index.md",
+      "title": "Djamila Knopf — A Silent Walk (Process)",
+      "url": "https://djamilaknopf.com/store",
+      "source_post": "https://www.instagram.com/p/B8t5RPvCVdy/",
+      "image_url": "",
+      "image_link_url": "https://djamilaknopf.com/store",
+      "creator": "Djamila Knopf (@djamilaknopf)",
+      "medium": "illustration",
+      "tags": [
+        "process",
+        "print",
+        "forest",
+        "character"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "place-as-character",
+        "focal-lighting"
+      ],
+      "notes": "A finished illustration with process notes: tight sketch first, base colours underneath, 10–15 hours rendering the background, cel shading on characters and animals last. Liked in the pre-2025 set; store link stated in the caption.",
+      "what_it_is": "A finished illustration with process notes: tight sketch first, base colours underneath, 10–15 hours rendering the background, cel shading on characters and animals last. Liked in the pre-2025 set; store link stated in the caption.",
+      "why_it_works": "The order is the lesson: background rendered to near-photographic patience while characters stay cel-shaded, so figures pop by rendering-style contrast rather than outline. Process-as-proof — the caption's hour count explains where the polish lives.",
+      "when_to_use": "Reference for illustration workflow and style-contrast between figure and environment. Avoid spending background hours when the piece will be seen at thumbnail size.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2020-02-18",
+      "added_by": "Muse (agent)",
+      "date_saved": "2020-02-18"
     },
     {
       "id": "save-fine-acts",
@@ -224,6 +317,37 @@
       "date_saved": "2026-09-13"
     },
     {
+      "id": "save-goro-fujita-spirit-animal",
+      "slug": "goro-fujita-spirit-animal",
+      "entry_path": "entries/goro-fujita-spirit-animal/index.md",
+      "title": "Goro Fujita — Spirit Animal Tutorial Pack",
+      "url": "https://gum.co/GVsPT",
+      "source_post": "https://www.instagram.com/p/B0uENdBALhW/",
+      "image_url": "",
+      "image_link_url": "https://gum.co/GVsPT",
+      "creator": "Goro Fujita (@goro.fujita)",
+      "medium": "tutorial",
+      "tags": [
+        "ideation",
+        "brainstorming",
+        "photoshop",
+        "tutorial"
+      ],
+      "technique_ids": [
+        "metaphor-made-literal",
+        "category-violation",
+        "process-as-proof"
+      ],
+      "notes": "A tutorial pack showing idea development from random topics: brainstorming, initial sketch, to finished piece, with layered PSD and brushes. Liked in 2019; Gumroad link stated in the caption.",
+      "what_it_is": "A tutorial pack showing idea development from random topics: brainstorming, initial sketch, to finished piece, with layered PSD and brushes. Liked in 2019; Gumroad link stated in the caption.",
+      "why_it_works": "Random-topic brainstorming is a constraint engine: forcing unrelated prompts together produces metaphor-made-literal creatures that deliberate planning rarely reaches. Showing the full chain from scribble to finish makes ideation look like a procedure, not a talent.",
+      "when_to_use": "Reference for ideation exercises and concept-art warm-ups. Avoid treating tutorial packs as substitutes for mileage; the method needs repetition.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-08-03",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-08-03"
+    },
+    {
       "id": "save-jocelin-carmes-illustrations",
       "slug": "jocelin-carmes-illustrations",
       "entry_path": "entries/jocelin-carmes-illustrations/index.md",
@@ -253,6 +377,37 @@
       "saved_context": "Saved 2026-03-26",
       "added_by": "Muse (agent)",
       "date_saved": "2026-03-26"
+    },
+    {
+      "id": "save-kristafer-anka-rocky-asymmetry",
+      "slug": "kristafer-anka-rocky-asymmetry",
+      "entry_path": "entries/kristafer-anka-rocky-asymmetry/index.md",
+      "title": "Kristafer Anka — Rocky Designs: Asymmetry as Culture",
+      "url": "https://www.instagram.com/p/DWrmrJjkidP/",
+      "source_post": "https://www.instagram.com/p/DWrmrJjkidP/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/DWrmrJjkidP/",
+      "creator": "Kristafer Anka (@kristaferanka)",
+      "medium": "character-design",
+      "tags": [
+        "film",
+        "creature",
+        "asymmetry",
+        "silhouette"
+      ],
+      "technique_ids": [
+        "category-violation",
+        "iconic-silhouette",
+        "texture-contrast"
+      ],
+      "notes": "Early design passes on Rocky for Project Hail Mary, directed to play with asymmetry, silhouette, and texture, with gems and barnacles as decorative/identifying cultural elements. No external link stated; source is the post.",
+      "what_it_is": "Early design passes on Rocky for Project Hail Mary, directed to play with asymmetry, silhouette, and texture, with gems and barnacles as decorative/identifying cultural elements. No external link stated; source is the post.",
+      "why_it_works": "Asymmetry is the mechanism: a symmetric creature reads as designed, an asymmetric one reads as evolved and individual. Using ornament (gems, barnacles) to imply culture gives an alien a society without exposition — texture-contrast doing worldbuilding.",
+      "when_to_use": "Reference for creature/character design and implying culture through surface detail. Avoid asymmetry so random it breaks silhouette readability at distance.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-04-03",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-04-03"
     },
     {
       "id": "save-laws-of-ux",
@@ -349,6 +504,37 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-nasa-juno-ganymede-shadow",
+      "slug": "nasa-juno-ganymede-shadow",
+      "entry_path": "entries/nasa-juno-ganymede-shadow/index.md",
+      "title": "NASA Juno — Ganymede's Shadow on Jupiter",
+      "url": "https://www.instagram.com/p/CctC2SepY2n/",
+      "source_post": "https://www.instagram.com/p/CctC2SepY2n/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CctC2SepY2n/",
+      "creator": "NASA (@nasa), JunoCam, enhanced by Thomas Thomopoulos",
+      "medium": "photography",
+      "tags": [
+        "space",
+        "jupiter",
+        "eclipse",
+        "citizen-science"
+      ],
+      "technique_ids": [
+        "shadow-evidence",
+        "scale-break",
+        "data-made-visible"
+      ],
+      "notes": "Juno's 40th close pass image of Jupiter with Ganymede's large dark shadow cast across it, enhanced-colour processed by citizen scientist Thomas Thomopoulos from raw JunoCam data. Saved in 2022; source is the post.",
+      "what_it_is": "Juno's 40th close pass image of Jupiter with Ganymede's large dark shadow cast across it, enhanced-colour processed by citizen scientist Thomas Thomopoulos from raw JunoCam data. Saved in 2022; source is the post.",
+      "why_it_works": "Shadow-evidence at planetary scale: an eclipse shadow becomes a scale cue that makes Jupiter's size and the moon's presence legible in one mark. Citizen processing of open raw data is also the model — the archive invites re-interpretation.",
+      "when_to_use": "Reference for scale communication, open-data imagery, and shadow as information. Avoid treating enhanced colour as true colour; credit the processing.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-04-23",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-04-23"
+    },
+    {
       "id": "save-never-too-small-essential-guides",
       "slug": "never-too-small-essential-guides",
       "entry_path": "entries/never-too-small-essential-guides/index.md",
@@ -379,6 +565,99 @@
       "saved_context": "Saved 2026-08-29",
       "added_by": "Muse (agent)",
       "date_saved": "2026-08-29"
+    },
+    {
+      "id": "save-nng-taxonomy-backstage-structure",
+      "slug": "nng-taxonomy-backstage-structure",
+      "entry_path": "entries/nng-taxonomy-backstage-structure/index.md",
+      "title": "NN/g — Taxonomy as Backstage Structure",
+      "url": "https://www.instagram.com/p/Cf9L4UtOnM-/",
+      "source_post": "https://www.instagram.com/p/Cf9L4UtOnM-/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/Cf9L4UtOnM-/",
+      "creator": "Nielsen Norman Group (@nngux)",
+      "medium": "ux",
+      "tags": [
+        "taxonomy",
+        "information-architecture",
+        "metadata",
+        "navigation"
+      ],
+      "technique_ids": [
+        "behind-the-curtain",
+        "analogy-diagram",
+        "cause-and-effect-chain"
+      ],
+      "notes": "A liked NN/g post defining taxonomy as a backstage structure that complements visible navigation, supporting consistent retrieval through formal metadata rules. No external link stated; source is the post. Liked pre-2025, surfaced by the 2010–2025 audit.",
+      "what_it_is": "A liked NN/g post defining taxonomy as a backstage structure that complements visible navigation, supporting consistent retrieval through formal metadata rules. No external link stated; source is the post. Liked pre-2025, surfaced by the 2010–2025 audit.",
+      "why_it_works": "This is the thesis of this repo stated by NN/g: the visible interface (graph, navigation) only works because a formal classification sits behind it. Behind-the-curtain is literal — metadata rules are the mechanism, browsing is the surface.",
+      "when_to_use": "Reference when justifying taxonomy/metadata investment or designing classification schemes. Avoid over-formalising small collections where search alone suffices.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-07-13",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-07-13"
+    },
+    {
+      "id": "save-orenjikun-lighting-fundamentals",
+      "slug": "orenjikun-lighting-fundamentals",
+      "entry_path": "entries/orenjikun-lighting-fundamentals/index.md",
+      "title": "Orenjikun — Lighting Fundamentals for Painters",
+      "url": "https://www.instagram.com/reel/DVN35ziEs-N/",
+      "source_post": "https://www.instagram.com/reel/DVN35ziEs-N/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DVN35ziEs-N/",
+      "creator": "Orenji (@orenjikun)",
+      "medium": "tutorial",
+      "tags": [
+        "lighting",
+        "painting",
+        "visdev",
+        "tutorial"
+      ],
+      "technique_ids": [
+        "focal-lighting",
+        "shadow-evidence",
+        "layer-peel"
+      ],
+      "notes": "A compact lighting summary for painters: shadow, key light, bounce light, ambient light, ambient occlusion, and specular highlight, each defined by where light reaches and what it does to hue. No external link stated; source is the post.",
+      "what_it_is": "A compact lighting summary for painters: shadow, key light, bounce light, ambient light, ambient occlusion, and specular highlight, each defined by where light reaches and what it does to hue. No external link stated; source is the post.",
+      "why_it_works": "Layer-peel pedagogy: light is decomposed into named, separable contributions, so a painter can debug a scene the way an engineer debugs a render. Definitions are operational — each term tells you what to paint, not just what to call it.",
+      "when_to_use": "Reference for illustration/visdev lighting studies and teaching visual fundamentals. Avoid applying screen-lighting logic uncritically to print or material colour.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-02-26",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-02-26"
+    },
+    {
+      "id": "save-qctrl-brand-video-agio",
+      "slug": "qctrl-brand-video-agio",
+      "entry_path": "entries/qctrl-brand-video-agio/index.md",
+      "title": "Q-CTRL Brand Video by Agio — Visualising Quantum Control",
+      "url": "https://www.instagram.com/reel/DgsZk8vIUOQ/",
+      "source_post": "https://www.instagram.com/reel/DgsZk8vIUOQ/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DgsZk8vIUOQ/",
+      "creator": "Agio (@weareagio) for Q-CTRL",
+      "medium": "motion",
+      "tags": [
+        "brand-video",
+        "quantum",
+        "motion",
+        "sound"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "metaphor-made-literal",
+        "rhythm-matching"
+      ],
+      "notes": "A brand video for quantum-control company Q-CTRL, translating atomic dynamics and continuous recalibration into a visual language of design, motion, and sound. No external link stated; source is the post.",
+      "what_it_is": "A brand video for quantum-control company Q-CTRL, translating atomic dynamics and continuous recalibration into a visual language of design, motion, and sound. No external link stated; source is the post.",
+      "why_it_works": "Invisible forces are the hardest brief in tech branding. The mechanism is metaphor-made-literal: correction and recalibration — an abstract control loop — becomes visible drift-and-return motion, so 'control is everything' is demonstrated rather than claimed.",
+      "when_to_use": "Reference for deep-tech brand films and visualising invisible processes. Avoid generic particle-field aesthetics without a specific process to map onto.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-12-08",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-12-08"
     },
     {
       "id": "save-saved-index",
@@ -536,6 +815,37 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-trustedsec-focus-lab-rebrand",
+      "slug": "trustedsec-focus-lab-rebrand",
+      "entry_path": "entries/trustedsec-focus-lab-rebrand/index.md",
+      "title": "TrustedSec Rebrand by Focus Lab — Fear Is Not the Pitch",
+      "url": "https://www.instagram.com/p/CxslI7dgNZB/",
+      "source_post": "https://www.instagram.com/p/CxslI7dgNZB/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CxslI7dgNZB/",
+      "creator": "Focus Lab (@focuslabllc)",
+      "medium": "branding",
+      "tags": [
+        "rebrand",
+        "cybersecurity",
+        "identity",
+        "b2b"
+      ],
+      "technique_ids": [
+        "semantic-contrast",
+        "status-signal",
+        "label-reversal"
+      ],
+      "notes": "A rebrand case for cybersecurity firm TrustedSec, whose positioning — positive, pragmatic, personal; fear is not the pitch — had outgrown a day-one brand. Saved in 2023; source is the post.",
+      "what_it_is": "A rebrand case for cybersecurity firm TrustedSec, whose positioning — positive, pragmatic, personal; fear is not the pitch — had outgrown a day-one brand. Saved in 2023; source is the post.",
+      "why_it_works": "Semantic-contrast against category clichés: security branding usually sells fear with dark hoodies and padlocks, so a confident, human identity differentiates by refusing the genre. The case argues brand should match operating culture, not sector costume.",
+      "when_to_use": "Reference for B2B rebrands and anti-category positioning. Avoid copying the tone without the underlying culture; the contrast only works if true.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-09-27",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-09-27"
     },
     {
       "id": "save-vuesax",
