@@ -22,6 +22,10 @@
     </main>
 
     <div id="commandWrap" class="command-wrap" role="group" aria-label="Graph toolbar">
+      <div id="activeBrief" role="group" aria-label="Active brief filters" hidden>
+        <div id="briefFilters"></div>
+        <button type="button" id="clearFilters" aria-label="Clear all brief filters">Clear all</button>
+      </div>
       <div id="commandBar" class="command-bar">
         <div class="search-group" role="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.75"/><path d="m16 16 5 5"/></svg>
@@ -45,7 +49,7 @@
           </button>
           <button type="button" data-view="orbit" aria-label="Orbit" data-tip="Orbit · 3">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M15 4a8.5 8.5 0 1 0 5 5"/><circle cx="18.5" cy="5.5" r="2.25"/>
+              <circle cx="12" cy="12" r="2"/><path d="M15 4a8.5 8.5 0 1 0 5 5"/><circle cx="18.5" cy="5.5" r="2.25"/>
             </svg>
           </button>
           <button type="button" data-view="matrix" aria-label="Matrix" data-tip="Matrix · 4">
@@ -102,16 +106,21 @@
           <h2>Brief router</h2>
           <span class="mono-tag">DECIDE WHAT TO USE</span>
         </div>
-        <label class="field-label" for="briefGoal">01 Intent (storytelling job)</label>
-        <select id="briefGoal" class="field-input"></select>
+        <div class="brief-field">
+          <label class="field-label" id="briefGoalLabel" for="briefGoal">01 Intent (storytelling job)</label>
+          <button type="button" id="briefGoal" class="field-input" role="combobox" aria-labelledby="briefGoalLabel" aria-expanded="false" aria-controls="briefGoalOptions"></button>
+          <div id="briefGoalOptions" role="listbox" aria-labelledby="briefGoalLabel" hidden></div>
+        </div>
         <div class="brief-row-2">
-          <div>
-            <label class="field-label" for="briefBeat">Story beat</label>
-            <select id="briefBeat" class="field-input"></select>
+          <div class="brief-field">
+            <label class="field-label" id="briefBeatLabel" for="briefBeat">Story beat</label>
+            <button type="button" id="briefBeat" class="field-input" role="combobox" aria-labelledby="briefBeatLabel" aria-expanded="false" aria-controls="briefBeatOptions"></button>
+            <div id="briefBeatOptions" role="listbox" aria-labelledby="briefBeatLabel" hidden></div>
           </div>
-          <div>
-            <label class="field-label" for="briefIntensity">Visual intensity</label>
-            <select id="briefIntensity" class="field-input"></select>
+          <div class="brief-field">
+            <label class="field-label" id="briefIntensityLabel" for="briefIntensity">Visual intensity</label>
+            <button type="button" id="briefIntensity" class="field-input" role="combobox" aria-labelledby="briefIntensityLabel" aria-expanded="false" aria-controls="briefIntensityOptions"></button>
+            <div id="briefIntensityOptions" role="listbox" aria-labelledby="briefIntensityLabel" hidden></div>
           </div>
         </div>
         <div class="field-label">Mood words</div>

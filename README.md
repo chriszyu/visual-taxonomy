@@ -31,7 +31,7 @@ The public app needs no build step, bundler or backend. See [Private visual prev
 
 - **Morph across 4 graph views (`V` / `1–4`):** Switch smoothly between **Radial** (concentric galaxy), **Flow** (top-down `01 → 04` waterfall), **Orbit** (focus rings around any pinned node), and **Matrix** (sortable Intent × Decision Route contact sheet).
 - **Trace active paths and open dossiers** by hovering over a node to highlight its path, clicking to pin it, then clicking again to inspect it. Scroll to zoom, press `Esc` to return to the graph or `R` to reset the view.
-- **Route a brief directly to moves:** Open **Brief** from the bottom toolbar, pick an Intent, Story Beat, Visual Intensity (*Minimal / Balanced / Loud*), and moods to light up matching moves and saved examples on the canvas.
+- **Route a brief directly to moves:** Open **Brief** from the bottom toolbar, pick an Intent, Story Beat, Visual Intensity (*Minimal / Balanced / Loud*), and moods to light up matching moves and saved examples on the canvas. Remove filters above the toolbar one at a time or use **Clear all**. Reopen Brief to inspect the ranked moves. Search operates within the active brief.
 - **Filter saves (`D`)** with **Images only** (default) or **All**. All combines curated entries, browser saves and the deduplicated archive. Search (`F`) and Brief use the selected collection. In Matrix the sort button orders groups by taxonomy, save count or brief match.
 - **Sound** starts on Subtle after your first interaction. Press `M` to mute or unmute.
 - **Share** opens Add save, Import saves and Export JSON. Added and imported saves stay in this browser. Export downloads the selected collection, including saves outside the current search highlights.

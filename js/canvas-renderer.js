@@ -357,7 +357,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.fill();
       continue;
     }
-    const rad = n.kind === "operation" ? h * 0.5 : n.micro ? 3 : 5;
+    const rad = n.kind === "operation" ? h * 0.5 : n.kind === "save" ? 2 : n.micro ? 3 : 5;
 
     ctx.beginPath();
     drawRoundedRectPath(ctx, x, y, w, h, rad);

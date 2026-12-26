@@ -556,11 +556,12 @@ export class GraphEngine {
 
   bindEvents() {
     this.resizeObserver = new ResizeObserver(() => {
-      const { vw, vh } = this;
+      const { vw, vh, toolbarInset } = this;
       this.resize();
-      if (this.vw !== vw || this.vh !== vh) this.cb.onResize?.();
+      if (this.vw !== vw || this.vh !== vh || this.toolbarInset !== toolbarInset) this.cb.onResize?.();
     });
     this.resizeObserver.observe(this.stage);
+    this.resizeObserver.observe(this.toolbar);
 
     window.addEventListener("keydown", (e) => {
       if (e.code === "Space" && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
