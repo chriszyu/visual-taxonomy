@@ -4,6 +4,68 @@
   "note": "Generated from entries/*/index.md by scripts/sync_entries.py. Do not edit by hand.",
   "references": [
     {
+      "id": "save-alariko-street",
+      "slug": "alariko-street",
+      "entry_path": "entries/alariko-street/index.md",
+      "title": "Alariko — Street (Background Art)",
+      "url": "https://www.instagram.com/p/CkoAt2aqbwF/",
+      "source_post": "https://www.instagram.com/p/CkoAt2aqbwF/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CkoAt2aqbwF/",
+      "creator": "Alariko (@_alariko)",
+      "medium": "illustration",
+      "tags": [
+        "background-art",
+        "visdev",
+        "digital-painting",
+        "environment"
+      ],
+      "technique_ids": [
+        "place-as-character",
+        "focal-lighting",
+        "isolation-in-negative-space"
+      ],
+      "notes": "A background-art illustration titled 'Street' by Alariko, who specialises in backgrounds/visual development. Saved from the Illustration collection; no external link stated, source is the post.",
+      "what_it_is": "A background-art illustration titled 'Street' by Alariko, who specialises in backgrounds/visual development. Saved from the Illustration collection; no external link stated, source is the post.",
+      "why_it_works": "Background art is composition without a protagonist: place-as-character carries mood through lighting, value grouping, and negative space where characters would stand. It is a useful counterweight to character-first illustration — the environment implies the story before anyone enters it.",
+      "when_to_use": "Reference for environment/visdev studies, game and animation backgrounds, and scene-setting in editorial illustration. Avoid when a focal character or product must dominate; this craft deliberately leaves the centre empty.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-11-06",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-11-06"
+    },
+    {
+      "id": "save-applied-craft-map-making",
+      "slug": "applied-craft-map-making",
+      "entry_path": "entries/applied-craft-map-making/index.md",
+      "title": "Applied Craft Map Making",
+      "url": "https://app.appliedcraft.com",
+      "source_post": "https://www.instagram.com/reel/DffjM6QhOvk/",
+      "image_url": "",
+      "image_link_url": "https://app.appliedcraft.com",
+      "creator": "Applied Craft (@theappliedcraft)",
+      "medium": "tool",
+      "tags": [
+        "maps",
+        "plotter",
+        "poster",
+        "cartography"
+      ],
+      "technique_ids": [
+        "scale-break",
+        "isolation-in-negative-space",
+        "data-made-visible"
+      ],
+      "notes": "Map-making software aimed at makers: cartography output for pen plotters, Illustrator/Figma, CNC, and poster art. App link stated in the caption.",
+      "what_it_is": "Map-making software aimed at makers: cartography output for pen plotters, Illustrator/Figma, CNC, and poster art. App link stated in the caption.",
+      "why_it_works": "Maps are usually consumed as wayfinding; here the map is re-framed as a printable artifact, so scale-break and negative space become aesthetic choices rather than legibility compromises. It sits in the same lineage as ln + vpype: geographic data made visible as line work you can hold.",
+      "when_to_use": "Reference for poster, plotter, and location-based gift/editorial work. Avoid for navigational accuracy or live data; this is cartography as image, not as instrument.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-08",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-08"
+    },
+    {
       "id": "save-aqua-ink",
       "slug": "aqua-ink",
       "entry_path": "entries/aqua-ink/index.md",
@@ -33,6 +95,37 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-avgn-birdsong-map",
+      "slug": "avgn-birdsong-map",
+      "entry_path": "entries/avgn-birdsong-map/index.md",
+      "title": "AVGN: Birdsong as a Map",
+      "url": "https://github.com/timsainb/avgn_paper",
+      "source_post": "https://www.instagram.com/reel/DeiWuurB8RB/",
+      "image_url": "",
+      "image_link_url": "https://github.com/timsainb/avgn_paper",
+      "creator": "Tim Sainburg, via @index.opensource",
+      "medium": "data-visualization",
+      "tags": [
+        "umap",
+        "animal-communication",
+        "open-source",
+        "clustering"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "analogy-diagram",
+        "repetition-with-one-break"
+      ],
+      "notes": "Animal Vocalization Grammar Network (AVGN) maps similar animal sounds close together: UMAP places 8,167 syllables from one Bengalese finch, with 94.17% cluster purity against expert labels checked afterward. Code and paper links stated in the caption.",
+      "what_it_is": "Animal Vocalization Grammar Network (AVGN) maps similar animal sounds close together: UMAP places 8,167 syllables from one Bengalese finch, with 94.17% cluster purity against expert labels checked afterward. Code and paper links stated in the caption.",
+      "why_it_works": "Data-made-visible in its purest form: an invisible, time-based signal (song) becomes a spatial territory you can read at a glance, and the clusters themselves argue that the bird has grammar. The analogy-diagram move — sound as geography — makes structure legible to non-specialists without simplifying it away.",
+      "when_to_use": "Reference for embedding/high-dimensional data interfaces, audio archives, and any dataset where similarity is the story. Avoid when exact values matter more than structure; UMAP distances are suggestive, not metric.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-10-15",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-10-15"
     },
     {
       "id": "save-awwwards",
@@ -66,6 +159,37 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-bridge-x-brooklyn-bridge",
+      "slug": "bridge-x-brooklyn-bridge",
+      "entry_path": "entries/bridge-x-brooklyn-bridge/index.md",
+      "title": "Bridge X — Reimagining Brooklyn Bridge",
+      "url": "https://vanalen.org/projects/reimagining-brooklyn-bridge",
+      "source_post": "https://www.instagram.com/p/CC6kTstJpBU/",
+      "image_url": "",
+      "image_link_url": "https://vanalen.org/projects/reimagining-brooklyn-bridge",
+      "creator": "Harvard GSD alumni team, via @harvardgsd",
+      "medium": "architecture",
+      "tags": [
+        "competition",
+        "public-space",
+        "infrastructure",
+        "walkway"
+      ],
+      "technique_ids": [
+        "place-as-character",
+        "scale-shift",
+        "category-violation"
+      ],
+      "notes": "A finalist in the Van Alen / NYC Council Reimagining Brooklyn Bridge competition: Bridge X transforms the bridge's automobile-focused infrastructure into a multi-functional linear public open space. Saved from the Architecture collection in 2020; project link stated in the post.",
+      "what_it_is": "A finalist in the Van Alen / NYC Council Reimagining Brooklyn Bridge competition: Bridge X transforms the bridge's automobile-focused infrastructure into a multi-functional linear public open space. Saved from the Architecture collection in 2020; project link stated in the post.",
+      "why_it_works": "Place-as-character: the bridge stops being a route and becomes the destination, and category-violation (highway as park) is what makes the proposal legible in one image. Scale-shift does the persuasive work — familiar icon, unfamiliar programme stacked onto it.",
+      "when_to_use": "Reference for adaptive-reuse and infrastructure-as-public-space proposals, and for competition boards that must read in seconds. Avoid as engineering evidence; competition imagery sells the idea, not the structure.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2020-07-21",
+      "added_by": "Muse (agent)",
+      "date_saved": "2020-07-21"
+    },
+    {
       "id": "save-continuous-ui",
       "slug": "continuous-ui",
       "entry_path": "entries/continuous-ui/index.md",
@@ -95,6 +219,37 @@
       "saved_context": "Saved 2026-12-22",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-22"
+    },
+    {
+      "id": "save-feral-gradients",
+      "slug": "feral-gradients",
+      "entry_path": "entries/feral-gradients/index.md",
+      "title": "Feral Gradients",
+      "url": "https://feralui.dev/gradients",
+      "source_post": "https://www.instagram.com/reel/DdB8DG8I91p/",
+      "image_url": "",
+      "image_link_url": "https://feralui.dev/gradients",
+      "creator": "Feral UI, via @jamux.ai",
+      "medium": "tool",
+      "tags": [
+        "gradient",
+        "generator",
+        "hero",
+        "export"
+      ],
+      "technique_ids": [
+        "chromatic-opposition",
+        "texture-contrast",
+        "material-swap"
+      ],
+      "notes": "A free gradient tool for product designers: SVG silhouettes and organic shapes, grain, blur, canvas transform, and exports to PNG, JPG, SVG, MP4, CSS, and JSON with no signup or watermark. URL stated in the caption.",
+      "what_it_is": "A free gradient tool for product designers: SVG silhouettes and organic shapes, grain, blur, canvas transform, and exports to PNG, JPG, SVG, MP4, CSS, and JSON with no signup or watermark. URL stated in the caption.",
+      "why_it_works": "Most gradient tools stop at colour stops; this one treats the gradient as a material — grain and silhouette give it texture-contrast against flat UI, so a hero background reads as printed matter rather than a CSS default. Multi-format export (including MP4 and CSS) respects that the asset lives in both design and code.",
+      "when_to_use": "Reference for landing-page heroes and app backgrounds needing atmosphere fast. Avoid as a brand colour system; generated gradients drift off-palette unless stops are locked to tokens.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-08",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-08"
     },
     {
       "id": "save-fine-acts",
@@ -224,6 +379,37 @@
       "date_saved": "2026-09-13"
     },
     {
+      "id": "save-james-jean-pans-labyrinth-poster",
+      "slug": "james-jean-pans-labyrinth-poster",
+      "entry_path": "entries/james-jean-pans-labyrinth-poster/index.md",
+      "title": "James Jean — Pan's Labyrinth Poster Process",
+      "url": "https://www.instagram.com/reel/DalJyNLy7gP/",
+      "source_post": "https://www.instagram.com/reel/DalJyNLy7gP/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DalJyNLy7gP/",
+      "creator": "James Jean (@jamesjeanart)",
+      "medium": "illustration",
+      "tags": [
+        "poster",
+        "process",
+        "film",
+        "drawing"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "myth-retold",
+        "process-as-proof"
+      ],
+      "notes": "Process reel for a Pan's Labyrinth 20th-anniversary poster: composition built outward from a crescent moon, a large physical drawing heightened with acrylic washes and white highlights, then scanned and coloured digitally. No external link stated; source is the post.",
+      "what_it_is": "Process reel for a Pan's Labyrinth 20th-anniversary poster: composition built outward from a crescent moon, a large physical drawing heightened with acrylic washes and white highlights, then scanned and coloured digitally. No external link stated; source is the post.",
+      "why_it_works": "One iconic silhouette — the crescent — organises the whole world: Faun, Pale Man, and Ofelia suspended between above and below, mirroring the film's fantasy/reality tension. Starting analogue and finishing digital keeps hand-drawn texture under controlled colour, and showing the stages is process-as-proof of the composition logic.",
+      "when_to_use": "Reference for poster/key-art composition and hybrid analogue-digital illustration workflows. Avoid copying the symbol-first structure when the subject has no single emblem; it depends on one strong recurring motif.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-07-09",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-07-09"
+    },
+    {
       "id": "save-jocelin-carmes-illustrations",
       "slug": "jocelin-carmes-illustrations",
       "entry_path": "entries/jocelin-carmes-illustrations/index.md",
@@ -284,6 +470,37 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-ln-vpype-pen-plotting",
+      "slug": "ln-vpype-pen-plotting",
+      "entry_path": "entries/ln-vpype-pen-plotting/index.md",
+      "title": "ln + vpype: 3D Scenes as Pen-Plotter Lines",
+      "url": "https://github.com/fogleman/ln",
+      "source_post": "https://www.instagram.com/reel/Dd9Uvy9ByCE/",
+      "image_url": "",
+      "image_link_url": "https://github.com/fogleman/ln",
+      "creator": "Michael Fogleman (ln) + vpype, via @index.opensource",
+      "medium": "tool",
+      "tags": [
+        "pen-plotter",
+        "vector",
+        "hidden-line",
+        "print"
+      ],
+      "technique_ids": [
+        "layer-peel",
+        "process-as-proof",
+        "texture-contrast"
+      ],
+      "notes": "A two-tool pipeline: ln renders 3D scenes removing hidden lines, vpype joins and reorders the vector paths for pen plotting. The post quantifies it — linemerge + linesort cut pen-up travel by 86% in the example. Repo links stated in the caption.",
+      "what_it_is": "A two-tool pipeline: ln renders 3D scenes removing hidden lines, vpype joins and reorders the vector paths for pen plotting. The post quantifies it — linemerge + linesort cut pen-up travel by 86% in the example. Repo links stated in the caption.",
+      "why_it_works": "Layer-peel as craft: stripping a solid scene down to only the lines a viewer would see exposes how much of 3D rendering is occlusion management. Showing the travel-distance numbers is process-as-proof — the optimisation is invisible in the final print, so the metric becomes the evidence of care.",
+      "when_to_use": "Reference for print/plotter workflows, line-art generation from 3D, and explaining optimisation with a single honest number. Avoid when filled surfaces or colour carry the image; this pipeline is line-only by design.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-10-01",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-10-01"
     },
     {
       "id": "save-logo-handover-portal",
@@ -381,6 +598,37 @@
       "date_saved": "2026-08-29"
     },
     {
+      "id": "save-open-source-motion-stack",
+      "slug": "open-source-motion-stack",
+      "entry_path": "entries/open-source-motion-stack/index.md",
+      "title": "Free GitHub Motion Stack: Lenis, GSAP, Vanta, React Bits",
+      "url": "https://github.com/darkroomengineering/lenis",
+      "source_post": "https://www.instagram.com/reel/Ddh2J6Zppgb/",
+      "image_url": "",
+      "image_link_url": "https://github.com/darkroomengineering/lenis",
+      "creator": "Fiona (@fifbuilds)",
+      "medium": "web",
+      "tags": [
+        "scroll",
+        "animation",
+        "open-source",
+        "webgl"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "rhythm-matching",
+        "morph-sequence"
+      ],
+      "notes": "A saved reel collecting four free GitHub libraries for web motion: Lenis (smooth scroll), GSAP (animation), Vanta (3D/WebGL backgrounds), and React Bits (animated components), with repo links stated in the caption.",
+      "what_it_is": "A saved reel collecting four free GitHub libraries for web motion: Lenis (smooth scroll), GSAP (animation), Vanta (3D/WebGL backgrounds), and React Bits (animated components), with repo links stated in the caption.",
+      "why_it_works": "The stack separates concerns cleanly: scroll physics, timeline animation, ambient 3D, and component-level effects each have one owner, so motion feels choreographed rather than layered at random. Rhythm-matching is the mechanism — scroll position becomes the metronome everything else syncs to.",
+      "when_to_use": "Reference when a landing page or portfolio needs scroll-driven motion without a heavy framework. Avoid stacking all four by default; each added layer costs performance and can fight the others for attention.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-20",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-20"
+    },
+    {
       "id": "save-saved-index",
       "slug": "saved-index",
       "entry_path": "entries/saved-index/index.md",
@@ -410,6 +658,37 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-schematics-n-scores",
+      "slug": "schematics-n-scores",
+      "entry_path": "entries/schematics-n-scores/index.md",
+      "title": "Schematics n' Scores",
+      "url": "https://www.instagram.com/reel/DfSUIlCKgaJ/",
+      "source_post": "https://www.instagram.com/reel/DfSUIlCKgaJ/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DfSUIlCKgaJ/",
+      "creator": "Conrad House (@cnrd.art)",
+      "medium": "motion",
+      "tags": [
+        "procedural",
+        "visual-score",
+        "audiovisual",
+        "code-art"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "rhythm-matching",
+        "texture-contrast"
+      ],
+      "notes": "A project exploring procedural visual scores and how they are played — generated notation-like diagrams that drive sound. No external link stated; source is the post.",
+      "what_it_is": "A project exploring procedural visual scores and how they are played — generated notation-like diagrams that drive sound. No external link stated; source is the post.",
+      "why_it_works": "The mechanism is a double inversion: a score (normally instructions for sound) becomes the visual artwork itself, and because it is procedural, the drawing and the performance generate each other. Rhythm-matching is literal here — visual density maps to sonic events, so you can almost hear the image.",
+      "when_to_use": "Reference for audiovisual interfaces, generative music tools, and notation-inspired layouts. Avoid where users need to decode exact values; the score is expressive, not a chart.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-03",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-03"
     },
     {
       "id": "save-shadergradient",
@@ -536,6 +815,37 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-townscaper",
+      "slug": "townscaper",
+      "entry_path": "entries/townscaper/index.md",
+      "title": "Townscaper",
+      "url": "https://octocurio.com/townscaper/",
+      "source_post": "https://www.instagram.com/p/CCGiEa8Hqgp/",
+      "image_url": "",
+      "image_link_url": "https://octocurio.com/townscaper/",
+      "creator": "Oskar Stålberg (OskSta), via @octocurio",
+      "medium": "game",
+      "tags": [
+        "procedural",
+        "town-builder",
+        "low-poly",
+        "generative"
+      ],
+      "technique_ids": [
+        "category-violation",
+        "morph-sequence",
+        "scale-shift"
+      ],
+      "notes": "A not-quite-a-game town builder: you place and remove coloured blocks on a grid and the algorithm automatically generates doors, windows, arches, canals, and gardens. Saved in 2020 during early access; link stated in the post.",
+      "what_it_is": "A not-quite-a-game town builder: you place and remove coloured blocks on a grid and the algorithm automatically generates doors, windows, arches, canals, and gardens. Saved in 2020 during early access; link stated in the post.",
+      "why_it_works": "The pleasure is category-violation — a construction toy with no goals, scoring, or failure — paired with morph-sequence generation: every block you add re-reads its neighbours and resolves into architecture. Constraint (one verb, place/remove) produces endless variety because the system, not the player, does the detailing.",
+      "when_to_use": "Reference for generative tools, creative sandboxes, and any interface where users should feel authorship without learning rules. Avoid where precise control or reproducible output matters; the algorithm's taste overrides the user's.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2020-07-01",
+      "added_by": "Muse (agent)",
+      "date_saved": "2020-07-01"
     },
     {
       "id": "save-vuesax",
