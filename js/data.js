@@ -627,6 +627,80 @@ export function scoreBrief(index, refs, { goalId = "", beat = "", intensity = ""
   return { top, scoreMap, matchedTechIds, matchedSaves };
 }
 
+export function computeFilterMatches(index, saves, query = "", briefResult = null) {
+  const q = String(query || "").trim().toLowerCase();
+  const briefSet = briefResult?.matchedTechIds || null;
+
+  if (!q && !briefSet) {
+    return { matched: null, countLabel: "" };
+  }
+
+  const matched = new Set();
+  let countLabel = "";
+
+  if (q) {
+    const words = q.split(/\s+/).filter(Boolean);
+    let techHits = 0;
+    let saveHits = 0;
+    for (const f of index.flat) {
+      if (briefSet && !briefSet.has(f.technique.id)) continue;
+      const hay = [
+        f.technique.name,
+        f.technique.definition,
+        f.technique.communicates,
+        f.technique.trigger || f.technique.use_when,
+        f.technique.avoid_when || f.technique.watch_out,
+        f.operation.name,
+        f.domain.name,
+        f.domain.choose_when,
+        f.technique.intensity,
+        ...(f.technique.beats || []),
+        ...(f.technique.moods || []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (words.every((w) => hay.includes(w))) {
+        matched.add(`tech:${f.technique.id}`);
+        matched.add(`dom:${f.domainKey}`);
+        matched.add(`op:${f.operation.id}`);
+        techHits++;
+      }
+    }
+    for (const s of saves) {
+      if (briefSet && !s.technique_ids.some((id) => briefSet.has(id))) continue;
+      const hay = [s.title, s.creator, s.notes, s.url, ...(s.tags || [])].join(" ").toLowerCase();
+      if (words.every((w) => hay.includes(w))) {
+        matched.add(`save:${s.id}`);
+        saveHits++;
+        for (const tid of s.technique_ids) {
+          if (briefSet && !briefSet.has(tid)) continue;
+          const f = index.techMap.get(tid);
+          if (f) {
+            matched.add(`tech:${tid}`);
+            matched.add(`dom:${f.domainKey}`);
+            matched.add(`op:${f.operation.id}`);
+          }
+        }
+      }
+    }
+    countLabel = `${techHits}T · ${saveHits}S`;
+  } else if (briefSet) {
+    for (const tid of briefSet) {
+      const f = index.techMap.get(tid);
+      if (!f) continue;
+      matched.add(`tech:${tid}`);
+      matched.add(`dom:${f.domainKey}`);
+      matched.add(`op:${f.operation.id}`);
+    }
+    for (const { ref } of briefResult.matchedSaves) {
+      matched.add(`save:${ref.id}`);
+    }
+    countLabel = `${briefSet.size} paths`;
+  }
+
+  return { matched, countLabel };
+}
+
 /* ---------- Import / Export ---------- */
 function walkInstagram(node, found) {
   if (Array.isArray(node)) {

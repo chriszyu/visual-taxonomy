@@ -76,6 +76,7 @@ const request = (path, auth = authorization, method = "GET") =>
 test("gate fails closed before any static or R2 fetch", async () => {
   for (const path of ["", "media/index.json", "media/saved-index-large.webp", "data/references.json"]) {
     assert.equal((await worker.fetch(request(path), {})).status, 503);
+    assert.equal((await worker.fetch(request(path), { PREVIEW_PASSWORD: "é".repeat(32) })).status, 503);
     for (const auth of ["", authorization.replace(/.$/, "!")]) {
       const res = await worker.fetch(request(path, auth), { PREVIEW_PASSWORD: secret });
       assert.equal(res.status, 401);

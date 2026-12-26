@@ -63,6 +63,6 @@ export function playLayout() {
   setTimeout(() => tone(480, 660, 0.09, 0.014, "sine"), 45);
 }
 
-export function playToggle() {
+function playToggle() {
   tone(520, 640, 0.05, 0.018, "triangle");
 }
