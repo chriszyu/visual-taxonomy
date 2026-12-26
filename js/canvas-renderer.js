@@ -6,6 +6,8 @@
  *   - segmented optical reticle + corner lock-on brackets
  */
 
+import { fitImage, previewUrl } from "./previews.js";
+
 const GRID_BASE = 24;
 const GRID_RATIO = 4;
 const GRID_MIN = 12;
@@ -268,6 +270,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     activeEdges,
     promotedSet,
     thumbCache,
+    requestThumb,
   } = s;
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -304,6 +307,8 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
   if (!isMatrix || hasFocus) {
     const dimAlpha = hasFilter
       ? 0.048
+      : edges.length > 1000
+      ? 0.034
       : edges.length > 140
       ? pal.isPaper ? 0.13 : 0.11
       : pal.isPaper ? 0.20 : 0.18;
@@ -368,6 +373,17 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     ctx.globalAlpha = alpha;
     const opRgb = pal.opRgb[n.opId] || pal.defaultRgb;
     const opHex = pal.opHex[n.opId] || pal.defaultHex;
+    const url = n.kind === "save" && previewUrl(n.data, "small");
+    if (url && !thumbCache.has(url)) requestThumb(url);
+    const img = url && thumbCache.get(url);
+    const loaded = img && img.complete && img.naturalWidth > 0;
+    if (n.kind === "save" && !loaded && w < 46 && !isActive && !(hasFilter && isMatch)) {
+      ctx.fillStyle = `rgba(${opRgb},0.52)`;
+      ctx.beginPath();
+      ctx.arc(n.sx, n.sy, clamp(h * 0.16, 1, 3), 0, Math.PI * 2);
+      ctx.fill();
+      continue;
+    }
     const rad = n.kind === "operation" ? h * 0.5 : n.micro ? 3 : 5;
 
     ctx.beginPath();
@@ -376,12 +392,11 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     ctx.fill();
 
     if (n.kind === "save") {
-      const ref = n.data;
-      const img = ref.image_url ? thumbCache.get(ref.image_url) : null;
-      if (img && img.complete && img.naturalWidth > 0) {
+      if (loaded) {
+        const box = fitImage(img.naturalWidth, img.naturalHeight, w, h);
         ctx.save();
         ctx.clip();
-        ctx.drawImage(img, x, y, w, h);
+        ctx.drawImage(img, n.sx - box.w / 2, n.sy - box.h / 2, box.w, box.h);
         ctx.restore();
       } else {
         ctx.save();
@@ -410,12 +425,12 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.fillRect(x, y + 2, 2.2, h - 4);
     }
 
-    if (w >= 46 && h >= 14 && !(n.kind === "save" && n.micro && h < 28)) {
+    if (w >= 40 && h >= (meta.sample ? 8 : 10) && !(n.kind === "save" && n.micro && h < 28)) {
       const fontSize = n.kind === "operation" ? clamp(w * 0.088, 7.5, 12.5) : n.kind === "domain" ? clamp(w * 0.09, 6.8, 9.5) : clamp(w * 0.082, 6.8, 10.5);
       ctx.font = `${n.kind === "operation" ? 600 : 500} ${fontSize.toFixed(1)}px ${n.kind === "domain" ? '"IBM Plex Mono", monospace' : '"Space Grotesk", sans-serif'}`;
       ctx.fillStyle = n.kind === "domain" ? pal.inkDim : pal.ink;
       if (n.kind === "save") {
-        if (h >= 34 && w >= 66) {
+        if (!loaded && h >= 34 && w >= 66) {
           ctx.fillStyle = pal.isPaper ? "rgba(255,255,255,0.88)" : "rgba(15,19,26,0.88)";
           ctx.fillRect(x + 1, y + h - 16, w - 2, 15);
           ctx.fillStyle = pal.ink;

@@ -1,0 +1,51 @@
+# Private visual previews
+
+GitHub Pages continues to serve public metadata and any thumbnails already tracked by Git. The private app uses the same graph and an independent media index. It does not change the interview deck, share its credentials or require a public bucket.
+
+## Local review
+
+Use Node 22.12+ and an external media directory.
+
+```sh
+node scripts/preview.mjs ../private-media
+```
+
+Open [Radial](http://127.0.0.1:8732/?sample), [Matrix](http://127.0.0.1:8732/?sample&view=matrix) or [the whole collection](http://127.0.0.1:8732/). The sample button appears only when the index supplies usable entries. Use 1 and 4 to switch between Radial and Matrix, hover to inspect a save, click to pin and click again for its dossier. Esc returns to the graph.
+
+This preview uses a local filesystem adapter, trusts processes on this computer and binds only to 127.0.0.1. Do not tunnel it. It rejects foreign host headers and cross-site browser requests. Its internal test credential never goes to the browser. Closing the process stops the preview.
+
+## Media handoff
+
+Use [Muse issue #25](https://github.com/chriszyu/visual-taxonomy/issues/25) for the initial ten editorial choices. Match the slug and source post against data/references.json. A recommendation is not an image. Check the actual slide or frame and its attribution before including it. Store original files, source notes and signed links outside Git and outside the served directory.
+
+For each approved image, create two WebP files with a shared composition. Fit the small version within 160 × 160 pixels and the larger one within 800 × 800, without upscaling. Keep the relative paths flat. For example, the external directory could contain
+
+```text
+index.json
+saved-index-small.webp
+saved-index-large.webp
+```
+
+Example index
+
+```json
+{
+  "slugs": ["saved-index"],
+  "sample": ["saved-index", "aqua-ink"]
+}
+```
+
+The slugs list names private image pairs. The sample can mix these with existing public images. Use 40–60 saves to review the staggered rings. In Matrix each save appears under its first assigned move while its links to other moves remain intact. An unavailable index falls back to the public dataset. A missing individual file falls back to the graph marker or card glyph. Private paths live outside exported records.
+
+The sample adapts spatial-index and zoom-as-navigation from [Saved Index](../entries/saved-index/index.md), visual-metaphor from [Taxonomy of Visuals](../entries/taxonomy-of-visuals/index.md) and object-constancy-morph from [Continuous UI](../entries/continuous-ui/index.md).
+
+## Cloudflare staging
+
+The [Worker](../worker/index.mjs) gates the whole private copy with HTTPS Basic authentication for one reviewer. Use username `preview` and a separate random ASCII password with at least 32 characters stored as the Worker secret `PREVIEW_PASSWORD`. Use a private browsing window and close it to end the browser's Basic authentication session. There is no account management or in-app logout. Without the secret the Worker fails closed.
+
+1. From a fresh checkout run `node scripts/preview.mjs --build` to copy only the public application files to a fresh dist directory. Inspect the result before deploying. The public Pages app still needs no build.
+2. Bind a dedicated private R2 bucket to MEDIA as described in [Cloudflare’s R2 reference](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/). Leave public bucket access disabled. Upload only the WebP pairs, then index.json. Original videos stay outside the bucket.
+3. The [Worker configuration](../wrangler.jsonc) runs authentication before static asset routing and leaves public routes and preview URLs off. Set the secret and select a dedicated HTTPS hostname before exposing a route. Keep [Worker-first routing](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) enabled.
+4. Verify denial for signed-out root, manifest and direct media requests, then verify the authenticated sample, failed image fallback, and clean JSON export. Repeat signed out in a new browser profile. Local adapter tests do not validate deployed R2 permissions or DNS.
+
+Run `python3 scripts/sync_entries.py --check` and `node --test tests/*.test.mjs` for repository checks.

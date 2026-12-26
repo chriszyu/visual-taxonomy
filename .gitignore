@@ -11,3 +11,9 @@ classified-references.json
 # No build step, but just in case
 node_modules/
 dist/
+
+# Private preview development only. Keep media outside the checkout.
+.dev.vars*
+.env*
+.wrangler/
+private-media/
