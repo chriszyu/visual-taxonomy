@@ -4,6 +4,99 @@
   "note": "Generated from entries/*/index.md by scripts/sync_entries.py. Do not edit by hand.",
   "references": [
     {
+      "id": "save-adilet-orb-animations-open-source",
+      "slug": "adilet-orb-animations-open-source",
+      "entry_path": "entries/adilet-orb-animations-open-source/index.md",
+      "title": "Orb Animations, Everywhere Right Now",
+      "url": "https://www.instagram.com/reel/DdgPH-poGbJ/",
+      "source_post": "https://www.instagram.com/reel/DdgPH-poGbJ/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DdgPH-poGbJ/",
+      "creator": "@adilet.fndr",
+      "medium": "webgl",
+      "tags": [
+        "orb",
+        "webgl",
+        "frontend",
+        "open-source"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "morph-sequence",
+        "focal-lighting"
+      ],
+      "notes": "@adilet.fndr notes that orb animations are everywhere right now, in a post signalling open-source, UI design, frontend, and WebGL. The subject is a trending interface motif — a glowing, morphing orb — and the fact that somebody has just made it accessible.",
+      "what_it_is": "@adilet.fndr notes that orb animations are everywhere right now, in a post signalling open-source, UI design, frontend, and WebGL. The subject is a trending interface motif — a glowing, morphing orb — and the fact that somebody has just made it accessible.",
+      "why_it_works": "The orb works as a focal object: a single luminous form that can pulse, morph, and react, giving abstract products like AI assistants a body without a face. Its spread is also the warning — a motif this recognisable quickly stops differentiating and starts signalling 'generic AI product'.",
+      "when_to_use": "Reference for ambient interface states, voice or AI presence indicators, and WebGL hero moments. Avoid adopting the orb purely because it is trending; if every competitor's assistant is a glowing sphere, yours needs a behaviour or material twist to be remembered.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-20",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-20"
+    },
+    {
+      "id": "save-akreon-manticore-pathfinder",
+      "slug": "akreon-manticore-pathfinder",
+      "entry_path": "entries/akreon-manticore-pathfinder/index.md",
+      "title": "Manticore for Pathfinder Second Edition",
+      "url": "https://www.instagram.com/p/B4fri05pGnE/",
+      "source_post": "https://www.instagram.com/p/B4fri05pGnE/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B4fri05pGnE/",
+      "creator": "@akreon",
+      "medium": "illustration",
+      "tags": [
+        "manticore",
+        "pathfinder",
+        "creature",
+        "game-art"
+      ],
+      "technique_ids": [
+        "category-violation",
+        "iconic-silhouette",
+        "myth-retold"
+      ],
+      "notes": "A manticore illustration by @akreon made for 'Pathfinder 2nd Edition', as stated in the caption. It is creature art produced for a tabletop game world rather than a personal piece.",
+      "what_it_is": "A manticore illustration by @akreon made for 'Pathfinder 2nd Edition', as stated in the caption. It is creature art produced for a tabletop game world rather than a personal piece.",
+      "why_it_works": "A manticore is already a category violation — parts of several animals in one body — so the illustration's job is to make the hybrid read as one believable creature. Game art also has to function: players and game masters need to grasp what this thing is at a glance.",
+      "when_to_use": "Reference for creature design where hybrid anatomy must stay legible and usable in play. Avoid adding hybrid features past the point where the silhouette stops reading as a single animal.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-11-05",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-11-05"
+    },
+    {
+      "id": "save-animating-sound-effects-icons-figma",
+      "slug": "animating-sound-effects-icons-figma",
+      "entry_path": "entries/animating-sound-effects-icons-figma/index.md",
+      "title": "Animating Sound Effects Icons in Figma, Supafast",
+      "url": "https://www.instagram.com/reel/CamhE5-vzCA/",
+      "source_post": "https://www.instagram.com/reel/CamhE5-vzCA/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/CamhE5-vzCA/",
+      "creator": "@ui_gradient",
+      "medium": "video",
+      "tags": [
+        "figma",
+        "icon-animation",
+        "sound-effects",
+        "ui-design"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "morph-sequence",
+        "rhythm-matching"
+      ],
+      "notes": "A @ui_gradient reel about animating sound effects icons in Figma, with speed emphasised in the caption. It was saved with ux, ui and uidesign signals and no external link is stated. The subject is a small interface element given motion rather than a full screen redesign.",
+      "what_it_is": "A @ui_gradient reel about animating sound effects icons in Figma, with speed emphasised in the caption. It was saved with ux, ui and uidesign signals and no external link is stated. The subject is a small interface element given motion rather than a full screen redesign.",
+      "why_it_works": "Sound is invisible, so an animated icon has to translate an audio event into a visible rhythm or morph. Doing that inside Figma keeps the motion tied to the same shapes used in the static interface. The supafast framing also makes the technique feel repeatable rather than like specialist motion work.",
+      "when_to_use": "Reference for micro-interactions, audio controls, notifications and any icon that must imply sound without playing it. Avoid adding this motion where icons need to stay instantly scannable in dense toolbars.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-03-02",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-03-02"
+    },
+    {
       "id": "save-aqua-ink",
       "slug": "aqua-ink",
       "entry_path": "entries/aqua-ink/index.md",
@@ -66,6 +159,500 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-bao-solar-power-space-station",
+      "slug": "bao-solar-power-space-station",
+      "entry_path": "entries/bao-solar-power-space-station/index.md",
+      "title": "BAO Art — Solar Power Space Station",
+      "url": "https://artstation.com/baoh",
+      "source_post": "https://www.instagram.com/p/CiVQk3SrP44/",
+      "image_url": "",
+      "image_link_url": "https://artstation.com/baoh",
+      "creator": "@artstationhq",
+      "medium": "render",
+      "tags": [
+        "3d",
+        "blender",
+        "space-station",
+        "solar-power"
+      ],
+      "technique_ids": [
+        "material-swap",
+        "texture-contrast",
+        "scale-shift"
+      ],
+      "notes": "A liked @artstationhq post pointing to more images of BAO art's solar power space station, with artstation.com/baoh stated in the caption and as the external link. The recorded signals are 3d and blender. The post is a doorway to a larger set of images rather than the full work.",
+      "what_it_is": "A liked @artstationhq post pointing to more images of BAO art's solar power space station, with artstation.com/baoh stated in the caption and as the external link. The recorded signals are 3d and blender. The post is a doorway to a larger set of images rather than the full work.",
+      "why_it_works": "A space station built around solar power gives a render a clear functional premise, so panels and structure can be read as energy infrastructure rather than decoration. Scale shift matters because the station must feel vast while remaining legible in a feed image. Sending viewers to more images acknowledges that one frame cannot carry the whole construction.",
+      "when_to_use": "Reference for environment concept art, hard-surface 3D and infrastructure-led worldbuilding. Avoid relying on a single hero frame when the design logic needs multiple angles to be understood.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-09-10",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-09-10"
+    },
+    {
+      "id": "save-beeple-babylon-everyday",
+      "slug": "beeple-babylon-everyday",
+      "entry_path": "entries/beeple-babylon-everyday/index.md",
+      "title": "BABYLON — Beeple Everyday",
+      "url": "https://www.instagram.com/p/B4obxj6AHWH/",
+      "source_post": "https://www.instagram.com/p/B4obxj6AHWH/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B4obxj6AHWH/",
+      "creator": "@beeple_crap",
+      "medium": "render",
+      "tags": [
+        "3d",
+        "render",
+        "everyday",
+        "abstract"
+      ],
+      "technique_ids": [
+        "scale-shift",
+        "place-as-character",
+        "myth-retold"
+      ],
+      "notes": "An entry in @beeple_crap's #everyday series titled 'BABYLON', a 3D render posted as part of a daily practice. The caption is just the title and the series tag.",
+      "what_it_is": "An entry in @beeple_crap's #everyday series titled 'BABYLON', a 3D render posted as part of a daily practice. The caption is just the title and the series tag.",
+      "why_it_works": "A single loaded place-name does the framing: Babylon arrives with associations of scale, excess, and a famous city, and the render only has to answer that word. The everyday cadence matters too, since each piece is one day's answer rather than a polished final.",
+      "when_to_use": "Reference for daily-render practices where a one-word prompt generates the image. Avoid copying the title-only framing for work that needs context to be understood outside a series.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-11-08",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-11-08"
+    },
+    {
+      "id": "save-beeple-left-on-read",
+      "slug": "beeple-left-on-read",
+      "entry_path": "entries/beeple-left-on-read/index.md",
+      "title": "LEFT ON READ — Beeple Everyday",
+      "url": "https://www.instagram.com/p/B4gsuWggKDw/",
+      "source_post": "https://www.instagram.com/p/B4gsuWggKDw/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B4gsuWggKDw/",
+      "creator": "@beeple_crap",
+      "medium": "render",
+      "tags": [
+        "3d",
+        "render",
+        "everyday",
+        "messaging"
+      ],
+      "technique_ids": [
+        "metaphor-made-literal",
+        "label-reversal",
+        "visual-pun"
+      ],
+      "notes": "A #everyday 3D render by @beeple_crap titled 'LEFT ON READ'. The caption is only the title, a phrase from messaging culture, attached to a rendered image.",
+      "what_it_is": "A #everyday 3D render by @beeple_crap titled 'LEFT ON READ'. The caption is only the title, a phrase from messaging culture, attached to a rendered image.",
+      "why_it_works": "The title imports a whole social situation — a message seen and unanswered — without explaining it. That borrowed phrase gives an abstract render a specific emotional charge, and viewers who know the term complete the scene themselves.",
+      "when_to_use": "Reference when a vernacular phrase can title an image more sharply than a description. Avoid slang titles for audiences who may not share the reference, since the joke and the meaning leave together.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-11-05",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-11-05"
+    },
+    {
+      "id": "save-beeple-thickkk",
+      "slug": "beeple-thickkk",
+      "entry_path": "entries/beeple-thickkk/index.md",
+      "title": "THICKKK — Beeple Everyday",
+      "url": "https://www.instagram.com/p/B09JtL_gKdz/",
+      "source_post": "https://www.instagram.com/p/B09JtL_gKdz/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B09JtL_gKdz/",
+      "creator": "@beeple_crap",
+      "medium": "render",
+      "tags": [
+        "3d",
+        "render",
+        "everyday",
+        "abstract"
+      ],
+      "technique_ids": [
+        "literal-amplification",
+        "scale-break",
+        "texture-contrast"
+      ],
+      "notes": "A #everyday 3D render by @beeple_crap titled 'THICKKK', the word stretched with extra letters. The caption gives nothing beyond the title and series tag.",
+      "what_it_is": "A #everyday 3D render by @beeple_crap titled 'THICKKK', the word stretched with extra letters. The caption gives nothing beyond the title and series tag.",
+      "why_it_works": "The spelling performs the title: extra K's make the word itself thicker, so typography and subject say the same thing. In a daily render practice, a quality like thickness becomes the whole prompt — form and material pushed toward excess.",
+      "when_to_use": "Reference when a title can enact the quality the image explores. Avoid stretched-spelling titles in contexts where searchability and professionalism matter more than the joke.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-08-09",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-08-09"
+    },
+    {
+      "id": "save-beeple-warm-fire",
+      "slug": "beeple-warm-fire",
+      "entry_path": "entries/beeple-warm-fire/index.md",
+      "title": "WARM FIRE — Beeple Everyday",
+      "url": "https://www.instagram.com/p/B1FflqMAkSE/",
+      "source_post": "https://www.instagram.com/p/B1FflqMAkSE/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B1FflqMAkSE/",
+      "creator": "@beeple_crap",
+      "medium": "render",
+      "tags": [
+        "3d",
+        "render",
+        "everyday",
+        "fire"
+      ],
+      "technique_ids": [
+        "texture-contrast",
+        "focal-lighting",
+        "material-swap"
+      ],
+      "notes": "A #everyday 3D render by @beeple_crap titled 'WARM FIRE'. Two words and the series tag are the whole caption.",
+      "what_it_is": "A #everyday 3D render by @beeple_crap titled 'WARM FIRE'. Two words and the series tag are the whole caption.",
+      "why_it_works": "The title is almost redundant — fire is warm by definition — and that redundancy sets an expectation the render can meet or twist. In a daily series, simple elemental prompts like this act as material studies: how fire, light, and surface behave in the render.",
+      "when_to_use": "Reference for material and lighting studies framed by an elemental prompt. Avoid titles so plain they give a standalone piece nothing to be remembered by outside its series.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-08-12",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-08-12"
+    },
+    {
+      "id": "save-best-resort-in-china-elona",
+      "slug": "best-resort-in-china-elona",
+      "entry_path": "entries/best-resort-in-china-elona/index.md",
+      "title": "The Best Resort in China, According to a Local Friend",
+      "url": "https://www.instagram.com/reel/DR4naMfksQp/",
+      "source_post": "https://www.instagram.com/reel/DR4naMfksQp/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DR4naMfksQp/",
+      "creator": "@elona",
+      "medium": "video",
+      "tags": [
+        "travel",
+        "resort",
+        "architecture",
+        "recommendation"
+      ],
+      "technique_ids": [
+        "place-as-character",
+        "status-signal",
+        "insider-marker"
+      ],
+      "notes": "A saved Travel reel from @elona opening with a quoted claim that this is the best resort in China, attributed to a local friend. Architecture is recorded as a boundary signal and no external link is stated. The resort is not named in the available caption.",
+      "what_it_is": "A saved Travel reel from @elona opening with a quoted claim that this is the best resort in China, attributed to a local friend. Architecture is recorded as a boundary signal and no external link is stated. The resort is not named in the available caption.",
+      "why_it_works": "Attributing the superlative to a local friend turns a travel claim into insider testimony rather than advertising copy. Place as character follows from that framing, because the resort is presented through someone's lived recommendation. Status signal is present but softened by the personal source.",
+      "when_to_use": "Reference for travel content, hospitality storytelling and recommendations that borrow local credibility. Avoid repeating the best-in-country claim as fact, because the caption presents it as one friend's quoted opinion.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2025-12-05",
+      "added_by": "Muse (agent)",
+      "date_saved": "2025-12-05"
+    },
+    {
+      "id": "save-bhawna-systems-thinking-2027",
+      "slug": "bhawna-systems-thinking-2027",
+      "entry_path": "entries/bhawna-systems-thinking-2027/index.md",
+      "title": "The Real Skill in 2027 Is Systems Thinking",
+      "url": "https://www.instagram.com/reel/DdgmEKfh_QF/",
+      "source_post": "https://www.instagram.com/reel/DdgmEKfh_QF/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DdgmEKfh_QF/",
+      "creator": "@bhawna.io",
+      "medium": "video",
+      "tags": [
+        "systems-thinking",
+        "ai-agents",
+        "skill",
+        "reel"
+      ],
+      "technique_ids": [
+        "cause-and-effect-chain",
+        "analogy-diagram"
+      ],
+      "notes": "@bhawna.io's reel claims the real skill in 2027 is systems thinking, in a post whose signals involve Claude, LLMs, and AI agents. The argument reframes value away from operating individual tools toward understanding how parts connect.",
+      "what_it_is": "@bhawna.io's reel claims the real skill in 2027 is systems thinking, in a post whose signals involve Claude, LLMs, and AI agents. The argument reframes value away from operating individual tools toward understanding how parts connect.",
+      "why_it_works": "The date does rhetorical work: naming a near-future year makes the claim feel like a forecast to act on now, not a platitude. Systems thinking itself is a visual idea — chains of cause and effect, feedback loops — so the concept lends itself to diagrammatic explanation even in a talking reel.",
+      "when_to_use": "Reference for positioning strategy, architecture, or orchestration skills as tool operation gets automated. Avoid using 'systems thinking' as an unexamined buzzword; without a concrete system, its boundaries, and its feedback loops, the claim persuades nobody who actually builds them.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-20",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-20"
+    },
+    {
+      "id": "save-bloop-bleep-robot-sketch",
+      "slug": "bloop-bleep-robot-sketch",
+      "entry_path": "entries/bloop-bleep-robot-sketch/index.md",
+      "title": "Bloop-Bleep — Robot Sketch in Motion",
+      "url": "https://www.instagram.com/reel/CsttpmbIZpP/",
+      "source_post": "https://www.instagram.com/reel/CsttpmbIZpP/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/CsttpmbIZpP/",
+      "creator": "@spudonkey",
+      "medium": "animation",
+      "tags": [
+        "robot",
+        "3d-art",
+        "illustration",
+        "sketch"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "morph-sequence",
+        "rhythm-matching"
+      ],
+      "notes": "A saved Illustration reel from @spudonkey titled Bloop-Bleep, tagged sketch, robot, 3dart and illustration. No external link is stated in the candidate data. The name itself imitates electronic sound, giving the robot a voice before any story is told.",
+      "what_it_is": "A saved Illustration reel from @spudonkey titled Bloop-Bleep, tagged sketch, robot, 3dart and illustration. No external link is stated in the candidate data. The name itself imitates electronic sound, giving the robot a voice before any story is told.",
+      "why_it_works": "Onomatopoeia as a title turns a robot sketch into a character with an audible personality. Motion in a reel can then sync that imagined bleeping to movement, so rhythm becomes characterisation. Keeping the sketch tag also signals that charm is coming from looseness rather than polished rendering.",
+      "when_to_use": "Reference for robot mascots, animated stickers and character tests where sound and motion define personality. Avoid over-polishing early character tests if the appeal depends on sketch energy.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-05-26",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-05-26"
+    },
+    {
+      "id": "save-brand-that-works-like-the-product",
+      "slug": "brand-that-works-like-the-product",
+      "entry_path": "entries/brand-that-works-like-the-product/index.md",
+      "title": "A Brand That Works Like the Product",
+      "url": "https://www.instagram.com/p/DfZ-r2jCLIr/",
+      "source_post": "https://www.instagram.com/p/DfZ-r2jCLIr/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/DfZ-r2jCLIr/",
+      "creator": "@wearetonik",
+      "medium": "identity",
+      "tags": [
+        "brand",
+        "identity",
+        "product",
+        "visual-system"
+      ],
+      "technique_ids": [
+        "metaphor-made-literal",
+        "hyperbole-of-function",
+        "semantic-contrast"
+      ],
+      "notes": "A @wearetonik post built on one line: 'A brand that works like the product it represents', with brand, identity, and visual among its signals. The claim is the concept.",
+      "what_it_is": "A @wearetonik post built on one line: 'A brand that works like the product it represents', with brand, identity, and visual among its signals. The claim is the concept.",
+      "why_it_works": "Making the identity behave like the product turns a metaphor literal, so the brand system demonstrates the product instead of describing it. That behaviour is memorable because it can be recognised in motion and interaction, not only in a logo.",
+      "when_to_use": "Reference for identity systems where behaviour, not just appearance, carries the idea. Avoid the claim if the resemblance only holds in a single static mockup.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-06",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-06"
+    },
+    {
+      "id": "save-brycekhodraws-the-mix-characters",
+      "slug": "brycekhodraws-the-mix-characters",
+      "entry_path": "entries/brycekhodraws-the-mix-characters/index.md",
+      "title": "The Mix: Silly Character Designs",
+      "url": "https://www.instagram.com/p/BstRytUB1E8/",
+      "source_post": "https://www.instagram.com/p/BstRytUB1E8/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BstRytUB1E8/",
+      "creator": "@brycekhodraws",
+      "medium": "character-design",
+      "tags": [
+        "character-design",
+        "games",
+        "television",
+        "humour"
+      ],
+      "technique_ids": [
+        "category-violation",
+        "subculture-code-switch",
+        "iconic-silhouette"
+      ],
+      "notes": "@brycekhodraws shares 'The Mix', a set of silly character designs the caption frames with game, joystick, and television emoji. The stated pleasure is in the making — character design as play with media-soaked ingredients.",
+      "what_it_is": "@brycekhodraws shares 'The Mix', a set of silly character designs the caption frames with game, joystick, and television emoji. The stated pleasure is in the making — character design as play with media-soaked ingredients.",
+      "why_it_works": "Silly is a design constraint, not a lack of one: pushing characters toward absurdity forces silhouette and exaggeration to do the work, because a joke character that needs explanation has already failed. Borrowing codes from games and TV gives each design an instant genre read that the silliness can then violate.",
+      "when_to_use": "Reference for mascot, sticker, or game-character exploration where memorability beats polish, and for loosening up a cast that has become too tasteful. Avoid letting reference-spotting replace design; if the humour is only 'recognise this console', the character will not survive outside the post.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-01-16",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-01-16"
+    },
+    {
+      "id": "save-campbellwhite-subtlety-mtg",
+      "slug": "campbellwhite-subtlety-mtg",
+      "entry_path": "entries/campbellwhite-subtlety-mtg/index.md",
+      "title": "Subtlety, for Modern Horizons 3",
+      "url": "https://www.instagram.com/p/C9STiJCuWfr/",
+      "source_post": "https://www.instagram.com/p/C9STiJCuWfr/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/C9STiJCuWfr/",
+      "creator": "@campbellwhite",
+      "medium": "illustration",
+      "tags": [
+        "magic-the-gathering",
+        "card-art",
+        "evoke",
+        "subtlety"
+      ],
+      "technique_ids": [
+        "partial-occlusion",
+        "metaphor-made-literal",
+        "iconic-silhouette"
+      ],
+      "notes": "@campbellwhite's 'Subtlety' is an illustration for Magic: The Gathering's Modern Horizons 3, tagged with the evoke mechanic. The title names an abstract quality, and the card context means the image must communicate at small size, in a hand, mid-game.",
+      "what_it_is": "@campbellwhite's 'Subtlety' is an illustration for Magic: The Gathering's Modern Horizons 3, tagged with the evoke mechanic. The title names an abstract quality, and the card context means the image must communicate at small size, in a hand, mid-game.",
+      "why_it_works": "Titling a card image 'Subtlety' sets a productive tension: the art must be instantly legible as a game piece while embodying something defined by not announcing itself. Partial occlusion and restraint serve both masters — enough silhouette to identify, enough withheld to feel like the concept.",
+      "when_to_use": "Reference for card art, icons, and any small-format illustration where an abstract brief must survive reduction. Avoid literalising subtlety into invisibility; at card size, too little contrast simply reads as a printing error.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2024-07-11",
+      "added_by": "Muse (agent)",
+      "date_saved": "2024-07-11"
+    },
+    {
+      "id": "save-chenalii-without-hearts",
+      "slug": "chenalii-without-hearts",
+      "entry_path": "entries/chenalii-without-hearts/index.md",
+      "title": "As Long as We Didn't Have Hearts",
+      "url": "https://www.instagram.com/p/B2hQFw-A5v6/",
+      "source_post": "https://www.instagram.com/p/B2hQFw-A5v6/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B2hQFw-A5v6/",
+      "creator": "@chenalii",
+      "medium": "illustration",
+      "tags": [
+        "digital-art",
+        "illustration",
+        "hearts"
+      ],
+      "technique_ids": [
+        "metaphor-made-literal",
+        "label-reversal",
+        "semantic-contrast"
+      ],
+      "notes": "A digital illustration by @chenalii captioned 'as long as we didn't have hearts', tagged art, digital art, and illustration. The caption is a fragment of a conditional sentence rather than a title.",
+      "what_it_is": "A digital illustration by @chenalii captioned 'as long as we didn't have hearts', tagged art, digital art, and illustration. The caption is a fragment of a conditional sentence rather than a title.",
+      "why_it_works": "The unfinished condition invites the viewer to complete it: as long as we didn't have hearts, then what? That grammatical gap pairs with the image to suggest feeling as the problem, without stating a conclusion.",
+      "when_to_use": "Reference when a caption fragment can open a reading instead of closing it. Avoid fragment captions when the work needs to be findable or self-explanatory in an archive.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-09-17",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-09-17"
+    },
+    {
+      "id": "save-chrisrahnart-wilds-of-eldraine",
+      "slug": "chrisrahnart-wilds-of-eldraine",
+      "entry_path": "entries/chrisrahnart-wilds-of-eldraine/index.md",
+      "title": "Another One for Wilds of Eldraine",
+      "url": "https://www.instagram.com/p/CwOVwG3vcC7/",
+      "source_post": "https://www.instagram.com/p/CwOVwG3vcC7/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CwOVwG3vcC7/",
+      "creator": "@chrisrahnart",
+      "medium": "illustration",
+      "tags": [
+        "magic-the-gathering",
+        "eldraine",
+        "card-art",
+        "fantasy"
+      ],
+      "technique_ids": [
+        "myth-retold",
+        "place-as-character",
+        "iconic-silhouette"
+      ],
+      "notes": "@chrisrahnart shares another piece for Magic: The Gathering's Wilds of Eldraine. The casual 'another one' framing marks it as part of a run of work inside an established fantasy world, saved in the Illustration collection.",
+      "what_it_is": "@chrisrahnart shares another piece for Magic: The Gathering's Wilds of Eldraine. The casual 'another one' framing marks it as part of a run of work inside an established fantasy world, saved in the Illustration collection.",
+      "why_it_works": "Working inside a known world changes the design problem: the setting is a co-star with its own visual codes, and each new image must feel native to Eldraine while remaining individually readable as a card. Fairy-tale material retold through the game's lens gives instant narrative depth the artist can spend on execution.",
+      "when_to_use": "Reference for franchise, series, or world-based illustration where consistency and novelty must coexist. Avoid relying on the world's familiarity to carry a weak image; players compare pieces within a set, and the merely on-model one is the one they forget.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-08-21",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-08-21"
+    },
+    {
+      "id": "save-chun-li-and-shiranui-mai-animation",
+      "slug": "chun-li-and-shiranui-mai-animation",
+      "entry_path": "entries/chun-li-and-shiranui-mai-animation/index.md",
+      "title": "Chun-Li and Shiranui Mai Animation",
+      "url": "https://www.instagram.com/p/B2CJcB3hZTC/",
+      "source_post": "https://www.instagram.com/p/B2CJcB3hZTC/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B2CJcB3hZTC/",
+      "creator": "@hong_soonsang",
+      "medium": "animation",
+      "tags": [
+        "characters",
+        "animation",
+        "pairing",
+        "fan-art"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "motion-trail",
+        "complementary-pairing"
+      ],
+      "notes": "An animation post by @hong_soonsang pairing two named characters, Chun-Li and Shiranui Mai, tagged for art, animation, and characters. The pairing is the stated subject; no story is claimed in the caption.",
+      "what_it_is": "An animation post by @hong_soonsang pairing two named characters, Chun-Li and Shiranui Mai, tagged for art, animation, and characters. The pairing is the stated subject; no story is claimed in the caption.",
+      "why_it_works": "Two already-recognisable silhouettes set against each other create instant contrast without exposition. Motion is the test: if each character still reads while moving, the design shorthand is working.",
+      "when_to_use": "Reference for character pairings, versus-style compositions, and readability in motion. Avoid leaning on borrowed recognition when the audience cannot be assumed to know either figure.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-09-05",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-09-05"
+    },
+    {
+      "id": "save-columbia-gsapp-spatial-analysis",
+      "slug": "columbia-gsapp-spatial-analysis",
+      "entry_path": "entries/columbia-gsapp-spatial-analysis/index.md",
+      "title": "Spatial Analysis at Columbia GSAPP",
+      "url": "https://www.instagram.com/p/B1uNzVblzJr/",
+      "source_post": "https://www.instagram.com/p/B1uNzVblzJr/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B1uNzVblzJr/",
+      "creator": "Alanna Browdy, Shelby Smith, Jade Watkins via @columbiagsapp",
+      "medium": "architecture",
+      "tags": [
+        "spatial-analysis",
+        "architecture",
+        "course",
+        "case-studies"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "place-as-character",
+        "analogy-diagram"
+      ],
+      "notes": "Student spatial-analysis work by Alanna Browdy, Shelby Smith, and Jade Watkins, posted by @columbiagsapp under #spatialanalysis. The caption names the authors and the exercise rather than a finished building.",
+      "what_it_is": "Student spatial-analysis work by Alanna Browdy, Shelby Smith, and Jade Watkins, posted by @columbiagsapp under #spatialanalysis. The caption names the authors and the exercise rather than a finished building.",
+      "why_it_works": "Spatial analysis makes relationships in a place visible — movement, adjacency, density — before any design proposal exists. Crediting three student authors also frames it as coursework: method on display, not a completed project.",
+      "when_to_use": "Reference for analysis-stage architecture and urban work where diagrams carry the argument. Avoid presenting analysis graphics as design outcomes; they show reading of a site, not a response to it.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-08-28",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-08-28"
+    },
+    {
+      "id": "save-common-area-risograph-poster-session",
+      "slug": "common-area-risograph-poster-session",
+      "entry_path": "entries/common-area-risograph-poster-session/index.md",
+      "title": "Common AREA — Design New Posters Together",
+      "url": "https://www.instagram.com/reel/C87r-ewSVNz/",
+      "source_post": "https://www.instagram.com/reel/C87r-ewSVNz/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/C87r-ewSVNz/",
+      "creator": "@common_area",
+      "medium": "video",
+      "tags": [
+        "risograph",
+        "posters",
+        "print",
+        "community"
+      ],
+      "technique_ids": [
+        "scale-break",
+        "isolation-in-negative-space",
+        "repetition-with-one-break"
+      ],
+      "notes": "A liked reel from @common_area inviting people to come hang out on July 12th and help design new work, with posters, colour, print and risograph as the visual signals. The invitation is participatory rather than a finished-poster showcase. No external link is stated in the candidate data.",
+      "what_it_is": "A liked reel from @common_area inviting people to come hang out on July 12th and help design new work, with posters, colour, print and risograph as the visual signals. The invitation is participatory rather than a finished-poster showcase. No external link is stated in the candidate data.",
+      "why_it_works": "Risograph printing suits a community session because its limited spot colours and visible texture make variation part of the output rather than a defect. Inviting people to help design turns the poster from an announcement into evidence of the gathering itself. Repetition with one break is a natural fit for printed multiples where each copy can differ slightly.",
+      "when_to_use": "Reference for workshop posters, community print nights and identities built from participant-made multiples. Avoid when exact colour matching or a single controlled master artwork is required.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2024-07-02",
+      "added_by": "Muse (agent)",
+      "date_saved": "2024-07-02"
+    },
+    {
       "id": "save-continuous-ui",
       "slug": "continuous-ui",
       "entry_path": "entries/continuous-ui/index.md",
@@ -95,6 +682,254 @@
       "saved_context": "Saved 2026-12-22",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-22"
+    },
+    {
+      "id": "save-cyberpunk-choose-best-one-to-ten",
+      "slug": "cyberpunk-choose-best-one-to-ten",
+      "entry_path": "entries/cyberpunk-choose-best-one-to-ten/index.md",
+      "title": "Cyberpunk: Choose the Best, 1 to 10",
+      "url": "https://www.instagram.com/p/B1jNsqvBR-2/",
+      "source_post": "https://www.instagram.com/p/B1jNsqvBR-2/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B1jNsqvBR-2/",
+      "creator": "@monsters_clubs",
+      "medium": "illustration",
+      "tags": [
+        "cyberpunk",
+        "numbered-set",
+        "selection",
+        "variants"
+      ],
+      "technique_ids": [
+        "repetition-with-one-break",
+        "subculture-code-switch",
+        "insider-marker"
+      ],
+      "notes": "A @monsters_clubs post asking viewers to choose the best one from 1 to 10, with cyberpunk as the stated visual signal. The numbered set is the whole framing.",
+      "what_it_is": "A @monsters_clubs post asking viewers to choose the best one from 1 to 10, with cyberpunk as the stated visual signal. The numbered set is the whole framing.",
+      "why_it_works": "Numbering ten variants makes comparison effortless to answer: a single digit is a complete reply. The cyberpunk coding gives the set a shared genre language, so differences read as variations on a theme.",
+      "when_to_use": "Reference for variant sheets, character line-ups, and low-friction audience voting. Avoid ten options when the differences are too subtle to judge in a feed.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-08-24",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-08-24"
+    },
+    {
+      "id": "save-damian-bilski-dribbble-shot",
+      "slug": "damian-bilski-dribbble-shot",
+      "entry_path": "entries/damian-bilski-dribbble-shot/index.md",
+      "title": "Damian Bilski Web Design Shot",
+      "url": "https://dribbble.com/shots/6914418",
+      "source_post": "https://www.instagram.com/p/B0yhFi-n7IZ/",
+      "image_url": "",
+      "image_link_url": "https://dribbble.com/shots/6914418",
+      "creator": "Damian Bilski via @welovewebdesign",
+      "medium": "web",
+      "tags": [
+        "web-design",
+        "ui",
+        "dribbble",
+        "curation"
+      ],
+      "technique_ids": [
+        "semantic-contrast",
+        "status-signal",
+        "iconic-silhouette"
+      ],
+      "notes": "A web and mobile design shot by Damian Bilski, shared by @welovewebdesign with a Dribbble link in the caption. The repost credits Bilski by name and keeps the route to the original.",
+      "what_it_is": "A web and mobile design shot by Damian Bilski, shared by @welovewebdesign with a Dribbble link in the caption. The repost credits Bilski by name and keeps the route to the original.",
+      "why_it_works": "Daily curation accounts work by selection: one shot a day implies a standard, so inclusion itself signals quality. Keeping the designer's name in the caption preserves provenance when the image travels further than the original post.",
+      "when_to_use": "Reference for assembling UI inspiration while keeping authorship traceable. Avoid saving reposts without the source link, since the preview alone rarely shows states, flows, or rationale.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-08-05",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-08-05"
+    },
+    {
+      "id": "save-dancer-sketch-colour-study",
+      "slug": "dancer-sketch-colour-study",
+      "entry_path": "entries/dancer-sketch-colour-study/index.md",
+      "title": "Dancer Sketch Colour Study",
+      "url": "https://www.instagram.com/p/B1o6LmhBcRy/",
+      "source_post": "https://www.instagram.com/p/B1o6LmhBcRy/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B1o6LmhBcRy/",
+      "creator": "@titovviktor",
+      "medium": "illustration",
+      "tags": [
+        "dancer",
+        "sketch",
+        "colour",
+        "figure"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "behind-the-curtain",
+        "chromatic-opposition"
+      ],
+      "notes": "A dancer sketch by @titovviktor, posted the same day it was drawn, thanking @vyacheslav_safronov86 for a colour reference. The caption credits the colour source as part of the work.",
+      "what_it_is": "A dancer sketch by @titovviktor, posted the same day it was drawn, thanking @vyacheslav_safronov86 for a colour reference. The caption credits the colour source as part of the work.",
+      "why_it_works": "A sketch keeps the figure's movement loose while colour carries the emphasis, so energy comes from palette against line. Naming the colour reference makes the borrowing transparent and turns a study into a shared exercise.",
+      "when_to_use": "Reference for figure studies where colour, not finish, is the experiment. Avoid presenting a credited colour reference as an original palette invention.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-08-26",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-08-26"
+    },
+    {
+      "id": "save-daniel-tan-dribbble-shot",
+      "slug": "daniel-tan-dribbble-shot",
+      "entry_path": "entries/daniel-tan-dribbble-shot/index.md",
+      "title": "Daniel Tan Web Design Shot",
+      "url": "https://dribbble.com/shots/6642692",
+      "source_post": "https://www.instagram.com/p/By79rf0HlVY/",
+      "image_url": "",
+      "image_link_url": "https://dribbble.com/shots/6642692",
+      "creator": "Daniel Tan (@danieldesignwork) via @welovewebdesign",
+      "medium": "web",
+      "tags": [
+        "web-design",
+        "ui",
+        "dribbble",
+        "curation"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "status-signal",
+        "semantic-contrast"
+      ],
+      "notes": "A web and mobile design shot by Daniel Tan (@danieldesignwork), shared by @welovewebdesign with a Dribbble link. As with the account's other posts, the caption credits the designer and links out.",
+      "what_it_is": "A web and mobile design shot by Daniel Tan (@danieldesignwork), shared by @welovewebdesign with a Dribbble link. As with the account's other posts, the caption credits the designer and links out.",
+      "why_it_works": "Seen alongside the account's daily output, a single shot becomes a comparable unit: same format, different designer, so differences in UI approach are easy to scan. That comparability is what makes aggregator feeds useful as a reference shelf.",
+      "when_to_use": "Reference when comparing UI approaches across designers in a consistent format. Avoid mistaking feed-level comparability for evidence about how a design performs with users.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-06-20",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-06-20"
+    },
+    {
+      "id": "save-danielliang-dawn-cyberpunk",
+      "slug": "danielliang-dawn-cyberpunk",
+      "entry_path": "entries/danielliang-dawn-cyberpunk/index.md",
+      "title": "Dawn — Cyberpunk Concept Art",
+      "url": "https://www.instagram.com/p/B5s01tqgR9b/",
+      "source_post": "https://www.instagram.com/p/B5s01tqgR9b/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B5s01tqgR9b/",
+      "creator": "@danielliang_1107",
+      "medium": "illustration",
+      "tags": [
+        "cyberpunk",
+        "concept-art",
+        "digital-art",
+        "dawn"
+      ],
+      "technique_ids": [
+        "category-violation",
+        "focal-lighting",
+        "era-collision"
+      ],
+      "notes": "A dated digital illustration titled 'Dawn' by @danielliang_1107, tagged cyberpunk and concept art. The caption gives a title, a date stamp, and genre tags rather than a story explanation.",
+      "what_it_is": "A dated digital illustration titled 'Dawn' by @danielliang_1107, tagged cyberpunk and concept art. The caption gives a title, a date stamp, and genre tags rather than a story explanation.",
+      "why_it_works": "The title does quiet work: dawn is a beginning-of-day image, set against cyberpunk's usual night-city associations, so the pairing creates a small friction. Genre tags place the piece for browsing while the single word title keeps the reading open.",
+      "when_to_use": "Reference for concept-art posts where a one-word title plus genre tags is enough framing. Avoid leaning on tags alone when the image needs a narrative hook to be remembered.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-12-05",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-12-05"
+    },
+    {
+      "id": "save-dennis-snellenberg-dribbble-shot",
+      "slug": "dennis-snellenberg-dribbble-shot",
+      "entry_path": "entries/dennis-snellenberg-dribbble-shot/index.md",
+      "title": "Dennis Snellenberg Web Design Shot",
+      "url": "https://dribbble.com/shots/4803365",
+      "source_post": "https://www.instagram.com/p/B5pfXbBhHOI/",
+      "image_url": "",
+      "image_link_url": "https://dribbble.com/shots/4803365",
+      "creator": "Dennis Snellenberg (@dennis.design) via @welovewebdesign",
+      "medium": "web",
+      "tags": [
+        "web-design",
+        "ui",
+        "dribbble",
+        "curation"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "semantic-contrast",
+        "status-signal"
+      ],
+      "notes": "A web and mobile design shot by Dennis Snellenberg, reposted by @welovewebdesign with the Dribbble link stated. The caption credits the designer and points outward to the original shot.",
+      "what_it_is": "A web and mobile design shot by Dennis Snellenberg, reposted by @welovewebdesign with the Dribbble link stated. The caption credits the designer and points outward to the original shot.",
+      "why_it_works": "This is curation as reference: a daily-design account surfaces one designer's UI work and routes attention back to the source. For a saved collection, the value is the pointer — who made it and where the full shot lives — as much as the preview.",
+      "when_to_use": "Reference when building a swipe file of UI work and keeping designer credit attached to each save. Avoid treating a reposted preview as the whole case study; follow the Dribbble link before borrowing layout decisions.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-12-04",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-12-04"
+    },
+    {
+      "id": "save-dianejosephinehu-train-ride-home",
+      "slug": "dianejosephinehu-train-ride-home",
+      "entry_path": "entries/dianejosephinehu-train-ride-home/index.md",
+      "title": "Train Ride Home",
+      "url": "https://www.instagram.com/p/BgZ3Q-0jmtW/",
+      "source_post": "https://www.instagram.com/p/BgZ3Q-0jmtW/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BgZ3Q-0jmtW/",
+      "creator": "@dianejosephinehu",
+      "medium": "post",
+      "tags": [
+        "train",
+        "mood",
+        "composition",
+        "shadow"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "partial-occlusion",
+        "place-as-character"
+      ],
+      "notes": "A post by @dianejosephinehu captioned 'Train ride home', tagged with mood. The stated subject is an ordinary commute moment rather than an event.",
+      "what_it_is": "A post by @dianejosephinehu captioned 'Train ride home', tagged with mood. The stated subject is an ordinary commute moment rather than an event.",
+      "why_it_works": "Everyday transit scenes work through composition, shadow, and perspective: a familiar setting made noticeable by how it is framed. The caption's plainness keeps attention on atmosphere instead of narrative.",
+      "when_to_use": "Reference for mood-led everyday scenes where framing does the work. Avoid captioning such pieces with explanations that flatten the mood they depend on.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2018-03-16",
+      "added_by": "Muse (agent)",
+      "date_saved": "2018-03-16"
+    },
+    {
+      "id": "save-dice-and-robert-lightbox-expo",
+      "slug": "dice-and-robert-lightbox-expo",
+      "entry_path": "entries/dice-and-robert-lightbox-expo/index.md",
+      "title": "Meet Dice and Robert at LightBox Expo",
+      "url": "https://www.lightboxexpo.com/",
+      "source_post": "https://www.instagram.com/p/B2FxxSkno-1/",
+      "image_url": "",
+      "image_link_url": "https://www.lightboxexpo.com/",
+      "creator": "@tonkohouse",
+      "medium": "event",
+      "tags": [
+        "lightbox-expo",
+        "portfolio-review",
+        "characters",
+        "event"
+      ],
+      "technique_ids": [
+        "ceremonial-framing",
+        "behind-the-curtain",
+        "insider-marker"
+      ],
+      "notes": "A @tonkohouse post inviting people to meet Dice and Robert the next day at LightBox Expo, with the expo site linked and a portfolio-review signal. Named figures front the announcement.",
+      "what_it_is": "A @tonkohouse post inviting people to meet Dice and Robert the next day at LightBox Expo, with the expo site linked and a portfolio-review signal. Named figures front the announcement.",
+      "why_it_works": "Putting named characters on an event invite makes an expo appearance feel like meeting someone, not visiting a booth. The portfolio-review context signals insider access: the draw is professional feedback, not just attendance.",
+      "when_to_use": "Reference for convention announcements and portfolio-review promotion. Avoid character-fronted invites when the audience does not yet know who the characters are.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-09-06",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-09-06"
     },
     {
       "id": "save-fine-acts",
@@ -192,6 +1027,36 @@
       "date_saved": "2026-09-27"
     },
     {
+      "id": "save-francouebourdin-look-further-ahead",
+      "slug": "francouebourdin-look-further-ahead",
+      "entry_path": "entries/francouebourdin-look-further-ahead/index.md",
+      "title": "Look Ever Further Ahead",
+      "url": "https://www.instagram.com/p/DCUfm_KiH0h/",
+      "source_post": "https://www.instagram.com/p/DCUfm_KiH0h/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/DCUfm_KiH0h/",
+      "creator": "@francouebourdin",
+      "medium": "illustration",
+      "tags": [
+        "character-art",
+        "eye",
+        "sun",
+        "horizon"
+      ],
+      "technique_ids": [
+        "metaphor-made-literal",
+        "iconic-silhouette"
+      ],
+      "notes": "Character art by @francouebourdin captioned 'Look ever further ahead', flanked by sun and eye emoji. The caption states an instruction about looking, and the eye motif makes that instruction the image's literal subject.",
+      "what_it_is": "Character art by @francouebourdin captioned 'Look ever further ahead', flanked by sun and eye emoji. The caption states an instruction about looking, and the eye motif makes that instruction the image's literal subject.",
+      "why_it_works": "Making looking itself visible is a compact metaphor: an eye oriented toward a horizon turns aspiration, vigilance, or ambition into a single readable gesture. The sun emoji framing keeps the mood bright rather than surveillance-like, steering the same motif toward optimism.",
+      "when_to_use": "Reference for editorial or campaign imagery about foresight, ambition, or attention where an eye motif needs a positive charge. Avoid eye imagery when the message is privacy or trust; the same symbol flips to watching and judgement with very little context change.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2024-11-13",
+      "added_by": "Muse (agent)",
+      "date_saved": "2024-11-13"
+    },
+    {
       "id": "save-geometric-art",
       "slug": "geometric-art",
       "entry_path": "entries/geometric-art/index.md",
@@ -224,6 +1089,378 @@
       "date_saved": "2026-09-13"
     },
     {
+      "id": "save-gestalt-cables-visual-organisation",
+      "slug": "gestalt-cables-visual-organisation",
+      "entry_path": "entries/gestalt-cables-visual-organisation/index.md",
+      "title": "Gestalt Theory, Visual Organisation and Cables",
+      "url": "https://www.instagram.com/reel/DfPAyhDtMif/",
+      "source_post": "https://www.instagram.com/reel/DfPAyhDtMif/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DfPAyhDtMif/",
+      "creator": "@mr.black.studio",
+      "medium": "video",
+      "tags": [
+        "gestalt",
+        "visual-organisation",
+        "cables",
+        "composition"
+      ],
+      "technique_ids": [
+        "rhythm-matching",
+        "shared-contour",
+        "repetition-with-one-break"
+      ],
+      "notes": "A reel from @mr.black.studio that explicitly pairs a little Gestalt theory and visual organisation with cables. The caption is truncated in the candidate data, so the stated ingredients are theory, organisation and a cable motif rather than a named finished piece. That makes it a principle-led reference instead of a product reference.",
+      "what_it_is": "A reel from @mr.black.studio that explicitly pairs a little Gestalt theory and visual organisation with cables. The caption is truncated in the candidate data, so the stated ingredients are theory, organisation and a cable motif rather than a named finished piece. That makes it a principle-led reference instead of a product reference.",
+      "why_it_works": "Cables are a useful test object for grouping because lines naturally create paths, bundles and crossings that the eye tries to organise. Reading them through Gestalt principles shows how proximity and continuity can impose order without adding labels. The lesson transfers directly to diagrams, wiring-like interfaces and dense editorial layouts.",
+      "when_to_use": "Reference when untangling line-heavy compositions or teaching why grouped elements read as one system. Avoid copying it as a cable aesthetic alone, since the value stated in the caption is the organisational principle.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-02",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-02"
+    },
+    {
+      "id": "save-ghost-first-flight-prints",
+      "slug": "ghost-first-flight-prints",
+      "entry_path": "entries/ghost-first-flight-prints/index.md",
+      "title": "Ghost First Flight Prints",
+      "url": "https://www.ellievsbear.com/store",
+      "source_post": "https://www.instagram.com/p/By2l7ubgdk4/",
+      "image_url": "",
+      "image_link_url": "https://www.ellievsbear.com/store",
+      "creator": "@ellievsbear",
+      "medium": "print",
+      "tags": [
+        "ghost",
+        "flight",
+        "prints",
+        "store-update"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "shadow-evidence",
+        "iconic-silhouette"
+      ],
+      "notes": "A @ellievsbear post titled 'Ghost first flight', announcing a store update with six new prints and the store link stated. The title gives the ghost a first-time milestone.",
+      "what_it_is": "A @ellievsbear post titled 'Ghost first flight', announcing a store update with six new prints and the store link stated. The title gives the ghost a first-time milestone.",
+      "why_it_works": "'First flight' turns a ghost, normally a symbol of stasis or haunting, into a beginner attempting something, which is an endearing reversal. Bundling it with six new prints makes one image carry a whole shop update.",
+      "when_to_use": "Reference for character prints and store announcements led by a single image. Avoid milestone titles that the image does not visibly support.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-06-18",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-06-18"
+    },
+    {
+      "id": "save-goro-fujita-butterfly-tamer",
+      "slug": "goro-fujita-butterfly-tamer",
+      "entry_path": "entries/goro-fujita-butterfly-tamer/index.md",
+      "title": "Butterfly Tamer — Daily Quillustration",
+      "url": "https://www.instagram.com/p/BtmGTdThFoo/",
+      "source_post": "https://www.instagram.com/p/BtmGTdThFoo/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BtmGTdThFoo/",
+      "creator": "@goro.fujita",
+      "medium": "illustration",
+      "tags": [
+        "quill",
+        "vr",
+        "animation",
+        "daily"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "morph-sequence",
+        "process-as-proof"
+      ],
+      "notes": "'Butterfly Tamer', a Daily Quillustration by @goro.fujita, built and animated in Quill as the caption states. It belongs to a daily series made in a VR illustration tool.",
+      "what_it_is": "'Butterfly Tamer', a Daily Quillustration by @goro.fujita, built and animated in Quill as the caption states. It belongs to a daily series made in a VR illustration tool.",
+      "why_it_works": "Naming the tool matters: Quill pieces are drawn in 3D space, so the animation and spatial quality are consequences of the medium, not effects added later. The daily cadence turns that medium into a practice, one small scene at a time.",
+      "when_to_use": "Reference for VR-drawn illustration and daily series that let a tool's constraints shape the work. Avoid expecting print-like finish from a medium built for spatial, animated sketches.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-02-07",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-02-07"
+    },
+    {
+      "id": "save-goro-fujita-photoshop-tutorial",
+      "slug": "goro-fujita-photoshop-tutorial",
+      "entry_path": "entries/goro-fujita-photoshop-tutorial/index.md",
+      "title": "Goro Fujita Photoshop Tutorial",
+      "url": "https://gum.co/VghWe",
+      "source_post": "https://www.instagram.com/p/BzW7hmnIY0O/",
+      "image_url": "",
+      "image_link_url": "https://gum.co/VghWe",
+      "creator": "@goro.fujita",
+      "medium": "tutorial",
+      "tags": [
+        "photoshop",
+        "tutorial",
+        "gumroad",
+        "process"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "behind-the-curtain",
+        "layer-peel"
+      ],
+      "notes": "A new Photoshop tutorial announced by @goro.fujita, with a Gumroad link stated in the caption. The post is a release notice for teaching material, not the lesson itself.",
+      "what_it_is": "A new Photoshop tutorial announced by @goro.fujita, with a Gumroad link stated in the caption. The post is a release notice for teaching material, not the lesson itself.",
+      "why_it_works": "A tutorial sells the process rather than the picture: the promise is that hidden steps will be peeled back in order. Announcing it as new and linking straight to purchase keeps the funnel to one step.",
+      "when_to_use": "Reference for packaging process knowledge as a paid tutorial. Avoid tutorial framing if the material only shows finished work without the steps that produce it.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-06-30",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-06-30"
+    },
+    {
+      "id": "save-goro-fujita-quill-work-reel",
+      "slug": "goro-fujita-quill-work-reel",
+      "entry_path": "entries/goro-fujita-quill-work-reel/index.md",
+      "title": "Goro Fujita Quill Work Reel",
+      "url": "https://tinyurl.com/y5nln3dd",
+      "source_post": "https://www.instagram.com/p/B32jqoEAkZ6/",
+      "image_url": "",
+      "image_link_url": "https://tinyurl.com/y5nln3dd",
+      "creator": "@goro.fujita",
+      "medium": "video",
+      "tags": [
+        "quill",
+        "reel",
+        "workshop",
+        "showreel"
+      ],
+      "technique_ids": [
+        "morph-sequence",
+        "motion-trail",
+        "process-as-proof"
+      ],
+      "notes": "A reel cut together by @goro.fujita from favourite Quill work, posted with a workshop signal and an external link in the caption. It is a self-selected highlights edit, not a single piece.",
+      "what_it_is": "A reel cut together by @goro.fujita from favourite Quill work, posted with a workshop signal and an external link in the caption. It is a self-selected highlights edit, not a single piece.",
+      "why_it_works": "Editing favourites into one reel argues range through sequence: each clip recontextualises the next. Calling them favourites also adds a personal filter that a neutral portfolio grid would not.",
+      "when_to_use": "Reference for showreels and workshop promotion built from existing work. Avoid a highlights reel when one piece needs sustained attention rather than breadth.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-10-20",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-10-20"
+    },
+    {
+      "id": "save-grandmas-cloak-inktober-day-25",
+      "slug": "grandmas-cloak-inktober-day-25",
+      "entry_path": "entries/grandmas-cloak-inktober-day-25/index.md",
+      "title": "Grandma's Cloak, Inktober Day 25",
+      "url": "https://www.instagram.com/p/BarqOasn1mc/",
+      "source_post": "https://www.instagram.com/p/BarqOasn1mc/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BarqOasn1mc/",
+      "creator": "@heikala",
+      "medium": "illustration",
+      "tags": [
+        "inktober",
+        "cloak",
+        "prints",
+        "daily-challenge"
+      ],
+      "technique_ids": [
+        "ritual-cue",
+        "metonymy",
+        "iconic-silhouette"
+      ],
+      "notes": "@heikala's Inktober day 25 piece, 'Grandma's Cloak', posted alongside a note about restocks and new prints. The day number places it inside a month-long daily ritual.",
+      "what_it_is": "@heikala's Inktober day 25 piece, 'Grandma's Cloak', posted alongside a note about restocks and new prints. The day number places it inside a month-long daily ritual.",
+      "why_it_works": "A cloak is a metonym: one garment implies the grandmother, her warmth, and a story without showing a face. The Inktober count adds ritual pressure, and the print note converts the daily piece into a purchasable object.",
+      "when_to_use": "Reference for daily-challenge series and object-led storytelling. Avoid letting shop announcements crowd out the piece itself in the same caption.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2017-10-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2017-10-25"
+    },
+    {
+      "id": "save-guweiz-earthdraw-contribution",
+      "slug": "guweiz-earthdraw-contribution",
+      "entry_path": "entries/guweiz-earthdraw-contribution/index.md",
+      "title": "Earthdraw Contribution",
+      "url": "https://earthdraw.org",
+      "source_post": "https://www.instagram.com/p/B4gzgFTH2Ih/",
+      "image_url": "",
+      "image_link_url": "https://earthdraw.org",
+      "creator": "@guweiz",
+      "medium": "illustration",
+      "tags": [
+        "earthdraw",
+        "environment",
+        "print",
+        "contribution"
+      ],
+      "technique_ids": [
+        "place-as-character",
+        "metonymy",
+        "shared-ritual"
+      ],
+      "notes": "A contribution by @guweiz to #Earthdraw, with earthdraw.org stated in the post. The caption frames the piece as one artist's entry in a collective drawing effort rather than a standalone image.",
+      "what_it_is": "A contribution by @guweiz to #Earthdraw, with earthdraw.org stated in the post. The caption frames the piece as one artist's entry in a collective drawing effort rather than a standalone image.",
+      "why_it_works": "The mechanism is participation: a single contribution gains meaning from the shared prompt and the other contributions around it. Place, rather than a product or character, is the common subject that connects otherwise separate hands.",
+      "when_to_use": "Reference when designing collective prompts, open calls, or campaign galleries where many contributors answer one theme. Avoid borrowing the format without a clear shared subject, or the set reads as unrelated portfolio pieces.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-11-05",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-11-05"
+    },
+    {
+      "id": "save-hummingfluff-stream-drawing-crop",
+      "slug": "hummingfluff-stream-drawing-crop",
+      "entry_path": "entries/hummingfluff-stream-drawing-crop/index.md",
+      "title": "Cropped Sneak Peek from a Drawing Stream",
+      "url": "https://sssscomic.com",
+      "source_post": "https://www.instagram.com/p/BuPykoLliy2/",
+      "image_url": "",
+      "image_link_url": "https://sssscomic.com",
+      "creator": "@hummingfluff",
+      "medium": "comic",
+      "tags": [
+        "webcomic",
+        "work-in-progress",
+        "stream",
+        "crop"
+      ],
+      "technique_ids": [
+        "partial-occlusion",
+        "behind-the-curtain",
+        "process-as-proof"
+      ],
+      "notes": "A cropped sneak peek of a drawing @hummingfluff was working on during a stream that day, with sssscomic.com stated in the caption. The post deliberately shows a fragment of an in-progress piece rather than the finished page.",
+      "what_it_is": "A cropped sneak peek of a drawing @hummingfluff was working on during a stream that day, with sssscomic.com stated in the caption. The post deliberately shows a fragment of an in-progress piece rather than the finished page.",
+      "why_it_works": "Two withholdings stack: the crop occludes the whole image, and the stream context shows the making instead of the result. That turns a routine progress update into a teaser — viewers who watched the stream get continuity, and everyone else gets a reason to follow the link to the comic itself.",
+      "when_to_use": "Useful reference for serial work — webcomics, episodic illustration, build-in-public projects — where partial reveals sustain attention between releases. Avoid cropping so tight that the fragment is unrecognisable; the visible piece must be distinctive enough to reconstruct curiosity from.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-02-23",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-02-23"
+    },
+    {
+      "id": "save-hyunjin-watercolor-process",
+      "slug": "hyunjin-watercolor-process",
+      "entry_path": "entries/hyunjin-watercolor-process/index.md",
+      "title": "Watercolor Process, Shared by Kim Jung Gi US",
+      "url": "https://www.kimjunggius.com",
+      "source_post": "https://www.instagram.com/p/BjWElEJH0kH/",
+      "image_url": "",
+      "image_link_url": "https://www.kimjunggius.com",
+      "creator": "@kimjunggius",
+      "medium": "watercolor",
+      "tags": [
+        "watercolor",
+        "process",
+        "technique",
+        "workshop"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "behind-the-curtain",
+        "texture-contrast"
+      ],
+      "notes": "A watercolor process post by @hyunjin_photo, shared via @kimjunggius with kimjunggius.com stated in the caption and workshop signals attached. The caption begins a caveat — 'Although Hyun Jin's techniques…' — positioning the process as something to study, not just admire.",
+      "what_it_is": "A watercolor process post by @hyunjin_photo, shared via @kimjunggius with kimjunggius.com stated in the caption and workshop signals attached. The caption begins a caveat — 'Although Hyun Jin's techniques…' — positioning the process as something to study, not just admire.",
+      "why_it_works": "Showing watercolor in process matters because the medium's decisions are time-sensitive: washes, edges, and drying cannot be undone, so watching the sequence teaches judgement that a finished piece hides. The caveat framing adds credibility — it signals the technique has conditions and limits, which is what makes it teachable.",
+      "when_to_use": "Reference for teaching any irreversible or timing-dependent medium, where sequence is the lesson. Avoid presenting process footage without the caveats; learners copying surface moves without the conditions will blame the technique when it fails.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2018-05-28",
+      "added_by": "Muse (agent)",
+      "date_saved": "2018-05-28"
+    },
+    {
+      "id": "save-iildar-urban-scan-update",
+      "slug": "iildar-urban-scan-update",
+      "entry_path": "entries/iildar-urban-scan-update/index.md",
+      "title": "urban:SCAN — Updated Urban Analysis Service",
+      "url": "https://www.instagram.com/reel/Dfm7CD5Ius5/",
+      "source_post": "https://www.instagram.com/reel/Dfm7CD5Ius5/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/Dfm7CD5Ius5/",
+      "creator": "@i.ildar",
+      "medium": "reel",
+      "tags": [
+        "urban-analysis",
+        "service",
+        "interface",
+        "layout"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "analogy-diagram",
+        "cause-and-effect-chain"
+      ],
+      "notes": "A reel by @i.ildar announcing an updated urban analysis service, urban:SCAN. The caption leads with the update itself, framing the service as a tool that has been revised rather than launched.",
+      "what_it_is": "A reel by @i.ildar announcing an updated urban analysis service, urban:SCAN. The caption leads with the update itself, framing the service as a tool that has been revised rather than launched.",
+      "why_it_works": "Urban analysis is a data problem, so the service's value is making city information legible through layout, interface, and colour. Announcing an update signals iteration: the tool is maintained, and existing users are being told what changed.",
+      "when_to_use": "Reference for service and tool updates where the interface is the product. Avoid update announcements that never state what actually improved; the caption here is cut off before the specifics.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-11",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-11"
+    },
+    {
+      "id": "save-iron-man-design-sketch-update",
+      "slug": "iron-man-design-sketch-update",
+      "entry_path": "entries/iron-man-design-sketch-update/index.md",
+      "title": "Iron Man Design Sketch Update",
+      "url": "https://www.instagram.com/p/BxKv3t7B0Im/",
+      "source_post": "https://www.instagram.com/p/BxKv3t7B0Im/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BxKv3t7B0Im/",
+      "creator": "@thejedhenry",
+      "medium": "illustration",
+      "tags": [
+        "iron-man",
+        "sketch",
+        "design-update",
+        "colour"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "process-as-proof",
+        "chromatic-opposition"
+      ],
+      "notes": "A sketch update on an Iron Man design by @thejedhenry, with calligraphy and colour among its stated signals. It is explicitly an update, implying earlier and later states.",
+      "what_it_is": "A sketch update on an Iron Man design by @thejedhenry, with calligraphy and colour among its stated signals. It is explicitly an update, implying earlier and later states.",
+      "why_it_works": "Posting a mid-design sketch invites the audience into iteration: the iconic silhouette is already recognisable, so attention goes to what is changing. Colour and calligraphy signals suggest surface treatment is part of the design being tested.",
+      "when_to_use": "Reference for work-in-progress posts on recognisable subjects. Avoid update framing if there is no visible progression for followers to track.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-05-07",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-05-07"
+    },
+    {
+      "id": "save-jaekwang-warrior-character",
+      "slug": "jaekwang-warrior-character",
+      "entry_path": "entries/jaekwang-warrior-character/index.md",
+      "title": "Warrior Character Illustration",
+      "url": "https://www.instagram.com/p/B2YuQ7Yjqvb/",
+      "source_post": "https://www.instagram.com/p/B2YuQ7Yjqvb/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B2YuQ7Yjqvb/",
+      "creator": "@jaekwang_art",
+      "medium": "illustration",
+      "tags": [
+        "character-design",
+        "warrior",
+        "illustration",
+        "comic"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "status-signal",
+        "category-violation"
+      ],
+      "notes": "A warrior character illustration by @jaekwang_art, tagged character design and comic among its hashtags. The caption is a stack of category tags rather than a description of this specific character.",
+      "what_it_is": "A warrior character illustration by @jaekwang_art, tagged character design and comic among its hashtags. The caption is a stack of category tags rather than a description of this specific character.",
+      "why_it_works": "Tag-led captions are built for discovery: character, illustration, design, warrior — each term is a door a browser might enter through. The warrior archetype itself supplies instant role readability, so the design can focus on distinguishing this fighter from the type.",
+      "when_to_use": "Reference for character posts that rely on archetype plus tags for reach. Avoid tag-only captions when a character has a name or story worth remembering.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-09-14",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-09-14"
+    },
+    {
       "id": "save-jocelin-carmes-illustrations",
       "slug": "jocelin-carmes-illustrations",
       "entry_path": "entries/jocelin-carmes-illustrations/index.md",
@@ -253,6 +1490,98 @@
       "saved_context": "Saved 2026-03-26",
       "added_by": "Muse (agent)",
       "date_saved": "2026-03-26"
+    },
+    {
+      "id": "save-jorgebompart-sketch-animation-explainer",
+      "slug": "jorgebompart-sketch-animation-explainer",
+      "entry_path": "entries/jorgebompart-sketch-animation-explainer/index.md",
+      "title": "Explaining a Sketch Animation, Quickly",
+      "url": "https://www.instagram.com/reel/DBD13zpOIAI/",
+      "source_post": "https://www.instagram.com/reel/DBD13zpOIAI/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DBD13zpOIAI/",
+      "creator": "@jorgebompart",
+      "medium": "animation",
+      "tags": [
+        "sketch-animation",
+        "explainer",
+        "process",
+        "video"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "morph-sequence",
+        "behind-the-curtain"
+      ],
+      "notes": "@jorgebompart posts a quick explanatory video about a sketch animation he made. The subject is double: the animation itself, and a walkthrough of how it was done, compressed into a short format.",
+      "what_it_is": "@jorgebompart posts a quick explanatory video about a sketch animation he made. The subject is double: the animation itself, and a walkthrough of how it was done, compressed into a short format.",
+      "why_it_works": "Sketch animation already shows its own construction — rough lines morphing frame to frame — so an explainer layered on top turns watching into learning without needing polished production. The quick format respects the medium: the explanation moves at the speed of the drawings.",
+      "when_to_use": "Reference for teaching animation, motion design, or any frame-by-frame craft in short-form video. Avoid over-producing the explainer; heavy editing and graphics can bury the hand-made quality that made the sketch worth studying.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2024-10-13",
+      "added_by": "Muse (agent)",
+      "date_saved": "2024-10-13"
+    },
+    {
+      "id": "save-kelbelter-sketches-to-artist-book",
+      "slug": "kelbelter-sketches-to-artist-book",
+      "entry_path": "entries/kelbelter-sketches-to-artist-book/index.md",
+      "title": "Two Years of Sketches into a First Artist Book",
+      "url": "https://www.instagram.com/reel/DTu_XrPE7SH/",
+      "source_post": "https://www.instagram.com/reel/DTu_XrPE7SH/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DTu_XrPE7SH/",
+      "creator": "@kelbelter",
+      "medium": "book",
+      "tags": [
+        "artist-book",
+        "sketches",
+        "archive",
+        "process"
+      ],
+      "technique_ids": [
+        "archive-unearthed",
+        "process-as-proof",
+        "repetition-with-one-break"
+      ],
+      "notes": "@kelbelter shows how two years of sketches became a first artist book. The transformation is the subject: accumulated loose work, edited and bound into a single object with a sequence.",
+      "what_it_is": "@kelbelter shows how two years of sketches became a first artist book. The transformation is the subject: accumulated loose work, edited and bound into a single object with a sequence.",
+      "why_it_works": "A book reframes sketches from process debris into an archive with intent — selection and ordering create arguments between pages that no single drawing made alone. The two-year span is also the credential: duration proves the body of work existed before the product did.",
+      "when_to_use": "Reference for turning sketchbooks, photo archives, or saved work into a publishable object, and for showing that editorial process publicly. Avoid including everything; a book that refuses to edit asks readers to do the artist's job, and most will decline.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-01-20",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-01-20"
+    },
+    {
+      "id": "save-killer-mike-talkn-that-shit-video",
+      "slug": "killer-mike-talkn-that-shit-video",
+      "entry_path": "entries/killer-mike-talkn-that-shit-video/index.md",
+      "title": "Killer Mike — Talk'n That Shit Video Out Now",
+      "url": "https://www.instagram.com/p/CkObCbBJXUz/",
+      "source_post": "https://www.instagram.com/p/CkObCbBJXUz/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CkObCbBJXUz/",
+      "creator": "@killermike",
+      "medium": "post",
+      "tags": [
+        "music-video",
+        "editorial",
+        "release-announcement"
+      ],
+      "technique_ids": [
+        "material-swap",
+        "texture-contrast",
+        "scale-shift"
+      ],
+      "notes": "A liked post from @killermike announcing that the Talk'n That Shit video is out now. The candidate signals are editorial, visual and render, and no external link is stated. The caption is a release announcement rather than a description of a scene.",
+      "what_it_is": "A liked post from @killermike announcing that the Talk'n That Shit video is out now. The candidate signals are editorial, visual and render, and no external link is stated. The caption is a release announcement rather than a description of a scene.",
+      "why_it_works": "The all-caps announcement treats the post as a poster for the video, so typography and attitude carry the launch before playback starts. Editorial and render signals suggest the still image is expected to stand in for the moving piece in the feed. That makes the single frame responsible for the video's whole first impression.",
+      "when_to_use": "Reference for music and film release posts where one frame must sell motion content. Avoid when the audience needs practical details such as where to watch, because the caption supplies urgency rather than directions.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-10-27",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-10-27"
     },
     {
       "id": "save-laws-of-ux",
@@ -318,6 +1647,313 @@
       "date_saved": "2026-12-17"
     },
     {
+      "id": "save-loisvb-choosing-colours",
+      "slug": "loisvb-choosing-colours",
+      "entry_path": "entries/loisvb-choosing-colours/index.md",
+      "title": "How I Choose Colors",
+      "url": "https://www.instagram.com/reel/C3iVQB0M4of/",
+      "source_post": "https://www.instagram.com/reel/C3iVQB0M4of/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/C3iVQB0M4of/",
+      "creator": "@loisvb",
+      "medium": "illustration",
+      "tags": [
+        "colour",
+        "palette",
+        "process",
+        "reel"
+      ],
+      "technique_ids": [
+        "chromatic-opposition",
+        "complementary-pairing"
+      ],
+      "notes": "@loisvb answers a frequently asked question in reel form: how she chooses colors, and what that process involves. Colour selection, usually invisible in finished illustration, is made the explicit subject.",
+      "what_it_is": "@loisvb answers a frequently asked question in reel form: how she chooses colors, and what that process involves. Colour selection, usually invisible in finished illustration, is made the explicit subject.",
+      "why_it_works": "Framing palette choice as a method rather than taste is the value — opposition and pairing decisions can be shown, compared, and reused, whereas 'good eye' cannot be taught. The FAQ format also guarantees relevance: the topic is pulled from the audience's actual questions.",
+      "when_to_use": "Reference for building a palette process you can explain to clients or students, and for content that teaches one decision at a time. Avoid presenting a personal palette as universal rules; colour choices are bound to subject, medium, and the rest of the image.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2024-02-19",
+      "added_by": "Muse (agent)",
+      "date_saved": "2024-02-19"
+    },
+    {
+      "id": "save-lovebirbs-giphy-sticker-loop",
+      "slug": "lovebirbs-giphy-sticker-loop",
+      "entry_path": "entries/lovebirbs-giphy-sticker-loop/index.md",
+      "title": "Lovebirbs — Giphy Sticker Loop",
+      "url": "https://www.instagram.com/reel/CjNwxrzK3z4/",
+      "source_post": "https://www.instagram.com/reel/CjNwxrzK3z4/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/CjNwxrzK3z4/",
+      "creator": "@kennysgifs",
+      "medium": "animation",
+      "tags": [
+        "sticker",
+        "loop",
+        "giphy",
+        "birds"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "morph-sequence",
+        "rhythm-matching"
+      ],
+      "notes": "A liked reel from @kennysgifs for Lovebirbs, noting that the sticker is available on the Giphy searchbar. Animation loop signals are recorded in the candidate data and no external link is stated. The work is made to be found and reused inside messaging rather than only watched once.",
+      "what_it_is": "A liked reel from @kennysgifs for Lovebirbs, noting that the sticker is available on the Giphy searchbar. Animation loop signals are recorded in the candidate data and no external link is stated. The work is made to be found and reused inside messaging rather than only watched once.",
+      "why_it_works": "A sticker loop has to communicate affection in a tiny repeating cycle with no beginning or end. Rhythm matching matters because the repeat point becomes part of the charm if the motion lands cleanly. Being searchable on Giphy also means the title and concept must match what people type when they want that feeling.",
+      "when_to_use": "Reference for sticker packs, reaction GIFs and small looping mascots. Avoid detailed storytelling in this format, because the loop and the search context reward one clear emotion.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-10-02",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-10-02"
+    },
+    {
+      "id": "save-maciejkuciara-lady-and-dragon",
+      "slug": "maciejkuciara-lady-and-dragon",
+      "entry_path": "entries/maciejkuciara-lady-and-dragon/index.md",
+      "title": "Lady and the Dragon Sketch",
+      "url": "https://www.instagram.com/p/Bo3E689HYHd/",
+      "source_post": "https://www.instagram.com/p/Bo3E689HYHd/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/Bo3E689HYHd/",
+      "creator": "@maciejkuciara",
+      "medium": "illustration",
+      "tags": [
+        "sketch",
+        "dragon",
+        "throwback",
+        "tutorial"
+      ],
+      "technique_ids": [
+        "scale-shift",
+        "iconic-silhouette",
+        "archive-unearthed"
+      ],
+      "notes": "A sketch by @maciejkuciara pairing a lady and a dragon, posted as a throwback to work from a while earlier. The caption marks it as an older sketch being resurfaced.",
+      "what_it_is": "A sketch by @maciejkuciara pairing a lady and a dragon, posted as a throwback to work from a while earlier. The caption marks it as an older sketch being resurfaced.",
+      "why_it_works": "The pairing itself is the mechanism: a human figure set against a dragon gives instant scale contrast and a story tension neither subject has alone. Posting it as a throwback also shows an artist revisiting earlier work rather than only presenting new pieces.",
+      "when_to_use": "Reference for figure-versus-creature scale relationships and for resurfacing older sketches. Avoid reading a throwback sketch as current capability; it documents an earlier stage.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2018-10-12",
+      "added_by": "Muse (agent)",
+      "date_saved": "2018-10-12"
+    },
+    {
+      "id": "save-madonna-inn-ornament-colour",
+      "slug": "madonna-inn-ornament-colour",
+      "entry_path": "entries/madonna-inn-ornament-colour/index.md",
+      "title": "Madonna Inn: Colour and Ornament as Destination",
+      "url": "https://www.instagram.com/p/BuVNC9fAHDcsWlgePOvbz6LEhoUsgKPRJt5qqU0/",
+      "source_post": "https://www.instagram.com/p/BuVNC9fAHDcsWlgePOvbz6LEhoUsgKPRJt5qqU0/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BuVNC9fAHDcsWlgePOvbz6LEhoUsgKPRJt5qqU0/",
+      "creator": "@toujours.fleurs",
+      "medium": "interior",
+      "tags": [
+        "madonna-inn",
+        "ornament",
+        "colour",
+        "place"
+      ],
+      "technique_ids": [
+        "texture-contrast",
+        "chromatic-opposition",
+        "repetition-with-one-break"
+      ],
+      "notes": "@toujours.fleurs posts about having dreamt of visiting the Madonna Inn, and the candidate signals for the post are colour and ornament. The place is presented as a long-held destination rather than a backdrop — the interior itself is the attraction being anticipated.",
+      "what_it_is": "@toujours.fleurs posts about having dreamt of visiting the Madonna Inn, and the candidate signals for the post are colour and ornament. The place is presented as a long-held destination rather than a backdrop — the interior itself is the attraction being anticipated.",
+      "why_it_works": "Ornament works here as identity: when colour and decoration are dense and consistent enough, a room becomes recognisable the way a logo is, and the desire to visit is desire to step inside a known image. Repetition of decorative motifs with local variation keeps that density from reading as noise.",
+      "when_to_use": "Reference for hospitality, retail, or event spaces that want to be photographed and recognised from a single corner. Avoid copying maximal ornament without a governing palette or motif system; density alone collapses into clutter and dates quickly.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-02-25",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-02-25"
+    },
+    {
+      "id": "save-mangamie-anila-commission-sketches",
+      "slug": "mangamie-anila-commission-sketches",
+      "entry_path": "entries/mangamie-anila-commission-sketches/index.md",
+      "title": "Anila: Commission with Sketches Shown",
+      "url": "https://www.instagram.com/p/BvNdpfglehk/",
+      "source_post": "https://www.instagram.com/p/BvNdpfglehk/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BvNdpfglehk/",
+      "creator": "@mangamie",
+      "medium": "illustration",
+      "tags": [
+        "commission",
+        "character",
+        "sketches",
+        "process"
+      ],
+      "technique_ids": [
+        "behind-the-curtain",
+        "process-as-proof",
+        "iconic-silhouette"
+      ],
+      "notes": "Commission work by @mangamie: a character named Anila, made for Leila, with the full-resolution version and some sketches pointed to elsewhere in the caption. The post therefore shows both a finished character and evidence of how it was arrived at.",
+      "what_it_is": "Commission work by @mangamie: a character named Anila, made for Leila, with the full-resolution version and some sketches pointed to elsewhere in the caption. The post therefore shows both a finished character and evidence of how it was arrived at.",
+      "why_it_works": "Pairing final art with sketches does quiet persuasion for commissions — it proves the character was designed, not just rendered, and shows a prospective client what the process includes. Naming the client also frames it as a delivered job rather than personal work, which is its own credential.",
+      "when_to_use": "Reference when presenting commissioned or client character work and you want process to justify price or waitlists. Avoid posting sketches that expose a client's unreleased project, and check the client is happy being named before using the pairing publicly.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-03-19",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-03-19"
+    },
+    {
+      "id": "save-mangamie-oni-mask",
+      "slug": "mangamie-oni-mask",
+      "entry_path": "entries/mangamie-oni-mask/index.md",
+      "title": "Mask: Oni Character Design",
+      "url": "https://www.instagram.com/p/BvfjJlvFNDM/",
+      "source_post": "https://www.instagram.com/p/BvfjJlvFNDM/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BvfjJlvFNDM/",
+      "creator": "@mangamie",
+      "medium": "illustration",
+      "tags": [
+        "oni",
+        "mask",
+        "character-design",
+        "daily-art"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "myth-retold",
+        "metaphor-made-literal"
+      ],
+      "notes": "A daily-art post by @mangamie built around a single stated subject: a mask, tagged oni, fantasy art, and character design. The caption gives almost nothing else, so the mask itself has to carry the character — face, threat, and folklore reference compressed into one wearable object.",
+      "what_it_is": "A daily-art post by @mangamie built around a single stated subject: a mask, tagged oni, fantasy art, and character design. The caption gives almost nothing else, so the mask itself has to carry the character — face, threat, and folklore reference compressed into one wearable object.",
+      "why_it_works": "That compression is the mechanism. An oni mask is already a silhouette with a story attached, so reducing a character to the mask lets recognition happen before any detail is read. The daily-art framing (#arthabit, #dailyart) also makes it a repeatable exercise: one strong outline per day rather than a finished scene.",
+      "when_to_use": "Reference when a character, mascot, or avatar needs to read at thumbnail size, or when folklore shorthand can do the exposition. Avoid leaning on a culturally specific mask as generic decoration; without the oni reference landing, it is just a scary face.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-03-26",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-03-26"
+    },
+    {
+      "id": "save-mangamie-raava-spirit",
+      "slug": "mangamie-raava-spirit",
+      "entry_path": "entries/mangamie-raava-spirit/index.md",
+      "title": "RAAVA, Spirit of Peace and Light",
+      "url": "https://www.instagram.com/p/B40zLPDDsME/",
+      "source_post": "https://www.instagram.com/p/B40zLPDDsME/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B40zLPDDsME/",
+      "creator": "@mangamie",
+      "medium": "illustration",
+      "tags": [
+        "anime",
+        "spirit",
+        "character",
+        "light"
+      ],
+      "technique_ids": [
+        "metaphor-made-literal",
+        "iconic-silhouette",
+        "focal-lighting"
+      ],
+      "notes": "@mangamie depicts RAAVA, described in the caption as the spirit of Peace and Light. The subject is an abstract pair of qualities given a character form.",
+      "what_it_is": "@mangamie depicts RAAVA, described in the caption as the spirit of Peace and Light. The subject is an abstract pair of qualities given a character form.",
+      "why_it_works": "Personifying peace and light makes two ungraspable ideas drawable: they can have a pose, a presence, and a silhouette. The caption's plain naming tells viewers how to read the figure before they judge the rendering.",
+      "when_to_use": "Reference when a brief asks for values or forces to become characters. Avoid personification when the abstraction needs to stay ambiguous; a named spirit commits to one reading.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-11-13",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-11-13"
+    },
+    {
+      "id": "save-manuel-rovira-return-redesign",
+      "slug": "manuel-rovira-return-redesign",
+      "entry_path": "entries/manuel-rovira-return-redesign/index.md",
+      "title": "Hello Friends, I'm Back — a Redesign Return",
+      "url": "https://www.instagram.com/tv/CQdgWlvD_m8/",
+      "source_post": "https://www.instagram.com/tv/CQdgWlvD_m8/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/tv/CQdgWlvD_m8/",
+      "creator": "@manuelroviradesign",
+      "medium": "video",
+      "tags": [
+        "ui-design",
+        "redesign",
+        "creator-return",
+        "ux-resources"
+      ],
+      "technique_ids": [
+        "semantic-contrast",
+        "behind-the-curtain"
+      ],
+      "notes": "A saved video post from @manuelroviradesign filed in the Ux design resources collection, opening with a return announcement and carrying ux, ui and redesign signals. No external site is stated in the candidate data, so the post itself is the source. The caption names the comeback rather than a specific product or screen.",
+      "what_it_is": "A saved video post from @manuelroviradesign filed in the Ux design resources collection, opening with a return announcement and carrying ux, ui and redesign signals. No external site is stated in the candidate data, so the post itself is the source. The caption names the comeback rather than a specific product or screen.",
+      "why_it_works": "The mechanism is contrast between absence and return, which turns a routine redesign post into an event worth reopening. Framing it as a comeback also gives returning viewers a reason to compare what follows against earlier work. That expectation-setting is doing the persuasive work before any interface detail is judged.",
+      "when_to_use": "Reference when a designer or tool is relaunching after a gap and needs the return itself to carry momentum. Avoid as evidence for a particular layout or component, because the available caption does not identify one.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2021-06-23",
+      "added_by": "Muse (agent)",
+      "date_saved": "2021-06-23"
+    },
+    {
+      "id": "save-meetwebb-whats-your-favourite",
+      "slug": "meetwebb-whats-your-favourite",
+      "entry_path": "entries/meetwebb-whats-your-favourite/index.md",
+      "title": "Meetwebb: What's Your Favourite?",
+      "url": "https://www.instagram.com/p/Bvlpm5onNOg/",
+      "source_post": "https://www.instagram.com/p/Bvlpm5onNOg/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/Bvlpm5onNOg/",
+      "creator": "@meetwebb",
+      "medium": "interface",
+      "tags": [
+        "ui-design",
+        "ux",
+        "website",
+        "selection"
+      ],
+      "technique_ids": [
+        "semantic-contrast",
+        "repetition-with-one-break"
+      ],
+      "notes": "A @meetwebb post in a UI, UX, and website context that simply asks, 'What's your favourite?' The question turns the audience into the selector among whatever options the post presents.",
+      "what_it_is": "A @meetwebb post in a UI, UX, and website context that simply asks, 'What's your favourite?' The question turns the audience into the selector among whatever options the post presents.",
+      "why_it_works": "Comparison is the mechanism: options only become legible as choices when set side by side, and the favourite emerges by contrast. Asking directly also converts passive viewing into a stated preference.",
+      "when_to_use": "Reference for design-variant posts, polls, and portfolio pieces that want a verdict. Avoid the format when the options are not genuinely comparable or when one is obviously the intended answer.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-03-29",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-03-29"
+    },
+    {
+      "id": "save-mimiko-meet-mimiko-307",
+      "slug": "mimiko-meet-mimiko-307",
+      "entry_path": "entries/mimiko-meet-mimiko-307/index.md",
+      "title": "307. Mimiko — Meet Mimiko",
+      "url": "https://www.instagram.com/p/CwCk50buckr/",
+      "source_post": "https://www.instagram.com/p/CwCk50buckr/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CwCk50buckr/",
+      "creator": "@aruana_art",
+      "medium": "illustration",
+      "tags": [
+        "character-design",
+        "illustration",
+        "series",
+        "introduction"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "metaphor-made-literal",
+        "category-violation"
+      ],
+      "notes": "Entry 307 in @aruana_art's saved Illustration work, titled as an introduction to Mimiko. The numbering matters because it presents the character as part of an ongoing series rather than a one-off drawing. No external link is stated in the candidate data.",
+      "what_it_is": "Entry 307 in @aruana_art's saved Illustration work, titled as an introduction to Mimiko. The numbering matters because it presents the character as part of an ongoing series rather than a one-off drawing. No external link is stated in the candidate data.",
+      "why_it_works": "A numbered introduction lets a single character carry accumulated recognition from the series while still working as a first meeting. The mechanism is silhouette-first character presentation, where the figure has to be memorable before any story is supplied. Category violation and literal metaphor are the assigned techniques, so the interest lies in a character that does not sit neatly in an expected type.",
+      "when_to_use": "Reference for character-led series, mascots and illustration systems that need repeat recognition. Avoid when the audience needs narrative context up front, because an introduction frame deliberately withholds it.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-08-17",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-08-17"
+    },
+    {
       "id": "save-mobbin",
       "slug": "mobbin",
       "entry_path": "entries/mobbin/index.md",
@@ -347,6 +1983,67 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-mrdanidiez-character-design-practice",
+      "slug": "mrdanidiez-character-design-practice",
+      "entry_path": "entries/mrdanidiez-character-design-practice/index.md",
+      "title": "Character Design Practice",
+      "url": "https://www.instagram.com/p/B29RAkiFk9D/",
+      "source_post": "https://www.instagram.com/p/B29RAkiFk9D/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B29RAkiFk9D/",
+      "creator": "@mrdanidiez",
+      "medium": "illustration",
+      "tags": [
+        "character-design",
+        "practice",
+        "illustration"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "process-as-proof",
+        "behind-the-curtain"
+      ],
+      "notes": "@mrdanidiez practising character design in free time, shared as a post rather than a finished commission. The caption frames it explicitly as practice.",
+      "what_it_is": "@mrdanidiez practising character design in free time, shared as a post rather than a finished commission. The caption frames it explicitly as practice.",
+      "why_it_works": "Labelling work as practice changes the contract with the viewer: experimentation is expected, and the interest is in decisions being tried rather than polish. It also documents range, showing what the artist explores when no brief is steering.",
+      "when_to_use": "Reference for posting studies and side explorations without overselling them. Avoid presenting practice pieces as client-ready character sheets; the framing invites a different kind of feedback.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-09-28",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-09-28"
+    },
+    {
+      "id": "save-naomivandoren-imaginefx-commission",
+      "slug": "naomivandoren-imaginefx-commission",
+      "entry_path": "entries/naomivandoren-imaginefx-commission/index.md",
+      "title": "An ImagineFX Magazine Commission",
+      "url": "https://www.instagram.com/p/B5EHNinjtEU/",
+      "source_post": "https://www.instagram.com/p/B5EHNinjtEU/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B5EHNinjtEU/",
+      "creator": "@naomivandoren",
+      "medium": "editorial",
+      "tags": [
+        "magazine",
+        "commission",
+        "fantasy",
+        "editorial"
+      ],
+      "technique_ids": [
+        "scale-break",
+        "isolation-in-negative-space",
+        "repetition-with-one-break"
+      ],
+      "notes": "@naomivandoren recounts being contacted by ImagineFX Magazine a few months earlier to create a piece. The post is a commission story: a specialist magazine sought out the artist, and the work is presented with that provenance attached.",
+      "what_it_is": "@naomivandoren recounts being contacted by ImagineFX Magazine a few months earlier to create a piece. The post is a commission story: a specialist magazine sought out the artist, and the work is presented with that provenance attached.",
+      "why_it_works": "Provenance is part of the visual argument here. A magazine commission signals the image had to work at publication scale and beside text, which favours a clear focal hierarchy — one dominant element, breathing room, and detail that rewards the closer look print invites.",
+      "when_to_use": "Reference when preparing illustration for editorial or cover use, where the image must hold a page and a headline. Avoid composing commissioned pieces like feed posts; what reads in a square crop often fails across a spread or under a masthead.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-11-19",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-11-19"
     },
     {
       "id": "save-never-too-small-essential-guides",
@@ -381,6 +2078,470 @@
       "date_saved": "2026-08-29"
     },
     {
+      "id": "save-nng-analytics-not-only-source",
+      "slug": "nng-analytics-not-only-source",
+      "entry_path": "entries/nng-analytics-not-only-source/index.md",
+      "title": "Analytics Cannot Be the Only Source",
+      "url": "https://www.instagram.com/p/CkvisPvucTf/",
+      "source_post": "https://www.instagram.com/p/CkvisPvucTf/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CkvisPvucTf/",
+      "creator": "@nngux",
+      "medium": "ux",
+      "tags": [
+        "ux-research",
+        "analytics",
+        "user-data",
+        "nng"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "semantic-contrast",
+        "cause-and-effect-chain"
+      ],
+      "notes": "An NN/g post from the Ux design resources collection arguing that analytics cannot be the only source of data about users. The caption opens mid-argument, positioning quantitative data as necessary but insufficient.",
+      "what_it_is": "An NN/g post from the Ux design resources collection arguing that analytics cannot be the only source of data about users. The caption opens mid-argument, positioning quantitative data as necessary but insufficient.",
+      "why_it_works": "The contrast does the work: analytics show what happened at scale, but not why, so treating dashboards as the whole picture systematically blinds a team to motivation and context. Stating the limit plainly reframes qualitative research from a nice-to-have into the missing half of the evidence.",
+      "when_to_use": "Reference when a team is over-indexing on metrics to make design decisions, or when justifying research budget. Avoid swinging to the opposite dogma; the claim is about sole reliance, and dismissing analytics entirely loses the scale only they provide.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-11-09",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-11-09"
+    },
+    {
+      "id": "save-nng-design-not-just-pretty",
+      "slug": "nng-design-not-just-pretty",
+      "entry_path": "entries/nng-design-not-just-pretty/index.md",
+      "title": "Design Isn't Simply Making Things Pretty",
+      "url": "https://www.instagram.com/reel/C5VwzxQAE6_/",
+      "source_post": "https://www.instagram.com/reel/C5VwzxQAE6_/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/C5VwzxQAE6_/",
+      "creator": "@nngux",
+      "medium": "ux",
+      "tags": [
+        "ux",
+        "design-principle",
+        "nng",
+        "reel"
+      ],
+      "technique_ids": [
+        "semantic-contrast",
+        "label-reversal"
+      ],
+      "notes": "An NN/g reel from the Ux design resources collection opening with a negation: design isn't simply making things pretty. The claim is aimed at a common reduction of design to surface styling.",
+      "what_it_is": "An NN/g reel from the Ux design resources collection opening with a negation: design isn't simply making things pretty. The claim is aimed at a common reduction of design to surface styling.",
+      "why_it_works": "Negation is the mechanism — naming the misconception first creates a contrast the rest of the argument can fill, and it flatters practitioners who feel their work is misread as decoration. As a reel hook, the sentence also works as a label reversal: the audience arrives expecting aesthetics and is told to expect function.",
+      "when_to_use": "Reference for positioning design, research, or strategy work to stakeholders who budget for it as polish. Avoid stopping at the negation; without a positive account of what design does instead, the line becomes a slogan that persuades only the already converted.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2024-04-04",
+      "added_by": "Muse (agent)",
+      "date_saved": "2024-04-04"
+    },
+    {
+      "id": "save-nng-internal-onboarding-process",
+      "slug": "nng-internal-onboarding-process",
+      "entry_path": "entries/nng-internal-onboarding-process/index.md",
+      "title": "A Documented, Collaborative Onboarding Process",
+      "url": "https://www.instagram.com/p/CkillmBOmVm/",
+      "source_post": "https://www.instagram.com/p/CkillmBOmVm/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CkillmBOmVm/",
+      "creator": "@nngux",
+      "medium": "ux",
+      "tags": [
+        "onboarding",
+        "process",
+        "documentation",
+        "nng"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "behind-the-curtain",
+        "layer-peel"
+      ],
+      "notes": "An NN/g post from the Ux design resources collection on how a well-documented, collaborative internal onboarding process enables better work. The subject is backstage infrastructure: how a team brings new people in, made visible as a designed artefact.",
+      "what_it_is": "An NN/g post from the Ux design resources collection on how a well-documented, collaborative internal onboarding process enables better work. The subject is backstage infrastructure: how a team brings new people in, made visible as a designed artefact.",
+      "why_it_works": "Documenting onboarding turns tacit knowledge into something inspectable — the process itself becomes proof that the organisation knows how it works. Collaboration in writing it matters too: the document then reflects how work actually happens, not how one manager imagines it.",
+      "when_to_use": "Reference for design ops, team rituals, and any internal process whose quality is invisible until it fails a newcomer. Avoid documenting once and freezing it; an onboarding doc that drifts from reality teaches new hires to distrust all documentation.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-11-04",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-11-04"
+    },
+    {
+      "id": "save-nng-vague-cta-verbs",
+      "slug": "nng-vague-cta-verbs",
+      "entry_path": "entries/nng-vague-cta-verbs/index.md",
+      "title": "Vague Call-to-Action Verbs",
+      "url": "https://www.instagram.com/p/CsJNzI4gEwg/",
+      "source_post": "https://www.instagram.com/p/CsJNzI4gEwg/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CsJNzI4gEwg/",
+      "creator": "@nngux",
+      "medium": "ux",
+      "tags": [
+        "ux-writing",
+        "call-to-action",
+        "microcopy",
+        "nng"
+      ],
+      "technique_ids": [
+        "label-reversal",
+        "cause-and-effect-chain",
+        "semantic-contrast"
+      ],
+      "notes": "An NN/g post from the Ux design resources collection calling out vague call-to-action verbs and unnecessary parallel language. The subject is microcopy: the words on buttons and links, and how their phrasing misleads.",
+      "what_it_is": "An NN/g post from the Ux design resources collection calling out vague call-to-action verbs and unnecessary parallel language. The subject is microcopy: the words on buttons and links, and how their phrasing misleads.",
+      "why_it_works": "The mechanism is expectation-setting. A vague verb forces users to guess what happens after the click, and parallel language that sounds consistent can hide real differences between actions. Naming the failure modes turns a writing preference into a diagnosable cause-and-effect chain: unclear label, hesitant click, wrong destination.",
+      "when_to_use": "Reference when auditing interface copy, especially destructive, financial, or irreversible actions where the verb must carry the consequence. Avoid polishing labels in isolation; if the underlying actions are genuinely confusing, better verbs will only describe the confusion more clearly.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-05-12",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-05-12"
+    },
+    {
+      "id": "save-offsite-mosaic-effect-illustrator",
+      "slug": "offsite-mosaic-effect-illustrator",
+      "entry_path": "entries/offsite-mosaic-effect-illustrator/index.md",
+      "title": "Mosaic Effect in Illustrator",
+      "url": "https://www.instagram.com/reel/DaSjkhtMLRC/",
+      "source_post": "https://www.instagram.com/reel/DaSjkhtMLRC/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DaSjkhtMLRC/",
+      "creator": "@theoffsite.agency",
+      "medium": "reel",
+      "tags": [
+        "illustrator",
+        "mosaic",
+        "tutorial",
+        "effect"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "behind-the-curtain",
+        "repetition-with-one-break"
+      ],
+      "notes": "A reel by @theoffsite.agency showing how they create the mosaic effect using Illustrator. The caption promises a method, not just a finished graphic.",
+      "what_it_is": "A reel by @theoffsite.agency showing how they create the mosaic effect using Illustrator. The caption promises a method, not just a finished graphic.",
+      "why_it_works": "Mosaic effects break an image into repeated units, so the tutorial's value is the sequence of steps that turns one picture into a field of tiles. Process content like this is saved for reuse: viewers keep it because they intend to follow it.",
+      "when_to_use": "Reference for short technique tutorials where the steps are the content. Avoid effect tutorials that show the result without the settings, since the effect cannot be reproduced from the outcome alone.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-07-02",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-07-02"
+    },
+    {
+      "id": "save-openai-design-guidelines-reel",
+      "slug": "openai-design-guidelines-reel",
+      "entry_path": "entries/openai-design-guidelines-reel/index.md",
+      "title": "OpenAI Design Guidelines",
+      "url": "https://www.instagram.com/reel/DdSic23CDPb/",
+      "source_post": "https://www.instagram.com/reel/DdSic23CDPb/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DdSic23CDPb/",
+      "creator": "@yq_forfun",
+      "medium": "video",
+      "tags": [
+        "openai",
+        "chatgpt",
+        "ui-design",
+        "guidelines"
+      ],
+      "technique_ids": [
+        "insider-marker",
+        "process-as-proof",
+        "semantic-contrast"
+      ],
+      "notes": "A liked and saved reel from @yq_forfun labelled OpenAI Design Guidelines, tagged with openai, chatgpt, astra, uidesign and openaidesign. The candidate data gives the topic and tags but no external guidelines link. The source is therefore the reel itself rather than an official document.",
+      "what_it_is": "A liked and saved reel from @yq_forfun labelled OpenAI Design Guidelines, tagged with openai, chatgpt, astra, uidesign and openaidesign. The candidate data gives the topic and tags but no external guidelines link. The source is therefore the reel itself rather than an official document.",
+      "why_it_works": "The mechanism is insider signalling through a named system, which promises a shortcut into how a recognisable AI product family should look and behave. Framing it as guidelines rather than inspiration implies rules that can be applied and checked. That distinction is what makes a short reel feel like a reference instead of a mood board.",
+      "when_to_use": "Reference when studying how AI interfaces present consistency, restraint and system rules. Avoid treating the reel as the authoritative guideline source, because no external document is stated in the candidate data.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-14",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-14"
+    },
+    {
+      "id": "save-pig-never-misses-exploring",
+      "slug": "pig-never-misses-exploring",
+      "entry_path": "entries/pig-never-misses-exploring/index.md",
+      "title": "Pig Never Misses an Opportunity to Explore",
+      "url": "https://www.instagram.com/p/BxyGUQTnLjL/",
+      "source_post": "https://www.instagram.com/p/BxyGUQTnLjL/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BxyGUQTnLjL/",
+      "creator": "@tonkohouse",
+      "medium": "animation",
+      "tags": [
+        "pig",
+        "exploration",
+        "animation",
+        "exhibition"
+      ],
+      "technique_ids": [
+        "role-reversal",
+        "place-as-character",
+        "motion-trail"
+      ],
+      "notes": "A @tonkohouse post captioned 'Pig will never miss an opportunity to explore!', with exhibition and animation among its signals. The caption assigns the pig an explorer's temperament.",
+      "what_it_is": "A @tonkohouse post captioned 'Pig will never miss an opportunity to explore!', with exhibition and animation among its signals. The caption assigns the pig an explorer's temperament.",
+      "why_it_works": "Giving an animal protagonist a human drive, curiosity, makes every setting a place to be investigated rather than a backdrop. The exclamation keeps the tone as a character trait the audience is meant to recognise across pieces.",
+      "when_to_use": "Reference for character-led animation and exhibition pieces built on a recurring personality. Avoid trait captions that the accompanying work does not actually demonstrate.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-05-22",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-05-22"
+    },
+    {
+      "id": "save-pixie-amongst-the-leaves",
+      "slug": "pixie-amongst-the-leaves",
+      "entry_path": "entries/pixie-amongst-the-leaves/index.md",
+      "title": "Pixie Amongst the Leaves",
+      "url": "https://www.instagram.com/p/B1wIy4DF_UY/",
+      "source_post": "https://www.instagram.com/p/B1wIy4DF_UY/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B1wIy4DF_UY/",
+      "creator": "@anjohink",
+      "medium": "illustration",
+      "tags": [
+        "pixie",
+        "leaves",
+        "illustration",
+        "scale"
+      ],
+      "technique_ids": [
+        "scale-shift",
+        "partial-occlusion",
+        "place-as-character"
+      ],
+      "notes": "An illustration by @anjohink titled 'Pixie Amongst the Leaves', with the caption noting the time spent on it. The title places a small figure inside foliage rather than in front of a backdrop.",
+      "what_it_is": "An illustration by @anjohink titled 'Pixie Amongst the Leaves', with the caption noting the time spent on it. The title places a small figure inside foliage rather than in front of a backdrop.",
+      "why_it_works": "Scale does the storytelling: leaves become the environment a pixie inhabits, so ordinary plant forms turn into landscape. Partial hiding among them also rewards a slower look instead of a single focal hit.",
+      "when_to_use": "Reference for miniature-world scenes and nature settings that need to feel inhabited. Avoid burying the figure so deeply that the subject is missed at thumbnail size.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-08-29",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-08-29"
+    },
+    {
+      "id": "save-process-of-echoes-heikala",
+      "slug": "process-of-echoes-heikala",
+      "entry_path": "entries/process-of-echoes-heikala/index.md",
+      "title": "Process of Echoes by Heikala",
+      "url": "http://www.ryancamus.com",
+      "source_post": "https://www.instagram.com/p/BvSQEoFBvpG/",
+      "image_url": "",
+      "image_link_url": "http://www.ryancamus.com",
+      "creator": "@heikala",
+      "medium": "illustration",
+      "tags": [
+        "process",
+        "echoes",
+        "workshop",
+        "illustration"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "behind-the-curtain",
+        "layer-peel"
+      ],
+      "notes": "A @heikala post titled 'Process of Echoes', with a workshop signal and an external link stated in the caption. Process is in the title, so the making is the subject.",
+      "what_it_is": "A @heikala post titled 'Process of Echoes', with a workshop signal and an external link stated in the caption. Process is in the title, so the making is the subject.",
+      "why_it_works": "Leading with process reframes the finished piece as the last step of a visible sequence, which builds trust in the craft. The title 'Echoes' also suggests repetition or reverberation as the piece's own theme, matching a step-by-step reveal.",
+      "when_to_use": "Reference for process posts and workshop promotion where method is the draw. Avoid process framing when only the final image is shown and no steps are actually revealed.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-03-21",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-03-21"
+    },
+    {
+      "id": "save-procreate-watercolor-brush-test",
+      "slug": "procreate-watercolor-brush-test",
+      "entry_path": "entries/procreate-watercolor-brush-test/index.md",
+      "title": "Testing a Procreate Watercolor Brush Pack",
+      "url": "https://www.instagram.com/tv/B6qUGoGC7xR/",
+      "source_post": "https://www.instagram.com/tv/B6qUGoGC7xR/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/tv/B6qUGoGC7xR/",
+      "creator": "@mrdanidiez",
+      "medium": "post",
+      "tags": [
+        "procreate",
+        "watercolor",
+        "brushes",
+        "tool-test"
+      ],
+      "technique_ids": [
+        "material-swap",
+        "process-as-proof",
+        "texture-contrast"
+      ],
+      "notes": "@mrdanidiez testing the then-upcoming @maxulichney watercolor brush pack for Procreate. The post is a tool test: a digital brush set being put through its paces before release.",
+      "what_it_is": "@mrdanidiez testing the then-upcoming @maxulichney watercolor brush pack for Procreate. The post is a tool test: a digital brush set being put through its paces before release.",
+      "why_it_works": "It works as proof by use. Instead of listing brush features, the test shows whether a digital tool can stand in for a physical watercolor medium, which is the only claim a brush pack really has to make.",
+      "when_to_use": "Reference when evaluating or presenting brushes, textures, and other simulation tools where the demo is the evidence. Avoid treating a single test piece as a full review; it shows one artist's hand, not the pack's range.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-12-29",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-12-29"
+    },
+    {
+      "id": "save-ramotion-firefox-brand-identity",
+      "slug": "ramotion-firefox-brand-identity",
+      "entry_path": "entries/ramotion-firefox-brand-identity/index.md",
+      "title": "Firefox Visual Brand Identity Rules",
+      "url": "https://www.instagram.com/p/B0jZSX0BHvH/",
+      "source_post": "https://www.instagram.com/p/B0jZSX0BHvH/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/B0jZSX0BHvH/",
+      "creator": "@ramotion",
+      "medium": "web",
+      "tags": [
+        "firefox",
+        "brand-identity",
+        "logo-design",
+        "rules"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "semantic-contrast",
+        "status-signal"
+      ],
+      "notes": "One piece of the visual brand identity rules @ramotion made for Firefox, shared as a post in a series. The caption presents it as a fragment of a larger identity system.",
+      "what_it_is": "One piece of the visual brand identity rules @ramotion made for Firefox, shared as a post in a series. The caption presents it as a fragment of a larger identity system.",
+      "why_it_works": "Brand rules shown piece by piece let each decision — how the identity behaves — be read on its own while implying a system behind it. For a browser brand, recognisability of the mark is the asset, so rules exist to protect that silhouette across contexts.",
+      "when_to_use": "Reference when presenting identity systems in parts, one rule per post. Avoid judging a whole identity from a single fragment; the system is the argument.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-07-30",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-07-30"
+    },
+    {
+      "id": "save-ramotion-firefox-team-work",
+      "slug": "ramotion-firefox-team-work",
+      "entry_path": "entries/ramotion-firefox-team-work/index.md",
+      "title": "Ramotion Working With the Firefox Team",
+      "url": "https://www.instagram.com/p/By2tStfF-WS/",
+      "source_post": "https://www.instagram.com/p/By2tStfF-WS/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/By2tStfF-WS/",
+      "creator": "@ramotion",
+      "medium": "identity",
+      "tags": [
+        "firefox",
+        "logo-design",
+        "design-system",
+        "branding"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "semantic-contrast",
+        "status-signal"
+      ],
+      "notes": "A post by @ramotion about working with the Firefox team, surfaced with logo-design and design-system signals. The caption frames it as a collaboration experience rather than a single deliverable.",
+      "what_it_is": "A post by @ramotion about working with the Firefox team, surfaced with logo-design and design-system signals. The caption frames it as a collaboration experience rather than a single deliverable.",
+      "why_it_works": "Identity work for an established product has to balance a recognisable silhouette against a system that can stretch across contexts. Crediting the client team also signals process and trust, not just a final mark.",
+      "when_to_use": "Reference for presenting identity and system work for a known product. Avoid implying sole authorship of a famous mark when the caption only supports a team collaboration.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-06-18",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-06-18"
+    },
+    {
+      "id": "save-ruan-jia-saber-workshop-demo",
+      "slug": "ruan-jia-saber-workshop-demo",
+      "entry_path": "entries/ruan-jia-saber-workshop-demo/index.md",
+      "title": "Saber Fanart Workshop Demo",
+      "url": "https://www.artstation.com/artwork/mezav",
+      "source_post": "https://www.instagram.com/p/BwI-7RrFxwO/",
+      "image_url": "",
+      "image_link_url": "https://www.artstation.com/artwork/mezav",
+      "creator": "@ruan.jia",
+      "medium": "illustration",
+      "tags": [
+        "fanart",
+        "workshop",
+        "demo",
+        "character"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "behind-the-curtain",
+        "iconic-silhouette"
+      ],
+      "notes": "A Saber fanart piece by @ruan.jia presented as a workshop demo, with an ArtStation link stated in the caption. The familiar character is the subject, but the workshop framing makes the making part of the content.",
+      "what_it_is": "A Saber fanart piece by @ruan.jia presented as a workshop demo, with an ArtStation link stated in the caption. The familiar character is the subject, but the workshop framing makes the making part of the content.",
+      "why_it_works": "Fanart gives the audience a known silhouette to judge against, so deviations and decisions in the rendering are easy to read. Pairing that with a demo turns admiration into instruction: viewers can compare their mental image of Saber with how the piece was built.",
+      "when_to_use": "Reference for teaching posts and process breakdowns built around a recognisable subject. Avoid relying on a licensed character when the work needs to stand as original portfolio or commercial art.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-04-11",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-04-11"
+    },
+    {
+      "id": "save-sajon-dribbble-shot",
+      "slug": "sajon-dribbble-shot",
+      "entry_path": "entries/sajon-dribbble-shot/index.md",
+      "title": "Sajon Web Design Shot",
+      "url": "https://dribbble.com/shots/6787421",
+      "source_post": "https://www.instagram.com/p/B0i-uITnB0W/",
+      "image_url": "",
+      "image_link_url": "https://dribbble.com/shots/6787421",
+      "creator": "Sajon (@sajon007) via @welovewebdesign",
+      "medium": "web",
+      "tags": [
+        "web-design",
+        "ui",
+        "dribbble",
+        "curation"
+      ],
+      "technique_ids": [
+        "status-signal",
+        "iconic-silhouette",
+        "semantic-contrast"
+      ],
+      "notes": "A web and mobile design shot by Sajon (@sajon007), reposted by @welovewebdesign with the Dribbble link stated. The caption is mostly credit and pointer: designer, handle, source.",
+      "what_it_is": "A web and mobile design shot by Sajon (@sajon007), reposted by @welovewebdesign with the Dribbble link stated. The caption is mostly credit and pointer: designer, handle, source.",
+      "why_it_works": "The economy is the point. A curation feed trades explanation for throughput, and the handle plus link let an interested viewer go deeper while everyone else keeps scrolling. For a reference collection, that credit line is what makes the save reusable later.",
+      "when_to_use": "Reference when saving UI work from aggregators and wanting to find the maker again. Avoid judging a design system or flow from a single curated frame.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-07-30",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-07-30"
+    },
+    {
+      "id": "save-salamander-saturday-new-chapter",
+      "slug": "salamander-saturday-new-chapter",
+      "entry_path": "entries/salamander-saturday-new-chapter/index.md",
+      "title": "Salamander Saturday: A Serial Ritual",
+      "url": "http://missgary.wixsite.com/neverending-artbook",
+      "source_post": "https://www.instagram.com/p/Bt9bBE4l7tq/",
+      "image_url": "",
+      "image_link_url": "http://missgary.wixsite.com/neverending-artbook",
+      "creator": "@clairegary4930",
+      "medium": "comic",
+      "tags": [
+        "serial",
+        "salamander",
+        "weekly-ritual",
+        "chapter"
+      ],
+      "technique_ids": [
+        "ritual-cue",
+        "ceremonial-framing",
+        "chromatic-opposition"
+      ],
+      "notes": "@clairegary4930 announces that Salamander Saturday is back for a new chapter, linking to a Wix artbook site stated in the caption. The format is a named, recurring weekly slot for a continuing comic, returning after a break.",
+      "what_it_is": "@clairegary4930 announces that Salamander Saturday is back for a new chapter, linking to a Wix artbook site stated in the caption. The format is a named, recurring weekly slot for a continuing comic, returning after a break.",
+      "why_it_works": "The weekday name is the mechanism: 'Salamander Saturday' turns a posting schedule into a ritual cue audiences can anticipate and recognise in a feed without reading a word. Announcing a new chapter reframes a return as an event, giving lapsed readers a clean re-entry point instead of a mid-arc post.",
+      "when_to_use": "Reference for any serial — comic, newsletter, video series — that needs habitual return rather than algorithmic discovery. Avoid naming a ritual you cannot keep; a broken weekly promise teaches audiences to stop expecting it.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-02-16",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-02-16"
+    },
+    {
       "id": "save-saved-index",
       "slug": "saved-index",
       "entry_path": "entries/saved-index/index.md",
@@ -412,6 +2573,130 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-sbulletti-stylized-blurs",
+      "slug": "sbulletti-stylized-blurs",
+      "entry_path": "entries/sbulletti-stylized-blurs/index.md",
+      "title": "An Obsession with Stylized Blurs",
+      "url": "https://www.instagram.com/p/DfP8iNHgDKo/",
+      "source_post": "https://www.instagram.com/p/DfP8iNHgDKo/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/DfP8iNHgDKo/",
+      "creator": "@sbulletti",
+      "medium": "digital-art",
+      "tags": [
+        "blur",
+        "procedural",
+        "texture",
+        "dribbble"
+      ],
+      "technique_ids": [
+        "partial-occlusion",
+        "texture-contrast",
+        "material-swap"
+      ],
+      "notes": "@sbulletti confesses an unhealthy obsession with stylized blurs, in a post with procedural signals. Blur, normally a correction or a background treatment, is promoted to the main event.",
+      "what_it_is": "@sbulletti confesses an unhealthy obsession with stylized blurs, in a post with procedural signals. Blur, normally a correction or a background treatment, is promoted to the main event.",
+      "why_it_works": "Stylized blur is partial occlusion with texture: information is withheld, but the withholding itself has grain, direction, and colour behaviour that can carry mood. Procedural generation makes that controllable — blur becomes a material you can tune rather than a filter you apply.",
+      "when_to_use": "Reference for backgrounds, transitions, and identity systems that need atmosphere without imagery, especially where legibility of foreground content must survive. Avoid blur as a substitute for composition; if the unblurred image has no structure, blurring it only hides the problem at larger scale.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-02",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-02"
+    },
+    {
+      "id": "save-scene-colour-iterations-chuwenjie",
+      "slug": "scene-colour-iterations-chuwenjie",
+      "entry_path": "entries/scene-colour-iterations-chuwenjie/index.md",
+      "title": "Colour Iterations for a Scene",
+      "url": "https://www.instagram.com/p/Cto0Kt-xBcn/",
+      "source_post": "https://www.instagram.com/p/Cto0Kt-xBcn/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/Cto0Kt-xBcn/",
+      "creator": "@chuwenjie",
+      "medium": "illustration",
+      "tags": [
+        "colour-study",
+        "iteration",
+        "illustration",
+        "process"
+      ],
+      "technique_ids": [
+        "before-after-reframe",
+        "process-as-proof",
+        "chromatic-opposition"
+      ],
+      "notes": "A saved Illustration post from @chuwenjie showing some of the iterations made to explore the colour of a scene. The caption stresses exploration rather than a final chosen version. No external link is stated in the candidate data.",
+      "what_it_is": "A saved Illustration post from @chuwenjie showing some of the iterations made to explore the colour of a scene. The caption stresses exploration rather than a final chosen version. No external link is stated in the candidate data.",
+      "why_it_works": "Showing iterations side by side turns colour from a taste claim into a visible decision process. Each variant reframes the same scene, so mood changes can be attributed to palette rather than drawing. That comparison is the proof that the final colour was selected instead of merely defaulted to.",
+      "when_to_use": "Reference for colour scripts, key art development and presenting palette options to a client or team. Avoid showing variants that differ in drawing as well as colour, because the comparison then stops isolating the variable.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-06-18",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-06-18"
+    },
+    {
+      "id": "save-scribbles-fightpunch-sketchbook",
+      "slug": "scribbles-fightpunch-sketchbook",
+      "entry_path": "entries/scribbles-fightpunch-sketchbook/index.md",
+      "title": "Scribbles — Sketchbook Pages",
+      "url": "https://www.instagram.com/p/CsyEIPUKMbC/",
+      "source_post": "https://www.instagram.com/p/CsyEIPUKMbC/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CsyEIPUKMbC/",
+      "creator": "@fightpunch",
+      "medium": "illustration",
+      "tags": [
+        "sketch",
+        "scribbles",
+        "drawing",
+        "process"
+      ],
+      "technique_ids": [
+        "behind-the-curtain",
+        "process-as-proof",
+        "texture-contrast"
+      ],
+      "notes": "A saved Illustration post from @fightpunch simply labelled Scribbles, with art, sketch and sketches as its tags. No external link is stated in the candidate data. The caption refuses to present the pages as finished work.",
+      "what_it_is": "A saved Illustration post from @fightpunch simply labelled Scribbles, with art, sketch and sketches as its tags. No external link is stated in the candidate data. The caption refuses to present the pages as finished work.",
+      "why_it_works": "Calling the work scribbles lowers the finish bar and lets line energy and searching marks become the content. That behind-the-curtain framing shows drawing as thinking rather than only as output. Texture contrast between rough marks and the page is what keeps such pages visually alive.",
+      "when_to_use": "Reference for sketchbook sharing, process posts and warming up a drawing practice in public. Avoid using scribble framing for client-facing finals, because it signals exploration rather than resolution.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-05-28",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-05-28"
+    },
+    {
+      "id": "save-sekiro-prints-toni-infante",
+      "slug": "sekiro-prints-toni-infante",
+      "entry_path": "entries/sekiro-prints-toni-infante/index.md",
+      "title": "Sekiro Prints by Toni Infante",
+      "url": "https://www.instagram.com/p/Bzlg5LNiqG_/",
+      "source_post": "https://www.instagram.com/p/Bzlg5LNiqG_/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/Bzlg5LNiqG_/",
+      "creator": "@toni.infante",
+      "medium": "print",
+      "tags": [
+        "sekiro",
+        "prints",
+        "printshop",
+        "illustration"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "subculture-code-switch",
+        "status-signal"
+      ],
+      "notes": "A @toni.infante post announcing two Sekiro prints available that day in the printshop. The caption is a release announcement: subject, format, and where to buy.",
+      "what_it_is": "A @toni.infante post announcing two Sekiro prints available that day in the printshop. The caption is a release announcement: subject, format, and where to buy.",
+      "why_it_works": "Print releases borrow the recognition of a known subject and convert it into an ownable object; the silhouette has to survive as a wall piece, not a screen image. A same-day availability note adds occasion to the drop.",
+      "when_to_use": "Reference for print drops and fandom-adjacent illustration releases. Avoid relying on a borrowed subject where licensing or audience recognition cannot be assumed.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-07-06",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-07-06"
+    },
+    {
       "id": "save-shadergradient",
       "slug": "shadergradient",
       "entry_path": "entries/shadergradient/index.md",
@@ -441,6 +2726,37 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-shahab-code-art-architecture",
+      "slug": "shahab-code-art-architecture",
+      "entry_path": "entries/shahab-code-art-architecture/index.md",
+      "title": "Code Art Meets Computational Architecture",
+      "url": "https://www.instagram.com/p/Bf6xwZTjswv/",
+      "source_post": "https://www.instagram.com/p/Bf6xwZTjswv/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/Bf6xwZTjswv/",
+      "creator": "@shahab_h_f",
+      "medium": "code-art",
+      "tags": [
+        "code-art",
+        "computational-design",
+        "architecture",
+        "digital-art"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "texture-contrast",
+        "scale-shift"
+      ],
+      "notes": "@shahab_h_f tags the post code art, computational design, architecture lovers, and digital art. No caption narrative is given — the hashtags themselves declare the territory: form generated by code, read through an architectural lens.",
+      "what_it_is": "@shahab_h_f tags the post code art, computational design, architecture lovers, and digital art. No caption narrative is given — the hashtags themselves declare the territory: form generated by code, read through an architectural lens.",
+      "why_it_works": "Computational design makes rules visible: instead of a single composed image, the viewer senses the system that could generate a family of forms, which is why it pairs naturally with architecture's interest in structure and repetition. The ambiguity of scale — model, building, or landscape — is part of the effect.",
+      "when_to_use": "Reference for generative identity, data-driven environments, and architectural visualisation that wants to feel systematic rather than rendered. Avoid letting the generating rules become the whole story; if every output looks interchangeable, the system has replaced the idea.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2018-03-04",
+      "added_by": "Muse (agent)",
+      "date_saved": "2018-03-04"
     },
     {
       "id": "save-shan-shui-infinite",
@@ -475,6 +2791,160 @@
       "date_saved": "2026-09-30"
     },
     {
+      "id": "save-shelleyrappleye-sculpted-cutie",
+      "slug": "shelleyrappleye-sculpted-cutie",
+      "entry_path": "entries/shelleyrappleye-sculpted-cutie/index.md",
+      "title": "Sculpting the Adorable Cutie",
+      "url": "https://www.instagram.com/p/Br3MUYBFUBlD9B7NWQysMAFnU0SROQAm-oMGV00/",
+      "source_post": "https://www.instagram.com/p/Br3MUYBFUBlD9B7NWQysMAFnU0SROQAm-oMGV00/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/Br3MUYBFUBlD9B7NWQysMAFnU0SROQAm-oMGV00/",
+      "creator": "@shelleyrappleye",
+      "medium": "sculpture",
+      "tags": [
+        "sculpture",
+        "character",
+        "3d",
+        "cute"
+      ],
+      "technique_ids": [
+        "material-swap",
+        "scale-shift",
+        "texture-contrast"
+      ],
+      "notes": "@shelleyrappleye describes being unable to help sculpting 'this adorable cutie' after seeing the source. The impulse is the caption's subject: a flat character or image translated into a physical, three-dimensional object.",
+      "what_it_is": "@shelleyrappleye describes being unable to help sculpting 'this adorable cutie' after seeing the source. The impulse is the caption's subject: a flat character or image translated into a physical, three-dimensional object.",
+      "why_it_works": "Material swap is the appeal — cuteness that worked as a drawing gains weight, shadow, and a back side when sculpted, and the viewer mentally rotates it. The 'couldn't help' framing also sells the piece as fan labour rather than product, which changes how its charm is judged.",
+      "when_to_use": "Reference for translating 2D characters into figures, maquettes, or merchandise prototypes, where silhouette must survive from every angle. Avoid sculpting a design whose appeal depends on flat graphic tricks; check the profile and back views before committing material.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2018-12-26",
+      "added_by": "Muse (agent)",
+      "date_saved": "2018-12-26"
+    },
+    {
+      "id": "save-six-games-test-ui-design-skills",
+      "slug": "six-games-test-ui-design-skills",
+      "entry_path": "entries/six-games-test-ui-design-skills/index.md",
+      "title": "Six Fun Games That Test Your UI Design Skills",
+      "url": "https://www.instagram.com/p/CZ7DZ3nMnqG/",
+      "source_post": "https://www.instagram.com/p/CZ7DZ3nMnqG/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CZ7DZ3nMnqG/",
+      "creator": "@ui_gradient",
+      "medium": "carousel",
+      "tags": [
+        "ui-design",
+        "games",
+        "practice",
+        "skills"
+      ],
+      "technique_ids": [
+        "visual-syllogism",
+        "cause-and-effect-chain",
+        "rhythm-matching"
+      ],
+      "notes": "A @ui_gradient post presenting six fun games that will test UI design skills, saved with ux, ui and uidesign signals. The number and the game framing are stated in the caption, while no external link is given in the candidate data. It is a practice resource presented as play.",
+      "what_it_is": "A @ui_gradient post presenting six fun games that will test UI design skills, saved with ux, ui and uidesign signals. The number and the game framing are stated in the caption, while no external link is given in the candidate data. It is a practice resource presented as play.",
+      "why_it_works": "Games turn abstract UI judgement into a scored feedback loop, so a designer can feel a wrong call immediately. Listing six of them promises a small curriculum rather than a single trick. The mechanism is learning by repeated cause and effect instead of by reading rules.",
+      "when_to_use": "Reference for design training, interview warm-ups and self-directed practice sessions. Avoid presenting game scores as proof of product judgement, because the caption frames them as skill tests rather than real user evidence.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-02-13",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-02-13"
+    },
+    {
+      "id": "save-son-goku-watercolor-character",
+      "slug": "son-goku-watercolor-character",
+      "entry_path": "entries/son-goku-watercolor-character/index.md",
+      "title": "Son Goku Watercolor Character",
+      "url": "https://www.instagram.com/p/BxekpGen3F4/",
+      "source_post": "https://www.instagram.com/p/BxekpGen3F4/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BxekpGen3F4/",
+      "creator": "@gg.gopgap",
+      "medium": "illustration",
+      "tags": [
+        "dragonball",
+        "son-goku",
+        "watercolor",
+        "character"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "myth-retold",
+        "texture-contrast"
+      ],
+      "notes": "A @gg.gopgap illustration of Son Goku from Dragonball, tagged as character work with watercolor among its signals. The subject is named outright in the caption.",
+      "what_it_is": "A @gg.gopgap illustration of Son Goku from Dragonball, tagged as character work with watercolor among its signals. The subject is named outright in the caption.",
+      "why_it_works": "A widely known character drawn in watercolor sets a hard-edged silhouette against a soft, bleeding medium, and that tension is the appeal. Recognition is instant, so the medium becomes the variable being judged.",
+      "when_to_use": "Reference for fan-art where medium choice reinterprets a familiar figure. Avoid it when the audience cannot be assumed to recognise the character unaided.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-05-15",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-05-15"
+    },
+    {
+      "id": "save-spiraling-witch-encyclopedia",
+      "slug": "spiraling-witch-encyclopedia",
+      "entry_path": "entries/spiraling-witch-encyclopedia/index.md",
+      "title": "Spiraling Witch Encyclopedia",
+      "url": "https://www.artstation.com/soonsanghong54",
+      "source_post": "https://www.instagram.com/p/BukcLybHcXe/",
+      "image_url": "",
+      "image_link_url": "https://www.artstation.com/soonsanghong54",
+      "creator": "@hong_soonsang",
+      "medium": "animation",
+      "tags": [
+        "witch",
+        "characters",
+        "animation",
+        "encyclopedia"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "morph-sequence",
+        "iconic-silhouette"
+      ],
+      "notes": "A new character-animation project by @hong_soonsang, framed in the caption as a witch encyclopedia, with an ArtStation link stated in the post. The encyclopedia framing promises a cast or catalogue rather than a single scene.",
+      "what_it_is": "A new character-animation project by @hong_soonsang, framed in the caption as a witch encyclopedia, with an ArtStation link stated in the post. The encyclopedia framing promises a cast or catalogue rather than a single scene.",
+      "why_it_works": "Cataloguing characters gives each design a reason to differ from the next, so variety itself becomes the structure. Animation then tests whether those silhouettes stay readable in motion, not just as stills.",
+      "when_to_use": "Reference when building a character roster or a world presented as a reference book. Avoid the catalogue frame if the audience needs one hero character established before the wider cast.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-03-03",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-03-03"
+    },
+    {
+      "id": "save-still-more-fighting-yannpenno",
+      "slug": "still-more-fighting-yannpenno",
+      "entry_path": "entries/still-more-fighting-yannpenno/index.md",
+      "title": "Still More Fighting by Yann Penno",
+      "url": "https://www.instagram.com/p/ByQw13EgMHL/",
+      "source_post": "https://www.instagram.com/p/ByQw13EgMHL/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/ByQw13EgMHL/",
+      "creator": "@yannpenno",
+      "medium": "illustration",
+      "tags": [
+        "fighting",
+        "illustration",
+        "series",
+        "leaves"
+      ],
+      "technique_ids": [
+        "motion-trail",
+        "iconic-silhouette"
+      ],
+      "notes": "An illustration post by @yannpenno captioned 'Still more fighting!!' with falling-leaf emoji and thanks for audience support. The wording presents it as another instalment in an ongoing run.",
+      "what_it_is": "An illustration post by @yannpenno captioned 'Still more fighting!!' with falling-leaf emoji and thanks for audience support. The wording presents it as another instalment in an ongoing run.",
+      "why_it_works": "'Still more' frames repetition as a virtue: the audience is following a series, and each new fight scene is a variation they asked to keep seeing. The leaf motif in the caption ties the instalments together.",
+      "when_to_use": "Reference for serial illustration where continuity and audience encouragement sustain the work. Avoid series framing for a one-off piece with no earlier instalments to continue.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-06-03",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-06-03"
+    },
+    {
       "id": "save-studies-in-counting",
       "slug": "studies-in-counting",
       "entry_path": "entries/studies-in-counting/index.md",
@@ -505,6 +2975,130 @@
       "saved_context": "Saved 2026-11-24",
       "added_by": "Muse (agent)",
       "date_saved": "2026-11-24"
+    },
+    {
+      "id": "save-studio-atao-diversity-statements-toolkit",
+      "slug": "studio-atao-diversity-statements-toolkit",
+      "entry_path": "entries/studio-atao-diversity-statements-toolkit/index.md",
+      "title": "Studio Atao — Beyond Diversity Statements",
+      "url": "https://www.studioatao.org/resources",
+      "source_post": "https://www.instagram.com/p/CRANAMBs_WG/",
+      "image_url": "",
+      "image_link_url": "https://www.studioatao.org/resources",
+      "creator": "@studioatao",
+      "medium": "post",
+      "tags": [
+        "toolkit",
+        "diversity",
+        "resources",
+        "organisations"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "semantic-contrast",
+        "status-signal"
+      ],
+      "notes": "A saved post from @studioatao beginning with the diversity statements published last year, with toolkit and link in bio signals and a stated external link to studioatao.org/resources. The caption is truncated after that opening. The resource page is the destination rather than the post alone.",
+      "what_it_is": "A saved post from @studioatao beginning with the diversity statements published last year, with toolkit and link in bio signals and a stated external link to studioatao.org/resources. The caption is truncated after that opening. The resource page is the destination rather than the post alone.",
+      "why_it_works": "Semantic contrast is set up between published statements and the practical toolkit behind the link, implying words need operational follow-through. Pointing to a resources page moves the audience from commentary to usable material. That shift from statement to tool is the mechanism worth borrowing.",
+      "when_to_use": "Reference for organisational resources, equity toolkits and turning public statements into working documents. Avoid leading with critique of statements unless the linked material genuinely supplies the next step.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2021-07-06",
+      "added_by": "Muse (agent)",
+      "date_saved": "2021-07-06"
+    },
+    {
+      "id": "save-studio-atao-educational-resources",
+      "slug": "studio-atao-educational-resources",
+      "entry_path": "entries/studio-atao-educational-resources/index.md",
+      "title": "Studio Atao — Educational Resources, Built Over Years",
+      "url": "https://www.instagram.com/p/CQY4SgKj6VJ/",
+      "source_post": "https://www.instagram.com/p/CQY4SgKj6VJ/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CQY4SgKj6VJ/",
+      "creator": "@studioatao",
+      "medium": "post",
+      "tags": [
+        "education",
+        "free-resources",
+        "community",
+        "toolkit"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "behind-the-curtain",
+        "shared-ritual"
+      ],
+      "notes": "A saved post from @studioatao noting that over the past few years they have committed to developing educational material, with link in bio and free resource signals. The caption is truncated and no external URL is stated in the candidate data. Duration and commitment are the stated facts.",
+      "what_it_is": "A saved post from @studioatao noting that over the past few years they have committed to developing educational material, with link in bio and free resource signals. The caption is truncated and no external URL is stated in the candidate data. Duration and commitment are the stated facts.",
+      "why_it_works": "Process as proof works here because years of developing resources is the credibility claim, not a single downloadable file. Free resources also turn an audience into a community that can return and reuse material. The mechanism is accumulated trust made visible as a library.",
+      "when_to_use": "Reference for resource hubs, community education and organisations publishing free toolkits. Avoid announcing a resource library before the accumulation exists, because the caption's authority comes from sustained work.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2021-06-21",
+      "added_by": "Muse (agent)",
+      "date_saved": "2021-06-21"
+    },
+    {
+      "id": "save-tailors-joining-knot",
+      "slug": "tailors-joining-knot",
+      "entry_path": "entries/tailors-joining-knot/index.md",
+      "title": "The Tailor's Joining Knot",
+      "url": "https://www.instagram.com/reel/DVbiVf0jVL0/",
+      "source_post": "https://www.instagram.com/reel/DVbiVf0jVL0/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DVbiVf0jVL0/",
+      "creator": "@dontlookback.ai",
+      "medium": "textile",
+      "tags": [
+        "knot",
+        "textile",
+        "precision",
+        "technique"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "layer-peel",
+        "texture-contrast"
+      ],
+      "notes": "A @dontlookback.ai reel presenting the Tailor's Joining Knot as a precision technique, with textile as its stated signal. The caption opens by telling viewers what they are watching.",
+      "what_it_is": "A @dontlookback.ai reel presenting the Tailor's Joining Knot as a precision technique, with textile as its stated signal. The caption opens by telling viewers what they are watching.",
+      "why_it_works": "Naming the knot up front turns a close-up of hands and thread into a lesson: the viewer watches for the join, not just the motion. Precision is the claim, so the process itself has to evidence it frame by frame.",
+      "when_to_use": "Reference for craft-technique reels where a named method is demonstrated. Avoid precision claims if the footage does not actually show the critical step clearly.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-03-03",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-03-03"
+    },
+    {
+      "id": "save-taps-mic-tomwilltell-print",
+      "slug": "taps-mic-tomwilltell-print",
+      "entry_path": "entries/taps-mic-tomwilltell-print/index.md",
+      "title": "Taps Mic — Is This Thing On?",
+      "url": "https://inprnt.com/gallery/tomwilltell",
+      "source_post": "https://www.instagram.com/p/C0Jt9f8APcl/",
+      "image_url": "",
+      "image_link_url": "https://inprnt.com/gallery/tomwilltell",
+      "creator": "@tomwilltell",
+      "medium": "print",
+      "tags": [
+        "art-print",
+        "print",
+        "humour",
+        "gallery"
+      ],
+      "technique_ids": [
+        "label-reversal",
+        "visual-pun",
+        "isolation-in-negative-space"
+      ],
+      "notes": "A liked post from @tomwilltell captioned with a mic-tap and the question of whether the thing is on, linking to an Inprnt gallery. Print and art print are the recorded visual signals. The external gallery is stated, so it is used as the source.",
+      "what_it_is": "A liked post from @tomwilltell captioned with a mic-tap and the question of whether the thing is on, linking to an Inprnt gallery. Print and art print are the recorded visual signals. The external gallery is stated, so it is used as the source.",
+      "why_it_works": "The caption borrows a stage ritual and applies it to a print post, which makes the announcement feel like a performer checking a silent room. That label reversal turns self-promotion into a joke about whether anyone is listening. A single print then has to hold attention the way a lone performer would.",
+      "when_to_use": "Reference for print-shop launches, poster humour and artist announcements that need a low-key hook. Avoid when the work needs a serious or reverent tone, because the mic-check framing undercuts ceremony on purpose.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-11-27",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-11-27"
     },
     {
       "id": "save-taxonomy-of-visuals",
@@ -538,6 +3132,221 @@
       "date_saved": "2026-12-25"
     },
     {
+      "id": "save-the-spot-spot-on-character",
+      "slug": "the-spot-spot-on-character",
+      "entry_path": "entries/the-spot-spot-on-character/index.md",
+      "title": "The Spot — Every Scene Is Spot On",
+      "url": "https://www.instagram.com/p/CtJmPoERAa_/",
+      "source_post": "https://www.instagram.com/p/CtJmPoERAa_/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CtJmPoERAa_/",
+      "creator": "@patrick.ganas",
+      "medium": "illustration",
+      "tags": [
+        "character-design",
+        "illustration",
+        "spots",
+        "film"
+      ],
+      "technique_ids": [
+        "iconic-silhouette",
+        "visual-pun",
+        "name-as-image"
+      ],
+      "notes": "A saved Illustration post from @patrick.ganas about The Spot, captioned that every scene with him in it is just spot on. The caption pairs a white circle and spider emoji with the character name. No external link is stated in the candidate data.",
+      "what_it_is": "A saved Illustration post from @patrick.ganas about The Spot, captioned that every scene with him in it is just spot on. The caption pairs a white circle and spider emoji with the character name. No external link is stated in the candidate data.",
+      "why_it_works": "The pun is structural rather than decorative, because the character's name, marking and praise all use the same word. A spot-based figure can be recognised from a minimal silhouette, which suits repeated scene-stealing appearances. Name as image and iconic silhouette therefore reinforce each other.",
+      "when_to_use": "Reference for character design where a name, marking and catchphrase can be made to coincide. Avoid forcing the same trick when the name has no visual form, because the pun then needs explaining.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-06-06",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-06-06"
+    },
+    {
+      "id": "save-thoa-kimono-photoshoot",
+      "slug": "thoa-kimono-photoshoot",
+      "entry_path": "entries/thoa-kimono-photoshoot/index.md",
+      "title": "Thoa Kimono Photoshoot",
+      "url": "https://www.instagram.com/p/Bqrer5UAdZB/",
+      "source_post": "https://www.instagram.com/p/Bqrer5UAdZB/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/Bqrer5UAdZB/",
+      "creator": "@inkimono",
+      "medium": "photography",
+      "tags": [
+        "kimono",
+        "photoshoot",
+        "colour",
+        "portrait"
+      ],
+      "technique_ids": [
+        "texture-contrast",
+        "chromatic-opposition",
+        "ceremonial-framing"
+      ],
+      "notes": "A photoshoot post by @inkimono featuring Thoa in kimono, tagging the participants, with colour as the stated visual signal. It is presented as a shoot in progress, 'to be' continued in the caption.",
+      "what_it_is": "A photoshoot post by @inkimono featuring Thoa in kimono, tagging the participants, with colour as the stated visual signal. It is presented as a shoot in progress, 'to be' continued in the caption.",
+      "why_it_works": "A kimono brings pattern, layering, and ceremony into the frame before any styling decision, so texture and colour do much of the compositional work. Tagging everyone involved makes the shoot a collaboration credit as well as an image.",
+      "when_to_use": "Reference for garment-led portrait shoots where textile carries the picture. Avoid treating ceremonial dress as a generic costume prop detached from its context.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2018-11-27",
+      "added_by": "Muse (agent)",
+      "date_saved": "2018-11-27"
+    },
+    {
+      "id": "save-toni-infante-zelda-prints",
+      "slug": "toni-infante-zelda-prints",
+      "entry_path": "entries/toni-infante-zelda-prints/index.md",
+      "title": "The Legend of Zelda Prints",
+      "url": "https://www.inprnt.com/gallery/toniinfante/",
+      "source_post": "https://www.instagram.com/p/Bys73qTCk9_/",
+      "image_url": "",
+      "image_link_url": "https://www.inprnt.com/gallery/toniinfante/",
+      "creator": "@toni.infante",
+      "medium": "illustration",
+      "tags": [
+        "zelda",
+        "prints",
+        "fanart",
+        "inprnt"
+      ],
+      "technique_ids": [
+        "myth-retold",
+        "iconic-silhouette",
+        "nostalgia-trigger"
+      ],
+      "notes": "Two highly requested Legend of Zelda prints by @toni.infante, released through the artist's INPRNT gallery linked in the caption. The post announces availability rather than showing process.",
+      "what_it_is": "Two highly requested Legend of Zelda prints by @toni.infante, released through the artist's INPRNT gallery linked in the caption. The post announces availability rather than showing process.",
+      "why_it_works": "The mechanism is demand meeting a known world: 'highly requested' tells followers the prints answer an existing want, and Zelda's imagery carries instant recognition. A print format also changes the reading, from feed image to an object meant to live on a wall.",
+      "when_to_use": "Reference when releasing prints or editions of fan-adjacent work and signalling that audience demand drove the release. Avoid assuming recognition substitutes for composition; at print size the image has to hold up without the caption.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-06-14",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-06-14"
+    },
+    {
+      "id": "save-transporting-precious-refreshments-3d",
+      "slug": "transporting-precious-refreshments-3d",
+      "entry_path": "entries/transporting-precious-refreshments-3d/index.md",
+      "title": "How Else Would You Transport Your Precious Refreshments?",
+      "url": "https://artstation.com/marcostorres_art",
+      "source_post": "https://www.instagram.com/p/CsHJtKPrGIB/",
+      "image_url": "",
+      "image_link_url": "https://artstation.com/marcostorres_art",
+      "creator": "@artstationhq",
+      "medium": "render",
+      "tags": [
+        "3d",
+        "blender",
+        "refreshments",
+        "concept-art"
+      ],
+      "technique_ids": [
+        "material-swap",
+        "texture-contrast",
+        "scale-shift"
+      ],
+      "notes": "A liked @artstationhq post asking how else you would transport your precious refreshments, with an ice emoji in the caption and a stated ArtStation link for marcostorres_art. The recorded signals are 3d and blender. The joke depends on an over-engineered answer to a small carrying problem.",
+      "what_it_is": "A liked @artstationhq post asking how else you would transport your precious refreshments, with an ice emoji in the caption and a stated ArtStation link for marcostorres_art. The recorded signals are 3d and blender. The joke depends on an over-engineered answer to a small carrying problem.",
+      "why_it_works": "Hyperbole of care is the mechanism, treating refreshments as cargo precious enough to justify an elaborate 3D contraption or scene. The rhetorical caption invites the viewer to accept the absurd solution as obvious. Material and scale choices in a render can sell that seriousness while the premise stays silly.",
+      "when_to_use": "Reference for product humour, concept art and 3D scenes built around one exaggerated everyday task. Avoid when the transport method needs to be believable, because the caption is openly playing with excess.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-05-11",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-05-11"
+    },
+    {
+      "id": "save-ui-gradient-which-one-favourite",
+      "slug": "ui-gradient-which-one-favourite",
+      "entry_path": "entries/ui-gradient-which-one-favourite/index.md",
+      "title": "Which One Is Your Favourite?",
+      "url": "https://www.instagram.com/p/CZkbaKfriQl/",
+      "source_post": "https://www.instagram.com/p/CZkbaKfriQl/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CZkbaKfriQl/",
+      "creator": "@ui_gradient",
+      "medium": "carousel",
+      "tags": [
+        "ui-design",
+        "poll",
+        "comparison",
+        "engagement"
+      ],
+      "technique_ids": [
+        "semantic-contrast",
+        "repetition-with-one-break"
+      ],
+      "notes": "A @ui_gradient post asking which one is your favourite, saved with ux, ui and uidesign signals. The options being compared are not named in the candidate caption and no external link is stated. The question itself is the stated mechanism.",
+      "what_it_is": "A @ui_gradient post asking which one is your favourite, saved with ux, ui and uidesign signals. The options being compared are not named in the candidate caption and no external link is stated. The question itself is the stated mechanism.",
+      "why_it_works": "A favourite poll converts passive viewing into a judgement, and the comparison set does the teaching by forcing differences to be noticed. Repetition across options makes the one preferred variant stand out as the break in the pattern. The comments then become a rough record of taste rather than only praise.",
+      "when_to_use": "Reference for variant testing, community engagement and teaching designers to articulate preference. Avoid treating the winning option as validated, because the caption asks for favourites rather than usability evidence.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-02-04",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-02-04"
+    },
+    {
+      "id": "save-ux-basma-design-repost-uiuxdailytips",
+      "slug": "ux-basma-design-repost-uiuxdailytips",
+      "entry_path": "entries/ux-basma-design-repost-uiuxdailytips/index.md",
+      "title": "Designed by @ux.basma — Daily UI Repost",
+      "url": "https://www.instagram.com/p/CZountTMHUw/",
+      "source_post": "https://www.instagram.com/p/CZountTMHUw/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CZountTMHUw/",
+      "creator": "@uiuxdailytips",
+      "medium": "post",
+      "tags": [
+        "ui-design",
+        "ux-design",
+        "repost",
+        "curation"
+      ],
+      "technique_ids": [
+        "behind-the-curtain",
+        "insider-marker"
+      ],
+      "notes": "A saved post from @uiuxdailytips crediting a design to @ux.basma and asking viewers to follow the aggregating account. The candidate signals are ux, ui, website and uidesign, with no external link stated. The specific screen or product is not named in the available caption.",
+      "what_it_is": "A saved post from @uiuxdailytips crediting a design to @ux.basma and asking viewers to follow the aggregating account. The candidate signals are ux, ui, website and uidesign, with no external link stated. The specific screen or product is not named in the available caption.",
+      "why_it_works": "The mechanism is curation with credit, where the aggregator's value is selection and attribution rather than authorship. Naming the designer in the caption keeps provenance visible while the follow prompt builds the channel. That split between maker and distributor is the whole format.",
+      "when_to_use": "Reference when studying design aggregator accounts, credit conventions and how work circulates beyond its maker. Avoid citing the repost as the original source, because the caption itself points authorship back to @ux.basma.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-02-06",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-02-06"
+    },
+    {
+      "id": "save-uzers-system-dashboard",
+      "slug": "uzers-system-dashboard",
+      "entry_path": "entries/uzers-system-dashboard/index.md",
+      "title": "Uzers System Dashboard",
+      "url": "https://www.instagram.com/p/BzaF2AeIEXC/",
+      "source_post": "https://www.instagram.com/p/BzaF2AeIEXC/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BzaF2AeIEXC/",
+      "creator": "@meetwebb",
+      "medium": "interface",
+      "tags": [
+        "dashboard",
+        "ui-design",
+        "design-system",
+        "ux"
+      ],
+      "technique_ids": [
+        "data-made-visible",
+        "rhythm-matching",
+        "semantic-contrast"
+      ],
+      "notes": "The next dashboard from @meetwebb's upcoming Uzers System, posted as a UI/UX and mobile-design piece. It is presented as one screen inside a named system, not as a standalone mockup.",
+      "what_it_is": "The next dashboard from @meetwebb's upcoming Uzers System, posted as a UI/UX and mobile-design piece. It is presented as one screen inside a named system, not as a standalone mockup.",
+      "why_it_works": "Showing a dashboard as part of a system makes the argument about consistency: repeated spacing, type, and component rhythm carry across screens. The data has to read at a glance, so hierarchy does the persuasive work.",
+      "when_to_use": "Reference for dashboard work where a component system must survive many screens. Avoid copying a single-screen layout without the system rules that make it repeatable.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-07-02",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-07-02"
+    },
+    {
       "id": "save-vuesax",
       "slug": "vuesax",
       "entry_path": "entries/vuesax/index.md",
@@ -567,6 +3376,283 @@
       "saved_context": "Saved 2026-12-25",
       "added_by": "Muse (agent)",
       "date_saved": "2026-12-25"
+    },
+    {
+      "id": "save-wendigo-viking-settlement-saga",
+      "slug": "wendigo-viking-settlement-saga",
+      "entry_path": "entries/wendigo-viking-settlement-saga/index.md",
+      "title": "Wendigo: Viking Settlement Saga",
+      "url": "https://www.instagram.com/p/BwXl_hBH9Qp/",
+      "source_post": "https://www.instagram.com/p/BwXl_hBH9Qp/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/BwXl_hBH9Qp/",
+      "creator": "@mr_werewolf",
+      "medium": "illustration",
+      "tags": [
+        "wendigo",
+        "viking",
+        "saga",
+        "painting"
+      ],
+      "technique_ids": [
+        "myth-retold",
+        "shadow-evidence",
+        "place-as-character"
+      ],
+      "notes": "A @mr_werewolf illustration titled 'Wendigo', described as an unknown saga about the disappearance of a Viking settlement. Painting and illustration are its stated signals.",
+      "what_it_is": "A @mr_werewolf illustration titled 'Wendigo', described as an unknown saga about the disappearance of a Viking settlement. Painting and illustration are its stated signals.",
+      "why_it_works": "The mechanism is absence: a vanished settlement is evidence of the creature without the creature needing to dominate the frame. Borrowing a saga frame gives the image narrative weight beyond a monster portrait.",
+      "when_to_use": "Reference for horror and folklore pieces built on aftermath rather than confrontation. Avoid the unknown-saga framing if the image itself explains everything at a glance.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2019-04-17",
+      "added_by": "Muse (agent)",
+      "date_saved": "2019-04-17"
+    },
+    {
+      "id": "save-whimsy-experimental-mobile-websites",
+      "slug": "whimsy-experimental-mobile-websites",
+      "entry_path": "entries/whimsy-experimental-mobile-websites/index.md",
+      "title": "Whimsy Experimental Mobile Websites",
+      "url": "https://www.instagram.com/reel/Ddpjy9gszHF/",
+      "source_post": "https://www.instagram.com/reel/Ddpjy9gszHF/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/Ddpjy9gszHF/",
+      "creator": "@mightbemaxi",
+      "medium": "web",
+      "tags": [
+        "mobile-web",
+        "experimental",
+        "interaction-design",
+        "web-design"
+      ],
+      "technique_ids": [
+        "category-violation",
+        "scale-break",
+        "rhythm-matching"
+      ],
+      "notes": "A @mightbemaxi reel celebrating 'super fun whimsy cool experimental mobile websites', tagged across web design, product design, and interaction design. The praise is for sites that break mobile conventions playfully.",
+      "what_it_is": "A @mightbemaxi reel celebrating 'super fun whimsy cool experimental mobile websites', tagged across web design, product design, and interaction design. The praise is for sites that break mobile conventions playfully.",
+      "why_it_works": "Whimsy on mobile works by category violation: a phone screen is expected to be utilitarian, so playful scale and motion read as deliberate mischief. Collecting several examples turns individual stunts into a recognisable movement.",
+      "when_to_use": "Reference for experimental mobile web and interaction-design inspiration. Avoid whimsy that costs usability when the site has a task to complete.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-09-23",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-09-23"
+    },
+    {
+      "id": "save-why-we-need-experts-age-of-ai",
+      "slug": "why-we-need-experts-age-of-ai",
+      "entry_path": "entries/why-we-need-experts-age-of-ai/index.md",
+      "title": "Why We Need Experts in the Age of AI, Part 2",
+      "url": "https://www.instagram.com/reel/DfNBQn7KOZm/",
+      "source_post": "https://www.instagram.com/reel/DfNBQn7KOZm/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DfNBQn7KOZm/",
+      "creator": "@psyko.babble",
+      "medium": "video",
+      "tags": [
+        "ai",
+        "expertise",
+        "series",
+        "commentary"
+      ],
+      "technique_ids": [
+        "semantic-contrast",
+        "insider-marker",
+        "label-reversal"
+      ],
+      "notes": "A liked and saved reel from @psyko.babble titled Why we need experts in the age of AI, marked as part 2. The recorded visual signal is loop, and no external link is stated in the candidate data. The argument is framed as a continuing series rather than a standalone claim.",
+      "what_it_is": "A liked and saved reel from @psyko.babble titled Why we need experts in the age of AI, marked as part 2. The recorded visual signal is loop, and no external link is stated in the candidate data. The argument is framed as a continuing series rather than a standalone claim.",
+      "why_it_works": "Semantic contrast sets expert judgement against AI capability, making the value of expertise the thing to be defended. Labelling it part 2 implies the case is cumulative and rewards returning viewers. The loop signal suggests the point is designed to replay and be re-argued rather than settled once.",
+      "when_to_use": "Reference for commentary series on AI, professional judgement and where automation stops. Avoid citing a part 2 as a complete argument, because the caption signals that earlier context exists.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-01",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-01"
+    },
+    {
+      "id": "save-why-your-first-design-will-be-bad",
+      "slug": "why-your-first-design-will-be-bad",
+      "entry_path": "entries/why-your-first-design-will-be-bad/index.md",
+      "title": "Why Your First Design Will Be Bad Design",
+      "url": "https://www.instagram.com/p/Cg5P0InsjbR/",
+      "source_post": "https://www.instagram.com/p/Cg5P0InsjbR/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/Cg5P0InsjbR/",
+      "creator": "@ui_gradient",
+      "medium": "carousel",
+      "tags": [
+        "ui-design",
+        "learning",
+        "critique",
+        "beginners"
+      ],
+      "technique_ids": [
+        "semantic-contrast",
+        "before-after-reframe"
+      ],
+      "notes": "A @ui_gradient post saved with ux, ui and uidesign signals, built around the blunt claim that a first design will be bad. The hook is phrased as a question, so the post promises an explanation rather than only a verdict. No external resource is stated in the candidate data.",
+      "what_it_is": "A @ui_gradient post saved with ux, ui and uidesign signals, built around the blunt claim that a first design will be bad. The hook is phrased as a question, so the post promises an explanation rather than only a verdict. No external resource is stated in the candidate data.",
+      "why_it_works": "Semantic contrast does the work by setting beginner expectation against a deliberately deflating answer. That tension makes critique feel like permission to iterate instead of a judgement on talent. It also reframes the first attempt as a draft state that later versions can be measured against.",
+      "when_to_use": "Reference for onboarding, design education and portfolio feedback where normalising early failure matters. Avoid using the hook without the follow-through explanation, because the caption promises a reason and not just a slogan.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-08-05",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-08-05"
+    },
+    {
+      "id": "save-witch-and-magic-owls-painting-process",
+      "slug": "witch-and-magic-owls-painting-process",
+      "entry_path": "entries/witch-and-magic-owls-painting-process/index.md",
+      "title": "Witch and the Magic Owls Painting Process",
+      "url": "https://www.instagram.com/reel/DUdymveCDCn/",
+      "source_post": "https://www.instagram.com/reel/DUdymveCDCn/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DUdymveCDCn/",
+      "creator": "@chiakiroart",
+      "medium": "painting",
+      "tags": [
+        "witch",
+        "owls",
+        "painting-process",
+        "step-by-step"
+      ],
+      "technique_ids": [
+        "process-as-proof",
+        "behind-the-curtain",
+        "myth-retold"
+      ],
+      "notes": "A @chiakiroart reel showing the painting process of a witch and magic owls, step by step, with painting as its stated signal. The sequence is promised in the caption itself.",
+      "what_it_is": "A @chiakiroart reel showing the painting process of a witch and magic owls, step by step, with painting as its stated signal. The sequence is promised in the caption itself.",
+      "why_it_works": "Step-by-step painting lets a fantastical subject accumulate credibility: each stage proves the next, so the magic arrives earned rather than asserted. Owls and a witch give the process a clear narrative destination to build toward.",
+      "when_to_use": "Reference for process reels with a storybook subject and a visible build. Avoid step-by-step framing if the edit skips the stages where the image actually changes.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-02-07",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-02-07"
+    },
+    {
+      "id": "save-youn-design-what-do-you-think",
+      "slug": "youn-design-what-do-you-think",
+      "entry_path": "entries/youn-design-what-do-you-think/index.md",
+      "title": "By @youn.design — What Do You Think of This?",
+      "url": "https://www.instagram.com/p/COYvVXrD2X1/",
+      "source_post": "https://www.instagram.com/p/COYvVXrD2X1/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/COYvVXrD2X1/",
+      "creator": "@twineuidesign",
+      "medium": "post",
+      "tags": [
+        "ui-design",
+        "ux-design",
+        "repost",
+        "feedback"
+      ],
+      "technique_ids": [
+        "behind-the-curtain",
+        "semantic-contrast"
+      ],
+      "notes": "A saved post from @twineuidesign crediting work by @youn.design and asking what viewers think of it. The candidate signals are ux, ui, website and uidesign, and no external link is stated. The design itself is not named in the available caption.",
+      "what_it_is": "A saved post from @twineuidesign crediting work by @youn.design and asking what viewers think of it. The candidate signals are ux, ui, website and uidesign, and no external link is stated. The design itself is not named in the available caption.",
+      "why_it_works": "The mechanism is an open feedback prompt attached to credited work, which invites critique without specifying criteria. That openness lowers the barrier to commenting while keeping authorship with the named designer. The aggregator again acts as distributor and discussion host rather than maker.",
+      "when_to_use": "Reference for design community posts that want broad first reactions and visible credit. Avoid using unstructured opinion prompts when specific usability or accessibility feedback is needed.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2021-05-02",
+      "added_by": "Muse (agent)",
+      "date_saved": "2021-05-02"
+    },
+    {
+      "id": "save-yuyenwng-viral-grid-effect-timeline",
+      "slug": "yuyenwng-viral-grid-effect-timeline",
+      "entry_path": "entries/yuyenwng-viral-grid-effect-timeline/index.md",
+      "title": "Timeline Breakdown of the Viral Grid Effect",
+      "url": "https://www.instagram.com/reel/DfS1uk8xjQ7/",
+      "source_post": "https://www.instagram.com/reel/DfS1uk8xjQ7/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/reel/DfS1uk8xjQ7/",
+      "creator": "@yuyenwng",
+      "medium": "animation",
+      "tags": [
+        "grid",
+        "motion",
+        "timeline",
+        "breakdown"
+      ],
+      "technique_ids": [
+        "repetition-with-one-break",
+        "rhythm-matching",
+        "process-as-proof"
+      ],
+      "notes": "@yuyenwng posts a timeline breakdown of how to do the viral grid effect. The format is the point: a trending motion effect reverse-engineered into its timeline so others can reproduce it.",
+      "what_it_is": "@yuyenwng posts a timeline breakdown of how to do the viral grid effect. The format is the point: a trending motion effect reverse-engineered into its timeline so others can reproduce it.",
+      "why_it_works": "Grid effects work through rhythm — repeated units moving in coordinated intervals — and a timeline breakdown makes that rhythm legible as editable structure rather than magic. Showing the timeline is process as proof: the viewer can see exactly where beats land and where the one break in the pattern creates the focal moment.",
+      "when_to_use": "Reference for learning or teaching trending motion effects, and for documenting your own so they survive platform cycles. Avoid copying a viral effect without understanding its timing logic; the trend will pass, and only the underlying rhythm transfers to the next one.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2026-11-03",
+      "added_by": "Muse (agent)",
+      "date_saved": "2026-11-03"
+    },
+    {
+      "id": "save-zelda-klimt-urbosa-judith",
+      "slug": "zelda-klimt-urbosa-judith",
+      "entry_path": "entries/zelda-klimt-urbosa-judith/index.md",
+      "title": "Zelda x Gustav Klimt — Urbosa as Judith",
+      "url": "https://www.instagram.com/p/CvkdPv9Lui3/",
+      "source_post": "https://www.instagram.com/p/CvkdPv9Lui3/",
+      "image_url": "",
+      "image_link_url": "https://www.instagram.com/p/CvkdPv9Lui3/",
+      "creator": "@_mimimaru",
+      "medium": "illustration",
+      "tags": [
+        "zelda",
+        "klimt",
+        "fan-art",
+        "illustration"
+      ],
+      "technique_ids": [
+        "era-collision",
+        "tradition-remixed",
+        "myth-retold"
+      ],
+      "notes": "A saved Illustration post from @_mimimaru crossing The Legend of Zelda with Gustav Klimt, casting Urbosa as Judith. The caption is truncated after that casting, and no external link is stated. Two named visual worlds are deliberately fused in one figure.",
+      "what_it_is": "A saved Illustration post from @_mimimaru crossing The Legend of Zelda with Gustav Klimt, casting Urbosa as Judith. The caption is truncated after that casting, and no external link is stated. Two named visual worlds are deliberately fused in one figure.",
+      "why_it_works": "Era collision is the mechanism, because a game character is read through an older art-historical role and style at the same time. Casting Urbosa as Judith gives the mashup a narrative reason rather than only a decorative pattern swap. Recognition runs in both directions, rewarding viewers who know either source.",
+      "when_to_use": "Reference for fan art, editorial illustration and brand work that borrows a canonical composition for a contemporary character. Avoid when the borrowed artwork's story conflicts with the character, since the casting will be read literally by informed viewers.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2023-08-05",
+      "added_by": "Muse (agent)",
+      "date_saved": "2023-08-05"
+    },
+    {
+      "id": "save-zzdesign-hong-bao-animation",
+      "slug": "zzdesign-hong-bao-animation",
+      "entry_path": "entries/zzdesign-hong-bao-animation/index.md",
+      "title": "Hong Bao Animation for Ronny Chieng",
+      "url": "https://ronnychieng.com",
+      "source_post": "https://www.instagram.com/p/CZR9FDyLg9A/",
+      "image_url": "",
+      "image_link_url": "https://ronnychieng.com",
+      "creator": "@zzdesign",
+      "medium": "animation",
+      "tags": [
+        "hong-bao",
+        "red-envelope",
+        "animation",
+        "celebration"
+      ],
+      "technique_ids": [
+        "ritual-cue",
+        "ceremonial-framing",
+        "motion-trail"
+      ],
+      "notes": "New work by @zzdesign: a Hong Bao (red envelope) animation made for @ronnychieng, with ronnychieng.com stated in the caption. The red envelope is a ceremonial object, and animation is the chosen treatment for it.",
+      "what_it_is": "New work by @zzdesign: a Hong Bao (red envelope) animation made for @ronnychieng, with ronnychieng.com stated in the caption. The red envelope is a ceremonial object, and animation is the chosen treatment for it.",
+      "why_it_works": "Animating a ritual object lets the ceremony unfold in time — presentation, opening, reveal — rather than freezing it as a symbol. The envelope is already a strong colour and shape cue, so motion can concentrate on anticipation and payoff instead of establishing what the thing is.",
+      "when_to_use": "Reference for seasonal, celebratory, or culturally specific campaign motion where the object carries the meaning. Avoid treating a ritual object as a generic festive prop; the details of how it is given and received are the content, and audiences who practise the ritual will notice errors.",
+      "provenance": "curated entry · Muse (agent)",
+      "saved_context": "Saved 2022-01-28",
+      "added_by": "Muse (agent)",
+      "date_saved": "2022-01-28"
     }
   ]
 }
