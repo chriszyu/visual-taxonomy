@@ -29,8 +29,6 @@ const DOM_CACHE_LIMIT = 40;
 const IMM_ON_ZOOM = 1.45;
 const IMM_OFF_ZOOM = 1.32;
 
-// Footer, search bar and clearance for the focus brackets.
-const COMMAND_INSET = 100;
 const MID_CARD_SIZE = {
   technique: { w: 268, h: 196 },
   save: { w: 292, h: 268 },
@@ -66,6 +64,7 @@ function basisPanelHtml(storyVec) {
 export class GraphEngine {
   constructor(els, callbacks = {}) {
     this.stage = els.stage;
+    this.toolbar = els.toolbar;
     this.bgCanvas = els.bgCanvas;
     this.edgeCanvas = els.edgeCanvas;
     this.lensCanvas = els.lensCanvas;
@@ -201,6 +200,7 @@ export class GraphEngine {
     };
     img.onerror = () => {
       this.thumbCache.set(url, null);
+      this.cb.onPreviewError?.(url);
     };
     img.src = url;
     this.thumbCache.set(url, img);
@@ -327,7 +327,7 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
-  fitToView(padding = 64, rightInset = 0, immediate = false) {
+  fitToView(padding = 64, immediate = false) {
     if (!this.nodes.length) return;
     let minX = Infinity,
       maxX = -Infinity,
@@ -341,20 +341,18 @@ export class GraphEngine {
     }
     const bw = Math.max(200, maxX - minX);
     const bh = Math.max(200, maxY - minY);
-    const leftInset = 16;
     const topInset = 16;
-    const narrowSample = this.meta.sample && this.vw <= 780;
-    const bottomInset = COMMAND_INSET;
-    if (narrowSample) padding = 8;
-    const availW = Math.max(260, this.vw - leftInset - rightInset - padding * 2);
+    const narrowOverview = (this.meta.imagesOnly || this.meta.view === "matrix") && this.vw <= 780;
+    const bottomInset = this.toolbarInset;
+    if (narrowOverview) padding = 8;
+    const availW = Math.max(260, this.vw - 32 - padding * 2);
     const availH = Math.max(220, this.vh - topInset - bottomInset - padding);
-    const z = clamp(Math.min(availW / bw, availH / bh), narrowSample ? 0.10 : 0.22, 1.15);
+    const z = clamp(Math.min(availW / bw, availH / bh), narrowOverview ? 0.10 : 0.22, 1.15);
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    const offsetScreenX = (leftInset - rightInset) / 2;
     const offsetScreenY = (topInset - bottomInset) / 2;
     this.cam.baseScale = z;
-    this.cam.tx = cx - offsetScreenX / z;
+    this.cam.tx = cx;
     this.cam.ty = cy - offsetScreenY / z;
     this.cam.tz = z;
     if (immediate) {
@@ -557,7 +555,11 @@ export class GraphEngine {
   }
 
   bindEvents() {
-    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver = new ResizeObserver(() => {
+      const { vw, vh } = this;
+      this.resize();
+      if (this.vw !== vw || this.vh !== vh) this.cb.onResize?.();
+    });
     this.resizeObserver.observe(this.stage);
 
     window.addEventListener("keydown", (e) => {
@@ -760,6 +762,7 @@ export class GraphEngine {
     this.rect = { left: r.left, top: r.top, width: Math.max(320, r.width), height: Math.max(240, r.height) };
     this.vw = this.rect.width;
     this.vh = this.rect.height;
+    this.toolbarInset = r.bottom - this.toolbar.getBoundingClientRect().top + 14;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     for (const c of [this.bgCanvas, this.edgeCanvas, this.lensCanvas]) {
@@ -1003,12 +1006,10 @@ export class GraphEngine {
       let txS = n.bsx;
       let tyS = n.bsy;
       if (isFocal && !isImm && n.att > 0.32) {
-        const left = 16;
-        const right = n.kind === "save" ? this.cb.rightInset?.() ?? 16 : 16;
-        const minX = left + curW * 0.5;
-        const maxX = this.vw - right - curW * 0.5;
+        const minX = 16 + curW * 0.5;
+        const maxX = this.vw - 16 - curW * 0.5;
         const minY = 16 + curH * 0.5;
-        const maxY = this.vh - COMMAND_INSET - curH * 0.5;
+        const maxY = this.vh - this.toolbarInset - curH * 0.5;
         const cx = maxX >= minX ? clamp(txS, minX, maxX) : this.vw * 0.5;
         const cy = maxY >= minY ? clamp(tyS, minY, maxY) : this.vh * 0.5;
         const pull = smoothstep((n.att - 0.32) / 0.36);

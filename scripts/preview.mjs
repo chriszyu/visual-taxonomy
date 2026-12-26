@@ -77,4 +77,4 @@ createServer(async (req, res) => {
     console.error(error);
     res.writeHead(500).end();
   }
-}).listen(port, host, () => console.log("Local preview http://" + host + ":" + port + "/?sample"));
+}).listen(port, host, () => console.log("Local preview http://" + host + ":" + port + "/"));

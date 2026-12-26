@@ -220,11 +220,6 @@ export function drawBackground(ctx, s) {
       ctx.fillText(row.label, pLx, py - 8);
     }
     ctx.setLineDash([]);
-  } else if (meta.view === "matrix" && meta.colHeaders) {
-    ctx.textAlign = "center";
-    for (const ch of meta.colHeaders) {
-      ctx.fillText(ch.label, toSX(ch.x), toSY(ch.y));
-    }
   }
   ctx.restore();
 }
@@ -403,7 +398,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.fillRect(x, y + 2, 2.2, h - 4);
     }
 
-    if (w >= 40 && h >= (meta.sample ? 8 : 10) && !(n.kind === "save" && n.micro && h < 28)) {
+    if (w >= 40 && h >= (meta.imagesOnly ? 8 : 10) && !(n.kind === "save" && n.micro && h < 28)) {
       const fontSize = n.kind === "operation" ? clamp(w * 0.088, 7.5, 12.5) : n.kind === "domain" ? clamp(w * 0.09, 6.8, 9.5) : clamp(w * 0.082, 6.8, 10.5);
       ctx.font = `${n.kind === "operation" ? 600 : 500} ${fontSize.toFixed(1)}px ${n.kind === "domain" ? '"IBM Plex Mono", monospace' : '"Space Grotesk", sans-serif'}`;
       ctx.fillStyle = n.kind === "domain" ? pal.inkDim : pal.ink;

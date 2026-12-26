@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { fitImage, previewUrl, registerPreviews } from "../js/previews.js";
+import { fitImage, previewUrl, registerPreviews, withImages } from "../js/previews.js";
 import { buildTaxonomyIndex } from "../js/data.js";
 import { buildGraphNodes, computeLayout } from "../js/layouts.js";
 import worker from "../worker/index.mjs";
@@ -15,8 +15,10 @@ test("private index maps only known slugs, never serializes or trusts URLs", () 
   const invalid = { slug: "../invalid", image_url: "" };
   const ordinary = { slug: "public", image_url: "assets/thumbs/public.jpg" };
   const slugs = ["saved-index", "../invalid", "unknown"];
-  const sample = registerPreviews([safe, invalid, ordinary], { slugs, sample: [...slugs, "public"] });
-  assert.deepEqual(sample, [safe, ordinary]);
+  registerPreviews([safe, invalid, ordinary], { slugs, sample: [] });
+  assert.deepEqual(withImages([safe, invalid, ordinary]), [safe, ordinary]);
+  assert.deepEqual(withImages([safe, ordinary], new Set([previewUrl(safe, "small")])), [ordinary]);
+  assert.deepEqual(withImages([safe, ordinary], new Set([previewUrl(ordinary)])), [safe]);
   assert.equal(previewUrl(safe), "media/saved-index-large.webp");
   assert.equal(previewUrl(safe, "small"), "media/saved-index-small.webp");
   assert.equal(previewUrl(ordinary), ordinary.image_url);
@@ -30,12 +32,12 @@ test("overview fits portrait and landscape compositions without clipping", () =>
 });
 
 for (const view of ["radial", "matrix"]) {
-  test(view + " sample preserves all targets and distinct thumbnail bounds", () => {
+  test(view + " image filter preserves all targets and distinct thumbnail bounds", () => {
     for (const narrow of [false, true]) {
-      for (const count of [40, 47, 48, 55, 59, 60]) {
+      for (const count of [1, 40, 47, 48, 55, 56, 59, 60, 61, 90, 127]) {
         const saves = refs.slice(0, count);
         const nodes = buildGraphNodes(index, saves);
-        const { targets } = computeLayout(view, index, saves, nodes, { sample: true, narrow });
+        const { targets } = computeLayout(view, index, saves, nodes, { imagesOnly: true, narrow });
         assert.equal(targets.size, nodes.length);
         for (const node of nodes) {
           const a = targets.get(node.key);
@@ -50,6 +52,21 @@ for (const view of ["radial", "matrix"]) {
     }
   });
 }
+
+test("Matrix keeps the same intent columns across both filters", () => {
+  for (const narrow of [false, true]) {
+    const columns = imagesOnly => {
+      const saves = imagesOnly ? withImages(refs) : refs;
+      const nodes = buildGraphNodes(index, saves);
+      const { targets } = computeLayout("matrix", index, saves, nodes, { imagesOnly, narrow });
+      assert.equal(targets.size, nodes.length);
+      return index.taxonomy.operations.map(op => targets.get(`op:${op.id}`).x);
+    };
+    const all = columns(false);
+    assert.equal(new Set(all).size, narrow ? 3 : 6);
+    assert.deepEqual(columns(true), all);
+  }
+});
 
 const secret = "test-only-credential".repeat(2);
 const authorization = "Basic " + btoa("preview:" + secret);

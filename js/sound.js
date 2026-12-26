@@ -1,5 +1,5 @@
 /**
- * Subtle Web Audio feedback starts enabled. M or the Director Rail toggles sound.
+ * Subtle Web Audio feedback starts enabled. M or the speaker button toggles sound.
  */
 
 let ctx = null;

@@ -21,24 +21,83 @@
       <canvas id="lens-canvas" class="stage-canvas stage-canvas-top" aria-hidden="true"></canvas>
     </main>
 
-    <!-- Bottom search and Brief router -->
-    <div id="commandWrap" class="command-wrap">
-      <div id="commandBar" class="command-bar" role="search">
-        <svg class="cmd-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.35"/>
-          <line x1="10.4" y1="10.4" x2="13.8" y2="13.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
-        </svg>
-        <input id="searchInput" type="search" placeholder="Search techniques, saves, creators…" autocomplete="off" aria-label="Search techniques and saves">
-        <span id="searchCount" class="cmd-count" aria-live="polite"></span>
-        <button id="clearSearch" class="cmd-clear" type="button" hidden aria-label="Clear search">×</button>
-        <span class="cmd-sep" aria-hidden="true"></span>
-        <button id="briefToggle" class="cmd-brief-btn" type="button" aria-expanded="false" aria-controls="briefPopover">
-          <span>Brief</span>
+    <div id="commandWrap" class="command-wrap" role="group" aria-label="Graph toolbar">
+      <div id="commandBar" class="command-bar">
+        <div class="search-group" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.75"/><path d="m16 16 5 5"/></svg>
+          <input id="searchInput" type="search" placeholder="Search saves, moves, creators…" autocomplete="off" aria-label="Search techniques and saves">
+          <span id="searchCount" class="cmd-count" aria-live="polite"></span>
+          <button id="clearSearch" class="cmd-clear" type="button" hidden aria-label="Clear search">×</button>
+          <button id="briefToggle" class="brief-button" type="button" aria-expanded="false" aria-controls="briefPopover">Brief</button>
+        </div>
+
+        <div class="tool-group" id="viewButtons" role="group" aria-label="Graph view">
+          <button type="button" data-view="radial" aria-label="Radial" data-tip="Radial · 1">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="2.5"/><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/>
+            </svg>
+          </button>
+          <button type="button" data-view="flow" aria-label="Flow" data-tip="Flow · 2">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/>
+              <rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/>
+            </svg>
+          </button>
+          <button type="button" data-view="orbit" aria-label="Orbit" data-tip="Orbit · 3">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M15 4a8.5 8.5 0 1 0 5 5"/><circle cx="18.5" cy="5.5" r="2.25"/>
+            </svg>
+          </button>
+          <button type="button" data-view="matrix" aria-label="Matrix" data-tip="Matrix · 4">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/>
+              <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><rect x="14" y="14" width="6.5" height="6.5" rx="1"/>
+            </svg>
+          </button>
+          <button type="button" id="sortToggle" aria-label="Sort Matrix" data-tip="Sort Matrix" aria-expanded="false" aria-controls="sortButtons" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg>
+          </button>
+        </div>
+
+        <div class="tool-group" id="datasetButtons" role="group" aria-label="Show saves">
+          <button type="button" data-dataset="images">Images only</button>
+          <button type="button" data-dataset="all">All</button>
+        </div>
+
+        <div class="tool-group" id="actions">
+          <button type="button" id="soundToggle" aria-label="Mute" aria-pressed="false" data-tip="Mute · M">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3z"/>
+              <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/>
+              <path class="cross" d="m16 9 6 6m0-6-6 6"/>
+            </svg>
+          </button>
+          <button type="button" id="shareToggle" aria-label="Share" data-tip="Share" aria-expanded="false" aria-controls="sharePopover">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="sortButtons" class="tool-popover action-list" role="group" aria-label="Sort Matrix by" hidden>
+        <span>Sort Matrix by</span>
+        <button type="button" data-sort="taxonomy" aria-pressed="true">Taxonomy order</button>
+        <button type="button" data-sort="saves" aria-pressed="false">Most saves</button>
+        <button type="button" data-sort="brief" aria-pressed="false">Brief match</button>
+      </div>
+      <div id="sharePopover" class="tool-popover action-list" role="group" aria-label="Share and manage saves" hidden>
+        <button type="button" id="addDrawerBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add save
+        </button>
+        <button type="button" id="importDrawerBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 8 5 5 5-5M4 16v5h16v-5"/></svg>Import saves
+        </button>
+        <button type="button" id="exportBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 16v5h16v-5"/></svg>Export JSON
         </button>
       </div>
 
       <!-- Brief Translator Popover -->
-      <section id="briefPopover" class="brief-popover" hidden aria-label="Brief translator">
+      <section id="briefPopover" class="tool-popover brief-popover" hidden aria-label="Brief translator">
         <div class="brief-head">
           <h2>Brief router</h2>
           <span class="mono-tag">DECIDE WHAT TO USE</span>
@@ -68,95 +127,8 @@
       </section>
     </div>
 
-    <!-- Right Rail Collapsed Trigger -->
-    <button id="railToggle" class="rail-toggle" type="button" aria-expanded="true" aria-controls="directorRail" title="Toggle controls [H]">
-      <span>Controls</span>
-      <kbd>H</kbd>
-    </button>
-
-    <!-- Collapsible Right Director Rail -->
-    <aside id="directorRail" class="director-rail" aria-label="Director controls">
-      <div class="rail-section">
-        <div class="rail-head">
-          <span>View</span>
-          <kbd>V</kbd>
-        </div>
-        <div class="seg-grid seg-2" id="viewButtons">
-          <button type="button" class="seg-btn is-active" data-view="radial">Radial</button>
-          <button type="button" class="seg-btn" data-view="flow">Flow</button>
-          <button type="button" class="seg-btn" data-view="orbit">Orbit</button>
-          <button type="button" class="seg-btn" data-view="matrix">Matrix</button>
-        </div>
-      </div>
-
-      <div class="rail-section" id="sortSection" hidden>
-        <div class="rail-head">
-          <span>Sort matrix</span>
-        </div>
-        <div class="seg-grid seg-3" id="sortButtons">
-          <button type="button" class="seg-btn is-active" data-sort="taxonomy">Order</button>
-          <button type="button" class="seg-btn" data-sort="saves">Saves</button>
-          <button type="button" class="seg-btn" data-sort="brief">Brief</button>
-        </div>
-      </div>
-
-      <div class="rail-section">
-        <div class="rail-head">
-          <span>Dataset</span>
-          <kbd>D</kbd>
-        </div>
-        <div class="seg-grid seg-2" id="datasetButtons">
-          <button type="button" class="seg-btn is-active" data-dataset="curated" id="btnCurated">Curated</button>
-          <button type="button" class="seg-btn" data-dataset="archive" id="btnArchive">All (275)</button>
-          <button type="button" class="seg-btn" data-dataset="sample" id="btnSample" hidden>Visual sample</button>
-        </div>
-        <p id="datasetNote" class="rail-note">Hand-curated entries from <code>entries/</code>.</p>
-      </div>
-
-      <div class="rail-section">
-        <div class="rail-head">
-          <span>Sound</span>
-          <kbd>M</kbd>
-        </div>
-        <div class="seg-grid seg-2" id="soundButtons">
-          <button type="button" class="seg-btn" data-sound="off" aria-pressed="false">Off</button>
-          <button type="button" class="seg-btn is-active" data-sound="on" aria-pressed="true">Subtle</button>
-        </div>
-      </div>
-
-      <div class="rail-section">
-        <div class="rail-head">
-          <span>Library</span>
-        </div>
-        <div class="rail-stack">
-          <button type="button" class="rail-btn is-accent" id="addDrawerBtn">+ Add / Import saves</button>
-          <button type="button" class="rail-btn" id="exportBtn">Export JSON</button>
-        </div>
-      </div>
-
-      <div class="rail-footer">
-        <a href="https://github.com/chriszyu/visual-taxonomy" target="_blank" rel="noopener noreferrer">GitHub repo ↗</a>
-        <span class="muted">·</span>
-        <a href="https://github.com/chriszyu/visual-taxonomy#for-ai-agents" target="_blank" rel="noopener noreferrer">Agent PR guide ↗</a>
-      </div>
-    </aside>
-
-    <!-- Bottom Telemetry Bar -->
-    <footer id="telemetry" class="telemetry" aria-live="polite">
-      <div class="tele-left">
-        <span id="teleView" class="tele-chip">RADIAL</span>
-        <span id="teleStats" class="tele-stats">Loading taxonomy…</span>
-        <span id="telePin" class="tele-pin" hidden></span>
-      </div>
-      <div class="tele-right">
-        <span class="key-hint"><kbd>V</kbd> view</span>
-        <span class="key-hint"><kbd>F</kbd> search</span>
-        <span class="key-hint"><kbd>D</kbd> dataset</span>
-        <span class="key-hint"><kbd>M</kbd> sound</span>
-        <span class="key-hint"><kbd>H</kbd> panel</span>
-        <span class="key-hint"><kbd>Esc</kbd> clear</span>
-      </div>
-    </footer>
+    <div id="graphStatus" class="sr-only" role="status"></div>
+    <div id="loadError" role="alert" hidden></div>
 
     <!-- Slide-Over Drawer (Inspector / Add / Import) -->
     <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
@@ -171,7 +143,7 @@
 
       <div id="dpanel-add" class="drawer-panel">
         <h2 class="drawer-title">Classify a reference</h2>
-        <p class="drawer-sub">Saved locally in this browser (<code>localStorage</code>) and added live to the graph. Export JSON or open a PR with <code>entries/&lt;slug&gt;/index.md</code> to share it.</p>
+        <p class="drawer-sub">Saved locally in this browser (<code>localStorage</code>) and added live to the graph. Export JSON or <a href="https://github.com/chriszyu/visual-taxonomy#for-ai-agents" target="_blank" rel="noopener noreferrer">open a PR</a> with <code>entries/&lt;slug&gt;/index.md</code> to share it.</p>
         <form id="classifyForm" class="drawer-form">
           <label class="field-label" for="refTitle">Title *</label>
           <input id="refTitle" class="field-input" type="text" required placeholder="e.g. Linear issue list typography">
