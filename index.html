@@ -46,7 +46,7 @@
         <div class="hud-step">
           <span class="hud-step-idx">04</span>
           <span class="hud-step-label">Execution</span>
-          <span class="hud-step-val muted" id="hudSaveDefault">10 curated saves</span>
+          <span class="hud-step-val muted" id="hudSaveDefault">Loading saves…</span>
         </div>
       </div>
       <div id="hudActions" class="hud-actions" hidden>
@@ -141,8 +141,9 @@
           <kbd>D</kbd>
         </div>
         <div class="seg-grid seg-2" id="datasetButtons">
-          <button type="button" class="seg-btn is-active" data-dataset="curated" id="btnCurated">Curated (10)</button>
+          <button type="button" class="seg-btn is-active" data-dataset="curated" id="btnCurated">Curated</button>
           <button type="button" class="seg-btn" data-dataset="archive" id="btnArchive">All (275)</button>
+          <button type="button" class="seg-btn" data-dataset="sample" id="btnSample" hidden>Visual sample</button>
         </div>
         <p id="datasetNote" class="rail-note">Hand-curated entries from <code>entries/</code>.</p>
       </div>

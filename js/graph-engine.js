@@ -15,6 +15,7 @@ import {
   smoothstep,
 } from "./canvas-renderer.js";
 import { OP_COLORS, STORY_AXES, domainFromUrl } from "./data.js";
+import { previewUrl } from "./previews.js";
 import { glyphSvg } from "./glyphs.js";
 import { playHover, playPin } from "./sound.js";
 
@@ -30,7 +31,7 @@ const IMM_OFF_ZOOM = 1.32;
 
 const MID_CARD_SIZE = {
   technique: { w: 268, h: 196 },
-  save: { w: 256, h: 218 },
+  save: { w: 292, h: 268 },
   operation: { w: 242, h: 156 },
   domain: { w: 238, h: 152 },
 };
@@ -234,6 +235,9 @@ export class GraphEngine {
       prevPos.set(n.key, { x: n.x, y: n.y, w: n.w, h: n.h, alpha: n.alpha, sx: n.sx, sy: n.sy, att: n.att });
     }
 
+    const urls = new Set(nodes.filter(n => n.kind === "save").map(n => previewUrl(n.data, "small")));
+    for (const url of this.thumbCache.keys()) if (!urls.has(url)) this.thumbCache.delete(url);
+
     const nextKeys = new Set(nodes.map((n) => n.key));
     for (const [key, card] of this.domCards.entries()) {
       if (!nextKeys.has(key)) {
@@ -244,9 +248,6 @@ export class GraphEngine {
 
     this.nodes = nodes.map((raw) => {
       const prev = prevPos.get(raw.key);
-      if (raw.kind === "save" && raw.data.image_url) {
-        this.preloadThumb(raw.data.image_url);
-      }
       return {
         ...raw,
         x: prev ? prev.x : 0,
@@ -364,10 +365,12 @@ export class GraphEngine {
     const bh = Math.max(200, maxY - minY);
     const leftInset = this.vw > 1040 ? 266 : 20;
     const topInset = 76;
-    const bottomInset = 54;
+    const narrowSample = this.meta.sample && this.vw <= 780;
+    const bottomInset = narrowSample ? 240 : 54;
+    if (narrowSample) padding = 8;
     const availW = Math.max(260, this.vw - leftInset - rightInset - padding * 2);
     const availH = Math.max(220, this.vh - topInset - bottomInset - padding);
-    const z = clamp(Math.min(availW / bw, availH / bh), 0.22, 1.15);
+    const z = clamp(Math.min(availW / bw, availH / bh), narrowSample ? 0.10 : 0.22, 1.15);
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     const offsetScreenX = (leftInset - rightInset) / 2;
@@ -485,7 +488,7 @@ export class GraphEngine {
     el.setAttribute("aria-label", `${n.kind}: ${n.label}`);
 
     let bodyHtml = "";
-    const basisHtml = basisPanelHtml(n.storyVec);
+    const basisHtml = n.kind === "save" ? "" : basisPanelHtml(n.storyVec);
     if (n.kind === "operation") {
       bodyHtml = `
         <div class="node-inner op-inner">
@@ -532,9 +535,9 @@ export class GraphEngine {
       const ref = n.data;
       const dom = domainFromUrl(ref.url || ref.source_post);
       const primaryTechId = ref.technique_ids[0] || "";
-      const thumbHtml = ref.image_url
-        ? `<img class="save-thumb" src="${esc(ref.image_url)}" alt="${esc(ref.title)}" loading="lazy" decoding="async">`
-        : `<div class="save-fallback">
+      const url = previewUrl(ref);
+      const thumbHtml = `${url ? `<img class="save-thumb" src="${esc(url)}" alt="${esc(ref.title)}" decoding="async">` : ""}
+           <div class="save-fallback">
              <span class="save-fallback-glyph">${glyphSvg("technique", primaryTechId, "glyph glyph-lg")}</span>
              <span class="save-fallback-domain">${esc(dom || ref.medium || "reference")}</span>
            </div>`;
@@ -837,6 +840,7 @@ export class GraphEngine {
           activeEdges: this.activeEdges,
           promotedSet: this.promotedSet,
           thumbCache: this.thumbCache,
+          requestThumb: url => this.preloadThumb(url),
         });
         this.dirtyEdges = false;
       }
@@ -1013,7 +1017,8 @@ export class GraphEngine {
           curH = curH + (fullH - curH) * sizeBlend;
         }
       } else {
-        const boost = 1 + n.att * (n.micro ? 0.35 : 0.12);
+        const hasImage = n.kind === "save" && previewUrl(n.data, "small");
+        const boost = 1 + n.att * (hasImage ? (n.micro ? 1.6 : 0.85) : n.micro ? 0.35 : 0.12);
         curW *= boost;
         curH *= boost;
       }
@@ -1023,10 +1028,12 @@ export class GraphEngine {
       let txS = n.bsx;
       let tyS = n.bsy;
       if (isFocal && !isImm && n.att > 0.32) {
-        const minX = 16 + curW * 0.5;
-        const maxX = this.vw - 16 - curW * 0.5;
+        const left = this.vw > 1040 && n.kind === "save" && tyS < 380 + curH / 2 ? 268 : 16;
+        const right = n.kind === "save" ? this.cb.rightInset?.() ?? 16 : 16;
+        const minX = left + curW * 0.5;
+        const maxX = this.vw - right - curW * 0.5;
         const minY = 62 + curH * 0.5;
-        const maxY = this.vh - 48 - curH * 0.5;
+        const maxY = this.vh - (this.vw <= 780 ? 260 : 48) - curH * 0.5;
         const cx = maxX >= minX ? clamp(txS, minX, maxX) : this.vw * 0.5;
         const cy = maxY >= minY ? clamp(tyS, minY, maxY) : this.vh * 0.5;
         const pull = smoothstep((n.att - 0.32) / 0.36);
@@ -1105,7 +1112,8 @@ export class GraphEngine {
 
     const candidates = [];
     for (const n of this.nodes) {
-      if (promoted.has(n.key) || n.alpha < 0.08) continue;
+      // Keep neighboring saves on canvas: the small image is enough until focus.
+      if (n.kind === "save" || promoted.has(n.key) || n.alpha < 0.08) continue;
       const inView = n.sx + n.curW * 0.5 >= -40 && n.sx - n.curW * 0.5 <= this.vw + 40 && n.sy + n.curH * 0.5 >= -40 && n.sy - n.curH * 0.5 <= this.vh + 40;
       if (!inView) continue;
       const isChain = this.activeNodes.has(n.key);

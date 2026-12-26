@@ -107,7 +107,7 @@ export function buildEdges(index, saves) {
   return edges;
 }
 
-function computeRadial(index, saves, nodes) {
+function computeRadial(index, saves, nodes, sample) {
   const targets = new Map();
   const techAngle = new Map();
   const opAngle = new Map();
@@ -167,6 +167,25 @@ function computeRadial(index, saves, nodes) {
     });
   });
 
+  if (sample && saves.length <= 60) {
+    // Stagger two rings, keeping each primary move's examples together.
+    const ordered = [...saves].sort((a, b) =>
+      techAngle.get(a.technique_ids[0]) - techAngle.get(b.technique_ids[0]));
+    // Leave one vacant slot for odd counts so the inner ring never wraps onto itself.
+    const slots = Math.max(2, ordered.length + ordered.length % 2);
+    const step = Math.PI * 2 / slots;
+    const width = slots > 54 ? 138 : 148;
+    const start = circularMean(ordered.map((ref, i) => techAngle.get(ref.technique_ids[0]) - i * step));
+    ordered.forEach((ref, i) => {
+      const angle = start + i * step;
+      const r = i % 2 ? 984 : 818;
+      targets.set(`save:${ref.id}`, {
+        x: Math.cos(angle) * r, y: Math.sin(angle) * r, w: width, h: width * 0.625,
+        alpha: 1, tier: 3, angle,
+      });
+    });
+    return { targets, meta: { view: "radial", sample: true, radii: [rOp, rDom, 580, 818, 984] } };
+  }
   if (!isDense) {
     // Curated saves placed around the angular centroid of their tagged techniques
     const saveItems = saves.map((ref) => {
@@ -502,7 +521,7 @@ function computeOrbit(index, saves, nodes, focusKey) {
   };
 }
 
-function computeMatrix(index, saves, sortMode, briefScores) {
+function computeMatrix(index, saves, sortMode, briefScores, sample, narrow) {
   const targets = new Map();
   const isDense = saves.length > 35;
   const saveCountByTech = new Map();
@@ -537,6 +556,43 @@ function computeMatrix(index, saves, sortMode, briefScores) {
     });
   }
 
+  const sortedMoves = dom => {
+    const moves = [...dom.techniques];
+    const scores = sortMode === "saves" ? saveCountByTech : sortMode === "brief" ? briefScores : null;
+    if (scores) moves.sort((a, b) => (scores.get(b.id) || 0) - (scores.get(a.id) || 0));
+    return moves;
+  };
+
+  if (sample) {
+    // Fold the six intent rows into columns to keep the contact sheet readable at fit.
+    const columns = narrow ? 3 : ops.length;
+    let rowStart = 0, rowEnd = 0;
+    ops.forEach((op, i) => {
+      if (i && i % columns === 0) rowStart = rowEnd + 80;
+      const x = (i % columns - (columns - 1) / 2) * 274;
+      let y = rowStart;
+      targets.set(`op:${op.id}`, { x, y, w: 242, h: 48, alpha: 1, tier: 0 });
+      for (const dom of op.domains) {
+        y += 60;
+        targets.set(`dom:${op.id}::${dom.id}`, { x, y, w: 230, h: 36, alpha: 1, tier: 1 });
+        for (const tech of sortedMoves(dom)) {
+          y += 44;
+          targets.set(`tech:${tech.id}`, { x, y, w: 244, h: 34, alpha: 1, tier: 2 });
+          const group = primarySaveByTech.get(tech.id) || [];
+          group.forEach((ref, j) => {
+            targets.set(`save:${ref.id}`, {
+              x: x + (j % 2 ? 63 : -63), y: y + 64 + Math.floor(j / 2) * 84,
+              w: 118, h: 74, alpha: 1, tier: 3,
+            });
+          });
+          y += Math.ceil(group.length / 2) * 84;
+        }
+      }
+      rowEnd = Math.max(rowEnd, y);
+    });
+    return { targets, meta: { view: "matrix", sample: true } };
+  }
+
   const colCenters = [-210, 290];
   const rowHeaders = [];
   let cursorY = -360;
@@ -563,15 +619,8 @@ function computeMatrix(index, saves, sortMode, briefScores) {
       const domKey = `${op.id}::${dom.id}`;
       targets.set(`dom:${domKey}`, { x: cx, y: cursorY - 6, w: 146, h: 30, alpha: 1, tier: 1 });
 
-      const techs = [...dom.techniques];
-      if (sortMode === "saves") {
-        techs.sort((a, b) => (saveCountByTech.get(b.id) || 0) - (saveCountByTech.get(a.id) || 0));
-      } else if (sortMode === "brief" && briefScores && briefScores.size) {
-        techs.sort((a, b) => (briefScores.get(b.id) || 0) - (briefScores.get(a.id) || 0));
-      }
-
       let ty = cursorY + 38;
-      for (const tech of techs) {
+      for (const tech of sortedMoves(dom)) {
         targets.set(`tech:${tech.id}`, { x: cx - 102, y: ty, w: 196, h: 30, alpha: 1, tier: 2 });
         const sList = primarySaveByTech.get(tech.id) || [];
         if (sList.length) {
@@ -630,6 +679,6 @@ function computeMatrix(index, saves, sortMode, briefScores) {
 export function computeLayout(view, index, saves, nodes, options = {}) {
   if (view === "flow") return computeFlow(index, saves);
   if (view === "orbit") return computeOrbit(index, saves, nodes, options.focusKey);
-  if (view === "matrix") return computeMatrix(index, saves, options.sortMode || "taxonomy", options.briefScores);
-  return computeRadial(index, saves, nodes);
+  if (view === "matrix") return computeMatrix(index, saves, options.sortMode || "taxonomy", options.briefScores, options.sample, options.narrow);
+  return computeRadial(index, saves, nodes, options.sample);
 }

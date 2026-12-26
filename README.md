@@ -25,7 +25,7 @@ Six storytelling verbs (**Orient · Focus · Contrast · Progress · Reveal · C
 - **Live site:** [chriszyu.github.io/visual-taxonomy](https://chriszyu.github.io/visual-taxonomy/) — zero install, works in any modern browser.
 - **Run locally:** Clone the repo, run `python3 -m http.server 8000`, and open `http://localhost:8000`.
 
-No build step, no bundler, no backend.
+The public app needs no build step, bundler or backend. See [Private visual previews](docs/private-previews.md) to review a local image sample or stage a separate authenticated Worker with R2.
 
 ## What this lets you do
 

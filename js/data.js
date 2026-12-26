@@ -1,3 +1,5 @@
+import { registerPreviews } from "./previews.js";
+
 /**
  * Data loading, normalization, transparent keyword auto-tagging,
  * Brief Translator scoring, localStorage persistence, and import/export.
@@ -464,7 +466,18 @@ export async function loadCoreData() {
   const index = buildTaxonomyIndex(taxonomy);
   const seedRefs = (refsData.references || []).map((r) => normalizeRef(index, r, "seed"));
   const localRefs = loadLocalReferences(index, seedRefs);
-  return { index, seedRefs, localRefs };
+  let sampleRefs = [];
+  // Only the private host advertises a preview index. Pages stays entirely static.
+  if (refsRes.headers?.get("X-Preview-Media") === "1") {
+    try {
+      const res = await fetch("media/index.json", { cache: "no-store" });
+      if (!res.ok) throw Error(String(res.status));
+      sampleRefs = registerPreviews(seedRefs, await res.json());
+    } catch {
+      console.warn("Private previews unavailable. Showing public images only.");
+    }
+  }
+  return { index, seedRefs, localRefs, sampleRefs };
 }
 
 let archiveCache = null;

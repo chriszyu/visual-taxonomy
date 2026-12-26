@@ -23,6 +23,7 @@ import {
   suggestTechniques,
 } from "./data.js";
 import { glyphSvg } from "./glyphs.js";
+import { previewUrl } from "./previews.js";
 import { GraphEngine } from "./graph-engine.js";
 import { buildEdges, buildGraphNodes, computeLayout } from "./layouts.js";
 import { isSoundEnabled, playLayout, playToggle, setSoundEnabled } from "./sound.js";
@@ -42,7 +43,8 @@ const appState = {
   localRefs: [],
   archiveRefs: [],
   archiveTotalRaw: 275,
-  dataset: "curated", // curated | archive
+  sampleRefs: [],
+  dataset: "curated", // curated | archive | sample
   view: "radial", // radial | flow | orbit | matrix
   sortMode: "taxonomy", // taxonomy | saves | brief
   theme: localStorage.getItem(THEME_KEY) || "obsidian",
@@ -57,6 +59,7 @@ const appState = {
 };
 
 function currentSaves() {
+  if (appState.dataset === "sample") return appState.sampleRefs;
   const curated = [...appState.localRefs, ...appState.seedRefs];
   if (appState.dataset === "archive") return [...curated, ...appState.archiveRefs];
   return curated;
@@ -107,7 +110,7 @@ function updateTelemetry() {
     ? `All (${curatedCount + appState.archiveRefs.length})`
     : `All (${appState.archiveTotalRaw})`;
   const hudDef = $("hudSaveDefault");
-  if (hudDef) {
+  if (hudDef && appState.dataset !== "sample") {
     hudDef.textContent =
       appState.dataset === "archive"
         ? `${saves.length} archive saves`
@@ -135,6 +138,8 @@ function applyCurrentLayout(immediate = false, refit = true) {
       : `tech:${appState.index.flat[0]?.technique.id || ""}`);
   const layout = computeLayout(appState.view, appState.index, saves, appState.engine.nodes, {
     focusKey,
+    sample: appState.dataset === "sample",
+    narrow: window.innerWidth <= 780,
     sortMode: appState.sortMode,
     briefScores: appState.briefResult?.scoreMap,
   });
@@ -149,7 +154,6 @@ function updatePathHud(node, isPinned = false) {
   const status = $("hudStatus");
   const actions = $("hudActions");
   const saves = currentSaves();
-  const curatedCount = appState.localRefs.length + appState.seedRefs.length;
 
   if (!node) {
     status.textContent = "HOVER OR PIN";
@@ -177,7 +181,7 @@ function updatePathHud(node, isPinned = false) {
       <div class="hud-step">
         <span class="hud-step-idx">04</span>
         <span class="hud-step-label">Execution</span>
-        <span class="hud-step-val muted" id="hudSaveDefault">${saves.length} ${appState.dataset === "archive" ? "archive" : "curated"} saves</span>
+        <span class="hud-step-val muted" id="hudSaveDefault">${saves.length} ${appState.dataset} saves</span>
       </div>`;
     return;
   }
@@ -217,7 +221,7 @@ function updatePathHud(node, isPinned = false) {
     ? `${saves.filter((s) => s.technique_ids.includes(tech.id)).length} linked save${saves.filter((s) => s.technique_ids.includes(tech.id)).length === 1 ? "" : "s"}`
     : op
     ? `${saves.filter((s) => s.technique_ids.some((id) => appState.index.techMap.get(id)?.operation.id === op.id)).length} saves in sector`
-    : `${curatedCount} curated saves`;
+    : `${saves.length} ${appState.dataset} saves`;
 
   body.innerHTML = `
     <div class="hud-step" style="--hud-color:${color}">
@@ -240,7 +244,7 @@ function updatePathHud(node, isPinned = false) {
       <span class="hud-step-label">Execution</span>
       <span class="hud-step-val">${esc(execText)}</span>
     </div>
-    ${save?.image_url ? `<img class="hud-thumb" src="${esc(save.image_url)}" alt="${esc(save.title)}">` : ""}`;
+    ${save && previewUrl(save) ? `<img class="hud-thumb" src="${esc(previewUrl(save))}" alt="${esc(save.title)}">` : ""}`;
 }
 
 function setView(view) {
@@ -272,6 +276,7 @@ function setRailOpen(open) {
   appState.railOpen = Boolean(open);
   $("directorRail").classList.toggle("is-collapsed", !appState.railOpen);
   $("railToggle").setAttribute("aria-expanded", String(appState.railOpen));
+  appState.engine?.markDirty();
 }
 
 async function setDataset(mode) {
@@ -289,6 +294,13 @@ async function setDataset(mode) {
       return;
     }
   }
+  if (mode === "sample" || appState.dataset === "sample") {
+    appState.engine.exitImmersion(false);
+    appState.engine.setHovered(null);
+    appState.engine.setPinned(null);
+    appState.focusKey = null;
+    if (appState.briefResult) clearBriefState();
+  }
   appState.dataset = mode;
   document.querySelectorAll("#datasetButtons [data-dataset]").forEach((b) => {
     b.classList.toggle("is-active", b.dataset.dataset === mode);
@@ -296,8 +308,12 @@ async function setDataset(mode) {
   $("datasetNote").innerHTML =
     mode === "archive"
       ? `Curated + deduped <code>ux-resources.json</code> (${appState.archiveRefs.length} auto-tagged).`
+      : mode === "sample"
+      ? "Selected previews across the library."
       : `Hand-curated entries from <code>entries/</code>.`;
   refreshGraph(false, true);
+  if (!appState.engine.pinnedKey) updatePathHud(null);
+  applyFilterHighlight();
   playLayout();
 }
 
@@ -623,7 +639,7 @@ function buildDossierParts(node) {
   const ref = node.data;
   const safeUrl = safeHttpUrl(ref.url, false);
   const safeSource = safeHttpUrl(ref.source_post, false);
-  const safeImg = safeHttpUrl(ref.image_url, true);
+  const safeImg = previewUrl(ref);
   const dom = domainFromUrl(safeUrl || safeSource);
   const techs = ref.technique_ids.map((id) => movePillHtml(id)).join("");
   const media = safeImg
@@ -921,7 +937,19 @@ async function init() {
     b.classList.toggle("is-active", b.dataset.theme === appState.theme);
   });
 
-  const { index, seedRefs, localRefs } = await loadCoreData();
+  const { index, seedRefs, localRefs, sampleRefs } = await loadCoreData();
+  appState.sampleRefs = sampleRefs;
+  if (sampleRefs.length) {
+    $("btnSample").hidden = false;
+    $("btnSample").textContent = `Visual sample (${sampleRefs.length})`;
+    const params = new URLSearchParams(location.search);
+    if (params.has("sample")) appState.dataset = "sample";
+    if (params.get("view") === "matrix") appState.view = "matrix";
+  }
+  // Hide a failed preview without displacing the card or its text.
+  document.addEventListener("error", event => {
+    if (event.target.matches?.(".save-thumb, .hud-thumb, .node-full-media")) event.target.remove();
+  }, true);
   appState.index = index;
   appState.seedRefs = seedRefs;
   appState.localRefs = localRefs;
@@ -935,6 +963,7 @@ async function init() {
       nodeLayer: $("node-layer"),
     },
     {
+      rightInset: rightInsetPx,
       buildFullHtml: (n) => buildFullHtml(n),
       onHover: (n) => {
         if (n) updatePathHud(n, n.key === appState.engine.pinnedKey);
@@ -969,13 +998,23 @@ async function init() {
       onDelete: (id) => deleteLocalSave(id),
       onZoomChange: (z) => {
         const pct = Math.round(z * 100);
-        $("zoomSlider").value = String(Math.max(20, Math.min(360, pct)));
+        $("zoomSlider").min = String(Math.min(20, pct));
+        $("zoomSlider").value = String(Math.min(360, pct));
         $("zoomVal").textContent = `${pct}%`;
         $("zoomReadout").textContent = `${pct}%`;
       },
     }
   );
   appState.engine.setTheme(appState.theme);
+  window.matchMedia("(max-width: 780px)").addEventListener("change", () => {
+    if (appState.dataset === "sample") requestAnimationFrame(() => applyCurrentLayout(false, true));
+  });
+  if (appState.dataset === "sample") {
+    $("btnSample").classList.add("is-active");
+    $("btnCurated").classList.remove("is-active");
+    $("datasetNote").textContent = "Selected previews across the library.";
+  }
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("is-active", b.dataset.view === appState.view));
   refreshGraph(true, true);
   updatePathHud(null, false);
   setupBriefTranslator();
