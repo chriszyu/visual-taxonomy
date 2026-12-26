@@ -42,6 +42,7 @@ ENTRIES_DIR = ROOT / "entries"
 THUMBS_DIR = ROOT / "assets" / "thumbs"
 
 TARGET_W, TARGET_H = 640, 400
+IMAGE_EXTS = (".webp", ".avif", ".png", ".jpg", ".jpeg")
 SKIP_HOSTS = ("instagram.com", "www.instagram.com")
 CHALLENGE_PATTERNS = (
     "just a moment",
@@ -255,7 +256,6 @@ def screenshot_chromium(url: str, out_path: Path) -> str:
             binary,
             "--headless=new",
             "--disable-gpu",
-            "--no-sandbox",
             "--hide-scrollbars",
             "--window-size=1280,800",
             "--virtual-time-budget=12000",
@@ -263,6 +263,8 @@ def screenshot_chromium(url: str, out_path: Path) -> str:
             f"--screenshot={shot}",
             url,
         ]
+        if os.environ.get("CAPTURE_THUMBS_NO_SANDBOX") == "1":
+            cmd.insert(3, "--no-sandbox")
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
         except subprocess.TimeoutExpired as exc:
@@ -270,6 +272,8 @@ def screenshot_chromium(url: str, out_path: Path) -> str:
         if not shot.exists() or shot.stat().st_size == 0:
             detail = (proc.stderr or proc.stdout or "").strip().splitlines()
             raise Skip(REASON_OTHER, f"chromium screenshot failed: {detail[-1] if detail else proc.returncode}")
+        if shot.stat().st_size < 12_000:
+            raise Skip(REASON_NO_IMAGE, f"blank/tiny screenshot ({shot.stat().st_size} B)")
         img = Image.open(shot)
         img.load()
     save_webp(img, out_path)
@@ -339,9 +343,12 @@ def main() -> int:
             print(f"SKIP {slug}: reel/social URL ({host})")
             skipped[REASON_SOCIAL].append(slug)
             continue
-        out_path = THUMBS_DIR / f"{slug}.webp"
-        if out_path.exists() and not args.force:
-            print(f"KEEP {slug}: {out_path.relative_to(ROOT)} already exists")
+        existing = next(
+            (THUMBS_DIR / f"{slug}{ext}" for ext in IMAGE_EXTS if (THUMBS_DIR / f"{slug}{ext}").exists()),
+            None,
+        )
+        if existing and not args.force:
+            print(f"KEEP {slug}: {existing.relative_to(ROOT)} already exists")
             continue
         targets.append((slug, url))
 

@@ -28,6 +28,7 @@ const MAX_PROMOTED_DOM = 24;
 const DOM_CACHE_LIMIT = 40;
 const IMM_ON_ZOOM = 1.45;
 const IMM_OFF_ZOOM = 1.32;
+const RESPONSE_SPEED = 16;
 
 const MID_CARD_SIZE = {
   technique: { w: 268, h: 196 },
@@ -88,7 +89,6 @@ export class GraphEngine {
 
     this.cam = { x: 0, y: 0, zoom: 0.72, tx: 0, ty: 0, tz: 0.72, baseScale: 0.72 };
     this.lens = { active: false, sx: 0, sy: 0, tx: 0, ty: 0, strength: 0, targetStrength: 0, radius: 148 };
-    this.responseSpeed = 16;
 
     this.hoveredKey = null;
     this.pinnedKey = null;
@@ -138,7 +138,7 @@ export class GraphEngine {
   }
 
   setFilterSet(keysSet) {
-    this.filterSet = keysSet && keysSet.size ? keysSet : null;
+    this.filterSet = keysSet ?? null;
     this.updateHighlightClasses();
     this.markDirty(false);
   }
@@ -191,7 +191,7 @@ export class GraphEngine {
   }
 
   preloadThumb(url) {
-    if (!url || this.thumbCache.has(url)) return;
+    if (!url || this.thumbCache.has(url) || this.cb.isPreviewUnavailable?.(url)) return;
     const img = new Image();
     img.decoding = "async";
     img.onload = () => {
@@ -294,7 +294,11 @@ export class GraphEngine {
 
     if (this.pinnedKey && !this.nodeMap.has(this.pinnedKey)) this.pinnedKey = null;
     if (this.hoveredKey && !this.nodeMap.has(this.hoveredKey)) this.hoveredKey = null;
-    if (this.immersionKey && !this.nodeMap.has(this.immersionKey)) this.immersionKey = null;
+    if (this.immersionKey && !this.nodeMap.has(this.immersionKey)) {
+      this.immersionKey = null;
+      this.fullBlend = 0;
+      this.cb.onImmersionChange?.(null);
+    }
 
     this.updateHighlightClasses();
     this.markDirty(true);
@@ -508,7 +512,8 @@ export class GraphEngine {
       const ref = n.data;
       const dom = domainFromUrl(ref.url || ref.source_post);
       const primaryTechId = ref.technique_ids[0] || "";
-      const url = previewUrl(ref);
+      const rawUrl = previewUrl(ref);
+      const url = rawUrl && !this.cb.isPreviewUnavailable?.(rawUrl) ? rawUrl : "";
       const thumbHtml = `${url ? `<img class="save-thumb" src="${esc(url)}" alt="${esc(ref.title)}" decoding="async">` : ""}
            <div class="save-fallback">
              <span class="save-fallback-glyph">${glyphSvg("technique", primaryTechId, "glyph glyph-lg")}</span>
@@ -556,9 +561,9 @@ export class GraphEngine {
 
   bindEvents() {
     this.resizeObserver = new ResizeObserver(() => {
-      const { vw, vh, toolbarInset } = this;
+      const { vw, vh } = this;
       this.resize();
-      if (this.vw !== vw || this.vh !== vh || this.toolbarInset !== toolbarInset) this.cb.onResize?.();
+      if (this.vw !== vw || this.vh !== vh) this.cb.onResize?.();
     });
     this.resizeObserver.observe(this.stage);
     this.resizeObserver.observe(this.toolbar);
@@ -850,7 +855,7 @@ export class GraphEngine {
   }
 
   step(dt) {
-    const rate = this.responseSpeed * 0.68;
+    const rate = RESPONSE_SPEED * 0.68;
     const k = 1 - Math.exp(-rate * dt);
     const camK = 1 - Math.exp(-Math.min(26, rate * 1.25) * dt);
     const attK = 1 - Math.exp(-Math.min(24, rate * 1.15) * dt);

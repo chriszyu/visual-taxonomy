@@ -16,7 +16,7 @@ export default {
     const deny = (status, extra) => new Response(null, { status, headers: { ...headers, ...extra } });
     if (url.protocol !== "https:") return deny(403);
     if (!["GET", "HEAD"].includes(request.method)) return deny(405);
-    if (!env.PREVIEW_PASSWORD || env.PREVIEW_PASSWORD.length < 32) return deny(503);
+    if (!/^[\x20-\x7e]{32,}$/.test(env.PREVIEW_PASSWORD || "")) return deny(503);
     const expected = encoder.encode("Basic " + btoa("preview:" + env.PREVIEW_PASSWORD));
     const actual = encoder.encode(request.headers.get("Authorization") || "");
     if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {

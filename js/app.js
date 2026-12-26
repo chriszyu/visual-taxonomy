@@ -10,6 +10,7 @@ import {
   OP_COLORS,
   STORY_AXES,
   STORY_BEATS,
+  computeFilterMatches,
   domainFromUrl,
   exportReferencesJson,
   loadArchiveSaves,
@@ -41,6 +42,7 @@ const appState = {
   seedRefs: [],
   localRefs: [],
   archiveRefs: [],
+  archiveLoaded: false,
   dataset: "images",
   unavailable: new Set(),
   visibleRefs: [],
@@ -99,7 +101,7 @@ function refreshGraph(immediate = false, refit = true) {
   if (appState.appliedBrief) appState.briefResult = scoreBrief(appState.index, saves, appState.appliedBrief);
   for (const button of document.querySelectorAll("[data-dataset]")) {
     const onlyImages = button.dataset.dataset === "images";
-    button.dataset.tip = `${onlyImages ? images.length : all.length} saves · D`;
+    button.dataset.tip = `${onlyImages ? images.length : all.length + (appState.archiveLoaded ? "" : "+")} saves · D`;
     button.disabled = onlyImages && !images.length;
     button.setAttribute("aria-pressed", String(button.dataset.dataset === appState.dataset));
   }
@@ -172,9 +174,22 @@ function resetView() {
   setView("radial");
 }
 
-function setDataset(mode) {
+async function ensureArchiveLoaded() {
+  if (appState.archiveLoaded) return;
+  try {
+    const archive = await loadArchiveSaves(appState.index, [...appState.localRefs, ...appState.seedRefs]);
+    appState.archiveRefs = archive.saves;
+    appState.archiveLoaded = true;
+  } catch {
+    $("loadError").textContent = "Archive unavailable. Showing curated and local saves.";
+    $("loadError").hidden = false;
+  }
+}
+
+async function setDataset(mode) {
   closePopover();
   if (mode === appState.dataset) return;
+  if (mode === "all") await ensureArchiveLoaded();
   appState.engine.exitImmersion(false);
   appState.engine.setHovered(null);
   appState.dataset = mode;
@@ -215,79 +230,12 @@ function setupPopovers() {
 
 /* ---------- Search + Brief Highlighting ---------- */
 function applyFilterHighlight() {
-  const q = appState.query.toLowerCase();
-  const briefSet = appState.briefResult?.matchedTechIds;
-
-  if (!q && !briefSet) {
-    appState.engine.setFilterSet(null);
-    $("searchCount").textContent = "";
-    return;
-  }
-
-  const matched = new Set();
-  const saves = currentSaves();
-  let countLabel = "";
-
-  if (q) {
-    const words = q.split(/\s+/).filter(Boolean);
-    let techHits = 0;
-    let saveHits = 0;
-    for (const f of appState.index.flat) {
-      if (briefSet && !briefSet.has(f.technique.id)) continue;
-      const hay = [
-        f.technique.name,
-        f.technique.definition,
-        f.technique.communicates,
-        f.technique.trigger || f.technique.use_when,
-        f.technique.avoid_when || f.technique.watch_out,
-        f.operation.name,
-        f.domain.name,
-        f.domain.choose_when,
-        f.technique.intensity,
-        ...(f.technique.beats || []),
-        ...(f.technique.moods || []),
-      ]
-        .join(" ")
-        .toLowerCase();
-      if (words.every((w) => hay.includes(w))) {
-        matched.add(`tech:${f.technique.id}`);
-        matched.add(`dom:${f.domainKey}`);
-        matched.add(`op:${f.operation.id}`);
-        techHits++;
-      }
-    }
-    for (const s of saves) {
-      if (briefSet && !s.technique_ids.some(id => briefSet.has(id))) continue;
-      const hay = [s.title, s.creator, s.notes, s.url, ...(s.tags || [])].join(" ").toLowerCase();
-      if (words.every((w) => hay.includes(w))) {
-        matched.add(`save:${s.id}`);
-        saveHits++;
-        for (const tid of s.technique_ids) {
-          if (briefSet && !briefSet.has(tid)) continue;
-          const f = appState.index.techMap.get(tid);
-          if (f) {
-            matched.add(`tech:${tid}`);
-            matched.add(`dom:${f.domainKey}`);
-            matched.add(`op:${f.operation.id}`);
-          }
-        }
-      }
-    }
-    countLabel = `${techHits}T · ${saveHits}S`;
-  } else if (briefSet) {
-    for (const tid of briefSet) {
-      const f = appState.index.techMap.get(tid);
-      if (!f) continue;
-      matched.add(`tech:${tid}`);
-      matched.add(`dom:${f.domainKey}`);
-      matched.add(`op:${f.operation.id}`);
-    }
-    for (const { ref } of appState.briefResult.matchedSaves) {
-      matched.add(`save:${ref.id}`);
-    }
-    countLabel = `${briefSet.size} paths`;
-  }
-
+  const { matched, countLabel } = computeFilterMatches(
+    appState.index,
+    currentSaves(),
+    appState.query,
+    appState.briefResult
+  );
   $("searchCount").textContent = countLabel;
   appState.engine.setFilterSet(matched);
 }
@@ -533,7 +481,17 @@ function buildDossierParts(node) {
         </div>
         <div class="inspect-section">
           <h3>Linked saves (${linked.length})</h3>
-          ${linked.length ? `<div class="inspect-tags">${linked.map((r) => `<button type="button" class="tag-pill" data-jump="save:${esc(r.id)}">${esc(r.title)}</button>`).join("")}</div>` : `<p class="muted">No saves mapped to this move yet.</p>`}
+          ${(() => {
+            if (!linked.length) return `<p class="muted">No saves mapped to this move yet.</p>`;
+            const hasPreview = (r) => {
+              const u = previewUrl(r);
+              return Boolean(u && !appState.unavailable.has(u));
+            };
+            const ordered = [...linked].sort((a, b) => Number(hasPreview(b)) - Number(hasPreview(a)));
+            const shown = ordered.slice(0, 24);
+            const extra = linked.length - shown.length;
+            return `<div class="inspect-tags">${shown.map((r) => `<button type="button" class="tag-pill" data-jump="save:${esc(r.id)}">${esc(r.title)}</button>`).join("")}${extra > 0 ? `<span class="tag-pill muted">+${extra} more · use Orbit or Search</span>` : ""}</div>`;
+          })()}
         </div>
         <div class="inspect-links">
           <button type="button" class="rail-btn is-accent" data-orbit="tech:${esc(t.id)}">Orbit connections</button>
@@ -546,7 +504,8 @@ function buildDossierParts(node) {
   const ref = node.data;
   const safeUrl = safeHttpUrl(ref.url, false);
   const safeSource = safeHttpUrl(ref.source_post, false);
-  const safeImg = previewUrl(ref);
+  const rawImg = previewUrl(ref);
+  const safeImg = rawImg && !appState.unavailable.has(rawImg) ? rawImg : "";
   const dom = domainFromUrl(safeUrl || safeSource);
   const techs = ref.technique_ids.map((id) => movePillHtml(id)).join("");
   const media = safeImg
@@ -975,12 +934,11 @@ async function init() {
   const params = new URLSearchParams(location.search);
   if (params.has("all")) appState.dataset = "all";
   if (VIEW_ORDER.includes(params.get("view"))) appState.view = params.get("view");
-  try {
-    const archive = await loadArchiveSaves(index, [...localRefs, ...seedRefs]);
-    appState.archiveRefs = archive.saves;
-  } catch {
-    $("loadError").textContent = "Archive unavailable. Showing curated and local saves.";
-    $("loadError").hidden = false;
+  appState.index = index;
+  appState.seedRefs = seedRefs;
+  appState.localRefs = localRefs;
+  if (appState.dataset === "all" || !withImages([...localRefs, ...seedRefs]).length) {
+    await ensureArchiveLoaded();
   }
 
   // Batch missing thumbnail reports before rebuilding the filtered graph.
@@ -990,7 +948,11 @@ async function init() {
     appState.unavailable.add(url);
     if (!pending) pending = requestAnimationFrame(() => {
       pending = null;
-      refreshGraph(false, !appState.engine.immersionKey);
+      const wasImmersed = Boolean(appState.engine.immersionKey);
+      refreshGraph(false, !wasImmersed);
+      if (wasImmersed && !appState.engine.immersionKey) {
+        appState.engine.fitToView(56, false);
+      }
     });
   }
   // Hide a failed preview without displacing the card or its text.
@@ -1000,9 +962,6 @@ async function init() {
       event.target.remove();
     }
   }, true);
-  appState.index = index;
-  appState.seedRefs = seedRefs;
-  appState.localRefs = localRefs;
 
   appState.engine = new GraphEngine(
     {
@@ -1018,6 +977,7 @@ async function init() {
         if (!appState.engine.immersionKey) applyCurrentLayout(false, true);
       },
       onPreviewError: previewFailed,
+      isPreviewUnavailable: (url) => appState.unavailable.has(url),
       buildFullHtml: (n) => buildFullHtml(n),
       onPin: (n) => {
         if (n) {

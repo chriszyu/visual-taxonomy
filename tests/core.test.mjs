@@ -12,6 +12,7 @@ import {
   STORY_BEATS,
   V1_TO_V2_TECH_MAP,
   buildTaxonomyIndex,
+  computeFilterMatches,
   computeStoryVector,
   loadArchiveSaves,
   migrateTechniqueIds,
@@ -235,6 +236,26 @@ test("scoreBrief ranks matching intent, story beat, intensity, moods, and keywor
   assert.ok(result.top.length > 0);
   assert.equal(result.top[0].f.operation.id, "contrast");
   assert.ok(result.top[0].score >= 9.5);
+});
+
+test("computeFilterMatches distinguishes no filter from zero matches and intersects search with brief", () => {
+  const empty = computeFilterMatches(index, curatedSaves, "", null);
+  assert.equal(empty.matched, null);
+  assert.equal(empty.countLabel, "");
+
+  const miss = computeFilterMatches(index, curatedSaves, "zzzzz-no-such-match", null);
+  assert.ok(miss.matched instanceof Set);
+  assert.equal(miss.matched.size, 0);
+  assert.equal(miss.countLabel, "0T · 0S");
+
+  const brief = scoreBrief(index, curatedSaves, { goalId: "contrast", beat: "escalation" });
+  const both = computeFilterMatches(index, curatedSaves, "a", brief);
+  assert.ok(both.matched instanceof Set);
+  for (const key of both.matched) {
+    if (key.startsWith("tech:")) {
+      assert.ok(brief.matchedTechIds.has(key.slice(5)), `tech leaked outside brief: ${key}`);
+    }
+  }
 });
 
 function hasBoxOverlap(a, b) {
