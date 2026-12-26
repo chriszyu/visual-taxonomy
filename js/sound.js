@@ -1,10 +1,9 @@
 /**
- * Subtle optional Web Audio tactile micro-synthesizer.
- * Starts muted by default; toggled via [M] or the Director Rail.
+ * Subtle Web Audio feedback starts enabled. M or the speaker button toggles sound.
  */
 
 let ctx = null;
-let enabled = false;
+let enabled = true;
 let lastHoverTs = 0;
 
 function ensureCtx() {
@@ -27,7 +26,8 @@ export function isSoundEnabled() {
 }
 
 function tone(freq, endFreq, duration, gainPeak, type = "triangle") {
-  if (!enabled) return;
+  // Avoid queuing hover tones before the browser allows playback.
+  if (!enabled || navigator.userActivation?.hasBeenActive === false) return;
   const ac = ensureCtx();
   if (!ac) return;
   const now = ac.currentTime;

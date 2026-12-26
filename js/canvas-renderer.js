@@ -64,37 +64,15 @@ function fitText(ctx, text, maxW) {
   return lo > 1 ? text.slice(0, lo) + "…" : "";
 }
 
-export function buildThemePalette(theme, opColors) {
-  const isPaper = theme === "paper";
-  const opHex = {};
+export function buildPalette(opHex) {
   const opRgb = {};
-  for (const [opId, pair] of Object.entries(opColors)) {
-    const hex = isPaper ? pair.paper : pair.obsidian;
-    opHex[opId] = hex;
+  for (const [opId, hex] of Object.entries(opHex)) {
     opRgb[opId] = parseHexRgb(hex);
   }
   const firstKey = Object.keys(opHex)[0];
   const defaultHex = opHex[firstKey] || "#4a88e8";
   const defaultRgb = opRgb[firstKey] || "74,136,232";
-  if (isPaper) {
-    return {
-      isPaper: true,
-      nodeBg: "#ffffff",
-      ink: "#191816",
-      inkDim: "rgba(25,24,22,0.68)",
-      border: "rgba(25,24,22,0.16)",
-      gridRgb: "25,24,22",
-      accentRgb: "25,24,22",
-      guide: "rgba(25,24,22,0.09)",
-      label: "rgba(25,24,22,0.42)",
-      opHex,
-      opRgb,
-      defaultHex,
-      defaultRgb,
-    };
-  }
   return {
-    isPaper: false,
     nodeBg: "#0f131a",
     ink: "#eceae4",
     inkDim: "rgba(236,234,228,0.68)",
@@ -149,7 +127,7 @@ export function drawBackground(ctx, s) {
   const toSY = (wy) => (wy - cam.y) * z + vh * 0.5;
 
   // Minor dots
-  const aMin = (pal.isPaper ? 0.14 : 0.11) * t;
+  const aMin = 0.11 * t;
   if (aMin > 0.015) {
     const sIx = Math.floor(wL / minorW);
     const eIx = Math.ceil(wR / minorW);
@@ -179,7 +157,7 @@ export function drawBackground(ctx, s) {
   const mEIx = Math.ceil(wR / majorW);
   const mSIy = Math.floor(wT / majorW);
   const mEIy = Math.ceil(wB / majorW);
-  const aMaj = (pal.isPaper ? 0.14 : 0.12) + 0.1 * t;
+  const aMaj = 0.12 + 0.1 * t;
   const majFill = `rgba(${pal.gridRgb},${aMaj.toFixed(3)})`;
   ctx.fillStyle = majFill;
   for (let ix = mSIx; ix <= mEIx; ix++) {
@@ -242,11 +220,6 @@ export function drawBackground(ctx, s) {
       ctx.fillText(row.label, pLx, py - 8);
     }
     ctx.setLineDash([]);
-  } else if (meta.view === "matrix" && meta.colHeaders) {
-    ctx.textAlign = "center";
-    for (const ch of meta.colHeaders) {
-      ctx.fillText(ch.label, toSX(ch.x), toSY(ch.y));
-    }
   }
   ctx.restore();
 }
@@ -310,8 +283,8 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       : edges.length > 1000
       ? 0.034
       : edges.length > 140
-      ? pal.isPaper ? 0.13 : 0.11
-      : pal.isPaper ? 0.20 : 0.18;
+      ? 0.11
+      : 0.18;
 
     ctx.save();
     ctx.globalAlpha = bgNodeOpacity;
@@ -401,7 +374,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       } else {
         ctx.save();
         ctx.clip();
-        ctx.fillStyle = `rgba(${opRgb},${pal.isPaper ? 0.11 : 0.15})`;
+        ctx.fillStyle = `rgba(${opRgb},0.15)`;
         ctx.fillRect(x, y, w, h);
         ctx.fillStyle = opHex;
         ctx.beginPath();
@@ -425,13 +398,13 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.fillRect(x, y + 2, 2.2, h - 4);
     }
 
-    if (w >= 40 && h >= (meta.sample ? 8 : 10) && !(n.kind === "save" && n.micro && h < 28)) {
+    if (w >= 40 && h >= (meta.imagesOnly ? 8 : 10) && !(n.kind === "save" && n.micro && h < 28)) {
       const fontSize = n.kind === "operation" ? clamp(w * 0.088, 7.5, 12.5) : n.kind === "domain" ? clamp(w * 0.09, 6.8, 9.5) : clamp(w * 0.082, 6.8, 10.5);
       ctx.font = `${n.kind === "operation" ? 600 : 500} ${fontSize.toFixed(1)}px ${n.kind === "domain" ? '"IBM Plex Mono", monospace' : '"Space Grotesk", sans-serif'}`;
       ctx.fillStyle = n.kind === "domain" ? pal.inkDim : pal.ink;
       if (n.kind === "save") {
         if (!loaded && h >= 34 && w >= 66) {
-          ctx.fillStyle = pal.isPaper ? "rgba(255,255,255,0.88)" : "rgba(15,19,26,0.88)";
+          ctx.fillStyle = "rgba(15,19,26,0.88)";
           ctx.fillRect(x + 1, y + h - 16, w - 2, 15);
           ctx.fillStyle = pal.ink;
           ctx.textAlign = "left";

@@ -6,7 +6,7 @@
  */
 
 import {
-  buildThemePalette,
+  buildPalette,
   clamp,
   clamp01,
   drawBackground,
@@ -64,6 +64,7 @@ function basisPanelHtml(storyVec) {
 export class GraphEngine {
   constructor(els, callbacks = {}) {
     this.stage = els.stage;
+    this.toolbar = els.toolbar;
     this.bgCanvas = els.bgCanvas;
     this.edgeCanvas = els.edgeCanvas;
     this.lensCanvas = els.lensCanvas;
@@ -83,8 +84,7 @@ export class GraphEngine {
     this.saveCounts = new Map();
     this.meta = { view: "radial" };
 
-    this.theme = "obsidian";
-    this.palette = buildThemePalette(this.theme, OP_COLORS);
+    this.palette = buildPalette(OP_COLORS);
 
     this.cam = { x: 0, y: 0, zoom: 0.72, tx: 0, ty: 0, tz: 0.72, baseScale: 0.72 };
     this.lens = { active: false, sx: 0, sy: 0, tx: 0, ty: 0, strength: 0, targetStrength: 0, radius: 148 };
@@ -137,26 +137,6 @@ export class GraphEngine {
     if (all) this.dirtyBg = true;
   }
 
-  setTheme(theme) {
-    this.theme = theme === "paper" ? "paper" : "obsidian";
-    this.palette = buildThemePalette(this.theme, OP_COLORS);
-    for (const card of this.domCards.values()) {
-      const n = this.nodeMap.get(card.key);
-      if (n) card.el.style.setProperty("--op-color", this.opColor(n.opId));
-    }
-    this.markDirty(true);
-  }
-
-  setLensRadius(r) {
-    this.lens.radius = Math.max(0, Number(r) || 0);
-    this.markDirty(true);
-  }
-
-  setResponseSpeed(speed) {
-    this.responseSpeed = clamp(Number(speed) || 16, 6, 32);
-    this.needsStep = true;
-  }
-
   setFilterSet(keysSet) {
     this.filterSet = keysSet && keysSet.size ? keysSet : null;
     this.updateHighlightClasses();
@@ -179,7 +159,6 @@ export class GraphEngine {
     this.cam.ty = n.ty;
     this.cam.tz = this.cam.baseScale * 3.45;
     this.updateHighlightClasses();
-    this.cb.onZoomChange?.(this.cam.tz);
     this.markDirty(true);
   }
 
@@ -194,7 +173,6 @@ export class GraphEngine {
         this.cam.tx = n.tx;
         this.cam.ty = n.ty;
       }
-      this.cb.onZoomChange?.(this.cam.tz);
     }
     this.updateHighlightClasses();
     this.markDirty(true);
@@ -209,7 +187,6 @@ export class GraphEngine {
     this.cam.ty = n.ty;
     this.cam.tz = Math.max(this.cam.tz, this.cam.baseScale * minZoomRatio);
     this.updateHighlightClasses();
-    this.cb.onZoomChange?.(this.cam.tz);
     this.markDirty(true);
   }
 
@@ -223,6 +200,7 @@ export class GraphEngine {
     };
     img.onerror = () => {
       this.thumbCache.set(url, null);
+      this.cb.onPreviewError?.(url);
     };
     img.src = url;
     this.thumbCache.set(url, img);
@@ -349,7 +327,7 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
-  fitToView(padding = 64, rightInset = 0, immediate = false) {
+  fitToView(padding = 64, immediate = false) {
     if (!this.nodes.length) return;
     let minX = Infinity,
       maxX = -Infinity,
@@ -363,20 +341,18 @@ export class GraphEngine {
     }
     const bw = Math.max(200, maxX - minX);
     const bh = Math.max(200, maxY - minY);
-    const leftInset = this.vw > 1040 ? 266 : 20;
-    const topInset = 76;
-    const narrowSample = this.meta.sample && this.vw <= 780;
-    const bottomInset = narrowSample ? 240 : 54;
-    if (narrowSample) padding = 8;
-    const availW = Math.max(260, this.vw - leftInset - rightInset - padding * 2);
+    const topInset = 16;
+    const narrowOverview = (this.meta.imagesOnly || this.meta.view === "matrix") && this.vw <= 780;
+    const bottomInset = this.toolbarInset;
+    if (narrowOverview) padding = 8;
+    const availW = Math.max(260, this.vw - 32 - padding * 2);
     const availH = Math.max(220, this.vh - topInset - bottomInset - padding);
-    const z = clamp(Math.min(availW / bw, availH / bh), narrowSample ? 0.10 : 0.22, 1.15);
+    const z = clamp(Math.min(availW / bw, availH / bh), narrowOverview ? 0.10 : 0.22, 1.15);
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    const offsetScreenX = (leftInset - rightInset) / 2;
     const offsetScreenY = (topInset - bottomInset) / 2;
     this.cam.baseScale = z;
-    this.cam.tx = cx - offsetScreenX / z;
+    this.cam.tx = cx;
     this.cam.ty = cy - offsetScreenY / z;
     this.cam.tz = z;
     if (immediate) {
@@ -384,7 +360,6 @@ export class GraphEngine {
       this.cam.y = this.cam.ty;
       this.cam.zoom = this.cam.tz;
     }
-    this.cb.onZoomChange?.(this.cam.tz);
     this.markDirty(true);
   }
 
@@ -404,7 +379,6 @@ export class GraphEngine {
       this.cam.tx = wx - (screenX - this.vw / 2) / z;
       this.cam.ty = wy - (screenY - this.vh / 2) / z;
     }
-    this.cb.onZoomChange?.(z);
     this.markDirty(true);
   }
 
@@ -473,7 +447,6 @@ export class GraphEngine {
     this.hoveredKey = nextKey;
     this.updateHighlightClasses();
     if (node) playHover();
-    this.cb.onHover?.(node || null);
     this.markDirty(true);
   }
 
@@ -575,14 +548,18 @@ export class GraphEngine {
   }
 
   ensureFullContent(card) {
-    const token = `${this.theme}:${this.saveCounts.size}:${this.nodes.length}`;
+    const token = `${this.saveCounts.size}:${this.nodes.length}`;
     if (card.fullBuiltFor === token || !this.cb.buildFullHtml) return;
     card.fullEl.innerHTML = this.cb.buildFullHtml(card.node);
     card.fullBuiltFor = token;
   }
 
   bindEvents() {
-    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver = new ResizeObserver(() => {
+      const { vw, vh } = this;
+      this.resize();
+      if (this.vw !== vw || this.vh !== vh) this.cb.onResize?.();
+    });
     this.resizeObserver.observe(this.stage);
 
     window.addEventListener("keydown", (e) => {
@@ -785,6 +762,7 @@ export class GraphEngine {
     this.rect = { left: r.left, top: r.top, width: Math.max(320, r.width), height: Math.max(240, r.height) };
     this.vw = this.rect.width;
     this.vh = this.rect.height;
+    this.toolbarInset = r.bottom - this.toolbar.getBoundingClientRect().top + 14;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     for (const c of [this.bgCanvas, this.edgeCanvas, this.lensCanvas]) {
@@ -1028,12 +1006,10 @@ export class GraphEngine {
       let txS = n.bsx;
       let tyS = n.bsy;
       if (isFocal && !isImm && n.att > 0.32) {
-        const left = this.vw > 1040 && n.kind === "save" && tyS < 380 + curH / 2 ? 268 : 16;
-        const right = n.kind === "save" ? this.cb.rightInset?.() ?? 16 : 16;
-        const minX = left + curW * 0.5;
-        const maxX = this.vw - right - curW * 0.5;
-        const minY = 62 + curH * 0.5;
-        const maxY = this.vh - (this.vw <= 780 ? 260 : 48) - curH * 0.5;
+        const minX = 16 + curW * 0.5;
+        const maxX = this.vw - 16 - curW * 0.5;
+        const minY = 16 + curH * 0.5;
+        const maxY = this.vh - this.toolbarInset - curH * 0.5;
         const cx = maxX >= minX ? clamp(txS, minX, maxX) : this.vw * 0.5;
         const cy = maxY >= minY ? clamp(tyS, minY, maxY) : this.vh * 0.5;
         const pull = smoothstep((n.att - 0.32) / 0.36);

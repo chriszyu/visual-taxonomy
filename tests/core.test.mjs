@@ -22,7 +22,8 @@ import {
   safeHttpUrl,
   scoreBrief,
 } from "../js/data.js";
-import { buildThemePalette } from "../js/canvas-renderer.js";
+import { isSoundEnabled } from "../js/sound.js";
+import { buildPalette } from "../js/canvas-renderer.js";
 import { buildGraphNodes, computeLayout } from "../js/layouts.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -193,18 +194,19 @@ test("migrateTechniqueIds maps all v1 IDs to valid v2 storytelling moves", () =>
   assert.deepEqual(migrated, ["chromatic-anchor", "tactile-friction"]);
 });
 
-test("buildThemePalette returns obsidian and paper tokens without dead keys", () => {
-  const obsidian = buildThemePalette("obsidian", OP_COLORS);
-  const paper = buildThemePalette("paper", OP_COLORS);
-  assert.equal(obsidian.isPaper, false);
-  assert.equal(paper.isPaper, true);
-  assert.equal(obsidian.opRgb.contrast, "217,79,79");
-  assert.equal(paper.opRgb.contrast, "184,50,50");
-  assert.ok(obsidian.defaultHex && obsidian.defaultRgb);
+test("subtle sound starts enabled", () => {
+  assert.equal(isSoundEnabled(), true);
+});
+
+test("buildPalette uses the dark graph colors without dead keys", () => {
+  const palette = buildPalette(OP_COLORS);
+  assert.equal(palette.nodeBg, "#0f131a");
+  assert.equal(palette.opRgb.contrast, "217,79,79");
+  assert.equal(palette.defaultHex, OP_COLORS.orient);
+  assert.equal(palette.defaultRgb, "74,136,232");
   assert.ok(MOODS.length > 0);
   for (const dead of ["nodeHoverBg", "surface2", "inkMuted", "lensStroke", "lensTick"]) {
-    assert.equal(dead in obsidian, false, `unexpected dead key ${dead}`);
-    assert.equal(dead in paper, false, `unexpected dead key ${dead}`);
+    assert.equal(dead in palette, false, `unexpected dead key ${dead}`);
   }
 });
 

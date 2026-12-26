@@ -1,7 +1,7 @@
 /**
  * Visual Taxonomy — Application Controller
- * Connects data layer, graph engine, layouts, Path HUD, Command/Brief Bar,
- * Director Rail, keyboard shortcuts, and Slide-Over Drawer.
+ * Connects data layer, graph engine, layouts, Command/Brief Bar,
+ * keyboard shortcuts, and Slide-Over Drawer.
  */
 
 import {
@@ -23,10 +23,10 @@ import {
   suggestTechniques,
 } from "./data.js";
 import { glyphSvg } from "./glyphs.js";
-import { previewUrl } from "./previews.js";
+import { previewUrl, withImages } from "./previews.js";
 import { GraphEngine } from "./graph-engine.js";
 import { buildEdges, buildGraphNodes, computeLayout } from "./layouts.js";
-import { isSoundEnabled, playLayout, playToggle, setSoundEnabled } from "./sound.js";
+import { isSoundEnabled, playLayout, setSoundEnabled } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -35,34 +35,31 @@ const esc = (s) =>
   );
 
 const VIEW_ORDER = ["radial", "flow", "orbit", "matrix"];
-const THEME_KEY = "visual-taxonomy-theme";
 
 const appState = {
   index: null,
   seedRefs: [],
   localRefs: [],
   archiveRefs: [],
-  archiveTotalRaw: 275,
-  sampleRefs: [],
-  dataset: "curated", // curated | archive | sample
+  dataset: "images",
+  unavailable: new Set(),
+  visibleRefs: [],
   view: "radial", // radial | flow | orbit | matrix
   sortMode: "taxonomy", // taxonomy | saves | brief
-  theme: localStorage.getItem(THEME_KEY) || "obsidian",
-  railOpen: window.innerWidth > 960,
   query: "",
   briefMoods: new Set(),
   briefResult: null,
   pendingImport: [],
   focusKey: null,
-  activeNode: null,
   engine: null,
 };
 
+function allSaves() {
+  return [...appState.localRefs, ...appState.seedRefs, ...appState.archiveRefs];
+}
+
 function currentSaves() {
-  if (appState.dataset === "sample") return appState.sampleRefs;
-  const curated = [...appState.localRefs, ...appState.seedRefs];
-  if (appState.dataset === "archive") return [...curated, ...appState.archiveRefs];
-  return curated;
+  return appState.visibleRefs;
 }
 
 function saveCountsMap(saves) {
@@ -76,9 +73,7 @@ function saveCountsMap(saves) {
 }
 
 function opColor(opId) {
-  const first = Object.values(OP_COLORS)[0];
-  const pair = OP_COLORS[opId] || first;
-  return appState.theme === "paper" ? pair.paper : pair.obsidian;
+  return OP_COLORS[opId] || OP_COLORS.orient;
 }
 
 const INTENSITY_LABELS = {
@@ -87,45 +82,33 @@ const INTENSITY_LABELS = {
   loud: "Loud / High-Contrast",
 };
 
-function rightInsetPx() {
-  return appState.railOpen && window.innerWidth > 780 ? 286 : 16;
-}
-
-function updateTelemetry() {
-  const saves = currentSaves();
-  $("teleView").textContent = appState.view.toUpperCase();
-  const autoTag = appState.dataset === "archive" ? " · AUTO-MAPPED" : "";
-  $("teleStats").textContent = `${appState.index.flat.length} moves · ${saves.length} saves${autoTag}`;
-  const pinEl = $("telePin");
-  if (appState.engine?.pinnedKey) {
-    const n = appState.engine.nodeMap.get(appState.engine.pinnedKey);
-    pinEl.textContent = `PIN · ${n ? n.label : appState.engine.pinnedKey}`;
-    pinEl.hidden = false;
-  } else {
-    pinEl.hidden = true;
-  }
-  const curatedCount = appState.localRefs.length + appState.seedRefs.length;
-  $("btnCurated").textContent = `Curated (${curatedCount})`;
-  $("btnArchive").textContent = appState.archiveRefs.length
-    ? `All (${curatedCount + appState.archiveRefs.length})`
-    : `All (${appState.archiveTotalRaw})`;
-  const hudDef = $("hudSaveDefault");
-  if (hudDef && appState.dataset !== "sample") {
-    hudDef.textContent =
-      appState.dataset === "archive"
-        ? `${saves.length} archive saves`
-        : `${curatedCount} curated saves`;
-  }
+function updateStatus() {
+  const engine = appState.engine;
+  const pin = engine.nodeMap.get(engine.pinnedKey);
+  $("graphStatus").textContent = pin
+    ? `Pinned ${pin.label}`
+    : `${appState.view}, ${currentSaves().length} saves`;
 }
 
 function refreshGraph(immediate = false, refit = true) {
-  const saves = currentSaves();
+  const all = allSaves();
+  const images = withImages(all, appState.unavailable);
+  if (!images.length) appState.dataset = "all";
+  const saves = appState.dataset === "images" ? images : all;
+  appState.visibleRefs = saves;
+  for (const button of document.querySelectorAll("[data-dataset]")) {
+    const onlyImages = button.dataset.dataset === "images";
+    button.dataset.tip = `${onlyImages ? images.length : all.length} saves · D`;
+    button.disabled = onlyImages && !images.length;
+    button.setAttribute("aria-pressed", String(button.dataset.dataset === appState.dataset));
+  }
   const nodes = buildGraphNodes(appState.index, saves);
   const edges = buildEdges(appState.index, saves);
   const counts = saveCountsMap(saves);
   appState.engine.setGraph(nodes, edges, counts);
+  if (!appState.engine.nodeMap.has(appState.focusKey)) appState.focusKey = null;
   applyCurrentLayout(immediate, refit);
-  updateTelemetry();
+  applyFilterHighlight();
 }
 
 function applyCurrentLayout(immediate = false, refit = true) {
@@ -138,183 +121,93 @@ function applyCurrentLayout(immediate = false, refit = true) {
       : `tech:${appState.index.flat[0]?.technique.id || ""}`);
   const layout = computeLayout(appState.view, appState.index, saves, appState.engine.nodes, {
     focusKey,
-    sample: appState.dataset === "sample",
+    imagesOnly: appState.dataset === "images",
     narrow: window.innerWidth <= 780,
     sortMode: appState.sortMode,
     briefScores: appState.briefResult?.scoreMap,
   });
   appState.engine.applyLayout(layout, immediate);
-  $("sortSection").hidden = appState.view !== "matrix";
-  if (refit) appState.engine.fitToView(56, rightInsetPx(), immediate);
-  updateTelemetry();
-}
-
-function updatePathHud(node, isPinned = false) {
-  const body = $("hudBody");
-  const status = $("hudStatus");
-  const actions = $("hudActions");
-  const saves = currentSaves();
-
-  if (!node) {
-    status.textContent = "HOVER OR PIN";
-    actions.hidden = true;
-    appState.activeNode = null;
-    const opCount = appState.index.taxonomy.operations.length;
-    const domCount = appState.index.domMap.size;
-    const moveCount = appState.index.flat.length;
-    body.innerHTML = `
-      <div class="hud-step">
-        <span class="hud-step-idx">01</span>
-        <span class="hud-step-label">Intent</span>
-        <span class="hud-step-val muted">${opCount} storytelling verbs</span>
-      </div>
-      <div class="hud-step">
-        <span class="hud-step-idx">02</span>
-        <span class="hud-step-label">Route</span>
-        <span class="hud-step-val muted">${domCount} decision forks</span>
-      </div>
-      <div class="hud-step">
-        <span class="hud-step-idx">03</span>
-        <span class="hud-step-label">Move</span>
-        <span class="hud-step-val muted">${moveCount} storytelling moves</span>
-      </div>
-      <div class="hud-step">
-        <span class="hud-step-idx">04</span>
-        <span class="hud-step-label">Execution</span>
-        <span class="hud-step-val muted" id="hudSaveDefault">${saves.length} ${appState.dataset} saves</span>
-      </div>`;
-    return;
+  $("sortToggle").hidden = appState.view !== "matrix";
+  for (const button of document.querySelectorAll("[data-view]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === appState.view));
   }
-
-  appState.activeNode = node;
-  const color = opColor(node.opId);
-  status.textContent = isPinned ? "PINNED" : "CLICK TO PIN";
-  actions.hidden = !isPinned;
-
-  let op = null;
-  let dom = null;
-  let tech = null;
-  let save = null;
-
-  if (node.kind === "operation") {
-    op = node.data;
-  } else if (node.kind === "domain") {
-    op = node.data.operation;
-    dom = node.data.domain;
-  } else if (node.kind === "technique") {
-    op = node.data.operation;
-    dom = node.data.domain;
-    tech = node.data.technique;
-  } else if (node.kind === "save") {
-    save = node.data;
-    const f = appState.index.techMap.get(save.technique_ids[0]);
-    if (f) {
-      op = f.operation;
-      dom = f.domain;
-      tech = f.technique;
-    }
-  }
-
-  const execText = save
-    ? save.title
-    : tech
-    ? `${saves.filter((s) => s.technique_ids.includes(tech.id)).length} linked save${saves.filter((s) => s.technique_ids.includes(tech.id)).length === 1 ? "" : "s"}`
-    : op
-    ? `${saves.filter((s) => s.technique_ids.some((id) => appState.index.techMap.get(id)?.operation.id === op.id)).length} saves in sector`
-    : `${saves.length} ${appState.dataset} saves`;
-
-  body.innerHTML = `
-    <div class="hud-step" style="--hud-color:${color}">
-      <span class="hud-step-idx">01</span>
-      <span class="hud-step-label">Intent</span>
-      <span class="hud-step-val">${op ? `${glyphSvg("operation", op.id)}<span>${esc(op.name)}</span>` : "—"}</span>
-    </div>
-    <div class="hud-step" style="--hud-color:${color}">
-      <span class="hud-step-idx">02</span>
-      <span class="hud-step-label">Route</span>
-      <span class="hud-step-val">${dom ? `${glyphSvg("domain", dom.id)}<span>${esc(dom.name)}</span>` : `<span class="muted">2 decision routes</span>`}</span>
-    </div>
-    <div class="hud-step" style="--hud-color:${color}">
-      <span class="hud-step-idx">03</span>
-      <span class="hud-step-label">Move</span>
-      <span class="hud-step-val">${tech ? `${glyphSvg("technique", tech.id)}<span>${esc(tech.name)}</span>` : `<span class="muted">3–6 moves</span>`}</span>
-    </div>
-    <div class="hud-step" style="--hud-color:${color}">
-      <span class="hud-step-idx">04</span>
-      <span class="hud-step-label">Execution</span>
-      <span class="hud-step-val">${esc(execText)}</span>
-    </div>
-    ${save && previewUrl(save) ? `<img class="hud-thumb" src="${esc(previewUrl(save))}" alt="${esc(save.title)}">` : ""}`;
+  if (refit) appState.engine.fitToView(56, immediate);
+  updateStatus();
 }
 
 function setView(view) {
-  if (!VIEW_ORDER.includes(view)) return;
+  closePopover();
   appState.view = view;
-  document.querySelectorAll("#viewButtons [data-view]").forEach((b) => {
-    b.classList.toggle("is-active", b.dataset.view === view);
-  });
   playLayout();
   applyCurrentLayout(false, true);
 }
 
-function setTheme(theme) {
-  appState.theme = theme === "paper" ? "paper" : "obsidian";
-  document.documentElement.dataset.theme = appState.theme;
-  localStorage.setItem(THEME_KEY, appState.theme);
-  document.querySelectorAll("#themeButtons [data-theme]").forEach((b) => {
-    b.classList.toggle("is-active", b.dataset.theme === appState.theme);
-  });
-  appState.engine?.setTheme(appState.theme);
-  updatePathHud(
-    appState.engine?.nodeMap.get(appState.engine.hoveredKey || appState.engine.pinnedKey) || null,
-    Boolean(appState.engine?.pinnedKey)
-  );
-  playToggle();
+function toggleSound() {
+  const muted = isSoundEnabled();
+  setSoundEnabled(!muted);
+  const button = $("soundToggle");
+  button.setAttribute("aria-pressed", String(muted));
+  button.setAttribute("aria-label", muted ? "Unmute" : "Mute");
+  button.dataset.tip = muted ? "Unmute · M" : "Mute · M";
 }
 
-function setRailOpen(open) {
-  appState.railOpen = Boolean(open);
-  $("directorRail").classList.toggle("is-collapsed", !appState.railOpen);
-  $("railToggle").setAttribute("aria-expanded", String(appState.railOpen));
-  appState.engine?.markDirty();
+function setSort(mode) {
+  appState.sortMode = mode;
+  for (const button of document.querySelectorAll("[data-sort]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.sort === mode));
+  }
 }
 
-async function setDataset(mode) {
-  if (mode === "archive" && !appState.archiveRefs.length) {
-    $("datasetNote").textContent = "Loading archive saves…";
-    try {
-      const { totalRaw, saves } = await loadArchiveSaves(appState.index, [
-        ...appState.localRefs,
-        ...appState.seedRefs,
-      ]);
-      appState.archiveTotalRaw = totalRaw;
-      appState.archiveRefs = saves;
-    } catch (err) {
-      $("datasetNote").textContent = `Could not load archive: ${err.message}`;
-      return;
-    }
-  }
-  if (mode === "sample" || appState.dataset === "sample") {
-    appState.engine.exitImmersion(false);
-    appState.engine.setHovered(null);
-    appState.engine.setPinned(null);
-    appState.focusKey = null;
-    if (appState.briefResult) clearBriefState();
-  }
+function resetView() {
+  appState.query = "";
+  $("searchInput").value = "";
+  $("clearSearch").hidden = true;
+  setSort("taxonomy");
+  clearBriefState();
+  appState.engine.exitImmersion(false);
+  appState.engine.setHovered(null);
+  appState.engine.setPinned(null);
+  appState.focusKey = null;
+  setView("radial");
+}
+
+function setDataset(mode) {
+  closePopover();
+  if (mode === appState.dataset) return;
+  appState.engine.exitImmersion(false);
+  appState.engine.setHovered(null);
+  if (appState.briefResult) clearBriefState();
   appState.dataset = mode;
-  document.querySelectorAll("#datasetButtons [data-dataset]").forEach((b) => {
-    b.classList.toggle("is-active", b.dataset.dataset === mode);
-  });
-  $("datasetNote").innerHTML =
-    mode === "archive"
-      ? `Curated + deduped <code>ux-resources.json</code> (${appState.archiveRefs.length} auto-tagged).`
-      : mode === "sample"
-      ? "Selected previews across the library."
-      : `Hand-curated entries from <code>entries/</code>.`;
-  refreshGraph(false, true);
-  if (!appState.engine.pinnedKey) updatePathHud(null);
-  applyFilterHighlight();
+  refreshGraph();
   playLayout();
+}
+
+function closePopover(restoreFocus = false) {
+  const button = $("commandBar").querySelector('[aria-expanded="true"]');
+  if (!button) return;
+  $(button.getAttribute("aria-controls")).hidden = true;
+  button.setAttribute("aria-expanded", "false");
+  if (restoreFocus) button.focus();
+}
+
+function setupPopovers() {
+  for (const button of $("commandBar").querySelectorAll("[aria-controls]")) {
+    const panel = $(button.getAttribute("aria-controls"));
+    button.addEventListener("click", () => {
+      const open = panel.hidden;
+      closePopover();
+      if (open) {
+        panel.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+        panel.querySelector("select, button")?.focus({ preventScroll: true });
+      }
+    });
+  }
+  const dismiss = (event) => {
+    if (!event.target.closest(".tool-popover, #commandBar [aria-controls]")) closePopover();
+  };
+  document.addEventListener("pointerdown", dismiss);
+  document.addEventListener("focusin", dismiss);
 }
 
 /* ---------- Search + Brief Highlighting ---------- */
@@ -395,26 +288,34 @@ function applyFilterHighlight() {
 
 /* ---------- Slide-Over Drawer ---------- */
 function openDrawer(tab = "add") {
+  closePopover();
   $("drawer").hidden = false;
   $("drawerBackdrop").hidden = false;
+  $("commandWrap").inert = true;
+  $("stage").inert = true;
   document.querySelectorAll(".dtab").forEach((b) => {
     b.classList.toggle("is-active", b.dataset.dtab === tab);
+    b.setAttribute("aria-selected", String(b.dataset.dtab === tab));
   });
   ["add", "import"].forEach((name) => {
     $(`dpanel-${name}`).hidden = name !== tab;
   });
+  document.querySelector(".dtab.is-active").focus();
 }
 
 function closeDrawer() {
   $("drawer").hidden = true;
   $("drawerBackdrop").hidden = true;
+  $("commandWrap").inert = false;
+  $("stage").inert = false;
+  $("shareToggle").focus();
 }
 
 function jumpToNode(key, orbit = false) {
+  closePopover();
   const n = appState.engine.nodeMap.get(key);
   if (!n) return;
   appState.focusKey = key;
-  updatePathHud(n, true);
   if (orbit) {
     appState.engine.exitImmersion(false);
     appState.engine.setPinned(key);
@@ -422,7 +323,7 @@ function jumpToNode(key, orbit = false) {
   } else {
     appState.engine.focusNode(key, 1.2);
   }
-  updateTelemetry();
+  updateStatus();
 }
 
 function movePillHtml(id) {
@@ -704,9 +605,8 @@ function deleteLocalSave(id) {
   appState.engine.exitImmersion(true);
   appState.engine.setPinned(null);
   appState.focusKey = null;
-  updatePathHud(null, false);
   refreshGraph(false, false);
-  closeDrawer();
+  $("stage").focus();
 }
 
 function clearBriefState() {
@@ -747,13 +647,6 @@ function setupBriefTranslator() {
     })
   );
 
-  $("briefToggle").addEventListener("click", () => {
-    const pop = $("briefPopover");
-    const open = pop.hidden;
-    pop.hidden = !open;
-    $("briefToggle").setAttribute("aria-expanded", String(open));
-  });
-
   $("briefRun").addEventListener("click", () => {
     const result = scoreBrief(appState.index, currentSaves(), {
       goalId: $("briefGoal").value,
@@ -780,7 +673,8 @@ function setupBriefTranslator() {
       b.addEventListener("click", () => jumpToNode(b.dataset.jump, false))
     );
     appState.engine.setPinned(null);
-    updatePathHud(null, false);
+    appState.focusKey = null;
+    updateStatus();
     applyFilterHighlight();
     if (appState.view === "matrix") applyCurrentLayout(false, false);
   });
@@ -788,8 +682,6 @@ function setupBriefTranslator() {
   $("briefOrbit").addEventListener("click", () => {
     const top = appState.briefResult?.top[0];
     if (!top) return;
-    $("briefPopover").hidden = true;
-    $("briefToggle").setAttribute("aria-expanded", "false");
     jumpToNode(`tech:${top.id}`, true);
   });
 
@@ -839,7 +731,8 @@ function setupAddAndImport() {
     appState.localRefs = [ref, ...appState.localRefs];
     saveLocalReferences(appState.localRefs);
     e.target.reset();
-    refreshGraph(false, false);
+    if (appState.dataset === "images") setDataset("all");
+    else refreshGraph(false, false);
     closeDrawer();
     jumpToNode(`save:${ref.id}`, false);
   });
@@ -906,7 +799,7 @@ function renderImportReview() {
     renderImportReview();
   });
   $("acceptImport").addEventListener("click", () => {
-    const existing = new Set(currentSaves().map((r) => r.id));
+    const existing = new Set(allSaves().map((r) => r.id));
     const added = [];
     box.querySelectorAll("[data-idx]").forEach((card) => {
       if (!card.querySelector("[data-inc]").checked) return;
@@ -924,31 +817,44 @@ function renderImportReview() {
     appState.pendingImport = [];
     renderImportReview();
     $("importStatus").textContent = `Saved ${added.length} reference(s) locally.`;
-    refreshGraph(false, true);
-    if (added.length) closeDrawer();
+    if (added.length) {
+      if (appState.dataset === "images" && added.some(ref => !previewUrl(ref))) setDataset("all");
+      else refreshGraph();
+      closeDrawer();
+    }
   });
 }
 
 /* ---------- Boot ---------- */
 async function init() {
-  document.documentElement.dataset.theme = appState.theme;
-  setRailOpen(appState.railOpen);
-  document.querySelectorAll("#themeButtons [data-theme]").forEach((b) => {
-    b.classList.toggle("is-active", b.dataset.theme === appState.theme);
-  });
+  const { index, seedRefs, localRefs } = await loadCoreData();
+  const params = new URLSearchParams(location.search);
+  if (params.has("all")) appState.dataset = "all";
+  if (VIEW_ORDER.includes(params.get("view"))) appState.view = params.get("view");
+  try {
+    const archive = await loadArchiveSaves(index, [...localRefs, ...seedRefs]);
+    appState.archiveRefs = archive.saves;
+  } catch {
+    $("loadError").textContent = "Archive unavailable. Showing curated and local saves.";
+    $("loadError").hidden = false;
+  }
 
-  const { index, seedRefs, localRefs, sampleRefs } = await loadCoreData();
-  appState.sampleRefs = sampleRefs;
-  if (sampleRefs.length) {
-    $("btnSample").hidden = false;
-    $("btnSample").textContent = `Visual sample (${sampleRefs.length})`;
-    const params = new URLSearchParams(location.search);
-    if (params.has("sample")) appState.dataset = "sample";
-    if (params.get("view") === "matrix") appState.view = "matrix";
+  // Batch missing thumbnail reports before rebuilding the filtered graph.
+  let pending;
+  function previewFailed(url) {
+    if (!url || appState.unavailable.has(url)) return;
+    appState.unavailable.add(url);
+    if (!pending) pending = requestAnimationFrame(() => {
+      pending = null;
+      refreshGraph(false, !appState.engine.immersionKey);
+    });
   }
   // Hide a failed preview without displacing the card or its text.
   document.addEventListener("error", event => {
-    if (event.target.matches?.(".save-thumb, .hud-thumb, .node-full-media")) event.target.remove();
+    if (event.target.matches?.(".save-thumb, .node-full-media")) {
+      previewFailed(event.target.getAttribute("src"));
+      event.target.remove();
+    }
   }, true);
   appState.index = index;
   appState.seedRefs = seedRefs;
@@ -957,88 +863,42 @@ async function init() {
   appState.engine = new GraphEngine(
     {
       stage: $("stage"),
+      toolbar: $("commandWrap"),
       bgCanvas: $("bg-canvas"),
       edgeCanvas: $("edge-canvas"),
       lensCanvas: $("lens-canvas"),
       nodeLayer: $("node-layer"),
     },
     {
-      rightInset: rightInsetPx,
-      buildFullHtml: (n) => buildFullHtml(n),
-      onHover: (n) => {
-        if (n) updatePathHud(n, n.key === appState.engine.pinnedKey);
-        else {
-          const pin = appState.engine.pinnedKey
-            ? appState.engine.nodeMap.get(appState.engine.pinnedKey)
-            : null;
-          updatePathHud(pin, Boolean(pin));
-        }
+      onResize: () => {
+        if (!appState.engine.immersionKey) applyCurrentLayout(false, true);
       },
+      onPreviewError: previewFailed,
+      buildFullHtml: (n) => buildFullHtml(n),
       onPin: (n) => {
         if (n) {
           appState.focusKey = n.key;
-          updatePathHud(n, true);
           if (appState.view === "orbit") applyCurrentLayout(false, true);
         } else {
           appState.focusKey = null;
-          updatePathHud(null, false);
         }
-        updateTelemetry();
+        updateStatus();
       },
       onImmersionChange: (n) => {
         if (n) {
-          $("briefPopover").hidden = true;
-          $("briefToggle").setAttribute("aria-expanded", "false");
+          closePopover();
           appState.focusKey = n.key;
-          updatePathHud(n, true);
         }
-        updateTelemetry();
+        updateStatus();
       },
       onOrbit: (key) => jumpToNode(key, true),
       onDelete: (id) => deleteLocalSave(id),
-      onZoomChange: (z) => {
-        const pct = Math.round(z * 100);
-        $("zoomSlider").min = String(Math.min(20, pct));
-        $("zoomSlider").value = String(Math.min(360, pct));
-        $("zoomVal").textContent = `${pct}%`;
-        $("zoomReadout").textContent = `${pct}%`;
-      },
     }
   );
-  appState.engine.setTheme(appState.theme);
-  window.matchMedia("(max-width: 780px)").addEventListener("change", () => {
-    if (appState.dataset === "sample") requestAnimationFrame(() => applyCurrentLayout(false, true));
-  });
-  if (appState.dataset === "sample") {
-    $("btnSample").classList.add("is-active");
-    $("btnCurated").classList.remove("is-active");
-    $("datasetNote").textContent = "Selected previews across the library.";
-  }
-  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("is-active", b.dataset.view === appState.view));
+  setupPopovers();
   refreshGraph(true, true);
-  updatePathHud(null, false);
   setupBriefTranslator();
   setupAddAndImport();
-
-  // HUD action buttons (Inspect expands continuously into full-page view)
-  $("hudInspectBtn").addEventListener("click", () => {
-    if (appState.activeNode) {
-      $("briefPopover").hidden = true;
-      $("briefToggle").setAttribute("aria-expanded", "false");
-      appState.engine.expandNode(appState.activeNode.key);
-    }
-  });
-  $("hudOrbitBtn").addEventListener("click", () => {
-    if (appState.activeNode) jumpToNode(appState.activeNode.key, true);
-  });
-  $("hudClearBtn").addEventListener("click", () => {
-    appState.engine.exitImmersion(true);
-    appState.engine.setHovered(null);
-    appState.engine.setPinned(null);
-    appState.focusKey = null;
-    updatePathHud(null, false);
-    updateTelemetry();
-  });
 
   // Search
   $("searchInput").addEventListener("input", (e) => {
@@ -1053,71 +913,27 @@ async function init() {
     applyFilterHighlight();
   });
 
-  // Rail controls
-  $("railToggle").addEventListener("click", () => setRailOpen(!appState.railOpen));
-  document.querySelectorAll("#viewButtons [data-view]").forEach((b) =>
-    b.addEventListener("click", () => setView(b.dataset.view))
+  // Toolbar controls
+  document.querySelectorAll("[data-view]").forEach((button) =>
+    button.addEventListener("click", () => setView(button.dataset.view))
   );
-  document.querySelectorAll("#sortButtons [data-sort]").forEach((b) =>
-    b.addEventListener("click", () => {
-      appState.sortMode = b.dataset.sort;
-      document.querySelectorAll("#sortButtons [data-sort]").forEach((x) =>
-        x.classList.toggle("is-active", x.dataset.sort === appState.sortMode)
-      );
+  document.querySelectorAll("[data-sort]").forEach((button) =>
+    button.addEventListener("click", () => {
+      setSort(button.dataset.sort);
+      closePopover(true);
       applyCurrentLayout(false, false);
     })
   );
-  document.querySelectorAll("#datasetButtons [data-dataset]").forEach((b) =>
-    b.addEventListener("click", () => setDataset(b.dataset.dataset))
+  document.querySelectorAll("[data-dataset]").forEach((button) =>
+    button.addEventListener("click", () => setDataset(button.dataset.dataset))
   );
-  document.querySelectorAll("#themeButtons [data-theme]").forEach((b) =>
-    b.addEventListener("click", () => setTheme(b.dataset.theme))
-  );
-  document.querySelectorAll("#soundButtons [data-sound]").forEach((b) =>
-    b.addEventListener("click", () => {
-      const on = b.dataset.sound === "on";
-      setSoundEnabled(on);
-      document.querySelectorAll("#soundButtons [data-sound]").forEach((x) =>
-        x.classList.toggle("is-active", (x.dataset.sound === "on") === on)
-      );
-    })
-  );
-
-  // Optics sliders
-  $("zoomSlider").addEventListener("input", (e) => {
-    appState.engine.setZoom(Number(e.target.value) / 100);
-  });
-  $("lensSlider").addEventListener("input", (e) => {
-    const val = Number(e.target.value);
-    $("lensVal").textContent = val === 0 ? "Off" : `${val}px`;
-    appState.engine.setLensRadius(val);
-  });
-  $("speedSlider").addEventListener("input", (e) => {
-    const val = Number(e.target.value);
-    $("speedVal").textContent = val >= 22 ? "Snappy" : val >= 14 ? "Crisp" : "Soft";
-    appState.engine.setResponseSpeed(val);
-  });
-  $("fitBtn").addEventListener("click", () => appState.engine.fitToView(56, rightInsetPx(), false));
-  $("resetBtn").addEventListener("click", () => {
-    appState.query = "";
-    $("searchInput").value = "";
-    $("clearSearch").hidden = true;
-    appState.sortMode = "taxonomy";
-    document.querySelectorAll("#sortButtons [data-sort]").forEach((x) =>
-      x.classList.toggle("is-active", x.dataset.sort === "taxonomy")
-    );
-    clearBriefState();
-    appState.engine.exitImmersion(false);
-    appState.engine.setHovered(null);
-    appState.engine.setPinned(null);
-    appState.focusKey = null;
-    updatePathHud(null, false);
-    setView("radial");
-  });
-
-  // Library drawer
+  $("soundToggle").addEventListener("click", toggleSound);
   $("addDrawerBtn").addEventListener("click", () => openDrawer("add"));
-  $("exportBtn").addEventListener("click", () => exportReferencesJson(appState.index, currentSaves()));
+  $("importDrawerBtn").addEventListener("click", () => openDrawer("import"));
+  $("exportBtn").addEventListener("click", () => {
+    closePopover(true);
+    exportReferencesJson(appState.index, currentSaves());
+  });
   $("drawerClose").addEventListener("click", closeDrawer);
   $("drawerBackdrop").addEventListener("click", closeDrawer);
   document.querySelectorAll(".dtab").forEach((b) =>
@@ -1132,43 +948,34 @@ async function init() {
         appState.engine.exitImmersion(true);
       } else if (!$("drawer").hidden) {
         closeDrawer();
-      } else if (!$("briefPopover").hidden) {
-        $("briefPopover").hidden = true;
-        $("briefToggle").setAttribute("aria-expanded", "false");
+      } else if ($("commandBar").querySelector('[aria-expanded="true"]')) {
+        closePopover(true);
       } else {
         appState.engine.setHovered(null);
         appState.engine.setPinned(null);
         appState.focusKey = null;
-        updatePathHud(null, false);
-        updateTelemetry();
+        updateStatus();
       }
       return;
     }
-    if (typing) return;
+    if (typing || !$("drawer").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === "v") setView(VIEW_ORDER[(VIEW_ORDER.indexOf(appState.view) + 1) % VIEW_ORDER.length]);
     else if (k === "1") setView("radial");
     else if (k === "2") setView("flow");
     else if (k === "3") setView("orbit");
     else if (k === "4") setView("matrix");
-    else if (k === "t") setTheme(appState.theme === "obsidian" ? "paper" : "obsidian");
-    else if (k === "d") setDataset(appState.dataset === "curated" ? "archive" : "curated");
-    else if (k === "h") setRailOpen(!appState.railOpen);
-    else if (k === "r") $("resetBtn").click();
+    else if (k === "d") setDataset(appState.dataset === "images" ? "all" : "images");
+    else if (k === "r") resetView();
     else if (k === "f") {
       e.preventDefault();
       $("searchInput").focus();
-    } else if (k === "m") {
-      const next = !isSoundEnabled();
-      setSoundEnabled(next);
-      document.querySelectorAll("#soundButtons [data-sound]").forEach((x) =>
-        x.classList.toggle("is-active", (x.dataset.sound === "on") === next)
-      );
-    }
+    } else if (k === "m") toggleSound();
   });
 }
 
 init().catch((err) => {
-  $("teleStats").textContent = `Load error: ${err.message}`;
+  $("loadError").hidden = false;
+  $("loadError").textContent = `Load error: ${err.message}`;
   console.error(err);
 });
