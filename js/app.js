@@ -47,7 +47,7 @@ const appState = {
   view: "radial", // radial | flow | orbit | matrix
   sortMode: "taxonomy", // taxonomy | saves | brief
   query: "",
-  briefMoods: new Set(),
+  appliedBrief: null,
   briefResult: null,
   pendingImport: [],
   focusKey: null,
@@ -96,6 +96,7 @@ function refreshGraph(immediate = false, refit = true) {
   if (!images.length) appState.dataset = "all";
   const saves = appState.dataset === "images" ? images : all;
   appState.visibleRefs = saves;
+  if (appState.appliedBrief) appState.briefResult = scoreBrief(appState.index, saves, appState.appliedBrief);
   for (const button of document.querySelectorAll("[data-dataset]")) {
     const onlyImages = button.dataset.dataset === "images";
     button.dataset.tip = `${onlyImages ? images.length : all.length} saves · D`;
@@ -176,13 +177,13 @@ function setDataset(mode) {
   if (mode === appState.dataset) return;
   appState.engine.exitImmersion(false);
   appState.engine.setHovered(null);
-  if (appState.briefResult) clearBriefState();
   appState.dataset = mode;
   refreshGraph();
   playLayout();
 }
 
 function closePopover(restoreFocus = false) {
+  closeBriefMenu();
   const button = $("commandBar").querySelector('[aria-expanded="true"]');
   if (!button) return;
   $(button.getAttribute("aria-controls")).hidden = true;
@@ -199,11 +200,13 @@ function setupPopovers() {
       if (open) {
         panel.hidden = false;
         button.setAttribute("aria-expanded", "true");
-        panel.querySelector("select, button")?.focus({ preventScroll: true });
+        panel.scrollTop = 0;
+        panel.querySelector("button")?.focus({ preventScroll: true });
       }
     });
   }
   const dismiss = (event) => {
+    if (openBriefMenu && !openBriefMenu.parentElement.contains(event.target)) closeBriefMenu();
     if (!event.target.closest(".tool-popover, #commandBar [aria-controls]")) closePopover();
   };
   document.addEventListener("pointerdown", dismiss);
@@ -213,7 +216,7 @@ function setupPopovers() {
 /* ---------- Search + Brief Highlighting ---------- */
 function applyFilterHighlight() {
   const q = appState.query.toLowerCase();
-  const briefSet = appState.briefResult ? appState.briefResult.matchedTechIds : null;
+  const briefSet = appState.briefResult?.matchedTechIds;
 
   if (!q && !briefSet) {
     appState.engine.setFilterSet(null);
@@ -230,6 +233,7 @@ function applyFilterHighlight() {
     let techHits = 0;
     let saveHits = 0;
     for (const f of appState.index.flat) {
+      if (briefSet && !briefSet.has(f.technique.id)) continue;
       const hay = [
         f.technique.name,
         f.technique.definition,
@@ -253,11 +257,13 @@ function applyFilterHighlight() {
       }
     }
     for (const s of saves) {
+      if (briefSet && !s.technique_ids.some(id => briefSet.has(id))) continue;
       const hay = [s.title, s.creator, s.notes, s.url, ...(s.tags || [])].join(" ").toLowerCase();
       if (words.every((w) => hay.includes(w))) {
         matched.add(`save:${s.id}`);
         saveHits++;
         for (const tid of s.technique_ids) {
+          if (briefSet && !briefSet.has(tid)) continue;
           const f = appState.index.techMap.get(tid);
           if (f) {
             matched.add(`tech:${tid}`);
@@ -609,74 +615,209 @@ function deleteLocalSave(id) {
   $("stage").focus();
 }
 
+/* ---------- Brief translator ---------- */
+let openBriefMenu = null;
+
+function closeBriefMenu() {
+  if (!openBriefMenu) return;
+  $(openBriefMenu.getAttribute("aria-controls")).hidden = true;
+  openBriefMenu.setAttribute("aria-expanded", "false");
+  openBriefMenu.removeAttribute("aria-activedescendant");
+  openBriefMenu = null;
+}
+
+// Keep focus on the combobox. Arrow keys preview a choice, Enter commits it.
+function setupBriefField(id, placeholder, choices) {
+  const field = $(id);
+  const list = $(id + "Options");
+  const items = [{ id: "", label: placeholder }, ...choices];
+  let cursor = 0;
+  let prefix = "";
+  let lastTyped = 0;
+  const options = items.map((item, index) => {
+    const option = document.createElement("div");
+    option.id = id + "Option" + index;
+    option.setAttribute("role", "option");
+    option.textContent = item.label;
+    option.addEventListener("click", () => {
+      select(index);
+      field.focus({ preventScroll: true });
+    });
+    list.append(option);
+    return option;
+  });
+
+  function select(index) {
+    const item = items[index];
+    field.value = item.id;
+    field.textContent = item.short || item.label;
+    options.forEach((option, i) => option.setAttribute("aria-selected", String(index === i)));
+    closeBriefMenu();
+  }
+
+  function highlight(index) {
+    cursor = Math.max(0, Math.min(items.length - 1, index));
+    options.forEach((option, i) => option.classList.toggle("is-active", cursor === i));
+    field.setAttribute("aria-activedescendant", options[cursor].id);
+    options[cursor].scrollIntoView({ block: "nearest" });
+  }
+
+  function open() {
+    closeBriefMenu();
+    openBriefMenu = field;
+    list.hidden = false;
+    field.setAttribute("aria-expanded", "true");
+    field.focus({ preventScroll: true });
+    highlight(items.findIndex(item => item.id === field.value));
+  }
+
+  field.addEventListener("click", () => list.hidden ? open() : closeBriefMenu());
+  field.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key === "Tab") return closeBriefMenu();
+    if (key === "Escape" && list.hidden) return;
+    event.stopPropagation();
+    if (key === "Escape") closeBriefMenu();
+    else if (key === "Enter" || key === " ") list.hidden ? open() : select(cursor);
+    else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
+      if (list.hidden) open();
+      if (key === "Home") highlight(0);
+      else if (key === "End") highlight(items.length - 1);
+      else highlight(cursor + (key === "ArrowDown" ? 1 : -1));
+    } else if (key.length === 1) {
+      prefix = (event.timeStamp - lastTyped < 600 ? prefix : "") + key.toLowerCase();
+      lastTyped = event.timeStamp;
+      const index = items.findIndex(item => item.label.toLowerCase().startsWith(prefix));
+      if (index !== -1) {
+        if (list.hidden) open();
+        highlight(index);
+      }
+    } else return;
+    event.preventDefault();
+  });
+  select(0);
+  return value => select(items.findIndex(item => item.id === value));
+}
+
+const briefFields = {};
+
+function syncBriefForm(brief) {
+  for (const [key, select] of Object.entries(briefFields)) select(brief?.[key] || "");
+  for (const button of $("briefMoods").children) {
+    button.setAttribute("aria-pressed", String(brief?.moods.has(button.dataset.mood) ?? false));
+  }
+  $("briefText").value = brief?.briefText || "";
+}
+
 function clearBriefState() {
+  appState.appliedBrief = null;
   appState.briefResult = null;
-  appState.briefMoods.clear();
-  $("briefGoal").value = "";
-  $("briefBeat").value = "";
-  $("briefIntensity").value = "";
-  $("briefMoods").querySelectorAll(".mood-chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
-  $("briefText").value = "";
-  $("briefResults").innerHTML = "";
+  syncBriefForm(null);
+  $("activeBrief").hidden = true;
+  $("briefFilters").replaceChildren();
+  $("briefToggle").classList.remove("has-filters");
+  $("briefResults").replaceChildren();
   $("briefOrbit").hidden = true;
   $("briefClear").hidden = true;
   applyFilterHighlight();
+  if (appState.view === "matrix" && appState.sortMode === "brief") applyCurrentLayout(false, false);
 }
 
-/* ---------- Brief Translator ---------- */
-function setupBriefTranslator() {
-  $("briefGoal").innerHTML =
-    `<option value="">Any storytelling intent</option>` +
-    appState.index.taxonomy.operations
-      .map((op) => `<option value="${op.id}">${esc(op.name)} — ${esc(op.question)}</option>`)
-      .join("");
-  $("briefBeat").innerHTML =
-    `<option value="">Any beat</option>` +
-    STORY_BEATS.map((b) => `<option value="${b.id}">${esc(b.label)}</option>`).join("");
-  $("briefIntensity").innerHTML =
-    `<option value="">Any intensity</option>` +
-    INTENSITIES.map((i) => `<option value="${i.id}">${esc(i.label)}</option>`).join("");
-  $("briefMoods").innerHTML = MOODS.map(
-    (m) => `<button type="button" class="mood-chip" data-mood="${m}" aria-pressed="false">${m}</button>`
-  ).join("");
-  $("briefMoods").querySelectorAll("[data-mood]").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      const m = btn.dataset.mood;
-      appState.briefMoods.has(m) ? appState.briefMoods.delete(m) : appState.briefMoods.add(m);
-      btn.setAttribute("aria-pressed", String(appState.briefMoods.has(m)));
-    })
-  );
+function renderBriefFilters(brief) {
+  const filters = $("briefFilters");
+  filters.replaceChildren();
+  function add(label, remove) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", "Remove " + label);
+    button.title = label;
+    const text = document.createElement("span");
+    text.textContent = label;
+    button.append(text);
+    button.addEventListener("click", () => {
+      const index = [...filters.children].indexOf(button);
+      remove();
+      syncBriefForm(brief);
+      applyBrief(brief);
+      (filters.children[index] || filters.lastElementChild || $("briefToggle")).focus();
+    });
+    filters.append(button);
+  }
+  for (const key of Object.keys(briefFields)) {
+    if (brief[key]) add(brief.labels[key], () => { brief[key] = ""; });
+  }
+  for (const mood of brief.moods) add(mood, () => brief.moods.delete(mood));
+  if (brief.briefText) add(brief.briefText, () => { brief.briefText = ""; });
+  $("activeBrief").hidden = !filters.childElementCount;
+  $("briefToggle").classList.toggle("has-filters", !!filters.childElementCount);
+}
 
+function applyBrief(brief) {
+  renderBriefFilters(brief);
+  if ($("activeBrief").hidden) {
+    clearBriefState();
+    if (!$("briefPopover").hidden) $("briefResults").textContent = "Choose a filter or enter a brief to highlight matches.";
+    return;
+  }
+  appState.appliedBrief = brief;
+  const result = scoreBrief(appState.index, currentSaves(), brief);
+  appState.briefResult = result;
+  $("briefOrbit").hidden = !result.top.length;
+  $("briefClear").hidden = false;
+  $("briefResults").innerHTML = result.top.length
+    ? result.top
+        .map(
+          (s) => `
+        <button type="button" class="brief-hit" style="--op-color:${opColor(s.f.operation.id)}" data-jump="tech:${s.id}">
+          <div class="brief-hit-top"><span>${esc(s.f.technique.name)}</span><span class="mono-tag">${s.score.toFixed(1)}</span></div>
+          <div class="brief-hit-why">${esc(s.f.operation.name)} · ${esc(s.f.domain.name)} · ${esc(s.reasons.join(" · "))}</div>
+        </button>`
+        )
+        .join("")
+    : `<p class="rail-note">No matches yet — pick an intent, story beat, intensity, or keyword.</p>`;
+  $("briefResults").querySelectorAll("[data-jump]").forEach((b) =>
+    b.addEventListener("click", () => jumpToNode(b.dataset.jump, false))
+  );
+  appState.engine.setPinned(null);
+  appState.focusKey = null;
+  updateStatus();
+  applyFilterHighlight();
+  if (appState.view === "matrix") applyCurrentLayout(false, false);
+}
+
+function setupBriefTranslator() {
+  new ResizeObserver(() => {
+    $("commandWrap").style.setProperty("--filter-height", ($("activeBrief").offsetHeight + 7) + "px");
+  }).observe($("activeBrief"));
+  briefFields.goalId = setupBriefField("briefGoal", "Any storytelling intent",
+    appState.index.taxonomy.operations.map(op => ({ id: op.id, label: op.name + " — " + op.question, short: op.name })));
+  briefFields.beat = setupBriefField("briefBeat", "Any beat",
+    STORY_BEATS.map(beat => ({ ...beat, short: beat.label.split(" — ")[0] })));
+  briefFields.intensity = setupBriefField("briefIntensity", "Any intensity",
+    INTENSITIES.map(level => ({ ...level, short: INTENSITY_LABELS[level.id] })));
+  $("briefMoods").innerHTML = MOODS.map(
+    m => `<button type="button" class="mood-chip" data-mood="${m}" aria-pressed="false">${m}</button>`
+  ).join("");
+  for (const button of $("briefMoods").children) {
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+    });
+  }
   $("briefRun").addEventListener("click", () => {
-    const result = scoreBrief(appState.index, currentSaves(), {
+    applyBrief({
       goalId: $("briefGoal").value,
       beat: $("briefBeat").value,
       intensity: $("briefIntensity").value,
-      moods: appState.briefMoods,
-      briefText: $("briefText").value,
+      labels: { goalId: $("briefGoal").textContent, beat: $("briefBeat").textContent, intensity: $("briefIntensity").textContent },
+      moods: new Set([...$("briefMoods").querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.mood)),
+      briefText: $("briefText").value.trim(),
     });
-    appState.briefResult = result;
-    $("briefOrbit").hidden = !result.top.length;
-    $("briefClear").hidden = false;
-    $("briefResults").innerHTML = result.top.length
-      ? result.top
-          .map(
-            (s) => `
-          <button type="button" class="brief-hit" style="--op-color:${opColor(s.f.operation.id)}" data-jump="tech:${s.id}">
-            <div class="brief-hit-top"><span>${esc(s.f.technique.name)}</span><span class="mono-tag">${s.score.toFixed(1)}</span></div>
-            <div class="brief-hit-why">${esc(s.f.operation.name)} · ${esc(s.f.domain.name)} · ${esc(s.reasons.join(" · "))}</div>
-          </button>`
-          )
-          .join("")
-      : `<p class="rail-note">No matches yet — pick an intent, story beat, intensity, or keyword.</p>`;
-    $("briefResults").querySelectorAll("[data-jump]").forEach((b) =>
-      b.addEventListener("click", () => jumpToNode(b.dataset.jump, false))
-    );
-    appState.engine.setPinned(null);
-    appState.focusKey = null;
-    updateStatus();
-    applyFilterHighlight();
-    if (appState.view === "matrix") applyCurrentLayout(false, false);
+    if (appState.briefResult?.top.length) closePopover(true);
+  });
+  $("clearFilters").addEventListener("click", () => {
+    clearBriefState();
+    $("briefToggle").focus();
   });
 
   $("briefOrbit").addEventListener("click", () => {
@@ -685,7 +826,10 @@ function setupBriefTranslator() {
     jumpToNode(`tech:${top.id}`, true);
   });
 
-  $("briefClear").addEventListener("click", clearBriefState);
+  $("briefClear").addEventListener("click", () => {
+    clearBriefState();
+    $("briefGoal").focus();
+  });
 }
 
 /* ---------- Classify & Import ---------- */
