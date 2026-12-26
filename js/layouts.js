@@ -6,6 +6,8 @@
  *   - matrix: structured Operation x Domain contact sheet (sortable)
  */
 
+import { computeStoryVector } from "./data.js";
+
 function circularMean(angles) {
   if (!angles.length) return -Math.PI / 2;
   let sx = 0;
@@ -34,9 +36,11 @@ export function buildGraphNodes(index, saves) {
       label: op.name,
       sub: op.question,
       data: op,
+      storyVec: computeStoryVector(index, "operation", op),
     });
     for (const dom of op.domains) {
       const domKey = `${op.id}::${dom.id}`;
+      const domData = { operation: op, domain: dom };
       nodes.push({
         key: `dom:${domKey}`,
         kind: "domain",
@@ -45,9 +49,11 @@ export function buildGraphNodes(index, saves) {
         opId: op.id,
         label: dom.name,
         sub: dom.description,
-        data: { operation: op, domain: dom },
+        data: domData,
+        storyVec: computeStoryVector(index, "domain", domData),
       });
       for (const tech of dom.techniques) {
+        const techData = { operation: op, domain: dom, technique: tech };
         nodes.push({
           key: `tech:${tech.id}`,
           kind: "technique",
@@ -57,7 +63,8 @@ export function buildGraphNodes(index, saves) {
           domKey,
           label: tech.name,
           sub: tech.communicates,
-          data: { operation: op, domain: dom, technique: tech },
+          data: techData,
+          storyVec: computeStoryVector(index, "technique", techData),
         });
       }
     }
@@ -73,6 +80,7 @@ export function buildGraphNodes(index, saves) {
       label: ref.title,
       sub: ref.creator || ref.medium,
       data: ref,
+      storyVec: computeStoryVector(index, "save", ref),
     });
   }
   return nodes;
@@ -106,9 +114,9 @@ function computeRadial(index, saves, nodes) {
   const ops = index.taxonomy.operations;
   const opCount = ops.length;
   const opSector = (Math.PI * 2) / opCount;
-  const rOp = 180;
-  const rDom = 345;
-  const rTechTiers = [520, 665, 810];
+  const rOp = 178;
+  const rDom = 335;
+  const rTechTiers = [505, 650];
   const isDense = saves.length > 35;
 
   ops.forEach((op, oi) => {
@@ -117,37 +125,39 @@ function computeRadial(index, saves, nodes) {
     targets.set(`op:${op.id}`, {
       x: Math.cos(oa) * rOp,
       y: Math.sin(oa) * rOp,
-      w: 162,
+      w: 154,
       h: 42,
       alpha: 1,
       tier: 0,
       angle: oa,
     });
 
-    const domSpan = opSector * 0.66;
+    const domSpan = opSector * 0.50;
+    const domCenterIdx = (op.domains.length - 1) / 2;
     op.domains.forEach((dom, di) => {
       const domKey = `${op.id}::${dom.id}`;
-      const da = oa + (di - 1) * (domSpan / 2);
+      const da = oa + (di - domCenterIdx) * domSpan;
       targets.set(`dom:${domKey}`, {
         x: Math.cos(da) * rDom,
         y: Math.sin(da) * rDom,
-        w: 112,
+        w: 118,
         h: 30,
         alpha: 1,
         tier: 1,
         angle: da,
       });
 
-      const techSpan = opSector * 0.24;
+      const techSpan = opSector * 0.36;
+      const techCenterIdx = (dom.techniques.length - 1) / 2;
       dom.techniques.forEach((tech, ti) => {
-        const ta = da + (ti - 1) * (techSpan / 2);
-        const globalIdx = oi * 9 + di * 3 + ti;
-        const rT = rTechTiers[globalIdx % 3];
+        const ta = da + (ti - techCenterIdx) * (techSpan / Math.max(1, dom.techniques.length - 1));
+        const globalIdx = oi * 6 + di * 3 + ti;
+        const rT = rTechTiers[globalIdx % 2];
         techAngle.set(tech.id, ta);
         targets.set(`tech:${tech.id}`, {
           x: Math.cos(ta) * rT,
           y: Math.sin(ta) * rT,
-          w: 138,
+          w: 144,
           h: 30,
           alpha: 1,
           tier: 2,
@@ -182,7 +192,7 @@ function computeRadial(index, saves, nodes) {
     }
     saveItems.forEach((item, i) => {
       const a = assigned[i];
-      const r = i % 2 === 0 ? 935 : 1005;
+      const r = i % 2 === 0 ? 790 : 865;
       targets.set(`save:${item.ref.id}`, {
         x: Math.cos(a) * r,
         y: Math.sin(a) * r,
@@ -204,7 +214,7 @@ function computeRadial(index, saves, nodes) {
       byOp.get(opId).push({ ref, techA: baseAngle });
     }
 
-    let maxRadius = 925;
+    let maxRadius = 785;
     for (const op of ops) {
       const oa = opAngle.get(op.id);
       const items = byOp.get(op.id);
@@ -216,7 +226,7 @@ function computeRadial(index, saves, nodes) {
       let cursor = 0;
       let shell = 0;
       while (cursor < items.length) {
-        const r = 925 + shell * 58;
+        const r = 785 + shell * 58;
         maxRadius = Math.max(maxRadius, r);
         const arcLen = r * halfSpan * 2;
         const cap = Math.max(4, Math.floor(arcLen / 82));
@@ -244,7 +254,7 @@ function computeRadial(index, saves, nodes) {
       targets,
       meta: {
         view: "radial",
-        radii: [rOp, rDom, 665, 925, maxRadius + 30],
+        radii: [rOp, rDom, 580, 785, maxRadius + 30],
         opAngles: ops.map((op, i) => ({
           opId: op.id,
           name: op.name,
@@ -264,7 +274,7 @@ function computeRadial(index, saves, nodes) {
     targets,
     meta: {
       view: "radial",
-      radii: [rOp, rDom, 665, 970],
+      radii: [rOp, rDom, 580, 825],
       opAngles: ops.map((op, i) => ({
         opId: op.id,
         name: op.name,
@@ -277,10 +287,10 @@ function computeRadial(index, saves, nodes) {
 function computeFlow(index, saves) {
   const targets = new Map();
   const ops = index.taxonomy.operations;
-  const opStep = 410;
+  const opStep = 360;
   const totalW = (ops.length - 1) * opStep;
   const startX = -totalW / 2;
-  const domStep = 128;
+  const domStep = 152;
   const isDense = saves.length > 35;
 
   const opColSaves = new Map(ops.map((o) => [o.id, []]));
@@ -292,25 +302,26 @@ function computeFlow(index, saves) {
 
   ops.forEach((op, oi) => {
     const ox = startX + oi * opStep;
-    targets.set(`op:${op.id}`, { x: ox, y: -360, w: 196, h: 48, alpha: 1, tier: 0 });
+    targets.set(`op:${op.id}`, { x: ox, y: -360, w: 186, h: 48, alpha: 1, tier: 0 });
 
+    const domCenterIdx = (op.domains.length - 1) / 2;
     op.domains.forEach((dom, di) => {
-      const dx = ox + (di - 1) * domStep;
+      const dx = ox + (di - domCenterIdx) * domStep;
       const domKey = `${op.id}::${dom.id}`;
-      targets.set(`dom:${domKey}`, { x: dx, y: -230, w: 112, h: 32, alpha: 1, tier: 1 });
+      targets.set(`dom:${domKey}`, { x: dx, y: -230, w: 124, h: 32, alpha: 1, tier: 1 });
 
       dom.techniques.forEach((tech, ti) => {
         const ty = -96 + ti * 58;
-        targets.set(`tech:${tech.id}`, { x: dx, y: ty, w: 116, h: 36, alpha: 1, tier: 2 });
+        targets.set(`tech:${tech.id}`, { x: dx, y: ty, w: 136, h: 36, alpha: 1, tier: 2 });
       });
     });
 
     const colSaves = opColSaves.get(op.id);
     if (!isDense) {
       const cols = 2;
-      const cardW = 152;
+      const cardW = 148;
       const cardH = 96;
-      const gapX = 20;
+      const gapX = 18;
       const gapY = 20;
       const rowW = cols * cardW + (cols - 1) * gapX;
       colSaves.forEach((ref, si) => {
@@ -322,9 +333,9 @@ function computeFlow(index, saves) {
       });
     } else {
       const cols = 4;
-      const cardW = 76;
+      const cardW = 74;
       const cardH = 46;
-      const gapX = 14;
+      const gapX = 12;
       const gapY = 14;
       const rowW = cols * cardW + (cols - 1) * gapX;
       colSaves.forEach((ref, si) => {
@@ -342,12 +353,12 @@ function computeFlow(index, saves) {
     meta: {
       view: "flow",
       rows: [
-        { label: "01  OPERATION", y: -400 },
-        { label: "02  DOMAIN", y: -266 },
-        { label: "03  TECHNIQUE", y: -136 },
+        { label: "01  INTENT", y: -400 },
+        { label: "02  ROUTE", y: -266 },
+        { label: "03  MOVE", y: -136 },
         { label: "04  EXECUTION", y: 126 },
       ],
-      spanX: totalW / 2 + 220,
+      spanX: totalW / 2 + 200,
     },
   };
 }
@@ -355,7 +366,11 @@ function computeFlow(index, saves) {
 function computeOrbit(index, saves, nodes, focusKey) {
   const targets = new Map();
   const nodeMap = new Map(nodes.map((n) => [n.key, n]));
-  const focal = nodeMap.get(focusKey) || nodeMap.get("tech:chromatic-opposition") || nodes[0];
+  const focal =
+    nodeMap.get(focusKey) ||
+    nodeMap.get("tech:contrast-sparkline") ||
+    nodes.find((n) => n.kind === "technique") ||
+    nodes[0];
   if (!focal) return { targets, meta: { view: "orbit", rings: [] } };
 
   // Build undirected adjacency map for 1-hop & 2-hop rings
@@ -522,7 +537,7 @@ function computeMatrix(index, saves, sortMode, briefScores) {
     });
   }
 
-  const colCenters = [-420, 40, 500];
+  const colCenters = [-210, 290];
   const rowHeaders = [];
   let cursorY = -360;
 
@@ -540,13 +555,13 @@ function computeMatrix(index, saves, sortMode, briefScores) {
     const rowH = Math.max(...domHeights);
     const rowCenterY = cursorY + rowH / 2 - 20;
 
-    targets.set(`op:${op.id}`, { x: -780, y: rowCenterY, w: 158, h: 48, alpha: 1, tier: 0 });
+    targets.set(`op:${op.id}`, { x: -580, y: rowCenterY, w: 158, h: 48, alpha: 1, tier: 0 });
     rowHeaders.push({ opId: op.id, name: op.name, y: cursorY - 26, h: rowH });
 
     op.domains.forEach((dom, di) => {
-      const cx = colCenters[di];
+      const cx = colCenters[di] ?? (colCenters[0] + di * 500);
       const domKey = `${op.id}::${dom.id}`;
-      targets.set(`dom:${domKey}`, { x: cx, y: cursorY - 6, w: 136, h: 30, alpha: 1, tier: 1 });
+      targets.set(`dom:${domKey}`, { x: cx, y: cursorY - 6, w: 146, h: 30, alpha: 1, tier: 1 });
 
       const techs = [...dom.techniques];
       if (sortMode === "saves") {
@@ -557,7 +572,7 @@ function computeMatrix(index, saves, sortMode, briefScores) {
 
       let ty = cursorY + 38;
       for (const tech of techs) {
-        targets.set(`tech:${tech.id}`, { x: cx - 102, y: ty, w: 184, h: 30, alpha: 1, tier: 2 });
+        targets.set(`tech:${tech.id}`, { x: cx - 102, y: ty, w: 196, h: 30, alpha: 1, tier: 2 });
         const sList = primarySaveByTech.get(tech.id) || [];
         if (sList.length) {
           if (!isDense) {
@@ -604,9 +619,8 @@ function computeMatrix(index, saves, sortMode, briefScores) {
     meta: {
       view: "matrix",
       colHeaders: [
-        { label: "FEATURE DOMAIN", x: colCenters[0], y: -398 },
-        { label: "SEMANTIC DOMAIN", x: colCenters[1], y: -398 },
-        { label: "CULTURAL DOMAIN", x: colCenters[2], y: -398 },
+        { label: "ROUTE A · SPATIAL", x: colCenters[0], y: -398 },
+        { label: "ROUTE B · NARRATIVE", x: colCenters[1], y: -398 },
       ],
       rowHeaders,
     },

@@ -4,7 +4,7 @@ source: "https://github.com/ruucm/shadergradient"
 creator: "ruucm"
 medium: web
 tags: [gradient, hero, webgl, background]
-techniques: [texture-contrast, light-sweep, isolation-in-negative-space]
+techniques: [ambient-light-sweep, negative-space-isolation, tactile-friction]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---

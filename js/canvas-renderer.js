@@ -71,6 +71,9 @@ export function buildThemePalette(theme, opColors) {
     opHex[opId] = hex;
     opRgb[opId] = parseHexRgb(hex);
   }
+  const firstKey = Object.keys(opHex)[0];
+  const defaultHex = opHex[firstKey] || "#4a88e8";
+  const defaultRgb = opRgb[firstKey] || "74,136,232";
   if (isPaper) {
     return {
       isPaper: true,
@@ -84,6 +87,8 @@ export function buildThemePalette(theme, opColors) {
       label: "rgba(25,24,22,0.42)",
       opHex,
       opRgb,
+      defaultHex,
+      defaultRgb,
     };
   }
   return {
@@ -98,6 +103,8 @@ export function buildThemePalette(theme, opColors) {
     label: "rgba(236,234,228,0.34)",
     opHex,
     opRgb,
+    defaultHex,
+    defaultRgb,
   };
 }
 
@@ -122,7 +129,7 @@ export function drawBackground(ctx, s) {
   const ly = lens.sy;
   const R = lens.radius;
   const R2 = R * R;
-  const glowRgb = focusNode ? (pal.opRgb[focusNode.opId] || pal.opRgb.differentiate) : pal.accentRgb;
+  const glowRgb = focusNode ? (pal.opRgb[focusNode.opId] || pal.defaultRgb) : pal.accentRgb;
 
   const refract = (sx, sy) => {
     if (lStr < 0.02 || R < 10) return { x: sx, y: sy, g: 0 };
@@ -295,19 +302,17 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
 
   // 1. Batched dimmed edges (at most 6 stroke calls — one per operation)
   if (!isMatrix || hasFocus) {
-    const dimAlpha = hasFocus
-      ? pal.isPaper ? 0.055 : 0.048
-      : hasFilter
+    const dimAlpha = hasFilter
       ? 0.048
       : edges.length > 140
       ? pal.isPaper ? 0.13 : 0.11
-      : pal.isPaper ? 0.24 : 0.22;
+      : pal.isPaper ? 0.20 : 0.18;
 
     ctx.save();
     ctx.globalAlpha = bgNodeOpacity;
-    ctx.lineWidth = hasFocus || hasFilter ? 0.85 : 1.05;
+    ctx.lineWidth = hasFilter ? 0.85 : 1.05;
     for (const [opId, list] of edgesByOp.entries()) {
-      ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.opRgb.differentiate},${dimAlpha})`;
+      ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.defaultRgb},${dimAlpha})`;
       ctx.beginPath();
       for (let i = 0; i < list.length; i++) {
         const e = list[i];
@@ -333,7 +338,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       }
       ctx.lineWidth = hasFocus ? 1.85 : 1.5;
       for (const [opId, list] of byOpHi.entries()) {
-        ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.opRgb.differentiate},${hiAlpha})`;
+        ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.defaultRgb},${hiAlpha})`;
         ctx.beginPath();
         for (let i = 0; i < list.length; i++) traceEdge(list[i]);
         ctx.stroke();
@@ -356,13 +361,13 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
 
     const isMatch = !hasFilter || filterSet.has(n.key);
     const isActive = hasFocus && activeNodes.has(n.key);
-    const isDimmed = (hasFocus && !isActive) || (!hasFocus && hasFilter && !isMatch);
+    const isDimmed = hasFilter && !isMatch;
     const alpha = n.alpha * bgNodeOpacity * (isDimmed ? 0.22 : 1);
     if (alpha < 0.03) continue;
 
     ctx.globalAlpha = alpha;
-    const opRgb = pal.opRgb[n.opId] || pal.opRgb.differentiate;
-    const opHex = pal.opHex[n.opId] || pal.opHex.differentiate;
+    const opRgb = pal.opRgb[n.opId] || pal.defaultRgb;
+    const opHex = pal.opHex[n.opId] || pal.defaultHex;
     const rad = n.kind === "operation" ? h * 0.5 : n.micro ? 3 : 5;
 
     ctx.beginPath();
@@ -438,7 +443,7 @@ export function drawReticleAndBrackets(ctx, s) {
   const fade = 1 - smoothstep((fullBlend - 0.05) / 0.45);
   if (fade < 0.02) return;
 
-  const activeRgb = focusNode ? (pal.opRgb[focusNode.opId] || pal.opRgb.differentiate) : pal.accentRgb;
+  const activeRgb = focusNode ? (pal.opRgb[focusNode.opId] || pal.defaultRgb) : pal.accentRgb;
 
   // 1. Segmented optical reticle ring
   const ringOp = lens.strength * fade;

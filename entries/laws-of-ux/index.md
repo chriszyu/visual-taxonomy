@@ -4,7 +4,7 @@ source: "https://lawsofux.com"
 creator: "Laws of UX"
 medium: editorial
 tags: [principles, psychology, reference, ux]
-techniques: [visual-syllogism, analogy-diagram, semantic-contrast]
+techniques: [high-key-clarity, process-as-proof, visual-metaphor]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---

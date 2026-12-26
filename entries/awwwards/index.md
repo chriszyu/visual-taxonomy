@@ -4,7 +4,7 @@ source: "https://www.awwwards.com/"
 creator: "Awwwards"
 medium: web
 tags: [awards, marketing-sites, inspiration, expressive]
-techniques: [ceremonial-framing, status-signal, scale-break]
+techniques: [scale-dominance, ceremonial-elevation, scroll-choreography]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---

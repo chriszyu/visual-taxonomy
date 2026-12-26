@@ -12,13 +12,13 @@ Collecting screenshots and links is easy. Using them when you actually sit down 
 
 Bookmarks end up scattered across Instagram saves, tabs, and folders — grouped by surface aesthetic ("minimal", "Y2K", "editorial") instead of what the visual actually *does*. When an AI agent tries to help, it can't see those saves or the craft behind them, so it falls back on safe, generic defaults.
 
-This repo solves that by mapping every reference along one path:
+This repo solves that by mapping every reference along one visual storytelling decision path:
 
 ```text
-01 Operation -> 02 Domain -> 03 Technique -> 04 Execution (your saves)
+01 Intent (storytelling verb) -> 02 Decision Route (choose_when) -> 03 Move -> 04 Execution (your saves)
 ```
 
-Two references that look completely different can share the same mechanism (`semantic-contrast`, `material-swap`, `partial-occlusion`). Filing by mechanism lets both you and your agents pull the right reference for a brief, whatever aesthetic the project calls for.
+Six storytelling verbs (**Orient · Focus · Contrast · Progress · Reveal · Connect**) split into **12 decision routes** and **36 concrete moves**—each tagged with **triggers**, **avoid-when redirects**, **story beats**, **visual intensity** (*Minimal / Balanced / Loud*), **complementary pairings**, and **Before → Move → After sequences**. Filing by storytelling intent lets both you and your AI agents decide *when to use what*, whatever aesthetic the project calls for.
 
 ## Try it
 
@@ -29,10 +29,9 @@ No build step, no bundler, no backend.
 
 ## What this lets you do
 
-- **Morph across 4 graph views (`V` / `1–4`):** Switch smoothly between **Radial** (concentric galaxy), **Flow** (top-down `01 → 04` waterfall), **Orbit** (focus rings around any pinned node), and **Matrix** (sortable Operation × Domain contact sheet).
-- **Trace active paths live:** Hover or pin any node to isolate its colored bezier chain and inspect `01 Operation` through `04 Execution` in the floating Path HUD card.
-- **Zoom semantically with an optical lens:** Drag, scroll-zoom, or sweep the circular aperture reticle over dense clusters — nodes progressively expand from glyph pills into detailed breakdowns using CSS Container Queries.
-- **Light up the graph from a brief:** Open the **Brief** popover in the search bar, pick a goal and moods, and highlight (or orbit) matching techniques and saved examples directly on the canvas.
+- **Morph across 4 graph views (`V` / `1–4`):** Switch smoothly between **Radial** (concentric galaxy), **Flow** (top-down `01 → 04` waterfall), **Orbit** (focus rings around any pinned node), and **Matrix** (sortable Intent × Decision Route contact sheet).
+- **Trace active paths & zoom to full-page dossiers:** Hover or pin any node to isolate its colored bezier chain with optical corner brackets, inspect `01 Intent` through `04 Execution` in the Path HUD, or scroll-zoom all the way in to expand a card into a full-viewport breakdown with clickable complementary pairings and storytelling sequences.
+- **Route a brief directly to moves:** Open the **Brief** popover in the search bar, pick an Intent, Story Beat, Visual Intensity (*Minimal / Balanced / Loud*), and moods to light up matching moves and saved examples on the canvas.
 - **Toggle between curated and archive saves (`D`):** View the hand-curated `entries/` by default, or flip to all **275** saves from `data/ux-resources.json` auto-mapped onto the outer ring.
 - **Switch themes, add saves, and import/export:** Flip between **Obsidian** (dark) and **Paper** (warm archival light) with `T`, toggle subtle tactile SFX with `M`, and classify or import Instagram JSON / CSV / JSON exports directly into browser `localStorage`.
 
@@ -59,12 +58,12 @@ When designing or building from this library:
 - [`index.html`](index.html), [`styles.css`](styles.css), [`favicon.svg`](favicon.svg) — Full-viewport graph shell, Obsidian/Paper themes, and container-query semantic zoom.
 - [`js/`](js/) — Vanilla ES modules: [`app.js`](js/app.js), [`graph-engine.js`](js/graph-engine.js), [`canvas-renderer.js`](js/canvas-renderer.js), [`layouts.js`](js/layouts.js), [`data.js`](js/data.js), [`glyphs.js`](js/glyphs.js), and [`sound.js`](js/sound.js).
 - [`entries/`](entries/) — Curated markdown references (source of truth for human/agent PRs).
-- [`data/`](data/) — [`taxonomy.json`](data/taxonomy.json) (6 operations, 54 techniques), generated [`references.json`](data/references.json), and [`ux-resources.json`](data/ux-resources.json) (275-save archive).
+- [`data/`](data/) — [`taxonomy.json`](data/taxonomy.json) (6 storytelling intents, 12 decision routes, 36 moves), generated [`references.json`](data/references.json), and [`ux-resources.json`](data/ux-resources.json) (275-row archive, 226 deduped with curated).
 - [`assets/thumbs/`](assets/thumbs/) — Lightweight WebP preview thumbnails for reachable curated sites.
 - [`scripts/`](scripts/) — [`sync_entries.py`](scripts/sync_entries.py) (stdlib entry validator/generator) and [`capture_thumbs.py`](scripts/capture_thumbs.py).
 
 ## Credits & License
 
-Original implementation built with inspiration from Jason Murray's [*A Taxonomy of Visuals*](https://www.instagram.com/reel/Dee4c-QgT1g/) (mechanism-first classification), Andrea Cadioli's [*Index*](https://www.instagram.com/reel/DggSGIdvoUL/) (spatial visual archive), and Chuanqi Sun's [*Continuous UI*](https://chuanqisun.github.io/continuous-ui/) (continuous semantic zoom, optical lens, and morphing views). Referenced visual works belong to their respective creators and are linked here with attribution for study and reference.
+Original implementation built with inspiration from Jason Murray's [*A Taxonomy of Visuals*](https://www.instagram.com/reel/Dee4c-QgT1g/) (mechanism-first classification), Andrea Cadioli's [*Index*](https://www.instagram.com/reel/DggSGIdvoUL/) (spatial visual archive), Chuanqi Sun's [*Continuous UI*](https://chuanqisun.github.io/continuous-ui/) (continuous semantic zoom, optical lens, and morphing views), and visual storytelling frameworks from Bruce Block (*The Visual Story*), Molly Bang (*Picture This*), Marcos Mateu-Mestre (*Framed Ink*), Scott McCloud (*Understanding Comics*), Walter Murch (*Rule of Six*), Christopher Alexander (*A Pattern Language*), and Segel & Heer (*Narrative Visualization*). Referenced visual works belong to their respective creators and are linked here with attribution for study and reference.
 
 [MIT License](LICENSE)

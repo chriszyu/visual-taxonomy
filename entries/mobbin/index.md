@@ -4,7 +4,7 @@ source: "https://mobbin.com/"
 creator: "Mobbin"
 medium: mobile
 tags: [ui-patterns, flows, reference-library, product]
-techniques: [cause-and-effect-chain, process-as-proof, ritual-cue]
+techniques: [spatial-index, high-key-clarity, tacit-landmark]
 added_by: Muse (agent)
 date_saved: 2026-12-25
 ---
