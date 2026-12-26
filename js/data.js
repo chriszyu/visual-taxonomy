@@ -34,12 +34,12 @@ export const INTENSITIES = [
 ];
 
 export const OP_COLORS = {
-  orient: { obsidian: "#4a88e8", paper: "#225ec2" },
-  focus: { obsidian: "#d49a3a", paper: "#a97112" },
-  contrast: { obsidian: "#d94f4f", paper: "#b83232" },
-  progress: { obsidian: "#df6d4a", paper: "#bf4a27" },
-  reveal: { obsidian: "#6ea66e", paper: "#417a41" },
-  connect: { obsidian: "#35a89a", paper: "#187f73" },
+  orient: "#4a88e8",
+  focus: "#d49a3a",
+  contrast: "#d94f4f",
+  progress: "#df6d4a",
+  reveal: "#6ea66e",
+  connect: "#35a89a",
 };
 
 export const STORY_AXES = [

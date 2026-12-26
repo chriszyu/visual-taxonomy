@@ -1,6 +1,6 @@
 /**
  * Visual Taxonomy — Application Controller
- * Connects data layer, graph engine, layouts, Path HUD, Command/Brief Bar,
+ * Connects data layer, graph engine, layouts, Command/Brief Bar,
  * Director Rail, keyboard shortcuts, and Slide-Over Drawer.
  */
 
@@ -26,7 +26,7 @@ import { glyphSvg } from "./glyphs.js";
 import { previewUrl } from "./previews.js";
 import { GraphEngine } from "./graph-engine.js";
 import { buildEdges, buildGraphNodes, computeLayout } from "./layouts.js";
-import { isSoundEnabled, playLayout, playToggle, setSoundEnabled } from "./sound.js";
+import { isSoundEnabled, playLayout, setSoundEnabled } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -35,7 +35,6 @@ const esc = (s) =>
   );
 
 const VIEW_ORDER = ["radial", "flow", "orbit", "matrix"];
-const THEME_KEY = "visual-taxonomy-theme";
 
 const appState = {
   index: null,
@@ -47,14 +46,12 @@ const appState = {
   dataset: "curated", // curated | archive | sample
   view: "radial", // radial | flow | orbit | matrix
   sortMode: "taxonomy", // taxonomy | saves | brief
-  theme: localStorage.getItem(THEME_KEY) || "obsidian",
   railOpen: window.innerWidth > 960,
   query: "",
   briefMoods: new Set(),
   briefResult: null,
   pendingImport: [],
   focusKey: null,
-  activeNode: null,
   engine: null,
 };
 
@@ -76,9 +73,7 @@ function saveCountsMap(saves) {
 }
 
 function opColor(opId) {
-  const first = Object.values(OP_COLORS)[0];
-  const pair = OP_COLORS[opId] || first;
-  return appState.theme === "paper" ? pair.paper : pair.obsidian;
+  return OP_COLORS[opId] || OP_COLORS.orient;
 }
 
 const INTENSITY_LABELS = {
@@ -109,13 +104,6 @@ function updateTelemetry() {
   $("btnArchive").textContent = appState.archiveRefs.length
     ? `All (${curatedCount + appState.archiveRefs.length})`
     : `All (${appState.archiveTotalRaw})`;
-  const hudDef = $("hudSaveDefault");
-  if (hudDef && appState.dataset !== "sample") {
-    hudDef.textContent =
-      appState.dataset === "archive"
-        ? `${saves.length} archive saves`
-        : `${curatedCount} curated saves`;
-  }
 }
 
 function refreshGraph(immediate = false, refit = true) {
@@ -149,104 +137,6 @@ function applyCurrentLayout(immediate = false, refit = true) {
   updateTelemetry();
 }
 
-function updatePathHud(node, isPinned = false) {
-  const body = $("hudBody");
-  const status = $("hudStatus");
-  const actions = $("hudActions");
-  const saves = currentSaves();
-
-  if (!node) {
-    status.textContent = "HOVER OR PIN";
-    actions.hidden = true;
-    appState.activeNode = null;
-    const opCount = appState.index.taxonomy.operations.length;
-    const domCount = appState.index.domMap.size;
-    const moveCount = appState.index.flat.length;
-    body.innerHTML = `
-      <div class="hud-step">
-        <span class="hud-step-idx">01</span>
-        <span class="hud-step-label">Intent</span>
-        <span class="hud-step-val muted">${opCount} storytelling verbs</span>
-      </div>
-      <div class="hud-step">
-        <span class="hud-step-idx">02</span>
-        <span class="hud-step-label">Route</span>
-        <span class="hud-step-val muted">${domCount} decision forks</span>
-      </div>
-      <div class="hud-step">
-        <span class="hud-step-idx">03</span>
-        <span class="hud-step-label">Move</span>
-        <span class="hud-step-val muted">${moveCount} storytelling moves</span>
-      </div>
-      <div class="hud-step">
-        <span class="hud-step-idx">04</span>
-        <span class="hud-step-label">Execution</span>
-        <span class="hud-step-val muted" id="hudSaveDefault">${saves.length} ${appState.dataset} saves</span>
-      </div>`;
-    return;
-  }
-
-  appState.activeNode = node;
-  const color = opColor(node.opId);
-  status.textContent = isPinned ? "PINNED" : "CLICK TO PIN";
-  actions.hidden = !isPinned;
-
-  let op = null;
-  let dom = null;
-  let tech = null;
-  let save = null;
-
-  if (node.kind === "operation") {
-    op = node.data;
-  } else if (node.kind === "domain") {
-    op = node.data.operation;
-    dom = node.data.domain;
-  } else if (node.kind === "technique") {
-    op = node.data.operation;
-    dom = node.data.domain;
-    tech = node.data.technique;
-  } else if (node.kind === "save") {
-    save = node.data;
-    const f = appState.index.techMap.get(save.technique_ids[0]);
-    if (f) {
-      op = f.operation;
-      dom = f.domain;
-      tech = f.technique;
-    }
-  }
-
-  const execText = save
-    ? save.title
-    : tech
-    ? `${saves.filter((s) => s.technique_ids.includes(tech.id)).length} linked save${saves.filter((s) => s.technique_ids.includes(tech.id)).length === 1 ? "" : "s"}`
-    : op
-    ? `${saves.filter((s) => s.technique_ids.some((id) => appState.index.techMap.get(id)?.operation.id === op.id)).length} saves in sector`
-    : `${saves.length} ${appState.dataset} saves`;
-
-  body.innerHTML = `
-    <div class="hud-step" style="--hud-color:${color}">
-      <span class="hud-step-idx">01</span>
-      <span class="hud-step-label">Intent</span>
-      <span class="hud-step-val">${op ? `${glyphSvg("operation", op.id)}<span>${esc(op.name)}</span>` : "—"}</span>
-    </div>
-    <div class="hud-step" style="--hud-color:${color}">
-      <span class="hud-step-idx">02</span>
-      <span class="hud-step-label">Route</span>
-      <span class="hud-step-val">${dom ? `${glyphSvg("domain", dom.id)}<span>${esc(dom.name)}</span>` : `<span class="muted">2 decision routes</span>`}</span>
-    </div>
-    <div class="hud-step" style="--hud-color:${color}">
-      <span class="hud-step-idx">03</span>
-      <span class="hud-step-label">Move</span>
-      <span class="hud-step-val">${tech ? `${glyphSvg("technique", tech.id)}<span>${esc(tech.name)}</span>` : `<span class="muted">3–6 moves</span>`}</span>
-    </div>
-    <div class="hud-step" style="--hud-color:${color}">
-      <span class="hud-step-idx">04</span>
-      <span class="hud-step-label">Execution</span>
-      <span class="hud-step-val">${esc(execText)}</span>
-    </div>
-    ${save && previewUrl(save) ? `<img class="hud-thumb" src="${esc(previewUrl(save))}" alt="${esc(save.title)}">` : ""}`;
-}
-
 function setView(view) {
   if (!VIEW_ORDER.includes(view)) return;
   appState.view = view;
@@ -257,19 +147,29 @@ function setView(view) {
   applyCurrentLayout(false, true);
 }
 
-function setTheme(theme) {
-  appState.theme = theme === "paper" ? "paper" : "obsidian";
-  document.documentElement.dataset.theme = appState.theme;
-  localStorage.setItem(THEME_KEY, appState.theme);
-  document.querySelectorAll("#themeButtons [data-theme]").forEach((b) => {
-    b.classList.toggle("is-active", b.dataset.theme === appState.theme);
+function toggleSound(on) {
+  setSoundEnabled(on);
+  document.querySelectorAll("#soundButtons [data-sound]").forEach((b) => {
+    const active = (b.dataset.sound === "on") === on;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-pressed", String(active));
   });
-  appState.engine?.setTheme(appState.theme);
-  updatePathHud(
-    appState.engine?.nodeMap.get(appState.engine.hoveredKey || appState.engine.pinnedKey) || null,
-    Boolean(appState.engine?.pinnedKey)
+}
+
+function resetView() {
+  appState.query = "";
+  $("searchInput").value = "";
+  $("clearSearch").hidden = true;
+  appState.sortMode = "taxonomy";
+  document.querySelectorAll("#sortButtons [data-sort]").forEach((x) =>
+    x.classList.toggle("is-active", x.dataset.sort === "taxonomy")
   );
-  playToggle();
+  clearBriefState();
+  appState.engine.exitImmersion(false);
+  appState.engine.setHovered(null);
+  appState.engine.setPinned(null);
+  appState.focusKey = null;
+  setView("radial");
 }
 
 function setRailOpen(open) {
@@ -312,7 +212,6 @@ async function setDataset(mode) {
       ? "Selected previews across the library."
       : `Hand-curated entries from <code>entries/</code>.`;
   refreshGraph(false, true);
-  if (!appState.engine.pinnedKey) updatePathHud(null);
   applyFilterHighlight();
   playLayout();
 }
@@ -414,7 +313,6 @@ function jumpToNode(key, orbit = false) {
   const n = appState.engine.nodeMap.get(key);
   if (!n) return;
   appState.focusKey = key;
-  updatePathHud(n, true);
   if (orbit) {
     appState.engine.exitImmersion(false);
     appState.engine.setPinned(key);
@@ -704,7 +602,6 @@ function deleteLocalSave(id) {
   appState.engine.exitImmersion(true);
   appState.engine.setPinned(null);
   appState.focusKey = null;
-  updatePathHud(null, false);
   refreshGraph(false, false);
   closeDrawer();
 }
@@ -780,7 +677,8 @@ function setupBriefTranslator() {
       b.addEventListener("click", () => jumpToNode(b.dataset.jump, false))
     );
     appState.engine.setPinned(null);
-    updatePathHud(null, false);
+    appState.focusKey = null;
+    updateTelemetry();
     applyFilterHighlight();
     if (appState.view === "matrix") applyCurrentLayout(false, false);
   });
@@ -931,11 +829,7 @@ function renderImportReview() {
 
 /* ---------- Boot ---------- */
 async function init() {
-  document.documentElement.dataset.theme = appState.theme;
   setRailOpen(appState.railOpen);
-  document.querySelectorAll("#themeButtons [data-theme]").forEach((b) => {
-    b.classList.toggle("is-active", b.dataset.theme === appState.theme);
-  });
 
   const { index, seedRefs, localRefs, sampleRefs } = await loadCoreData();
   appState.sampleRefs = sampleRefs;
@@ -948,7 +842,7 @@ async function init() {
   }
   // Hide a failed preview without displacing the card or its text.
   document.addEventListener("error", event => {
-    if (event.target.matches?.(".save-thumb, .hud-thumb, .node-full-media")) event.target.remove();
+    if (event.target.matches?.(".save-thumb, .node-full-media")) event.target.remove();
   }, true);
   appState.index = index;
   appState.seedRefs = seedRefs;
@@ -965,23 +859,12 @@ async function init() {
     {
       rightInset: rightInsetPx,
       buildFullHtml: (n) => buildFullHtml(n),
-      onHover: (n) => {
-        if (n) updatePathHud(n, n.key === appState.engine.pinnedKey);
-        else {
-          const pin = appState.engine.pinnedKey
-            ? appState.engine.nodeMap.get(appState.engine.pinnedKey)
-            : null;
-          updatePathHud(pin, Boolean(pin));
-        }
-      },
       onPin: (n) => {
         if (n) {
           appState.focusKey = n.key;
-          updatePathHud(n, true);
           if (appState.view === "orbit") applyCurrentLayout(false, true);
         } else {
           appState.focusKey = null;
-          updatePathHud(null, false);
         }
         updateTelemetry();
       },
@@ -990,22 +873,13 @@ async function init() {
           $("briefPopover").hidden = true;
           $("briefToggle").setAttribute("aria-expanded", "false");
           appState.focusKey = n.key;
-          updatePathHud(n, true);
         }
         updateTelemetry();
       },
       onOrbit: (key) => jumpToNode(key, true),
       onDelete: (id) => deleteLocalSave(id),
-      onZoomChange: (z) => {
-        const pct = Math.round(z * 100);
-        $("zoomSlider").min = String(Math.min(20, pct));
-        $("zoomSlider").value = String(Math.min(360, pct));
-        $("zoomVal").textContent = `${pct}%`;
-        $("zoomReadout").textContent = `${pct}%`;
-      },
     }
   );
-  appState.engine.setTheme(appState.theme);
   window.matchMedia("(max-width: 780px)").addEventListener("change", () => {
     if (appState.dataset === "sample") requestAnimationFrame(() => applyCurrentLayout(false, true));
   });
@@ -1016,29 +890,8 @@ async function init() {
   }
   document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("is-active", b.dataset.view === appState.view));
   refreshGraph(true, true);
-  updatePathHud(null, false);
   setupBriefTranslator();
   setupAddAndImport();
-
-  // HUD action buttons (Inspect expands continuously into full-page view)
-  $("hudInspectBtn").addEventListener("click", () => {
-    if (appState.activeNode) {
-      $("briefPopover").hidden = true;
-      $("briefToggle").setAttribute("aria-expanded", "false");
-      appState.engine.expandNode(appState.activeNode.key);
-    }
-  });
-  $("hudOrbitBtn").addEventListener("click", () => {
-    if (appState.activeNode) jumpToNode(appState.activeNode.key, true);
-  });
-  $("hudClearBtn").addEventListener("click", () => {
-    appState.engine.exitImmersion(true);
-    appState.engine.setHovered(null);
-    appState.engine.setPinned(null);
-    appState.focusKey = null;
-    updatePathHud(null, false);
-    updateTelemetry();
-  });
 
   // Search
   $("searchInput").addEventListener("input", (e) => {
@@ -1070,50 +923,9 @@ async function init() {
   document.querySelectorAll("#datasetButtons [data-dataset]").forEach((b) =>
     b.addEventListener("click", () => setDataset(b.dataset.dataset))
   );
-  document.querySelectorAll("#themeButtons [data-theme]").forEach((b) =>
-    b.addEventListener("click", () => setTheme(b.dataset.theme))
-  );
   document.querySelectorAll("#soundButtons [data-sound]").forEach((b) =>
-    b.addEventListener("click", () => {
-      const on = b.dataset.sound === "on";
-      setSoundEnabled(on);
-      document.querySelectorAll("#soundButtons [data-sound]").forEach((x) =>
-        x.classList.toggle("is-active", (x.dataset.sound === "on") === on)
-      );
-    })
+    b.addEventListener("click", () => toggleSound(b.dataset.sound === "on"))
   );
-
-  // Optics sliders
-  $("zoomSlider").addEventListener("input", (e) => {
-    appState.engine.setZoom(Number(e.target.value) / 100);
-  });
-  $("lensSlider").addEventListener("input", (e) => {
-    const val = Number(e.target.value);
-    $("lensVal").textContent = val === 0 ? "Off" : `${val}px`;
-    appState.engine.setLensRadius(val);
-  });
-  $("speedSlider").addEventListener("input", (e) => {
-    const val = Number(e.target.value);
-    $("speedVal").textContent = val >= 22 ? "Snappy" : val >= 14 ? "Crisp" : "Soft";
-    appState.engine.setResponseSpeed(val);
-  });
-  $("fitBtn").addEventListener("click", () => appState.engine.fitToView(56, rightInsetPx(), false));
-  $("resetBtn").addEventListener("click", () => {
-    appState.query = "";
-    $("searchInput").value = "";
-    $("clearSearch").hidden = true;
-    appState.sortMode = "taxonomy";
-    document.querySelectorAll("#sortButtons [data-sort]").forEach((x) =>
-      x.classList.toggle("is-active", x.dataset.sort === "taxonomy")
-    );
-    clearBriefState();
-    appState.engine.exitImmersion(false);
-    appState.engine.setHovered(null);
-    appState.engine.setPinned(null);
-    appState.focusKey = null;
-    updatePathHud(null, false);
-    setView("radial");
-  });
 
   // Library drawer
   $("addDrawerBtn").addEventListener("click", () => openDrawer("add"));
@@ -1139,7 +951,6 @@ async function init() {
         appState.engine.setHovered(null);
         appState.engine.setPinned(null);
         appState.focusKey = null;
-        updatePathHud(null, false);
         updateTelemetry();
       }
       return;
@@ -1151,20 +962,13 @@ async function init() {
     else if (k === "2") setView("flow");
     else if (k === "3") setView("orbit");
     else if (k === "4") setView("matrix");
-    else if (k === "t") setTheme(appState.theme === "obsidian" ? "paper" : "obsidian");
     else if (k === "d") setDataset(appState.dataset === "curated" ? "archive" : "curated");
     else if (k === "h") setRailOpen(!appState.railOpen);
-    else if (k === "r") $("resetBtn").click();
+    else if (k === "r") resetView();
     else if (k === "f") {
       e.preventDefault();
       $("searchInput").focus();
-    } else if (k === "m") {
-      const next = !isSoundEnabled();
-      setSoundEnabled(next);
-      document.querySelectorAll("#soundButtons [data-sound]").forEach((x) =>
-        x.classList.toggle("is-active", (x.dataset.sound === "on") === next)
-      );
-    }
+    } else if (k === "m") toggleSound(!isSoundEnabled());
   });
 }
 

@@ -30,10 +30,11 @@ The public app needs no build step, bundler or backend. See [Private visual prev
 ## What this lets you do
 
 - **Morph across 4 graph views (`V` / `1–4`):** Switch smoothly between **Radial** (concentric galaxy), **Flow** (top-down `01 → 04` waterfall), **Orbit** (focus rings around any pinned node), and **Matrix** (sortable Intent × Decision Route contact sheet).
-- **Trace active paths & zoom to full-page dossiers:** Hover or pin any node to isolate its colored bezier chain with optical corner brackets, inspect `01 Intent` through `04 Execution` in the Path HUD, or scroll-zoom all the way in to expand a card into a full-viewport breakdown with clickable complementary pairings and storytelling sequences.
-- **Route a brief directly to moves:** Open the **Brief** popover in the search bar, pick an Intent, Story Beat, Visual Intensity (*Minimal / Balanced / Loud*), and moods to light up matching moves and saved examples on the canvas.
+- **Trace active paths and open dossiers** by hovering over a node to highlight its path, clicking to pin it, then clicking again to inspect it. Scroll to zoom, press `Esc` to return to the graph or `R` to reset the view.
+- **Route a brief directly to moves:** Open **Brief** from the bottom search bar, pick an Intent, Story Beat, Visual Intensity (*Minimal / Balanced / Loud*), and moods to light up matching moves and saved examples on the canvas.
 - **Toggle between curated and archive saves (`D`):** View the hand-curated `entries/` by default, or flip to all **275** saves from `data/ux-resources.json` auto-mapped onto the outer ring.
-- **Switch themes, add saves, and import/export:** Flip between **Obsidian** (dark) and **Paper** (warm archival light) with `T`, toggle subtle tactile SFX with `M`, and classify or import Instagram JSON / CSV / JSON exports directly into browser `localStorage`.
+- **Sound** starts on Subtle after your first interaction. Press `M` to mute or unmute.
+- **Add saves and import/export** from the Controls panel. Classify or import Instagram JSON, CSV or JSON exports directly into browser `localStorage`.
 
 ## For AI agents
 
@@ -55,7 +56,7 @@ When designing or building from this library:
 
 ## What's inside
 
-- [`index.html`](index.html), [`styles.css`](styles.css), [`favicon.svg`](favicon.svg) — Full-viewport graph shell, Obsidian/Paper themes, and container-query semantic zoom.
+- [`index.html`](index.html), [`styles.css`](styles.css), [`favicon.svg`](favicon.svg) — Full-viewport dark graph with container-query semantic zoom.
 - [`js/`](js/) — Vanilla ES modules: [`app.js`](js/app.js), [`graph-engine.js`](js/graph-engine.js), [`canvas-renderer.js`](js/canvas-renderer.js), [`layouts.js`](js/layouts.js), [`data.js`](js/data.js), [`glyphs.js`](js/glyphs.js), and [`sound.js`](js/sound.js).
 - [`entries/`](entries/) — Curated markdown references (source of truth for human/agent PRs).
 - [`data/`](data/) — [`taxonomy.json`](data/taxonomy.json) (6 storytelling intents, 12 decision routes, 36 moves), generated [`references.json`](data/references.json), and [`ux-resources.json`](data/ux-resources.json) (275-row archive, 226 deduped with curated).

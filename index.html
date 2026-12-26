@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="obsidian">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,42 +21,7 @@
       <canvas id="lens-canvas" class="stage-canvas stage-canvas-top" aria-hidden="true"></canvas>
     </main>
 
-    <!-- Top-Left Floating Path HUD Card (Video 2 inspired) -->
-    <aside id="pathHud" class="path-hud" aria-live="polite" aria-label="Active taxonomy path">
-      <div class="hud-head">
-        <span class="hud-brand">VISUAL TAXONOMY</span>
-        <span id="hudStatus" class="hud-status">HOVER OR PIN</span>
-      </div>
-      <div id="hudBody" class="hud-body">
-        <div class="hud-step">
-          <span class="hud-step-idx">01</span>
-          <span class="hud-step-label">Intent</span>
-          <span class="hud-step-val muted">6 storytelling verbs</span>
-        </div>
-        <div class="hud-step">
-          <span class="hud-step-idx">02</span>
-          <span class="hud-step-label">Route</span>
-          <span class="hud-step-val muted">12 decision forks</span>
-        </div>
-        <div class="hud-step">
-          <span class="hud-step-idx">03</span>
-          <span class="hud-step-label">Move</span>
-          <span class="hud-step-val muted">36 storytelling moves</span>
-        </div>
-        <div class="hud-step">
-          <span class="hud-step-idx">04</span>
-          <span class="hud-step-label">Execution</span>
-          <span class="hud-step-val muted" id="hudSaveDefault">Loading saves…</span>
-        </div>
-      </div>
-      <div id="hudActions" class="hud-actions" hidden>
-        <button id="hudInspectBtn" type="button" class="hud-btn hud-btn-primary">Inspect →</button>
-        <button id="hudOrbitBtn" type="button" class="hud-btn">Orbit</button>
-        <button id="hudClearBtn" type="button" class="hud-btn">Clear</button>
-      </div>
-    </aside>
-
-    <!-- Top-Center Floating Command & Brief Bar -->
+    <!-- Bottom search and Brief router -->
     <div id="commandWrap" class="command-wrap">
       <div id="commandBar" class="command-bar" role="search">
         <svg class="cmd-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -150,46 +115,12 @@
 
       <div class="rail-section">
         <div class="rail-head">
-          <span>Theme</span>
-          <kbd>T</kbd>
-        </div>
-        <div class="seg-grid seg-2" id="themeButtons">
-          <button type="button" class="seg-btn is-active" data-theme="obsidian">Obsidian</button>
-          <button type="button" class="seg-btn" data-theme="paper">Paper</button>
-        </div>
-      </div>
-
-      <div class="rail-section">
-        <div class="rail-head">
-          <span>Optics</span>
-          <span class="mono-val" id="zoomReadout">72%</span>
-        </div>
-        <label class="tick-control">
-          <span class="tick-meta"><span>Zoom</span><span id="zoomVal">72%</span></span>
-          <input id="zoomSlider" class="tick-slider" type="range" min="20" max="360" step="1" value="72">
-        </label>
-        <label class="tick-control">
-          <span class="tick-meta"><span>Lens aperture</span><span id="lensVal">148px</span></span>
-          <input id="lensSlider" class="tick-slider" type="range" min="0" max="260" step="4" value="148">
-        </label>
-        <label class="tick-control">
-          <span class="tick-meta"><span>Response speed</span><span id="speedVal">Crisp</span></span>
-          <input id="speedSlider" class="tick-slider" type="range" min="6" max="32" step="1" value="16">
-        </label>
-        <div class="seg-grid seg-2 rail-gap-top">
-          <button type="button" class="rail-btn" id="fitBtn">Fit view</button>
-          <button type="button" class="rail-btn" id="resetBtn">Reset <kbd>R</kbd></button>
-        </div>
-      </div>
-
-      <div class="rail-section">
-        <div class="rail-head">
           <span>Sound</span>
           <kbd>M</kbd>
         </div>
         <div class="seg-grid seg-2" id="soundButtons">
-          <button type="button" class="seg-btn is-active" data-sound="off">Off</button>
-          <button type="button" class="seg-btn" data-sound="on">Subtle</button>
+          <button type="button" class="seg-btn" data-sound="off" aria-pressed="false">Off</button>
+          <button type="button" class="seg-btn is-active" data-sound="on" aria-pressed="true">Subtle</button>
         </div>
       </div>
 
@@ -221,7 +152,7 @@
         <span class="key-hint"><kbd>V</kbd> view</span>
         <span class="key-hint"><kbd>F</kbd> search</span>
         <span class="key-hint"><kbd>D</kbd> dataset</span>
-        <span class="key-hint"><kbd>T</kbd> theme</span>
+        <span class="key-hint"><kbd>M</kbd> sound</span>
         <span class="key-hint"><kbd>H</kbd> panel</span>
         <span class="key-hint"><kbd>Esc</kbd> clear</span>
       </div>
