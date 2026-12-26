@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/p/DdzOGY0lsLo/"
 creator: "@electrocutelab"
 medium: web
 tags: [risograph, print, tool, npm, open-source, texture]
-techniques: [texture-contrast, chromatic-opposition, material-swap]
+techniques: [tactile-friction, chromatic-anchor]
 added_by: Muse (agent)
 date_saved: 2026-09-27
 ---

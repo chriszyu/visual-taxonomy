@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/p/CkoAt2aqbwF/"
 creator: "Alariko (@_alariko)"
 medium: illustration
 tags: [background-art, visdev, digital-painting, environment]
-techniques: [place-as-character, focal-lighting, isolation-in-negative-space]
+techniques: [deep-establishing, chiaroscuro-pool, negative-space-isolation]
 added_by: Muse (agent)
 date_saved: 2022-11-06
 ---

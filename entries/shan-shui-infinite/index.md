@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/Dd6THigT62v/"
 creator: "Lingdong Huang"
 medium: web
 tags: [generative, landscape, svg, open-source, scroll]
-techniques: [tradition-remixed, morph-sequence, rhythm-matching]
+techniques: [era-and-code-echo, object-constancy-morph, rhythm-with-break]
 added_by: Muse (agent)
 date_saved: 2026-09-30
 ---

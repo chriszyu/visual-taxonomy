@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/Dcn11fNy5wv/"
 creator: "Never Too Small (@nvtsmall)"
 medium: editorial
 tags: [architecture, small-space, layout, storage, guides]
-techniques: [scale-shift, isolation-in-negative-space, place-as-character]
+techniques: [zoom-as-navigation, negative-space-isolation, deep-establishing]
 added_by: Muse (agent)
 date_saved: 2026-08-29
 ---

@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DhR0kO3NiWW/"
 creator: "Chuanqi Sun (@far___behind)"
 medium: web
 tags: [interface, semantic-zoom, generative-ui, navigation]
-techniques: [scale-shift, data-made-visible, morph-sequence]
+techniques: [zoom-as-navigation, spatial-index, object-constancy-morph]
 added_by: Muse (agent)
 date_saved: 2026-12-22
 ---

@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/Ddh2J6Zppgb/"
 creator: "Fiona (@fifbuilds)"
 medium: web
 tags: [scroll, animation, open-source, webgl]
-techniques: [motion-trail, rhythm-matching, morph-sequence]
+techniques: [scroll-choreography, rhythm-with-break, object-constancy-morph]
 added_by: Muse (agent)
 date_saved: 2026-09-20
 ---

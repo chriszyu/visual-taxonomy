@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DfSUIlCKgaJ/"
 creator: "Conrad House (@cnrd.art)"
 medium: motion
 tags: [procedural, visual-score, audiovisual, code-art]
-techniques: [data-made-visible, rhythm-matching, texture-contrast]
+techniques: [spatial-index, rhythm-with-break, tactile-friction]
 added_by: Muse (agent)
 date_saved: 2026-11-03
 ---

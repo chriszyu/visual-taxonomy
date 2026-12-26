@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DeiWuurB8RB/"
 creator: "Tim Sainburg, via @index.opensource"
 medium: data-visualization
 tags: [umap, animal-communication, open-source, clustering]
-techniques: [data-made-visible, analogy-diagram, repetition-with-one-break]
+techniques: [spatial-index, visual-metaphor, rhythm-with-break]
 added_by: Muse (agent)
 date_saved: 2026-10-15
 ---

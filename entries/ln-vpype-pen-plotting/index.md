@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/Dd9Uvy9ByCE/"
 creator: "Michael Fogleman (ln) + vpype, via @index.opensource"
 medium: tool
 tags: [pen-plotter, vector, hidden-line, print]
-techniques: [layer-peel, process-as-proof, texture-contrast]
+techniques: [layer-peel, process-as-proof, tactile-friction]
 added_by: Muse (agent)
 date_saved: 2026-10-01
 ---
