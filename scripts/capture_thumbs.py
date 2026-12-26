@@ -1,26 +1,41 @@
 #!/usr/bin/env python3
 """Capture lightweight WebP preview thumbnails for curated live-site entries.
 
-Uses Playwright (Chromium) + Pillow. Skips instagram.com / reel-only entries
-and gracefully skips any unreachable, erroring, or bot-gated pages without
-trying to bypass challenges.
+Strategy per entry:
+  1. Fetch the page HTML and extract `og:image` / `twitter:image` metadata;
+     download, validate, and resize it to 640x400 WebP.
+  2. If no usable metadata image exists, fall back to a headless screenshot
+     (Playwright if installed, otherwise a Chromium/Chrome binary).
+
+Skips instagram.com / reel-only entries and gracefully skips unreachable,
+erroring, or bot-gated pages without trying to bypass challenges.
 
 Usage:
   python3 scripts/capture_thumbs.py
   python3 scripts/capture_thumbs.py --force
+  python3 scripts/capture_thumbs.py --limit 2
+  python3 scripts/capture_thumbs.py --slug aqua-ink --slug mobbin,laws-of-ux
+  python3 scripts/capture_thumbs.py --slug aqua-ink --force
 """
 
 from __future__ import annotations
 
 import argparse
+import html as html_lib
 import io
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+import urllib.error
+import urllib.request
+from collections import defaultdict
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 from PIL import Image
-from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRIES_DIR = ROOT / "entries"
@@ -40,6 +55,30 @@ CHALLENGE_PATTERNS = (
     "captcha",
     "ddos-guard",
 )
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+FETCH_TIMEOUT = 15
+MAX_HTML_BYTES = 2_000_000
+MAX_IMAGE_BYTES = 12_000_000
+
+# Skip-reason buckets for the end-of-run summary.
+REASON_SOCIAL = "reel/social"
+REASON_HTTP = "HTTP error"
+REASON_BOT = "bot/challenge gate"
+REASON_TIMEOUT = "timeout"
+REASON_NO_IMAGE = "no usable image"
+REASON_OTHER = "other"
+
+
+class Skip(Exception):
+    """Entry skipped for a categorized reason."""
+
+    def __init__(self, reason: str, detail: str = "") -> None:
+        super().__init__(detail or reason)
+        self.reason = reason
+        self.detail = detail
 
 
 def parse_frontmatter(path: Path) -> dict[str, str]:
@@ -60,37 +99,98 @@ def is_bot_gate(title: str, body_snippet: str) -> bool:
     return any(p in hay for p in CHALLENGE_PATTERNS)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Capture 640x400 WebP thumbnails for curated entries.")
-    parser.add_argument("--force", action="store_true", help="Re-capture even if thumbnail already exists.")
-    args = parser.parse_args()
+def fetch(url: str, max_bytes: int) -> tuple[bytes, str, str]:
+    """GET url; returns (body, final_url, content_type). Raises Skip."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    try:
+        with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT) as resp:
+            status = resp.status
+            if status >= 400:
+                raise Skip(REASON_HTTP, f"HTTP {status} from {url}")
+            body = resp.read(max_bytes + 1)[:max_bytes]
+            return body, resp.geturl(), resp.headers.get_content_type()
+    except urllib.error.HTTPError as exc:
+        raise Skip(REASON_HTTP, f"HTTP {exc.code} from {url}") from exc
+    except (TimeoutError, urllib.error.URLError) as exc:
+        reason = getattr(exc, "reason", exc)
+        if isinstance(reason, TimeoutError) or "timed out" in str(reason).lower():
+            raise Skip(REASON_TIMEOUT, f"timeout fetching {url}") from exc
+        raise Skip(REASON_OTHER, f"{type(exc).__name__}: {exc} ({url})") from exc
 
-    THUMBS_DIR.mkdir(parents=True, exist_ok=True)
-    targets: list[tuple[str, str]] = []
 
-    for index_path in sorted(ENTRIES_DIR.glob("*/index.md")):
-        slug = index_path.parent.name
-        fm = parse_frontmatter(index_path)
-        url = fm.get("source", "")
-        if not url.startswith(("http://", "https://")):
-            print(f"SKIP {slug}: no HTTP(S) source URL")
-            continue
-        host = urlparse(url).netloc.lower()
-        if host in SKIP_HOSTS or host.endswith(".instagram.com"):
-            print(f"SKIP {slug}: reel/social URL ({host})")
-            continue
-        out_path = THUMBS_DIR / f"{slug}.webp"
-        if out_path.exists() and not args.force:
-            print(f"KEEP {slug}: {out_path.relative_to(ROOT)} already exists")
-            continue
-        targets.append((slug, url))
+META_RE = re.compile(r"<meta\s+[^>]*>", re.IGNORECASE)
+ATTR_RE = re.compile(r"""([\w:-]+)\s*=\s*("[^"]*"|'[^']*')""")
+TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 
-    if not targets:
-        print("No thumbnails to capture.")
-        return 0
 
-    captured = 0
-    skipped = 0
+def extract_meta_image(html_text: str, base_url: str) -> str | None:
+    """First og:image / twitter:image URL in the page, resolved absolute."""
+    wanted = ("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src")
+    found: dict[str, str] = {}
+    for tag in META_RE.findall(html_text):
+        attrs = {k.lower(): html_lib.unescape(v[1:-1]) for k, v in ATTR_RE.findall(tag)}
+        key = (attrs.get("property") or attrs.get("name") or "").lower()
+        if key in wanted and attrs.get("content") and key not in found:
+            found[key] = attrs["content"].strip()
+    for key in wanted:
+        if found.get(key):
+            return urljoin(base_url, found[key])
+    return None
+
+
+def save_webp(img: Image.Image, out_path: Path) -> None:
+    """Center-crop to 640x400 aspect, resize, save WebP."""
+    img = img.convert("RGB")
+    target_ratio = TARGET_W / TARGET_H
+    w, h = img.size
+    if w / h > target_ratio:
+        new_w = int(h * target_ratio)
+        left = (w - new_w) // 2
+        img = img.crop((left, 0, left + new_w, h))
+    else:
+        new_h = int(w / target_ratio)
+        top = (h - new_h) // 2
+        img = img.crop((0, top, w, top + new_h))
+    img = img.resize((TARGET_W, TARGET_H), Image.Resampling.LANCZOS)
+    img.save(out_path, "WEBP", quality=80, method=6)
+
+
+def try_meta_image(slug: str, url: str, out_path: Path) -> str:
+    """Attempt og:image/twitter:image capture. Returns source label."""
+    body, final_url, content_type = fetch(url, MAX_HTML_BYTES)
+    if "html" not in content_type and not body.lstrip()[:15].lower().startswith(b"<!doctype"):
+        # Source URL is itself an image or non-HTML payload.
+        if content_type.startswith("image/"):
+            img = Image.open(io.BytesIO(body))
+            img.load()
+            save_webp(img, out_path)
+            return "direct image"
+        raise Skip(REASON_NO_IMAGE, f"non-HTML response ({content_type}) from {url}")
+    html_text = body.decode("utf-8", errors="replace")
+    title_match = TITLE_RE.search(html_text)
+    title = html_lib.unescape(title_match.group(1).strip()) if title_match else ""
+    if is_bot_gate(title, html_text[:4000]):
+        raise Skip(REASON_BOT, f"bot/challenge page detected ({title!r})")
+    image_url = extract_meta_image(html_text, final_url)
+    if not image_url:
+        raise Skip(REASON_NO_IMAGE, "no og:image/twitter:image metadata")
+    host = urlparse(image_url).netloc.lower()
+    if host in SKIP_HOSTS or host.endswith(".instagram.com"):
+        raise Skip(REASON_SOCIAL, f"metadata image on social host ({host})")
+    img_body, _, img_type = fetch(image_url, MAX_IMAGE_BYTES)
+    try:
+        img = Image.open(io.BytesIO(img_body))
+        img.load()
+    except Exception as exc:
+        raise Skip(REASON_NO_IMAGE, f"metadata image not a valid image ({img_type}): {image_url}") from exc
+    if min(img.size) < 100:
+        raise Skip(REASON_NO_IMAGE, f"metadata image too small {img.size}: {image_url}")
+    save_webp(img, out_path)
+    return f"og:image {image_url}"
+
+
+def screenshot_playwright(url: str, out_path: Path) -> str:
+    from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -98,52 +198,184 @@ def main() -> int:
             viewport={"width": 1280, "height": 800},
             device_scale_factor=1,
             color_scheme="dark",
-            user_agent=(
-                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-            ),
+            user_agent=USER_AGENT,
         )
-        for slug, url in targets:
-            out_path = THUMBS_DIR / f"{slug}.webp"
-            page = context.new_page()
+        page = context.new_page()
+        try:
+            resp = page.goto(url, wait_until="domcontentloaded", timeout=15000)
+            status = resp.status if resp else 0
+            if status >= 400 or status == 0:
+                raise Skip(REASON_HTTP, f"HTTP {status} from {url}")
             try:
-                resp = page.goto(url, wait_until="domcontentloaded", timeout=15000)
-                status = resp.status if resp else 0
-                if status >= 400 or status == 0:
-                    print(f"SKIP {slug}: HTTP {status} from {url}")
-                    skipped += 1
-                    continue
-                try:
-                    page.wait_for_load_state("networkidle", timeout=7000)
-                except Exception:
-                    pass
-                page.wait_for_timeout(1800)
+                page.wait_for_load_state("networkidle", timeout=7000)
+            except Exception:
+                pass
+            page.wait_for_timeout(1800)
+            title = page.title() or ""
+            try:
+                snippet = (page.locator("body").inner_text(timeout=2000) or "")[:800]
+            except Exception:
+                snippet = ""
+            if is_bot_gate(title, snippet):
+                raise Skip(REASON_BOT, f"bot/challenge page detected ({title!r})")
+            raw = page.screenshot(type="png", timeout=12000)
+        except Skip:
+            raise
+        except Exception as exc:
+            if "timeout" in type(exc).__name__.lower() or "timeout" in str(exc).lower():
+                raise Skip(REASON_TIMEOUT, f"screenshot timeout for {url}") from exc
+            raise Skip(REASON_OTHER, f"screenshot failed: {type(exc).__name__}: {exc}") from exc
+        finally:
+            page.close()
+            browser.close()
+    img = Image.open(io.BytesIO(raw))
+    save_webp(img, out_path)
+    return "playwright screenshot"
 
-                title = page.title() or ""
-                try:
-                    snippet = (page.locator("body").inner_text(timeout=2000) or "")[:800]
-                except Exception:
-                    snippet = ""
-                if is_bot_gate(title, snippet):
-                    print(f"SKIP {slug}: bot/challenge page detected ({title!r})")
-                    skipped += 1
-                    continue
 
-                raw = page.screenshot(type="png", timeout=12000)
-                img = Image.open(io.BytesIO(raw)).convert("RGB")
-                img = img.resize((TARGET_W, TARGET_H), Image.Resampling.LANCZOS)
-                img.save(out_path, "WEBP", quality=80, method=6)
-                size_kb = out_path.stat().st_size / 1024
-                print(f"OK   {slug}: saved {out_path.relative_to(ROOT)} ({size_kb:.1f} KB) — title={title!r}")
-                captured += 1
-            except Exception as exc:
-                print(f"SKIP {slug}: {type(exc).__name__}: {exc}")
-                skipped += 1
-            finally:
-                page.close()
-        browser.close()
+def find_chromium() -> str | None:
+    for candidate in (
+        os.environ.get("CHROMIUM_BIN"),
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+        shutil.which("google-chrome"),
+    ):
+        if candidate and Path(candidate).exists():
+            return candidate
+    return None
 
-    print(f"Done: {captured} captured, {skipped} skipped.")
+
+def screenshot_chromium(url: str, out_path: Path) -> str:
+    binary = find_chromium()
+    if not binary:
+        raise Skip(REASON_NO_IMAGE, "no Playwright and no Chromium binary for screenshot fallback")
+    with tempfile.TemporaryDirectory() as tmp:
+        shot = Path(tmp) / "shot.png"
+        cmd = [
+            binary,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            "--hide-scrollbars",
+            "--window-size=1280,800",
+            "--virtual-time-budget=12000",
+            f"--user-agent={USER_AGENT}",
+            f"--screenshot={shot}",
+            url,
+        ]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
+        except subprocess.TimeoutExpired as exc:
+            raise Skip(REASON_TIMEOUT, f"screenshot timeout for {url}") from exc
+        if not shot.exists() or shot.stat().st_size == 0:
+            detail = (proc.stderr or proc.stdout or "").strip().splitlines()
+            raise Skip(REASON_OTHER, f"chromium screenshot failed: {detail[-1] if detail else proc.returncode}")
+        img = Image.open(shot)
+        img.load()
+    save_webp(img, out_path)
+    return "chromium screenshot"
+
+
+def capture(slug: str, url: str, out_path: Path) -> str:
+    """og:image first, screenshot fallback. Returns how it was captured."""
+    try:
+        return try_meta_image(slug, url, out_path)
+    except Skip as meta_skip:
+        # Hard skips: don't fall through to a screenshot.
+        if meta_skip.reason in (REASON_BOT, REASON_HTTP, REASON_SOCIAL):
+            raise
+        print(f"      {slug}: metadata path skipped ({meta_skip.detail}); trying screenshot")
+    try:
+        import playwright  # noqa: F401
+
+        return screenshot_playwright(url, out_path)
+    except ImportError:
+        return screenshot_chromium(url, out_path)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Capture 640x400 WebP thumbnails for curated entries.")
+    parser.add_argument("--force", action="store_true", help="Re-capture even if thumbnail already exists.")
+    parser.add_argument(
+        "--slug",
+        action="append",
+        default=[],
+        metavar="SLUG",
+        help="Only capture this entry slug (repeatable, comma-separated allowed).",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Attempt at most N entries this run (keeps batches PR-sized).",
+    )
+    args = parser.parse_args()
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be >= 1")
+
+    wanted: set[str] = set()
+    for chunk in args.slug:
+        wanted.update(s.strip() for s in chunk.split(",") if s.strip())
+
+    THUMBS_DIR.mkdir(parents=True, exist_ok=True)
+    targets: list[tuple[str, str]] = []
+    skipped: dict[str, list[str]] = defaultdict(list)
+    seen: set[str] = set()
+
+    for index_path in sorted(ENTRIES_DIR.glob("*/index.md")):
+        slug = index_path.parent.name
+        seen.add(slug)
+        if wanted and slug not in wanted:
+            continue
+        fm = parse_frontmatter(index_path)
+        url = fm.get("source", "")
+        if not url.startswith(("http://", "https://")):
+            print(f"SKIP {slug}: no HTTP(S) source URL")
+            skipped[REASON_NO_IMAGE].append(slug)
+            continue
+        host = urlparse(url).netloc.lower()
+        if host in SKIP_HOSTS or host.endswith(".instagram.com"):
+            print(f"SKIP {slug}: reel/social URL ({host})")
+            skipped[REASON_SOCIAL].append(slug)
+            continue
+        out_path = THUMBS_DIR / f"{slug}.webp"
+        if out_path.exists() and not args.force:
+            print(f"KEEP {slug}: {out_path.relative_to(ROOT)} already exists")
+            continue
+        targets.append((slug, url))
+
+    for slug in sorted(wanted - seen):
+        print(f"SKIP {slug}: no such entry")
+        skipped[REASON_OTHER].append(slug)
+
+    if args.limit is not None and len(targets) > args.limit:
+        deferred = targets[args.limit :]
+        targets = targets[: args.limit]
+        print(f"Limit {args.limit}: deferring {len(deferred)} entr{'y' if len(deferred) == 1 else 'ies'} to a later run.")
+
+    captured = 0
+    for slug, url in targets:
+        out_path = THUMBS_DIR / f"{slug}.webp"
+        try:
+            how = capture(slug, url, out_path)
+            size_kb = out_path.stat().st_size / 1024
+            print(f"OK   {slug}: saved {out_path.relative_to(ROOT)} ({size_kb:.1f} KB) via {how}")
+            captured += 1
+        except Skip as skip:
+            print(f"SKIP {slug}: {skip.detail or skip.reason}")
+            skipped[skip.reason].append(slug)
+        except Exception as exc:  # never let one entry kill the batch
+            print(f"SKIP {slug}: {type(exc).__name__}: {exc}")
+            skipped[REASON_OTHER].append(slug)
+
+    total_skipped = sum(len(v) for v in skipped.values())
+    print(f"Done: {captured} captured, {total_skipped} skipped.")
+    if skipped:
+        print("Skipped by reason:")
+        for reason in sorted(skipped):
+            slugs = skipped[reason]
+            print(f"  {reason}: {len(slugs)} ({', '.join(slugs)})")
     return 0
 
 
