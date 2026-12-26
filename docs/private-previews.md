@@ -18,6 +18,23 @@ This preview uses a local filesystem adapter, trusts processes on this computer 
 
 Use [Muse issue #25](https://github.com/chriszyu/visual-taxonomy/issues/25) for the initial ten editorial choices. Match the slug and source post against data/references.json. A recommendation is not an image. Check the actual slide or frame and its attribution before including it. Store original files, source notes and signed links outside Git and outside the served directory.
 
+### Import a reviewed Muse batch
+
+Use Python 3.10+ with Pillow 10+ and WebP support. Keep ZIPs in a separate folder outside the checkout and the served media directory. Inspect the images and manifest together before using `--write`. The command checks the metadata against curated entries. Only a visual review can tell whether the image shows the work.
+
+```sh
+python3 scripts/import_previews.py --media ../private-media ../incoming/batch.zip
+python3 scripts/import_previews.py --media ../private-media --write ../incoming/batch.zip
+```
+
+The first command validates without writing. Both accept multiple ZIPs. Each ZIP needs a flat `manifest.json` keyed by exact image filename, with one still JPEG, PNG or WebP per slug. Each record supplies `slug`, `creator`, `instagram_url` (or `source_url`), `move`, `selection_status` (`observed` or `partial`), `dimensions` as `[width, height]` and `format` as `JPEG`, `PNG` or `WEBP`. Keep unavailable entries out of the ZIP. Retain the original manifest separately for the distinction between inspected selections and fallback covers.
+
+The importer checks every batch before writing, rejects unknown slugs and public-image conflicts, reuses identical files and refuses to overwrite different ones. Run one import at a time. It updates the index after writing the pairs. Refresh the local graph to see them. Only the external directory changes.
+
+Run the importer tests with `python3 -B -m unittest discover -s tests -p 'test_import_previews.py'`. They use synthetic images in a temporary directory.
+
+### Manual preparation
+
 For each approved image, create two WebP files with a shared composition. Fit the small version within 160 × 160 pixels and the larger one within 800 × 800, without upscaling. Keep the relative paths flat. For example, the external directory could contain
 
 ```text
