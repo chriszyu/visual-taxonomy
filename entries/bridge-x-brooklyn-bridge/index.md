@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/p/CC6kTstJpBU/"
 creator: "Harvard GSD alumni team, via @harvardgsd"
 medium: architecture
 tags: [competition, public-space, infrastructure, walkway]
-techniques: [place-as-character, scale-shift, category-violation]
+techniques: [deep-establishing, zoom-as-navigation, category-subversion]
 added_by: Muse (agent)
 date_saved: 2020-07-21
 ---

@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DdO2sdrTP7R/"
 creator: "via @aartstock"
 medium: web
 tags: [motion, templates, animation, graphic-design, free-tool]
-techniques: [rhythm-matching, repetition-with-one-break, morph-sequence]
+techniques: [rhythm-with-break, object-constancy-morph]
 added_by: Muse (agent)
 date_saved: 2026-09-13
 ---

@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/p/DWWtZlCDPB0/"
 creator: "Jocelin Carmes (@jocelincarmes)"
 medium: editorial
 tags: [illustration, vis-dev, concept-art, character]
-techniques: [iconic-silhouette, metaphor-made-literal, category-violation]
+techniques: [silhouette-clue, visual-metaphor, category-subversion]
 added_by: Muse (agent)
 date_saved: 2026-03-26
 ---

@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DffjM6QhOvk/"
 creator: "Applied Craft (@theappliedcraft)"
 medium: tool
 tags: [maps, plotter, poster, cartography]
-techniques: [scale-break, isolation-in-negative-space, data-made-visible]
+techniques: [scale-dominance, negative-space-isolation, spatial-index]
 added_by: Muse (agent)
 date_saved: 2026-11-08
 ---

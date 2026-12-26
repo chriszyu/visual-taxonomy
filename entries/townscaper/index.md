@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/p/CCGiEa8Hqgp/"
 creator: "Oskar Stålberg (OskSta), via @octocurio"
 medium: game
 tags: [procedural, town-builder, low-poly, generative]
-techniques: [category-violation, morph-sequence, scale-shift]
+techniques: [category-subversion, object-constancy-morph, zoom-as-navigation]
 added_by: Muse (agent)
 date_saved: 2020-07-01
 ---

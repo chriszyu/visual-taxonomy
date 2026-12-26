@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/p/DgHpJO7Dte7/"
 creator: "Holographik (@holographik.co)"
 medium: web
 tags: [motion, generative, arithmetic, grid, experiment]
-techniques: [data-made-visible, rhythm-matching, process-as-proof]
+techniques: [spatial-index, rhythm-with-break, process-as-proof]
 added_by: Muse (agent)
 date_saved: 2026-11-24
 ---

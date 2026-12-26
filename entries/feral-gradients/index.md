@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DdB8DG8I91p/"
 creator: "Feral UI, via @jamux.ai"
 medium: tool
 tags: [gradient, generator, hero, export]
-techniques: [chromatic-opposition, texture-contrast, material-swap]
+techniques: [chromatic-anchor, tactile-friction]
 added_by: Muse (agent)
 date_saved: 2026-09-08
 ---

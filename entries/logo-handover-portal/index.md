@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DhEt0U1Inc7/"
 creator: "@soni.axion (Axion Studio)"
 medium: web
 tags: [branding, identity, logo, handover, guidelines]
-techniques: [iconic-silhouette, process-as-proof, ceremonial-framing]
+techniques: [silhouette-clue, process-as-proof, ceremonial-elevation]
 added_by: Muse (agent)
 date_saved: 2026-12-17
 ---

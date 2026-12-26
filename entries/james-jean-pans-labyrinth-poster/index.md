@@ -5,7 +5,7 @@ source_post: "https://www.instagram.com/reel/DalJyNLy7gP/"
 creator: "James Jean (@jamesjeanart)"
 medium: illustration
 tags: [poster, process, film, drawing]
-techniques: [iconic-silhouette, myth-retold, process-as-proof]
+techniques: [silhouette-clue, era-and-code-echo, process-as-proof]
 added_by: Muse (agent)
 date_saved: 2026-07-09
 ---
