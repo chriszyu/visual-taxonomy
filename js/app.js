@@ -7,7 +7,7 @@
 import {
   INTENSITIES,
   MOODS,
-  OP_COLORS,
+  opColor,
   STORY_AXES,
   STORY_BEATS,
   domainFromUrl,
@@ -70,10 +70,6 @@ function saveCountsMap(saves) {
     }
   }
   return map;
-}
-
-function opColor(opId) {
-  return OP_COLORS[opId] || OP_COLORS.orient;
 }
 
 const INTENSITY_LABELS = {
@@ -141,6 +137,25 @@ function setView(view) {
   appState.view = view;
   playLayout();
   applyCurrentLayout(false, true);
+}
+
+function setupThemeToggle() {
+  const root = document.documentElement;
+  const button = $("themeToggle");
+  function updateLabel() {
+    const light = root.dataset.theme === "light";
+    button.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+    button.dataset.tip = light ? "Dark mode" : "Light mode";
+  }
+  updateLabel();
+  button.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    updateLabel();
+    appState.engine?.refreshPalette();
+    try {
+      localStorage.setItem("visual-taxonomy-theme", root.dataset.theme);
+    } catch { /* Keep the current theme for this page when storage is blocked. */ }
+  });
 }
 
 function toggleSound() {
@@ -971,6 +986,7 @@ function renderImportReview() {
 
 /* ---------- Boot ---------- */
 async function init() {
+  setupThemeToggle();
   const { index, seedRefs, localRefs } = await loadCoreData();
   const params = new URLSearchParams(location.search);
   if (params.has("all")) appState.dataset = "all";

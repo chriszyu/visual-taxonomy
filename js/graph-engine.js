@@ -14,7 +14,7 @@ import {
   drawReticleAndBrackets,
   smoothstep,
 } from "./canvas-renderer.js";
-import { OP_COLORS, STORY_AXES, domainFromUrl } from "./data.js";
+import { LIGHT_OP_COLORS, OP_COLORS, STORY_AXES, domainFromUrl, opColor } from "./data.js";
 import { previewUrl } from "./previews.js";
 import { glyphSvg } from "./glyphs.js";
 import { playHover, playPin } from "./sound.js";
@@ -84,8 +84,6 @@ export class GraphEngine {
     this.saveCounts = new Map();
     this.meta = { view: "radial" };
 
-    this.palette = buildPalette(OP_COLORS);
-
     this.cam = { x: 0, y: 0, zoom: 0.72, tx: 0, ty: 0, tz: 0.72, baseScale: 0.72 };
     this.lens = { active: false, sx: 0, sy: 0, tx: 0, ty: 0, strength: 0, targetStrength: 0, radius: 148 };
     this.responseSpeed = 16;
@@ -120,13 +118,23 @@ export class GraphEngine {
     this.lastMs = 0;
     this.rafId = 0;
 
+    this.refreshPalette();
     this.resize();
     this.bindEvents();
     this.startLoop();
   }
 
-  opColor(opId) {
-    return this.palette.opHex[opId] || this.palette.defaultHex;
+  refreshPalette() {
+    const root = document.documentElement;
+    const colors = root.dataset.theme === "light" ? LIGHT_OP_COLORS : OP_COLORS;
+    const styles = getComputedStyle(root);
+    this.palette = buildPalette(colors, {
+      ink: styles.getPropertyValue("--ink").trim(),
+      nodeBg: styles.getPropertyValue("--node-bg").trim(),
+      label: styles.getPropertyValue("--graph-label").trim(),
+    });
+    for (const [id, hex] of Object.entries(colors)) root.style.setProperty(`--op-${id}`, hex);
+    this.markDirty(true);
   }
 
   markDirty(all = true) {
@@ -288,7 +296,7 @@ export class GraphEngine {
           }
         }
         card.fullBuiltFor = "";
-        card.el.style.setProperty("--op-color", this.opColor(n.opId));
+        card.el.style.setProperty("--op-color", opColor(n.opId));
       }
     }
 
@@ -457,7 +465,7 @@ export class GraphEngine {
     const el = document.createElement("article");
     el.className = `graph-node node-${n.kind}${n.micro ? " is-micro" : ""}`;
     el.dataset.key = n.key;
-    el.style.setProperty("--op-color", this.opColor(n.opId));
+    el.style.setProperty("--op-color", opColor(n.opId));
     el.setAttribute("aria-label", `${n.kind}: ${n.label}`);
 
     let bodyHtml = "";

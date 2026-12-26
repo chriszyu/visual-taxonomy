@@ -33,6 +33,7 @@ The public app needs no build step, bundler or backend. See [Private visual prev
 - **Trace active paths and open dossiers** by hovering over a node to highlight its path, clicking to pin it, then clicking again to inspect it. Scroll to zoom, press `Esc` to return to the graph or `R` to reset the view.
 - **Route a brief directly to moves:** Open **Brief** from the bottom toolbar, pick an Intent, Story Beat, Visual Intensity (*Minimal / Balanced / Loud*), and moods to light up matching moves and saved examples on the canvas. Remove filters above the toolbar one at a time or use **Clear all**. Reopen Brief to inspect the ranked moves. Search operates within the active brief.
 - **Filter saves (`D`)** with **Images only** (default) or **All**. All combines curated entries, browser saves and the deduplicated archive. Search (`F`) and Brief use the selected collection. In Matrix the sort button orders groups by taxonomy, save count or brief match.
+- **Appearance** starts in dark mode. Use the sun or moon beside mute to switch between dark and muted gray light modes. The browser remembers your choice.
 - **Sound** starts on Subtle after your first interaction. Press `M` to mute or unmute.
 - **Share** opens Add save, Import saves and Export JSON. Added and imported saves stay in this browser. Export downloads the selected collection, including saves outside the current search highlights.
 
@@ -56,7 +57,7 @@ When designing or building from this library:
 
 ## What's inside
 
-- [`index.html`](index.html), [`styles.css`](styles.css), [`favicon.svg`](favicon.svg) — Full-viewport dark graph with container-query semantic zoom.
+- [`index.html`](index.html), [`styles.css`](styles.css), [`favicon.svg`](favicon.svg) — Full-viewport graph with container-query semantic zoom.
 - [`js/`](js/) — Vanilla ES modules: [`app.js`](js/app.js), [`graph-engine.js`](js/graph-engine.js), [`canvas-renderer.js`](js/canvas-renderer.js), [`layouts.js`](js/layouts.js), [`data.js`](js/data.js), [`glyphs.js`](js/glyphs.js), and [`sound.js`](js/sound.js).
 - [`entries/`](entries/) — Curated markdown references (source of truth for human/agent PRs).
 - [`data/`](data/) — [`taxonomy.json`](data/taxonomy.json) (6 storytelling intents, 12 decision routes, 36 moves), generated [`references.json`](data/references.json), and [`ux-resources.json`](data/ux-resources.json) (275-row archive, deduplicated against curated and local saves at load time).

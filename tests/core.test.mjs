@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   INTENSITIES,
   MOODS,
+  LIGHT_OP_COLORS,
   OP_COLORS,
   STORY_AXES,
   STORY_BEATS,
@@ -199,7 +200,7 @@ test("subtle sound starts enabled", () => {
 });
 
 test("buildPalette uses the dark graph colors without dead keys", () => {
-  const palette = buildPalette(OP_COLORS);
+  const palette = buildPalette(OP_COLORS, { ink: "#eceae4", nodeBg: "#0f131a", label: "rgba(236,234,228,0.34)" });
   assert.equal(palette.nodeBg, "#0f131a");
   assert.equal(palette.opRgb.contrast, "217,79,79");
   assert.equal(palette.defaultHex, OP_COLORS.orient);
@@ -207,6 +208,17 @@ test("buildPalette uses the dark graph colors without dead keys", () => {
   assert.ok(MOODS.length > 0);
   for (const dead of ["nodeHoverBg", "surface2", "inkMuted", "lensStroke", "lensTick"]) {
     assert.equal(dead in palette, false, `unexpected dead key ${dead}`);
+  }
+});
+
+test("light canvas uses dark guides, light captions and a color for every intent", () => {
+  const palette = buildPalette(LIGHT_OP_COLORS, { ink: "#1b2027", nodeBg: "#f5f6f7", label: "rgba(27,32,39,0.62)" });
+  assert.equal(palette.gridRgb, "27,32,39");
+  assert.equal(palette.captionBg, "rgba(245,246,247,0.88)");
+  assert.equal(palette.opRgb.orient, "34,94,194");
+  for (const { id } of taxonomy.operations) {
+    assert.match(palette.opHex[id], /^#[0-9a-f]{6}$/i);
+    assert.notEqual(palette.opHex[id], OP_COLORS[id]);
   }
 });
 

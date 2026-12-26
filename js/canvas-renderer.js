@@ -64,7 +64,8 @@ function fitText(ctx, text, maxW) {
   return lo > 1 ? text.slice(0, lo) + "…" : "";
 }
 
-export function buildPalette(opHex) {
+export function buildPalette(opHex, { ink, nodeBg, label }) {
+  const rgb = parseHexRgb(ink);
   const opRgb = {};
   for (const [opId, hex] of Object.entries(opHex)) {
     opRgb[opId] = parseHexRgb(hex);
@@ -73,14 +74,15 @@ export function buildPalette(opHex) {
   const defaultHex = opHex[firstKey] || "#4a88e8";
   const defaultRgb = opRgb[firstKey] || "74,136,232";
   return {
-    nodeBg: "#0f131a",
-    ink: "#eceae4",
-    inkDim: "rgba(236,234,228,0.68)",
-    border: "rgba(236,234,228,0.14)",
-    gridRgb: "236,234,228",
-    accentRgb: "236,234,228",
-    guide: "rgba(236,234,228,0.07)",
-    label: "rgba(236,234,228,0.34)",
+    nodeBg,
+    captionBg: `rgba(${parseHexRgb(nodeBg)},0.88)`,
+    ink,
+    inkDim: `rgba(${rgb},0.68)`,
+    border: `rgba(${rgb},0.14)`,
+    gridRgb: rgb,
+    accentRgb: rgb,
+    guide: `rgba(${rgb},0.07)`,
+    label,
     opHex,
     opRgb,
     defaultHex,
@@ -404,7 +406,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.fillStyle = n.kind === "domain" ? pal.inkDim : pal.ink;
       if (n.kind === "save") {
         if (!loaded && h >= 34 && w >= 66) {
-          ctx.fillStyle = "rgba(15,19,26,0.88)";
+          ctx.fillStyle = pal.captionBg;
           ctx.fillRect(x + 1, y + h - 16, w - 2, 15);
           ctx.fillStyle = pal.ink;
           ctx.textAlign = "left";
