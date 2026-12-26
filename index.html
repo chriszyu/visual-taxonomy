@@ -9,6 +9,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    // Restore the background before the first paint, even on a slow connection.
+    try {
+      if (localStorage.getItem("visual-taxonomy-theme") === "light") {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch { /* Storage is optional. */ }
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -69,6 +77,15 @@
         </div>
 
         <div class="tool-group" id="actions">
+          <button type="button" id="themeToggle" aria-label="Switch to light mode" data-tip="Light mode">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g class="sun">
+                <circle cx="12" cy="12" r="4" fill="currentColor"/>
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-14.14-1.41 1.41M6.34 17.66l-1.41 1.41"/>
+              </g>
+              <path class="moon" d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/>
+            </svg>
+          </button>
           <button type="button" id="soundToggle" aria-label="Mute" aria-pressed="false" data-tip="Mute · M">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 9h4l5-4v14l-5-4H3z"/>
