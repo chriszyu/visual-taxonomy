@@ -1,78 +1,81 @@
 # Visual Taxonomy
 
-A machine-readable visual storytelling taxonomy and interactive design reference library for designers and AI agents. Organize visual references by the **mechanism** underneath each image, then choose techniques by intent, decision route and move.
+One visual library for everything that inspires you — built so both you and your AI agents can understand *why* a reference works and know when to use it.
 
-**[Open the live interactive graph →](https://chriszyu.github.io/visual-taxonomy/)** · [Read the static taxonomy index](https://chriszyu.github.io/visual-taxonomy/taxonomy/) · [Data contract](docs/taxonomy-data.md)
+Instead of filing screenshots by surface style ("minimal", "editorial", "Y2K"), every save is organized by the **visual storytelling move** underneath it: what it does for the viewer, when to reach for it, and when to leave it alone.
+
+**[Open the live interactive library →](https://chriszyu.github.io/visual-taxonomy/)** · [Read the static taxonomy index](https://chriszyu.github.io/visual-taxonomy/taxonomy/) · [Data contract](docs/taxonomy-data.md)
 
 ![Visual Taxonomy interactive node graph](assets/preview.png)
 
-## Problem
+## Why this exists
 
-Collecting screenshots and links is easy. Using them when you actually sit down to design is hard.
+Collecting inspiration is easy. Using it when you sit down to design is hard.
 
-Bookmarks end up scattered across Instagram saves, tabs, and folders — grouped by surface aesthetic ("minimal", "Y2K", "editorial") instead of what the visual actually *does*. When an AI agent tries to help, it can't see those saves or the craft behind them, so it falls back on safe, generic defaults.
+References end up scattered across Instagram saves, open tabs, and folders with no shared structure. When an AI agent tries to help, it cannot see what you have collected or the craft behind it, so it falls back on generic defaults.
 
-This repo solves that by mapping every reference along one visual storytelling decision path:
+Visual Taxonomy keeps your references in one place and maps each one along a single decision path:
 
 ```text
 01 Intent (storytelling verb) -> 02 Decision Route (choose_when) -> 03 Move -> 04 Execution (your saves)
 ```
 
-Six storytelling verbs (**Orient · Focus · Contrast · Progress · Reveal · Connect**) split into **12 decision routes** and **36 concrete moves**—each tagged with **triggers**, **avoid-when redirects**, **story beats**, **visual intensity** (*Minimal / Balanced / Loud*), **complementary pairings**, and **Before → Move → After sequences**. Filing by storytelling intent lets both you and your AI agents decide *when to use what*, whatever aesthetic the project calls for.
+Six storytelling verbs (**Orient · Focus · Contrast · Progress · Reveal · Connect**) branch into **12 decision routes** and **36 concrete moves**. Each move carries **triggers**, **avoid-when redirects**, **story beats**, **visual intensity** (*Minimal / Balanced / Loud*), **complementary pairings**, and **Before → Move → After sequences**. You can browse visually to spark ideas, and agents can read the exact same files to make grounded design choices.
 
 ## Try it
 
-- **Live site:** [chriszyu.github.io/visual-taxonomy](https://chriszyu.github.io/visual-taxonomy/) — zero install, works in any modern browser.
+- **Live site:** [chriszyu.github.io/visual-taxonomy](https://chriszyu.github.io/visual-taxonomy/) — zero install, runs in any modern browser.
 - **Run locally:** Clone the repo, run `python3 -m http.server 8000`, and open `http://localhost:8000`.
 
-The public app needs no build step, bundler or backend. See [Private visual previews](docs/private-previews.md) to review local images or stage a separate authenticated Worker with R2.
+The public app needs no build step, bundler, or backend. See [Private visual previews](docs/private-previews.md) to review local external thumbnails via `node scripts/preview.mjs ../private-media` (`http://127.0.0.1:8732/`) or stage a separate authenticated Cloudflare Worker with R2.
 
-## What this lets you do
+## What you can do
 
-- **Morph across 4 graph views (`V` / `1–4`):** Switch smoothly between **Radial** (concentric galaxy), **Flow** (top-down `01 → 04` waterfall), **Orbit** (focus rings around any pinned node), and **Matrix** (Intent × Decision Route contact sheet).
-- **Browse images.** Drag anywhere on the field, including on an image or label, to pan without moving individual items. Hover an image and scroll or pinch to zoom. At the preview stop, move to another image to compare storytelling profiles. Continue zooming or double-click or double-tap to see the full image alongside notes and source links. A single click pins it. Zoom out to keep browsing, press `Esc` to return to your previous view or `R` to reset. With the graph focused, use the arrow keys to navigate and Enter to inspect.
-- **Explore by story.** Click an intent, route or move to highlight related examples, including secondary associations. Click it again to clear the highlight. Use **Details** beside the count for definitions and examples. Within a move, Radial, Flow and Matrix arrange previews by color family and lightness.
-- **Filter by appearance.** The palette button beside Brief filters color family, lightness and saturation. Choose several colors to include any of them. Combine dimensions to narrow results. The palette’s **Reset** keeps your Brief and search. **Clear all** clears every filter.
-- **Read the lighting.** Lightness estimates average thumbnail brightness from dark to light. Image Details also shows the distribution of shadows, midtones and highlights. A dark average can hide bright highlights. These measurements describe the frame and cannot identify the lighting setup. The browser only samples same-origin thumbnails in memory. Borders, cropping and mixed palettes can affect classification.
-- **Compare in Orbit.** Pin an image and choose Orbit. From the center out, the rings show shared storytelling moves with similar palettes, other references with shared moves, and similar palettes across different stories. Fainter items around the edge keep the rest of the collection in reach. Select a category to trace its taxonomy connections instead.
-- **Group Matrix by Story or Color.** Open the menu beside the selected Matrix icon. Color groups images by family, light to dark, and keeps unsampled saves under Unclassified. Visual filters exclude unsampled saves.
-- **Route a brief directly to moves:** Open **Brief** from the bottom toolbar, pick an Intent, Story Beat, Visual Intensity (*Minimal / Balanced / Loud*), and moods to light up matching moves and saved examples on the canvas. Remove filters above the toolbar one at a time or use **Clear all**. Reopen Brief to inspect the ranked moves. Search operates within the active brief. Dimmed nonmatches stay in place and cannot be selected. Switching layouts or Matrix grouping keeps the filters and pinned image.
-- **Filter saves (`D`)** with **Images only** (default) or **All**. All combines curated entries, browser saves and the deduplicated archive. Search (`F`) and Brief use the selected collection. Story Matrix keeps taxonomy order fixed.
-- **Appearance** starts in dark mode. Use the sun or moon beside mute to switch between dark and muted gray light modes. The browser remembers your choice.
-- **Sound** starts on Subtle after your first interaction. Press `M` to mute or unmute.
-- **Share** opens Add save, Import saves and Export JSON. Added and imported saves stay in this browser. Export downloads the selected collection, including saves outside the current search highlights.
+- **Switch across 4 graph views (`V` / `1–4`):** Move between **Radial** (compact elliptical rings), **Flow** (top-down `01 → 04` waterfall), **Orbit** (focus rings around any pinned item), and **Matrix** (contact sheet grouped by **Story** or **Color**).
+- **Browse images at any zoom:** Drag anywhere on the canvas to pan. Hover an image and scroll or pinch to zoom; move to another image at any zoom level to switch focus without resetting the view. Keep zooming — or double-click / press `Enter` — to fill the stage while keeping the image prominent. Single-click pins an item. Open **Details** for notes, lighting distribution, moves, and source links. Press `Esc` to return to your previous camera view, or `R` to reset. With the stage focused, use arrow keys to step through eligible items.
+- **Explore by story:** Click any Intent, Decision Route, or Move label to highlight related saves (including secondary tags) without moving the camera. Click it again or press `Esc` to clear. Within each move, Radial, Flow, and Matrix order previews by color family and lightness.
+- **Route a brief & search (`F`):** Search by subject, tone, or technique from the bottom toolbar (`Search subject, tone, technique…`). Click the **3-line filter icon** beside search to open **Brief** and pick an Intent, Story Beat, Visual Intensity, and moods to highlight matching moves and saves. Dimmed nonmatches stay in place and remain inert. Remove active filter chips one by one or use **Clear all**.
+- **Filter by color and lighting:** Click the **palette icon** next to the Brief filter to filter by color family, lightness, and saturation. Image Details also shows shadow, midtone, and highlight distribution sampled locally in memory from same-origin thumbnails.
+- **Compare in Orbit:** Pin an image and switch to **Orbit** (`3`). From the center out, rings group saves with shared storytelling moves and similar palettes, shared moves, and similar palettes across different stories.
+- **Group Matrix by Story or Color:** In Matrix (`4`), use the menu beside the Matrix icon to switch between **Story** (fixed taxonomy order) and **Color** (color family, light to dark, with unsampled saves in **Unclassified**).
+- **Images-only default (`D`):** The toolbar opens on entries with visual previews (`Images only`). Press `D` (or add `?all` to the URL) to view the full collection of curated entries, browser saves, and the deduplicated archive.
+- **Appearance, sound & share:** Toggle dark or light mode with the sun/moon icon, mute or unmute subtle sound with `M`, and open **Share** for **Add save**, **Import saves** (JSON/CSV, kept locally in your browser), and **Export JSON**.
 
 ## For AI agents
 
-Start with the [canonical taxonomy data](data/taxonomy.json), its [JSON Schema](data/taxonomy.schema.json) and [data contract](docs/taxonomy-data.md). The generated [text index](taxonomy/index.html) exposes the intent → decision route → move hierarchy without JavaScript. Run `python3 scripts/generate_taxonomy_index.py --check` when editing taxonomy content.
+Start with the machine-readable [taxonomy](data/taxonomy.json), its [JSON Schema](data/taxonomy.schema.json), the [data contract](docs/taxonomy-data.md), and [`llms.txt`](llms.txt). The generated [static text index](taxonomy/index.html) exposes the full Intent → Decision Route → Move hierarchy without JavaScript.
 
-When designing or building from this library:
+When designing or contributing from this library:
 
-1. **Consult mechanisms before styling:** Read `data/taxonomy.json` and relevant `entries/<slug>/index.md` notes, adapt the principle (don't clone surface visuals), and cite both the entry path and technique IDs in your notes or PR.
-2. **Add new saves via `entries/<slug>/index.md`:** Use lowercase kebab-case slugs with YAML frontmatter (`title`, `source`, `creator`, `medium`, `tags`, `techniques`, `added_by`, `date_saved`) and three short sections: `### What it is`, `### Why it works`, and `### When to reference / when to avoid`.
-3. **Sync and validate before committing:**
+1. **Read the mechanism before styling:** Inspect `data/taxonomy.json` and relevant `entries/<slug>/index.md` notes, adapt the principle rather than cloning surface visuals, and cite both the entry path and technique IDs.
+2. **Add curated saves via `entries/<slug>/index.md`:** Use lowercase kebab-case slugs with YAML frontmatter (`title`, `source`, `creator`, `medium`, `tags`, `techniques`, `added_by`, `date_saved`) and three sections: `### What it is`, `### Why it works`, and `### When to reference / when to avoid`.
+3. **Validate before committing:**
    ```bash
    python3 scripts/sync_entries.py
    python3 scripts/sync_entries.py --check
+   node --test tests/*.test.mjs
    ```
-   Optional: run `python3 scripts/capture_thumbs.py` to generate lightweight `640×400` `.webp` previews in `assets/thumbs/`.
-4. **Always collaborate via pull requests:**
-   - Never push directly to `main` and never self-merge.
-   - Branch off latest `main` using `add/<slug>`, `update/<slug>`, `taxonomy/<topic>`, or `docs/<topic>`.
-   - Keep taxonomy changes separate from content PRs, check for duplicate URLs/slugs first, and never overwrite or dilute human-written critique notes.
-   - In your PR description, list what changed, why it belongs, whether the user requested it or you proposed it, and any open questions on tags or attribution.
+   When editing `data/taxonomy.json`, also run `python3 scripts/generate_taxonomy_index.py` and `python3 scripts/generate_taxonomy_index.py --check`.
+4. **Optional discovery & preview helpers:**
+   - `python3 scripts/collect_gallery_urls.py --audit` — audits and collects deduplicated outbound creator URLs from open curated web galleries (honoring `robots.txt`, no media mirroring).
+   - `python3 scripts/capture_thumbs.py --slug <slug>` — captures `640×400` preview thumbnails into `assets/thumbs/` (WebP via Pillow, or JPEG via macOS `sips` + Chrome fallback).
+5. **Collaborate via pull requests:** Branch off latest `main` (`add/<slug>`, `update/<slug>`, `taxonomy/<topic>`, `docs/<topic>`), never push directly to `main`, never self-merge, keep taxonomy edits separate from content PRs, and preserve human-written critique notes.
 
 ## What's inside
 
-- [`index.html`](index.html), [`styles.css`](styles.css), [`favicon.svg`](favicon.svg) — Full-viewport graph with container-query semantic zoom.
-- [`js/`](js/) — Vanilla ES modules: [`app.js`](js/app.js), [`graph-engine.js`](js/graph-engine.js), [`canvas-renderer.js`](js/canvas-renderer.js), [`layouts.js`](js/layouts.js), [`data.js`](js/data.js), [`glyphs.js`](js/glyphs.js), and [`sound.js`](js/sound.js).
-- [`entries/`](entries/) — Curated markdown references (source of truth for human/agent PRs).
-- [`data/`](data/) — [`taxonomy.json`](data/taxonomy.json) (6 storytelling intents, 12 decision routes, 36 moves), generated [`references.json`](data/references.json), and [`ux-resources.json`](data/ux-resources.json) (275-row archive, deduplicated against curated and local saves at load time).
-- [`assets/thumbs/`](assets/thumbs/) — Lightweight WebP preview thumbnails for reachable curated sites.
-- [`scripts/`](scripts/) — [`sync_entries.py`](scripts/sync_entries.py) (stdlib entry validator/generator) and [`capture_thumbs.py`](scripts/capture_thumbs.py).
+- [`index.html`](index.html), [`styles.css`](styles.css), [`favicon.svg`](favicon.svg) — Full-viewport graph interface with container-query semantic zoom.
+- [`js/`](js/) — Vanilla ES modules: [`app.js`](js/app.js), [`graph-engine.js`](js/graph-engine.js), [`canvas-renderer.js`](js/canvas-renderer.js), [`layouts.js`](js/layouts.js), [`data.js`](js/data.js), [`category-highlight.js`](js/category-highlight.js), [`visual.js`](js/visual.js), [`previews.js`](js/previews.js), [`glyphs.js`](js/glyphs.js), and [`sound.js`](js/sound.js).
+- [`entries/`](entries/) — Curated markdown references (source of truth for human and agent PRs).
+- [`data/`](data/) — [`taxonomy.json`](data/taxonomy.json) (6 intents, 12 routes, 36 moves), [`taxonomy.schema.json`](data/taxonomy.schema.json), generated [`references.json`](data/references.json), and [`ux-resources.json`](data/ux-resources.json) (deduplicated archive).
+- [`taxonomy/index.html`](taxonomy/index.html), [`llms.txt`](llms.txt), [`sitemap.xml`](sitemap.xml) — Static text index and public discovery metadata.
+- [`assets/thumbs/`](assets/thumbs/) — `640×400` JPEG/WebP preview thumbnails for reachable curated sites.
+- [`scripts/`](scripts/) — [`sync_entries.py`](scripts/sync_entries.py), [`generate_taxonomy_index.py`](scripts/generate_taxonomy_index.py), [`capture_thumbs.py`](scripts/capture_thumbs.py), [`collect_gallery_urls.py`](scripts/collect_gallery_urls.py), [`import_previews.py`](scripts/import_previews.py), and [`preview.mjs`](scripts/preview.mjs).
+- [`docs/`](docs/) — [`taxonomy-data.md`](docs/taxonomy-data.md) and [`private-previews.md`](docs/private-previews.md).
+- [`worker/index.mjs`](worker/index.mjs), [`wrangler.jsonc`](wrangler.jsonc) — Optional Basic-auth Cloudflare Worker for private R2 preview staging.
+- [`tests/`](tests/) — Node test suite (`node --test tests/*.test.mjs`) and Python unit tests (`test_collect_gallery_urls.py`, `test_import_previews.py`).
 
 ## Credits & License
 
-Original implementation built with inspiration from Jason Murray's [*A Taxonomy of Visuals*](https://www.instagram.com/reel/Dee4c-QgT1g/) (mechanism-first classification), Andrea Cadioli's [*Index*](https://www.instagram.com/reel/DggSGIdvoUL/) (spatial visual archive), Chuanqi Sun's [*Continuous UI*](https://chuanqisun.github.io/continuous-ui/) (continuous semantic zoom, optical lens, and morphing views), and visual storytelling frameworks from Bruce Block (*The Visual Story*), Molly Bang (*Picture This*), Marcos Mateu-Mestre (*Framed Ink*), Scott McCloud (*Understanding Comics*), Walter Murch (*Rule of Six*), Christopher Alexander (*A Pattern Language*), and Segel & Heer (*Narrative Visualization*). Referenced visual works belong to their respective creators and are linked here with attribution for study and reference.
+Built with inspiration from Jason Murray's [*A Taxonomy of Visuals*](https://www.instagram.com/reel/Dee4c-QgT1g/) (mechanism-first classification), Andrea Cadioli's [*Index*](https://www.instagram.com/reel/DggSGIdvoUL/) (spatial visual archive), Chuanqi Sun's [*Continuous UI*](https://chuanqisun.github.io/continuous-ui/) (continuous semantic zoom, optical lens, and morphing views), and visual storytelling frameworks from Bruce Block (*The Visual Story*), Molly Bang (*Picture This*), Marcos Mateu-Mestre (*Framed Ink*), Scott McCloud (*Understanding Comics*), Walter Murch (*Rule of Six*), Christopher Alexander (*A Pattern Language*), and Segel & Heer (*Narrative Visualization*). Referenced visual works belong to their respective creators and are linked here with attribution for study and reference.
 
 [MIT License](LICENSE)
