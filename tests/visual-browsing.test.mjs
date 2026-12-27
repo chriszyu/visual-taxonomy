@@ -134,6 +134,51 @@ for (const count of [56, 223, 425, 500, 644, 1500]) {
   });
 }
 
+test("a large radial library opens on legible intents and can still zoom out to all images", async () => {
+  const saves = Array.from({ length: 644 }, (_, i) => ({ ...fixture[i % fixture.length], id: String(i) }));
+  const h = await mountGraphHarness({ index, saves, view: "radial", imagesOnly: true, width: 1425, height: 828 });
+  try {
+    const { nodes, vw, vh, toolbarInset } = h.engine;
+    const intents = nodes.filter(n => n.kind === "operation");
+    assert.equal(intents.length, 6);
+    assert.ok(intents.every(n => n.curW >= 60 && n.curH >= 17));
+    const inView = n => n.sx >= n.curW / 2 && n.sx <= vw - n.curW / 2 &&
+      n.sy >= n.curH / 2 && n.sy <= vh - toolbarInset - n.curH / 2;
+    assert.ok(intents.every(inView));
+    assert.ok(nodes.some(n => n.kind === "save" && !inView(n)));
+    h.wheel(vw / 2, (vh + 16 - toolbarInset) / 2, 2000);
+    h.settle();
+    assert.ok(nodes.every(inView));
+  } finally {
+    h.destroy();
+  }
+});
+
+test("a fast inward gesture stops on the image before full details and can reverse immediately", async () => {
+  const h = await mountGraphHarness({ index, saves: fixture, view: "radial", imagesOnly: true });
+  try {
+    const [a] = h.pickDistinctSaves();
+    h.pointerMove(a.sx, a.sy);
+    h.settle();
+    h.wheel(a.sx, a.sy, -980);
+    h.settle(5);
+    h.wheel(a.sx, a.sy, -350);
+    assert.equal(h.engine.cam.tz, 2 * h.engine.cam.baseScale);
+    h.wheel(a.sx, a.sy, 120);
+    assert.ok(h.engine.cam.tz < 2 * h.engine.cam.baseScale);
+    h.settle();
+    h.wheel(a.sx, a.sy, -800);
+    h.settle();
+    assert.equal(h.engine.isDetailLocked(), false);
+    assert.ok(a.curH >= 260, "preview leaves room for the image above the caption");
+    h.wheel(a.sx, a.sy, -230);
+    h.settle();
+    assert.equal(h.engine.isDetailLocked(), true);
+  } finally {
+    h.destroy();
+  }
+});
+
 test("overscroll in full view cannot trap the next outward gesture", async () => {
   const h = await mountGraphHarness({ index, saves: fixture, view: "radial", imagesOnly: true });
   try {

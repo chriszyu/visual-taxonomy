@@ -103,6 +103,7 @@ code {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
 }
@@ -296,12 +297,8 @@ code {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 28vw, 380px);
   background: var(--bg);
-}
-
-.node-full.is-details-open .node-full-stage {
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 400px);
 }
 
 .node-full-stage-media {
@@ -346,7 +343,10 @@ code {
 }
 
 .node-full-details {
+  container: details / inline-size;
+  min-width: 0;
   min-height: 0;
+  overflow-wrap: anywhere;
   overflow-y: auto;
   padding: 14px 18px 20px;
   border-left: 1px solid var(--line);
@@ -401,11 +401,6 @@ code {
   flex-shrink: 0;
 }
 
-.node-full-details-toggle[aria-expanded="true"] {
-  border-color: var(--op-color);
-  color: var(--op-color);
-}
-
 .node-full-placeholder {
   width: 100%;
   height: 100%;
@@ -441,9 +436,9 @@ code {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  .node-full.is-details-open .node-full-stage {
-    grid-template-columns: 1fr;
-    grid-template-rows: 42% minmax(0, 1fr);
+  .node-full-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 62% minmax(0, 1fr);
   }
   .node-full-details {
     border-left: 0;
@@ -807,6 +802,14 @@ code {
   color: var(--ink-dim);
 }
 
+/* In narrow detail columns, the chart already carries the axis codes. */
+@container details (max-width: 320px) {
+  .full-vec-grid { grid-template-columns: 40% minmax(0, 1fr); gap: 8px; }
+  .radar-svg { width: 100%; height: auto; }
+  .fb-row { grid-template-columns: 56px minmax(0, 1fr) 28px; gap: 4px; }
+  .fb-row .fb-sym { display: none; }
+}
+
 .fb-sym {
   font-weight: 600;
   font-size: 9px;
@@ -928,9 +931,14 @@ code {
 }
 
 .save-meta {
-  display: none;
-  padding: 8px 10px;
-  border-top: 1px solid var(--line);
+  display: flex;
+  flex: 0 0 clamp(0px, calc(75cqh - 132px), 64px);
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: 12px;
+  box-shadow: inset 0 1px var(--line);
   background: var(--node-bg);
 }
 
@@ -954,10 +962,27 @@ code {
   text-overflow: ellipsis;
 }
 
-@container node (min-height: 100px) and (min-width: 150px) {
-  .save-meta {
-    display: block;
-  }
+.save-credit {
+  min-width: 0;
+  flex: 1;
+}
+
+.save-meta .radar-svg {
+  width: 54px;
+  height: 54px;
+  flex: none;
+}
+
+@container node (max-width: 194px) {
+  .save-meta { display: none; }
+}
+
+@container node (max-height: 240px) {
+  .save-meta > * { opacity: 0; }
+}
+
+@container node (max-height: 254px) {
+  .save-meta .radar-svg { display: none; }
 }
 
 @container node (max-height: 44px) {
@@ -1095,6 +1120,7 @@ code {
   fill: currentColor;
   mask: url(#paletteDotsMask);
 }
+#paletteToggle mask { stroke: none; }
 #paletteToggle:is([aria-expanded="true"], .has-filters) .icon-dot { opacity: 0; }
 
 #shareToggle .icon-active-fill { fill: currentColor; stroke: none; opacity: 0; }
@@ -1753,8 +1779,7 @@ code {
   font-size: 13px;
 }
 
-/* Leave the full dossier unobstructed. */
-.app-shell:has(.is-fullscreen-panel) :is(.command-wrap, #graphContext) {
+.app-shell:has(.is-fullscreen-panel) #graphContext {
   visibility: hidden;
 }
 
@@ -1903,6 +1928,7 @@ code {
 @media (max-width: 495px) {
   .command-bar { grid-template-columns: minmax(0, 1fr) auto; }
   .search-group { grid-area: 1 / 1 / 2 / 3; }
+  #paletteToggle::after { right: 0; }
   #viewButtons { grid-area: 2 / 1; }
   #matrixGroup { grid-area: 2 / 2; }
   #matrixPopover { right: 0; }
