@@ -421,7 +421,8 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     }
 
     if (w >= 28 && h >= (meta.imagesOnly ? 7 : 9) && !(n.kind === "save" && n.micro && h < 28)) {
-      const fontSize = n.kind === "operation" ? clamp(w * 0.088, 7.5, 12.5) : n.kind === "domain" ? clamp(w * 0.09, 6.8, 9.5) : clamp(w * 0.082, 6.8, 10.5);
+      const intentScale = meta.imagesOnly && meta.view === "radial" ? 0.19 : 0.088;
+      const fontSize = n.kind === "operation" ? clamp(w * intentScale, 7.5, 12.5) : n.kind === "domain" ? clamp(w * 0.09, 6.8, 9.5) : clamp(w * 0.082, 6.8, 10.5);
       ctx.font = `${n.kind === "operation" ? 600 : 500} ${fontSize.toFixed(1)}px ${n.kind === "domain" ? '"IBM Plex Mono", monospace' : '"Space Grotesk", sans-serif'}`;
       ctx.fillStyle = n.kind === "domain" ? pal.inkDim : pal.ink;
       if (n.kind === "save") {

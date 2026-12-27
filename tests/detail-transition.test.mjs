@@ -367,9 +367,32 @@ test("pausing below DETAIL_LOCK_ZOOM keeps field interactive; crossing eases smo
     settle(engine, 20);
     assert.deepEqual(completed, ["save:landscape-save"]);
 
-    // Save full panel fills usable stage without 1040px/108px dossier cap
+    // Full images use the available stage while keeping the toolbar accessible.
     assert.ok(b.curW >= engine.vw - 40, `expected wide stage width, got ${b.curW}`);
-    assert.ok(b.curH >= engine.vh - 40, `expected tall stage height, got ${b.curH}`);
+    assert.ok(b.curH >= engine.vh - engine.toolbarInset - 20);
+    assert.ok(b.sy - b.curH / 2 >= 0);
+    assert.ok(b.sy + b.curH / 2 <= engine.vh - engine.toolbarInset);
+    assert.ok(b.sx + b.curW / 2 <= engine.vw);
+  } finally {
+    dom.restore();
+  }
+});
+
+test("expanded reference stays inside the viewport and above the toolbar during resize", () => {
+  const dom = installDomStubs();
+  try {
+    const { engine, stage } = makeEngine();
+    const save = engine.nodeMap.get("save:portrait-save");
+    engine.expandNode(save.key);
+    settle(engine);
+    stage._rect = { left: 0, top: 0, right: 390, bottom: 844, width: 390, height: 844 };
+    engine.toolbar._rect.top = 698;
+    engine.resize();
+    for (let i = 0; i < 30; i++) {
+      engine.step(0.016);
+      assert.ok(save.sx - save.curW / 2 >= 0 && save.sx + save.curW / 2 <= engine.vw);
+      assert.ok(save.sy - save.curH / 2 >= 0 && save.sy + save.curH / 2 <= engine.vh - engine.toolbarInset);
+    }
   } finally {
     dom.restore();
   }
@@ -524,15 +547,13 @@ test("prefers-reduced-motion snaps entry and exit immediately; completion cue re
   }
 });
 
-test("save full view uses layered small-to-large previews, missing fallback, explicit Details toggle, and 0px corners", () => {
+test("save full view uses layered small-to-large previews, visible details, and 0px corners", () => {
   // Check app.js full-view markup contract for save cards
   assert.match(appSource, /previewUrl\(ref,\s*"small"\)/, "loads small preview for base layer");
   assert.match(appSource, /previewUrl\(ref,\s*"large"\)/, "loads large preview for detail layer");
   assert.match(appSource, /node-full-media-small/, "renders small preview underneath");
   assert.match(appSource, /node-full-media-large/, "renders large preview on top");
-  assert.match(appSource, /data-toggle-details/, "exposes explicit Details button");
-  assert.match(appSource, /aria-expanded="false"/, "Details starts collapsed with aria-expanded");
-  assert.match(appSource, /aria-controls="\$\{esc\(detailsId\)\}"/, "Details links to panel via aria-controls");
+  assert.match(appSource, /aria-label="Reference details">/, "Details starts visible");
   assert.match(appSource, /node-full-placeholder/, "provides missing preview fallback");
 
   // Check CSS removes 48vh / 460px cap, preserves proportions, enables scrollable notes, respects reduced motion
@@ -542,36 +563,7 @@ test("save full view uses layered small-to-large previews, missing fallback, exp
   assert.match(cssSource, /\.node-full-media\s*\+\s*\.node-full-placeholder\s*\{\s*display:\s*none;\s*\}/, "fallback shows when images absent/removed");
   assert.match(cssSource, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, "reduced-motion media query present");
 
-  // Check Details toggle click handler inside GraphEngine
-  const dom = installDomStubs();
-  try {
-    const { engine, nodeLayer } = makeEngine();
-    const fullEl = makeElement("div");
-    const panel = makeElement("aside");
-    panel.hidden = true;
-    panel.scrollTop = 99;
-    fullEl._queryMap.set("#node-details-portrait-save", panel);
-
-    const btn = makeElement("button");
-    btn.setAttribute("aria-controls", "node-details-portrait-save");
-    btn.setAttribute("aria-expanded", "false");
-    btn.closest = (sel) => (sel === "[data-toggle-details]" ? btn : sel === ".node-full" ? fullEl : null);
-    btn.constructor = globalThis.Element;
-    Object.setPrototypeOf(btn, globalThis.Element.prototype);
-
-    nodeLayer.dispatch("click", { target: btn });
-    assert.equal(panel.hidden, false, "Details click opens panel");
-    assert.equal(btn.getAttribute("aria-expanded"), "true");
-    assert.equal(fullEl.classList.contains("is-details-open"), true);
-    assert.equal(panel.scrollTop, 0);
-
-    nodeLayer.dispatch("click", { target: btn });
-    assert.equal(panel.hidden, true, "second click closes panel");
-    assert.equal(btn.getAttribute("aria-expanded"), "false");
-    assert.equal(fullEl.classList.contains("is-details-open"), false);
-  } finally {
-    dom.restore();
-  }
+  assert.doesNotMatch(appSource, /data-toggle-details/);
 });
 
 test("wheel inside overflowing .node-full-scroll does not zoom out or prevent scrolling notes", () => {

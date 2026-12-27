@@ -445,7 +445,7 @@ function categoryJumpPillHtml(key, label, color) {
   return `<button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="${esc(key)}">${esc(label)}</button>`;
 }
 
-function buildRadarSvg(storyVec, color) {
+function buildRadarSvg(storyVec, color, compact = false) {
   const values = storyVec?.values || [0.2, 0.2, 0.2, 0.2, 0.2, 0.2];
   const domIdx = storyVec?.domIdx ?? 0;
   const cx = 72;
@@ -476,14 +476,14 @@ function buildRadarSvg(storyVec, color) {
     const fill = i === domIdx ? color : "var(--ink-muted)";
     return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="${i === domIdx ? 600 : 500}" fill="${fill}">${axis.code}</text>`;
   }).join("");
-  return `<svg class="radar-svg" viewBox="0 0 144 144" role="img" aria-label="6D storytelling profile radar chart">
+  return `<svg class="radar-svg" viewBox="${compact ? "16 16 112 112" : "0 0 144 144"}" role="img" aria-label="6D storytelling profile radar chart">
     <polygon points="${ringPoly(0.33)}" fill="none" stroke="var(--line)" stroke-width="0.75"/>
     <polygon points="${ringPoly(0.66)}" fill="none" stroke="var(--line)" stroke-width="0.75"/>
     <polygon points="${ringPoly(1.0)}" fill="none" stroke="var(--line-strong)" stroke-width="0.85"/>
     ${spokes}
     <polygon points="${dataPoly}" fill="color-mix(in srgb, ${color} 20%, transparent)" stroke="${color}" stroke-width="1.5"/>
     ${dots}
-    ${labels}
+    ${compact ? "" : labels}
   </svg>`;
 }
 
@@ -723,6 +723,7 @@ function buildDossierParts(node) {
     sub: [ref.creator, dom, ref.medium, qualSub].filter(Boolean).join(" · "),
     media,
     details: `
+      ${profileHtml}
       ${qualHtml}
       ${toneSummary}
       ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}
@@ -734,7 +735,6 @@ function buildDossierParts(node) {
         ${ref.auto_tagged && ref.matched_keywords.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
       </div>
       ${ref.tags?.length ? `<div class="inspect-section"><h3>Tags</h3><div class="inspect-tags">${ref.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join("")}</div></div>` : ""}
-      ${profileHtml}
       ${ref.entry_path ? `<div class="inspect-section"><h3>Repository entry</h3><p><code>${esc(ref.entry_path)}</code></p></div>` : ""}
       <div class="inspect-links">
         ${safeUrl ? `<a class="rail-btn is-accent" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Open resource ↗</a>` : ""}
@@ -750,12 +750,11 @@ function buildDossierParts(node) {
 function buildFullHtml(node) {
   const p = buildDossierParts(node);
   if (node.kind === "save") {
-    const detailsId = `node-details-${String(node.data?.id || "save").replace(/[^a-zA-Z0-9_-]/g, "-")}`;
     return `
       <div class="node-full-save-layout" style="--op-color:${p.color}">
         <div class="node-full-stage">
           ${p.media}
-          <aside id="${esc(detailsId)}" class="node-full-details node-full-scroll" aria-label="Reference details" hidden>
+          <aside class="node-full-details node-full-scroll" aria-label="Reference details">
             <div class="node-full-details-head">
               <div class="inspect-eyebrow" style="--op-color:${p.color}">${p.eyebrow}</div>
               <p class="inspect-creator">${esc(p.foot)}</p>
@@ -769,7 +768,6 @@ function buildFullHtml(node) {
             ${p.sub ? `<p class="node-full-caption-sub">${esc(p.sub)}</p>` : ""}
           </div>
           <div class="node-full-caption-actions">
-            <button type="button" class="node-full-exit node-full-details-toggle" data-toggle-details aria-expanded="false" aria-controls="${esc(detailsId)}">Details</button>
             <button type="button" class="node-full-exit" data-exit-full>← Field [Esc]</button>
           </div>
         </div>
@@ -1267,6 +1265,7 @@ async function init() {
       onPreviewError: previewFailed,
       isPreviewUnavailable: (url) => appState.unavailable.has(url),
       isNodeEligible: (n) => isEligibleKey(n?.key),
+      buildPreviewRadar: (n) => n.storyVec ? buildRadarSvg(n.storyVec, "var(--op-color)", true) : "",
       buildFullHtml: (n) => buildFullHtml(n),
       onPin: (n, { delay = 0 } = {}) => {
         if (n && !isEligibleKey(n.key)) {
@@ -1369,12 +1368,12 @@ async function init() {
   window.addEventListener("keydown", (e) => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
     if (e.key === "Escape") {
-      if (appState.engine?.isDetailLocked()) {
-        appState.engine.exitImmersion(true);
-      } else if (!$("drawer").hidden) {
+      if (!$("drawer").hidden) {
         closeDrawer();
       } else if ($("commandBar").querySelector('[aria-expanded="true"]')) {
         closePopover(true);
+      } else if (appState.engine?.isDetailLocked()) {
+        appState.engine.exitImmersion(true);
       } else if (appState.engine?.clearCategorySelection?.()) {
         updateStatus();
       } else {

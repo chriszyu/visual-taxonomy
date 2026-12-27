@@ -42,6 +42,8 @@ export const IMM_OFF_ZOOM = 1.32;
 export const DETAIL_LOCK_ZOOM = 2.4;
 export const DETAIL_RELEASE_ZOOM = 2.22;
 export const DETAIL_REENTER_COOLDOWN_MS = 320;
+const PREVIEW_ZOOM = 2;
+const PREVIEW_PAUSE_MS = 280;
 const DETAIL_OPEN_ZOOM = 2.55;
 const DETAIL_SNAP_SEC = 0.22;
 const DOUBLE_CLICK_MS = 340;
@@ -118,6 +120,7 @@ export class GraphEngine {
     this.detailLocked = false;
     this.detailEase = 0;
     this.detailExitCooldownUntil = 0;
+    this.previewPauseUntil = 0;
     this.detailCuePlayedFor = null;
     this.savedBrowseView = null;
     this.wheelTargetKey = null;
@@ -472,7 +475,7 @@ export class GraphEngine {
           ? saved.triggerEl
           : this.stage;
       target?.focus?.({ preventScroll: true });
-      // The toolbar trigger is hidden until the promoted card has demoted.
+      // The category trigger stays hidden until the promoted card has demoted.
       if (target !== this.stage && typeof requestAnimationFrame === "function") {
         requestAnimationFrame(() => {
           if (!this.isDetailLocked() && target?.isConnected) target.focus({ preventScroll: true });
@@ -661,7 +664,14 @@ export class GraphEngine {
     if (narrowOverview) padding = 8;
     const availW = Math.max(260, this.vw - 32 - padding * 2);
     const availH = Math.max(100, this.vh - topInset - bottomInset - padding);
-    const z = clamp(Math.min(availW / bw, availH / bh), 0.01, 1.15);
+    const fit = clamp(Math.min(availW / bw, availH / bh), 0.01, 1.15);
+    // Start close enough to read the six 124 × 34 intent labels. Keep
+    // the full extent reachable even when the image rings grow very large.
+    const radial = this.meta.view === "radial" && this.meta.imagesOnly;
+    const intentZoom = narrowOverview ? 0.42 : 0.54;
+    const z = radial ? Math.max(fit, Math.min(intentZoom, availH / 340)) : fit;
+    this.cam.minZoom = Math.min(0.2, fit * 0.9, z * 0.72);
+    this.previewPauseUntil = 0;
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     const offsetScreenY = (topInset - bottomInset) / 2;
@@ -677,12 +687,26 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
+  zoomGesture(nextZoom, x, y) {
+    // A fast scroll or pinch can cross both thresholds in one event.
+    // Discard that overshoot so only continued input opens the full view.
+    const stop = this.cam.baseScale * PREVIEW_ZOOM;
+    if (nextZoom > this.cam.tz && !this.isDetailLocked() && this.nodeMap.get(this.hoveredKey)?.kind === "save") {
+      const now = this.now();
+      if (this.cam.zoom < stop * 0.95 && this.cam.tz < stop && nextZoom >= stop) this.previewPauseUntil = now + PREVIEW_PAUSE_MS;
+      if (now < this.previewPauseUntil && this.cam.tz <= stop) nextZoom = Math.min(nextZoom, stop);
+    } else {
+      this.previewPauseUntil = 0;
+    }
+    this.setZoom(nextZoom, x, y);
+  }
+
   setZoom(nextZoom, screenX = this.vw / 2, screenY = this.vh / 2) {
     const base = Math.max(0.01, this.cam.baseScale);
     const locked = this.isDetailLocked();
     const target = this.nodeMap.get(this.hoveredKey);
     const inward = nextZoom > this.cam.tz;
-    let z = clamp(nextZoom, Math.min(0.2, base * 0.72), Math.max(2.1, base * 3.6));
+    let z = clamp(nextZoom, this.cam.minZoom ?? Math.min(0.2, base * 0.72), Math.max(2.1, base * 3.6));
     if (locked) {
       // Extra inward wheel ticks must never accumulate behind the full image.
       if (inward) return;
@@ -916,10 +940,12 @@ export class GraphEngine {
         <div class="node-inner save-inner">
           <div class="save-media">${thumbHtml}</div>
           <div class="save-meta">
-            <span class="save-title">${esc(ref.title)}</span>
-            <span class="save-sub">${esc(ref.creator || dom || ref.medium)}</span>
+            <div class="save-credit">
+              <span class="save-title">${esc(ref.title)}</span>
+              <span class="save-sub">${esc(ref.creator || dom || ref.medium)}</span>
+            </div>
+            ${this.cb.buildPreviewRadar?.(n) || ""}
           </div>
-          ${basisHtml}
         </div>`;
     }
 
@@ -949,7 +975,6 @@ export class GraphEngine {
     const token = `${this.saveCounts.size}:${this.nodes.length}:${this.filterVersion || 0}`;
     if (card.fullBuiltFor === token || !this.cb.buildFullHtml) return;
     card.fullEl.innerHTML = this.cb.buildFullHtml(card.node);
-    card.fullEl.classList?.remove?.("is-details-open");
     card.fullBuiltFor = token;
     const largeImg = card.fullEl.querySelector?.(".node-full-media-large");
     if (largeImg && typeof largeImg.addEventListener === "function") {
@@ -1021,21 +1046,6 @@ export class GraphEngine {
       if (target.closest("[data-exit-full]")) {
         e.stopPropagation();
         this.exitImmersion(true);
-        return;
-      }
-      const detailsBtn = target.closest("[data-toggle-details]");
-      if (detailsBtn) {
-        e.stopPropagation();
-        const fullEl = detailsBtn.closest(".node-full");
-        const panelId = detailsBtn.getAttribute("aria-controls");
-        const panel = panelId ? fullEl?.querySelector(`#${panelId}`) : fullEl?.querySelector(".node-full-details");
-        if (fullEl && panel) {
-          const nextOpen = panel.hidden;
-          panel.hidden = !nextOpen;
-          detailsBtn.setAttribute("aria-expanded", String(nextOpen));
-          fullEl.classList.toggle("is-details-open", nextOpen);
-          if (nextOpen) panel.scrollTop = 0;
-        }
         return;
       }
       const jumpBtn = target.closest("[data-jump]");
@@ -1127,7 +1137,7 @@ export class GraphEngine {
         if (pinch) {
           if (touches.size === 2) {
             const next = measurePinch();
-            this.setZoom(this.cam.tz * next.distance / pinch.distance, pinch.x, pinch.y);
+            this.zoomGesture(this.cam.tz * next.distance / pinch.distance, pinch.x, pinch.y);
             pinch = next;
           }
           return;
@@ -1320,7 +1330,7 @@ export class GraphEngine {
             this.wheelTargetUntil = now + WHEEL_HOLD_MS;
           }
         }
-        this.setZoom(nextZoom, sx, sy);
+        this.zoomGesture(nextZoom, sx, sy);
       },
       { passive: false }
     );
@@ -1509,7 +1519,7 @@ export class GraphEngine {
     }
 
     // Keep the lens local through comparison. Only committed detail takes the stage.
-    const zoomGrow = this.immersionKey ? 0.14 * clamp01((relZoom - IMM_ON_ZOOM) / (DETAIL_LOCK_ZOOM - IMM_ON_ZOOM)) : 0;
+    const preview = smoothstep((relZoom - 1.18) / (PREVIEW_ZOOM - 1.18));
     if (this.isDetailLocked()) {
       if (reducedMotion) {
         if (this.detailEase !== 1) {
@@ -1517,7 +1527,7 @@ export class GraphEngine {
           moving = true;
         }
       } else if (this.detailEase < 1) {
-        this.detailEase = Math.min(1, Math.max(this.detailEase, zoomGrow) + dt / DETAIL_SNAP_SEC);
+        this.detailEase = Math.min(1, this.detailEase + dt / DETAIL_SNAP_SEC);
         moving = true;
       }
     } else if (this.detailEase > 0) {
@@ -1529,7 +1539,7 @@ export class GraphEngine {
         moving = true;
       }
     }
-    const growProgress = this.immersionKey ? Math.max(zoomGrow, smoothstep(this.detailEase)) : 0;
+    const growProgress = this.immersionKey ? smoothstep(this.detailEase) : 0;
     const sizeBlend = Math.pow(growProgress, 1.15);
     const centerBlend = smoothstep((growProgress - 0.14) / 0.82);
     const nextFullBlend = smoothstep((growProgress - 0.30) / 0.55);
@@ -1546,10 +1556,13 @@ export class GraphEngine {
     }
 
     const isSaveFull = Boolean(this.immersionKey && this.nodeMap.get(this.immersionKey)?.kind === "save");
-    const fullW = isSaveFull ? Math.max(300, this.vw - 36) : Math.min(1040, this.vw - 44);
-    const fullH = isSaveFull ? this.vh - 36 : this.vh - Math.min(108, this.vh * 0.12);
+    // Fit the panel above the live toolbar, including wrapped controls and filters.
+    const fullW = isSaveFull ? this.vw - 36 : Math.min(1040, this.vw - 44);
+    const fullTop = 18;
+    const fullBottom = this.vh - this.toolbarInset;
+    const fullH = fullBottom - fullTop;
     const fullCX = this.vw * 0.5;
-    const fullCY = isSaveFull ? this.vh * 0.5 : this.vh * 0.5 + 8;
+    const fullCY = fullTop + fullH * 0.5;
 
     const focusKey = this.getEffectiveTargetKey();
     for (let i = 0; i < this.nodes.length; i++) {
@@ -1577,6 +1590,15 @@ export class GraphEngine {
         const capH = n.kind === "save" ? Math.max(curH, capW * Math.max(n.h / Math.max(1, n.w), 0.82)) : Math.max(curH, mid.h);
         curW = curW + (capW - curW) * growT;
         curH = curH + (capH - curH) * growT;
+        if (n.kind === "save" && preview > 0) {
+          const image = this.thumbCache.get(previewUrl(n.data, "small"));
+          const aspect = image?.naturalWidth / image?.naturalHeight || 1.4;
+          const width = Math.min(this.vw - 32, 440, 350 * Math.max(aspect, 0.8));
+          const height = Math.min(Math.max(100, this.vh - this.toolbarInset - 20), clamp(width / aspect + 64, 270, 410));
+          const blend = preview * growT;
+          curW += (width - curW) * blend;
+          curH += (height - curH) * blend;
+        }
         if (isImm) {
           curW = curW + (fullW - curW) * sizeBlend;
           curH = curH + (fullH - curH) * sizeBlend;
@@ -1653,6 +1675,11 @@ export class GraphEngine {
           n.sx = n._txS;
           n.sy = n._tyS;
         }
+      }
+      // Position easing can lag the growing card, especially near a viewport edge.
+      if (n.key === this.immersionKey && this.isDetailLocked() && this.fullBlend > 0.35) {
+        n.sx = clamp(n.sx, n.curW / 2, this.vw - n.curW / 2);
+        n.sy = clamp(n.sy, n.curH / 2, fullBottom - n.curH / 2);
       }
     }
 
@@ -1754,6 +1781,17 @@ export class GraphEngine {
       const isHovered = isMatch && key === effKey && key === this.hoveredKey;
       const isDimmed = hasFilter && !isMatch;
       const isFull = isImm && this.isDetailLocked() && isMatch && this.fullBlend > 0.35;
+      if (n.kind === "save" && isImm && !isFull && w >= 210 && !card.previewRequested) {
+        card.previewRequested = true;
+        const thumb = el.querySelector(".save-thumb");
+        const large = previewUrl(n.data, "large");
+        if (thumb && large && thumb.getAttribute("src") !== large && !this.cb.isPreviewUnavailable?.(large)) {
+          // Keep the thumbnail visible if the higher-resolution file is slow or absent.
+          const preload = new Image();
+          preload.onload = () => { thumb.src = large; };
+          preload.src = large;
+        }
+      }
       el.inert = isDimmed;
       el.style.pointerEvents = isDimmed ? "none" : "";
       if (isDimmed) {
@@ -1798,7 +1836,9 @@ export class GraphEngine {
         if (mask & 32) {
           this.ensureFullContent(card);
           card.fullEl.hidden = false;
-          card.fullEl.querySelector?.("[data-toggle-details], [data-exit-full]")?.focus?.({ preventScroll: true });
+          const scroll = card.fullEl.querySelector?.(".node-full-scroll");
+          if (scroll) scroll.scrollTop = 0;
+          card.fullEl.querySelector?.("[data-exit-full]")?.focus?.({ preventScroll: true });
         } else {
           card.fullEl.hidden = true;
         }
