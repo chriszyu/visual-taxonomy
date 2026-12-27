@@ -35,7 +35,10 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    Image = None  # macOS fallback uses `sips` to write 640x400 JPEG thumbnails.
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRIES_DIR = ROOT / "entries"
@@ -156,15 +159,67 @@ def save_webp(img: Image.Image, out_path: Path) -> None:
     img.save(out_path, "WEBP", quality=80, method=6)
 
 
+def _sips_dims(path: Path) -> tuple[int, int]:
+    proc = subprocess.run(
+        ["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    w_m = re.search(r"pixelWidth:\s*(\d+)", proc.stdout)
+    h_m = re.search(r"pixelHeight:\s*(\d+)", proc.stdout)
+    return (int(w_m.group(1)), int(h_m.group(1))) if (w_m and h_m) else (0, 0)
+
+
+def save_image(raw_bytes: bytes, out_path: Path) -> Path:
+    """Save 640x400 thumbnail via Pillow (WebP) or macOS sips fallback (JPEG)."""
+    if Image is not None:
+        img = Image.open(io.BytesIO(raw_bytes))
+        img.load()
+        if min(img.size) < 100:
+            raise Skip(REASON_NO_IMAGE, f"image too small {img.size}")
+        save_webp(img, out_path)
+        return out_path
+    if not shutil.which("sips"):
+        raise Skip(REASON_OTHER, "Pillow not installed and sips unavailable")
+    jpg_out = out_path.with_suffix(".jpg")
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "src"
+        src.write_bytes(raw_bytes)
+        w, h = _sips_dims(src)
+        if min(w, h) < 100:
+            raise Skip(REASON_NO_IMAGE, f"image too small ({w}x{h})")
+        target_ratio = TARGET_W / TARGET_H
+        if w / h > target_ratio:
+            crop_h, crop_w = h, int(h * target_ratio)
+        else:
+            crop_w, crop_h = w, int(w / target_ratio)
+        proc = subprocess.run(
+            [
+                "sips",
+                "-c", str(crop_h), str(crop_w),
+                "--resampleWidth", str(TARGET_W),
+                "-s", "format", "jpeg",
+                "-s", "formatOptions", "80",
+                str(src),
+                "--out", str(jpg_out),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if proc.returncode != 0 or not jpg_out.exists():
+            raise Skip(REASON_OTHER, f"sips failed: {(proc.stderr or proc.stdout).strip()}")
+    return jpg_out
+
+
 def try_meta_image(slug: str, url: str, out_path: Path) -> str:
     """Attempt og:image/twitter:image capture. Returns source label."""
     body, final_url, content_type = fetch(url, MAX_HTML_BYTES)
     if "html" not in content_type and not body.lstrip()[:15].lower().startswith(b"<!doctype"):
         # Source URL is itself an image or non-HTML payload.
         if content_type.startswith("image/"):
-            img = Image.open(io.BytesIO(body))
-            img.load()
-            save_webp(img, out_path)
+            save_image(body, out_path)
             return "direct image"
         raise Skip(REASON_NO_IMAGE, f"non-HTML response ({content_type}) from {url}")
     html_text = body.decode("utf-8", errors="replace")
@@ -180,13 +235,11 @@ def try_meta_image(slug: str, url: str, out_path: Path) -> str:
         raise Skip(REASON_SOCIAL, f"metadata image on social host ({host})")
     img_body, _, img_type = fetch(image_url, MAX_IMAGE_BYTES)
     try:
-        img = Image.open(io.BytesIO(img_body))
-        img.load()
+        save_image(img_body, out_path)
+    except Skip:
+        raise
     except Exception as exc:
         raise Skip(REASON_NO_IMAGE, f"metadata image not a valid image ({img_type}): {image_url}") from exc
-    if min(img.size) < 100:
-        raise Skip(REASON_NO_IMAGE, f"metadata image too small {img.size}: {image_url}")
-    save_webp(img, out_path)
     return f"og:image {image_url}"
 
 
@@ -240,6 +293,7 @@ def find_chromium() -> str | None:
         shutil.which("chromium"),
         shutil.which("chromium-browser"),
         shutil.which("google-chrome"),
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     ):
         if candidate and Path(candidate).exists():
             return candidate
@@ -274,9 +328,8 @@ def screenshot_chromium(url: str, out_path: Path) -> str:
             raise Skip(REASON_OTHER, f"chromium screenshot failed: {detail[-1] if detail else proc.returncode}")
         if shot.stat().st_size < 12_000:
             raise Skip(REASON_NO_IMAGE, f"blank/tiny screenshot ({shot.stat().st_size} B)")
-        img = Image.open(shot)
-        img.load()
-    save_webp(img, out_path)
+        raw = shot.read_bytes()
+    save_image(raw, out_path)
     return "chromium screenshot"
 
 
@@ -363,7 +416,7 @@ def main() -> int:
 
     captured = 0
     for slug, url in targets:
-        out_path = THUMBS_DIR / f"{slug}.webp"
+        out_path = THUMBS_DIR / (f"{slug}.webp" if Image is not None else f"{slug}.jpg")
         try:
             how = capture(slug, url, out_path)
             size_kb = out_path.stat().st_size / 1024
