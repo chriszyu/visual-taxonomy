@@ -55,16 +55,33 @@ for (const view of ["radial", "matrix"]) {
 
 test("Matrix keeps the same intent columns across both filters", () => {
   for (const narrow of [false, true]) {
-    const columns = imagesOnly => {
+    const columns = (imagesOnly, extra = {}) => {
       const saves = imagesOnly ? withImages(refs) : refs;
       const nodes = buildGraphNodes(index, saves);
-      const { targets } = computeLayout("matrix", index, saves, nodes, { imagesOnly, narrow });
+      const { targets } = computeLayout("matrix", index, saves, nodes, { imagesOnly, narrow, ...extra });
       assert.equal(targets.size, nodes.length);
-      return index.taxonomy.operations.map(op => targets.get(`op:${op.id}`).x);
+      return {
+        targets,
+        xs: index.taxonomy.operations.map(op => targets.get(`op:${op.id}`).x),
+      };
     };
     const all = columns(false);
-    assert.equal(new Set(all).size, narrow ? 3 : 6);
-    assert.deepEqual(columns(true), all);
+    assert.equal(new Set(all.xs).size, narrow ? 3 : 6);
+    const filtered = columns(true);
+    assert.deepEqual(filtered.xs, all.xs);
+    // Taxonomy order stays fixed even if legacy sort or Brief score options are passed.
+    const briefScores = new Map([[index.flat.at(-1).technique.id, 99]]);
+    const ignored = columns(true, { sortMode: "saves", briefScores });
+    assert.deepEqual([...ignored.targets.entries()], [...filtered.targets.entries()]);
+    const ops = index.taxonomy.operations;
+    const cols = narrow ? 3 : ops.length;
+    for (let i = 0; i < ops.length; i++) {
+      if (i % cols > 0) assert.ok(all.xs[i] > all.xs[i - 1]);
+      for (const dom of ops[i].domains) {
+        const ys = dom.techniques.map(tech => all.targets.get(`tech:${tech.id}`).y);
+        for (let j = 1; j < ys.length; j++) assert.ok(ys[j] > ys[j - 1]);
+      }
+    }
   }
 });
 

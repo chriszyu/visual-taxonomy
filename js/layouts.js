@@ -3,7 +3,7 @@
  *   - radial: concentric Operations -> Domains -> Techniques -> Saves visual halo
  *   - flow:   top-down 01 Operation -> 02 Domain -> 03 Technique -> 04 Execution waterfall
  *   - orbit:  concentric focus rings around the pinned node (Direct / 2 Hops / Peripheral)
- *   - matrix: structured Operation x Domain contact sheet (sortable)
+ *   - matrix: structured Operation x Domain contact sheet
  */
 
 import { computeStoryVector } from "./data.js";
@@ -523,15 +523,8 @@ function computeOrbit(index, saves, nodes, focusKey) {
   };
 }
 
-function computeMatrix(index, saves, sortMode, briefScores, imagesOnly, narrow) {
+function computeMatrix(index, saves, imagesOnly, narrow) {
   const targets = new Map();
-  const saveCountByTech = new Map();
-
-  for (const ref of saves) {
-    for (const tid of ref.technique_ids) {
-      saveCountByTech.set(tid, (saveCountByTech.get(tid) || 0) + 1);
-    }
-  }
 
   // Group primary save display once per save so no save renders twice
   const primarySaveByTech = new Map();
@@ -542,27 +535,7 @@ function computeMatrix(index, saves, sortMode, briefScores, imagesOnly, narrow) 
     primarySaveByTech.get(first).push(ref);
   }
 
-  const ops = [...index.taxonomy.operations];
-  if (sortMode === "saves") {
-    ops.sort((a, b) => {
-      const sa = a.domains.flatMap((d) => d.techniques).reduce((s, t) => s + (saveCountByTech.get(t.id) || 0), 0);
-      const sb = b.domains.flatMap((d) => d.techniques).reduce((s, t) => s + (saveCountByTech.get(t.id) || 0), 0);
-      return sb - sa;
-    });
-  } else if (sortMode === "brief" && briefScores && briefScores.size) {
-    ops.sort((a, b) => {
-      const sa = Math.max(0, ...a.domains.flatMap((d) => d.techniques).map((t) => briefScores.get(t.id) || 0));
-      const sb = Math.max(0, ...b.domains.flatMap((d) => d.techniques).map((t) => briefScores.get(t.id) || 0));
-      return sb - sa;
-    });
-  }
-
-  const sortedMoves = dom => {
-    const moves = [...dom.techniques];
-    const scores = sortMode === "saves" ? saveCountByTech : sortMode === "brief" ? briefScores : null;
-    if (scores) moves.sort((a, b) => (scores.get(b.id) || 0) - (scores.get(a.id) || 0));
-    return moves;
-  };
+  const ops = index.taxonomy.operations;
 
   // Keep the same intent columns when filtering, with a denser grid for the full library.
   const columns = narrow ? 3 : ops.length;
@@ -579,7 +552,7 @@ function computeMatrix(index, saves, sortMode, briefScores, imagesOnly, narrow) 
     for (const dom of op.domains) {
       y += 60;
       targets.set(`dom:${op.id}::${dom.id}`, { x, y, w: 230, h: 36, alpha: 1, tier: 1 });
-      for (const tech of sortedMoves(dom)) {
+      for (const tech of dom.techniques) {
         y += 44;
         targets.set(`tech:${tech.id}`, { x, y, w: 244, h: 34, alpha: 1, tier: 2 });
         const group = primarySaveByTech.get(tech.id) || [];
@@ -601,6 +574,6 @@ function computeMatrix(index, saves, sortMode, briefScores, imagesOnly, narrow) 
 export function computeLayout(view, index, saves, nodes, options = {}) {
   if (view === "flow") return computeFlow(index, saves);
   if (view === "orbit") return computeOrbit(index, saves, nodes, options.focusKey);
-  if (view === "matrix") return computeMatrix(index, saves, options.sortMode || "taxonomy", options.briefScores, options.imagesOnly, options.narrow);
+  if (view === "matrix") return computeMatrix(index, saves, options.imagesOnly, options.narrow);
   return computeRadial(index, saves, nodes, options.imagesOnly);
 }

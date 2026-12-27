@@ -47,7 +47,6 @@ const appState = {
   unavailable: new Set(),
   visibleRefs: [],
   view: "radial", // radial | flow | orbit | matrix
-  sortMode: "taxonomy", // taxonomy | saves | brief
   query: "",
   appliedBrief: null,
   briefResult: null,
@@ -122,11 +121,8 @@ function applyCurrentLayout(immediate = false, refit = true) {
     focusKey,
     imagesOnly: appState.dataset === "images",
     narrow: window.innerWidth <= 780,
-    sortMode: appState.sortMode,
-    briefScores: appState.briefResult?.scoreMap,
   });
   appState.engine.applyLayout(layout, immediate);
-  $("sortToggle").hidden = appState.view !== "matrix";
   for (const button of document.querySelectorAll("[data-view]")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === appState.view));
   }
@@ -169,18 +165,10 @@ function toggleSound() {
   button.dataset.tip = muted ? "Unmute · M" : "Mute · M";
 }
 
-function setSort(mode) {
-  appState.sortMode = mode;
-  for (const button of document.querySelectorAll("[data-sort]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.sort === mode));
-  }
-}
-
 function resetView() {
   appState.query = "";
   $("searchInput").value = "";
   $("clearSearch").hidden = true;
-  setSort("taxonomy");
   clearBriefState();
   appState.engine.exitImmersion(false);
   appState.engine.setHovered(null);
@@ -695,7 +683,6 @@ function clearBriefState() {
   $("briefOrbit").hidden = true;
   $("briefClear").hidden = true;
   applyFilterHighlight();
-  if (appState.view === "matrix" && appState.sortMode === "brief") applyCurrentLayout(false, false);
 }
 
 function renderBriefFilters(brief) {
@@ -757,7 +744,6 @@ function applyBrief(brief) {
   appState.focusKey = null;
   updateStatus();
   applyFilterHighlight();
-  if (appState.view === "matrix") applyCurrentLayout(false, false);
 }
 
 function setupBriefTranslator() {
@@ -1036,13 +1022,6 @@ async function init() {
   // Toolbar controls
   document.querySelectorAll("[data-view]").forEach((button) =>
     button.addEventListener("click", () => setView(button.dataset.view))
-  );
-  document.querySelectorAll("[data-sort]").forEach((button) =>
-    button.addEventListener("click", () => {
-      setSort(button.dataset.sort);
-      closePopover(true);
-      applyCurrentLayout(false, false);
-    })
   );
   document.querySelectorAll("[data-dataset]").forEach((button) =>
     button.addEventListener("click", () => setDataset(button.dataset.dataset))
