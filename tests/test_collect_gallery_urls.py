@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -94,6 +95,29 @@ class TestGalleryCollector(unittest.TestCase):
             )
             self.assertEqual(skipped, 3)
             self.assertEqual([k["title"] for k in kept], ["Fresh"])
+
+    def test_failed_robots_check_stops_discovery(self):
+        for status in (0, 403, 429, 503):
+            with patch.object(cg, "fetch_text", return_value=(status, "", "")) as fetch:
+                self.assertEqual(cg.collect_source("minimal", 1, "")[0], [])
+                fetch.assert_called_once()
+
+    def test_sitemap_only_credits_featured_destination(self):
+        home = cg.GALLERIES["minimal"]["home"]
+        pages = [
+            f"<sitemapindex><loc>{home}wp-sitemap-posts-post-1.xml</loc></sitemapindex>",
+            f"<urlset><loc>{home}old/</loc><loc>{home}new/</loc></urlset>",
+            '<h1>New</h1><a class="single-post-gallery-button" href="https://new.example/?ref=minimal.gallery">Visit</a>'
+            '<a href="https://related.example/?ref=minimal.gallery">Related</a>',
+        ]
+        with patch.object(cg, "fetch_text", side_effect=[(200, "", page) for page in pages]):
+            rows = cg.minimal_posts(cg.build_robot_parser(home, None), 0, "", 1)
+        self.assertEqual([(r["url"], r["gallery_url"]) for r in rows], [("https://new.example/", home + "new/")])
+
+    def test_partial_title_does_not_transfer_notes(self):
+        html = '<a href="https://art.example/" class="link">art.example</a>'
+        rows = cg.parse_hoverstates_html(html, {"art studio": {"notes": "unrelated"}})
+        self.assertEqual(rows[0]["notes"], "")
 
     def test_format_csv(self) -> None:
         out = cg.format_csv([{
