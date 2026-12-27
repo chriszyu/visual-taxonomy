@@ -26,10 +26,14 @@ const esc = (s) =>
 
 const MAX_PROMOTED_DOM = 24;
 const DOM_CACHE_LIMIT = 40;
-const IMM_ON_ZOOM = 1.45;
-const IMM_OFF_ZOOM = 1.32;
-const DETAIL_LOCK_ZOOM = 2.4;
-const DETAIL_RELEASE_ZOOM = 2.22;
+export const IMM_ON_ZOOM = 1.45;
+export const IMM_OFF_ZOOM = 1.32;
+export const DETAIL_LOCK_ZOOM = 2.4;
+export const DETAIL_RELEASE_ZOOM = 2.22;
+export const DETAIL_REENTER_COOLDOWN_MS = 320;
+const DETAIL_OPEN_ZOOM = 2.55;
+const DETAIL_SNAP_SEC = 0.22;
+const DOUBLE_CLICK_MS = 340;
 const WHEEL_HOLD_MS = 220;
 const WHEEL_RELEASE_DIST = 28;
 const CONTENDER_MARGIN = 0.14;
@@ -98,6 +102,10 @@ export class GraphEngine {
     this.pinnedKey = null;
     this.immersionKey = null;
     this.detailLocked = false;
+    this.detailEase = 0;
+    this.detailExitCooldownUntil = 0;
+    this.detailCuePlayedFor = null;
+    this.savedBrowseView = null;
     this.wheelTargetKey = null;
     this.wheelTargetUntil = 0;
     this.wheelTargetAnchor = { x: 0, y: 0 };
@@ -160,6 +168,29 @@ export class GraphEngine {
     return typeof performance !== "undefined" ? performance.now() : Date.now();
   }
 
+  prefersReducedMotion() {
+    return Boolean(
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    );
+  }
+
+  captureBrowseView(targetKey, anchor = null, triggerEl = null) {
+    if (this.savedBrowseView) return;
+    const activeEl = typeof document !== "undefined" && document.activeElement instanceof Element
+      ? document.activeElement
+      : null;
+    this.savedBrowseView = {
+      x: this.cam.tx,
+      y: this.cam.ty,
+      zoom: this.cam.tz,
+      anchorX: anchor?.x ?? this.vw * 0.5,
+      anchorY: anchor?.y ?? this.vh * 0.5,
+      targetKey: targetKey || null,
+      triggerEl: triggerEl || activeEl,
+    };
+  }
+
   isTargetEligible(node) {
     if (!node || node.alpha < 0.12) return false;
     if (!isKeyEligible(this.filterSet, node.key)) return false;
@@ -220,6 +251,9 @@ export class GraphEngine {
     if (this.immersionKey && !isValidKey(this.immersionKey)) {
       this.immersionKey = null;
       this.detailLocked = false;
+      this.detailEase = 0;
+      this.detailCuePlayedFor = null;
+      this.savedBrowseView = null;
       this.fullBlend = 0;
       this.cb.onImmersionChange?.(null);
       changed = true;
@@ -232,24 +266,34 @@ export class GraphEngine {
     this.hoveredKey = null;
     if (!this.isDetailLocked() && this.immersionKey) {
       this.immersionKey = null;
+      this.detailEase = 0;
+      this.detailCuePlayedFor = null;
+      this.savedBrowseView = null;
       this.fullBlend = 0;
       this.cb.onImmersionChange?.(null);
     }
   }
 
   syncImmersionTarget() {
-    const relZoom = this.cam.zoom / Math.max(0.01, this.cam.baseScale);
-    const targetRelZoom = this.cam.tz / Math.max(0.01, this.cam.baseScale);
+    const base = Math.max(0.01, this.cam.baseScale);
+    const relZoom = this.cam.zoom / base;
+    const targetRelZoom = this.cam.tz / base;
     const minRelZoom = Math.min(relZoom, targetRelZoom);
 
     if (this.detailLocked) {
       const imm = this.immersionKey ? this.nodeMap.get(this.immersionKey) : null;
       if (!this.isTargetEligible(imm)) {
         this.detailLocked = false;
+        this.detailEase = 0;
+        this.detailCuePlayedFor = null;
+        this.savedBrowseView = null;
         this.immersionKey = null;
         this.cb.onImmersionChange?.(null);
       } else if (targetRelZoom < DETAIL_RELEASE_ZOOM) {
         this.detailLocked = false;
+        this.detailEase = Math.min(this.detailEase, clamp01((relZoom - IMM_ON_ZOOM) / 1.95));
+        this.detailCuePlayedFor = null;
+        this.detailExitCooldownUntil = this.now() + DETAIL_REENTER_COOLDOWN_MS;
       }
     }
 
@@ -258,6 +302,9 @@ export class GraphEngine {
     if (minRelZoom < IMM_OFF_ZOOM) {
       if (this.immersionKey) {
         this.immersionKey = null;
+        this.detailEase = 0;
+        this.detailCuePlayedFor = null;
+        this.savedBrowseView = null;
         this.cb.onImmersionChange?.(null);
         return true;
       }
@@ -272,8 +319,18 @@ export class GraphEngine {
         this.cb.onImmersionChange?.(nextKey ? this.nodeMap.get(nextKey) || null : null);
         changed = true;
       }
-      if (relZoom >= DETAIL_LOCK_ZOOM && targetRelZoom >= DETAIL_LOCK_ZOOM && this.immersionKey) {
+      if (
+        this.now() >= this.detailExitCooldownUntil &&
+        relZoom >= DETAIL_LOCK_ZOOM &&
+        targetRelZoom >= DETAIL_LOCK_ZOOM &&
+        this.immersionKey
+      ) {
+        this.captureBrowseView(this.immersionKey);
         this.detailLocked = true;
+        if (this.prefersReducedMotion()) {
+          this.detailEase = 1;
+          this.fullBlend = 1;
+        }
       }
       return changed;
     }
@@ -308,34 +365,72 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
-  expandNode(key) {
+  expandNode(key, options = {}) {
     const n = this.nodeMap.get(key);
     if (!this.isTargetEligible(n)) return;
+    this.captureBrowseView(key, { x: n.sx, y: n.sy }, options.triggerEl || null);
     this.clearWheelHold();
+    this.detailExitCooldownUntil = 0;
+    const prevImm = this.immersionKey;
     this.hoveredKey = key;
     this.pinnedKey = key;
     this.immersionKey = key;
     this.detailLocked = true;
     this.cam.tx = n.tx;
     this.cam.ty = n.ty;
-    this.cam.tz = this.cam.baseScale * 3.45;
+    this.cam.tz = Math.max(this.cam.baseScale * DETAIL_OPEN_ZOOM, this.cam.tz);
+    if (this.prefersReducedMotion()) {
+      this.cam.x = this.cam.tx;
+      this.cam.y = this.cam.ty;
+      this.cam.zoom = this.cam.tz;
+      this.detailEase = 1;
+      this.fullBlend = 1;
+    }
+    if (prevImm !== key) this.cb.onImmersionChange?.(n);
     this.updateHighlightClasses();
     this.markDirty(true);
   }
 
-  exitImmersion(restoreZoom = true) {
+  exitImmersion(restoreZoom = true, options = {}) {
     if (!this.immersionKey) return false;
     const prevKey = this.immersionKey;
+    const saved = this.savedBrowseView;
+    const restoreSavedView = options.restoreSavedView ?? restoreZoom;
+    const restoreFocus = options.restoreFocus ?? restoreZoom;
+    this.savedBrowseView = null;
     this.clearWheelHold();
     this.detailLocked = false;
+    this.detailEase = 0;
+    this.detailCuePlayedFor = null;
+    this.detailExitCooldownUntil = this.now() + DETAIL_REENTER_COOLDOWN_MS;
     this.immersionKey = null;
-    if (restoreZoom) {
+    if (restoreSavedView && saved) {
+      const maxSafeZoom = this.cam.baseScale * (DETAIL_RELEASE_ZOOM - 0.04);
+      this.cam.tx = saved.x;
+      this.cam.ty = saved.y;
+      this.cam.tz = Math.min(saved.zoom, maxSafeZoom);
+    } else if (restoreZoom) {
       const n = this.nodeMap.get(prevKey);
       this.cam.tz = Math.min(this.cam.baseScale * 1.12, this.cam.tz);
       if (n) {
         this.cam.tx = n.tx;
         this.cam.ty = n.ty;
       }
+    }
+    if (this.prefersReducedMotion()) {
+      this.cam.x = this.cam.tx;
+      this.cam.y = this.cam.ty;
+      this.cam.zoom = this.cam.tz;
+      this.fullBlend = 0;
+    }
+    this.cb.onImmersionChange?.(null);
+    if (restoreFocus) {
+      const body = typeof document !== "undefined" ? document.body : null;
+      const target =
+        saved?.triggerEl && saved.triggerEl !== body && saved.triggerEl.isConnected !== false && typeof saved.triggerEl.focus === "function"
+          ? saved.triggerEl
+          : this.stage;
+      target?.focus?.({ preventScroll: true });
     }
     this.updateHighlightClasses();
     this.markDirty(true);
@@ -533,7 +628,16 @@ export class GraphEngine {
   }
 
   setZoom(nextZoom, screenX = this.vw / 2, screenY = this.vh / 2) {
-    const z = clamp(nextZoom, Math.min(0.2, this.cam.baseScale * 0.72), Math.max(2.1, this.cam.baseScale * 3.6));
+    const base = Math.max(0.01, this.cam.baseScale);
+    const prevRel = this.cam.tz / base;
+    let z = clamp(nextZoom, Math.min(0.2, base * 0.72), Math.max(2.1, base * 3.6));
+    if (!this.isDetailLocked() && this.now() < this.detailExitCooldownUntil && z > this.cam.tz && z / base >= DETAIL_LOCK_ZOOM) {
+      z = Math.min(z, base * (DETAIL_RELEASE_ZOOM - 0.04));
+    }
+    if (!this.isDetailLocked() && prevRel < DETAIL_LOCK_ZOOM && z / base >= DETAIL_LOCK_ZOOM) {
+      const targetKey = this.resolveBrowsingTargetKey();
+      if (targetKey) this.captureBrowseView(targetKey, { x: screenX, y: screenY });
+    }
     if (this.isDetailLocked() && this.fullBlend > 0.15) {
       const imm = this.nodeMap.get(this.immersionKey);
       this.cam.tz = z;
@@ -756,7 +860,24 @@ export class GraphEngine {
     const token = `${this.saveCounts.size}:${this.nodes.length}:${this.filterVersion || 0}`;
     if (card.fullBuiltFor === token || !this.cb.buildFullHtml) return;
     card.fullEl.innerHTML = this.cb.buildFullHtml(card.node);
+    card.fullEl.classList?.remove?.("is-details-open");
     card.fullBuiltFor = token;
+    const largeImg = card.fullEl.querySelector?.(".node-full-media-large");
+    if (largeImg && typeof largeImg.addEventListener === "function") {
+      const markLoaded = () => largeImg.classList.add("is-loaded");
+      if (largeImg.complete && largeImg.naturalWidth > 0) {
+        markLoaded();
+      } else {
+        largeImg.addEventListener(
+          "load",
+          () => {
+            if (typeof largeImg.decode === "function") largeImg.decode().then(markLoaded, markLoaded);
+            else markLoaded();
+          },
+          { once: true }
+        );
+      }
+    }
   }
 
   bindEvents() {
@@ -795,7 +916,7 @@ export class GraphEngine {
         e.preventDefault();
         const node = this.nodeMap.get(this.pinnedKey);
         if (node) {
-          this.expandNode(node.key);
+          this.expandNode(node.key, { triggerEl: this.stage });
           this.cb.onPin?.(node);
         }
       }
@@ -808,6 +929,21 @@ export class GraphEngine {
       if (target.closest("[data-exit-full]")) {
         e.stopPropagation();
         this.exitImmersion(true);
+        return;
+      }
+      const detailsBtn = target.closest("[data-toggle-details]");
+      if (detailsBtn) {
+        e.stopPropagation();
+        const fullEl = detailsBtn.closest(".node-full");
+        const panelId = detailsBtn.getAttribute("aria-controls");
+        const panel = panelId ? fullEl?.querySelector(`#${panelId}`) : fullEl?.querySelector(".node-full-details");
+        if (fullEl && panel) {
+          const nextOpen = panel.hidden;
+          panel.hidden = !nextOpen;
+          detailsBtn.setAttribute("aria-expanded", String(nextOpen));
+          fullEl.classList.toggle("is-details-open", nextOpen);
+          if (nextOpen) panel.scrollTop = 0;
+        }
         return;
       }
       const jumpBtn = target.closest("[data-jump]");
@@ -935,12 +1071,13 @@ export class GraphEngine {
       this.stage.classList.remove("is-panning");
 
       if (wasNode && !this.dragMoved && isKeyEligible(this.filterSet, wasNode.key)) {
-        const now = performance.now();
-        const isDouble = this.lastClickKey === wasNode.key && now - this.lastClickTs < 340;
+        const now = this.now();
+        const isDouble = this.lastClickKey === wasNode.key && now - this.lastClickTs < DOUBLE_CLICK_MS;
         this.lastClickKey = wasNode.key;
         this.lastClickTs = now;
-        if (isDouble || this.pinnedKey === wasNode.key) {
-          this.expandNode(wasNode.key);
+        const expandOnRepeat = wasNode.kind !== "save" && this.pinnedKey === wasNode.key;
+        if (isDouble || expandOnRepeat) {
+          this.expandNode(wasNode.key, { triggerEl: this.stage });
           this.cb.onPin?.(wasNode);
         } else {
           this.pinnedKey = wasNode.key;
@@ -978,11 +1115,26 @@ export class GraphEngine {
     this.stage.addEventListener(
       "wheel",
       (e) => {
+        const target = e.target instanceof Element ? e.target : null;
+        if (this.immersionKey && this.fullBlend > 0.35 && target?.closest(".node-full-scroll")) {
+          const scroller = target.closest(".node-full-scroll");
+          if (scroller && scroller.scrollHeight > scroller.clientHeight + 1) {
+            return;
+          }
+        }
         e.preventDefault();
         const sx = e.clientX - this.rect.left;
         const sy = e.clientY - this.rect.top;
         const rate = e.ctrlKey ? 0.008 : 0.0017;
         const nextZoom = this.cam.tz * Math.exp(-e.deltaY * rate);
+        // Immediate reversal if user scrolls outward while easing into detail.
+        if (this.isDetailLocked() && e.deltaY > 0 && this.detailEase < 0.99) {
+          const base = Math.max(0.01, this.cam.baseScale);
+          this.detailLocked = false;
+          this.detailEase = Math.min(this.detailEase, clamp01((this.cam.zoom / base - IMM_ON_ZOOM) / 1.95));
+          this.detailCuePlayedFor = null;
+          this.detailExitCooldownUntil = this.now() + DETAIL_REENTER_COOLDOWN_MS;
+        }
         if (!this.draggingCam && !this.draggingNode && !this.isDetailLocked()) {
           const now = this.now();
           if (this.wheelTargetKey && Math.hypot(sx - this.wheelTargetAnchor.x, sy - this.wheelTargetAnchor.y) >= WHEEL_RELEASE_DIST) {
@@ -1193,7 +1345,27 @@ export class GraphEngine {
       this.lens.targetStrength = this.isDetailLocked() ? 0 : this.lens.active ? 1 : 0;
     }
 
-    const growProgress = this.immersionKey ? clamp01((relZoom - IMM_ON_ZOOM) / 1.95) : 0;
+    const zoomGrow = this.immersionKey ? clamp01((relZoom - IMM_ON_ZOOM) / 1.95) : 0;
+    if (this.isDetailLocked()) {
+      if (this.prefersReducedMotion()) {
+        if (this.detailEase !== 1) {
+          this.detailEase = 1;
+          moving = true;
+        }
+      } else if (this.detailEase < 1) {
+        this.detailEase = Math.min(1, Math.max(this.detailEase, zoomGrow) + dt / DETAIL_SNAP_SEC);
+        moving = true;
+      }
+    } else if (this.detailEase > 0) {
+      if (this.prefersReducedMotion()) {
+        this.detailEase = 0;
+        moving = true;
+      } else {
+        this.detailEase = Math.max(0, this.detailEase - dt / (DETAIL_SNAP_SEC * 0.7));
+        moving = true;
+      }
+    }
+    const growProgress = this.immersionKey ? Math.max(zoomGrow, smoothstep(this.detailEase)) : 0;
     const sizeBlend = Math.pow(growProgress, 1.15);
     const centerBlend = smoothstep((growProgress - 0.12) / 0.78);
     const nextFullBlend = smoothstep((growProgress - 0.30) / 0.55);
@@ -1203,11 +1375,17 @@ export class GraphEngine {
     } else {
       this.fullBlend = nextFullBlend;
     }
+    if (this.isDetailLocked() && this.fullBlend >= 0.98 && this.detailCuePlayedFor !== this.immersionKey) {
+      this.detailCuePlayedFor = this.immersionKey;
+      playPin();
+      this.cb.onDetailComplete?.(this.nodeMap.get(this.immersionKey) || null);
+    }
 
-    const fullW = Math.min(1040, this.vw - 44);
-    const fullH = Math.max(360, this.vh - 108);
+    const isSaveFull = Boolean(this.immersionKey && this.nodeMap.get(this.immersionKey)?.kind === "save");
+    const fullW = isSaveFull ? Math.max(300, this.vw - 36) : Math.min(1040, this.vw - 44);
+    const fullH = isSaveFull ? Math.max(320, this.vh - 36) : Math.max(360, this.vh - 108);
     const fullCX = this.vw * 0.5;
-    const fullCY = this.vh * 0.5 + 8;
+    const fullCY = isSaveFull ? this.vh * 0.5 : this.vh * 0.5 + 8;
 
     const focusKey = this.getEffectiveTargetKey();
     for (let i = 0; i < this.nodes.length; i++) {

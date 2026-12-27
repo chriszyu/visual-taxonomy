@@ -574,8 +574,10 @@ function buildDossierParts(node) {
   const ref = node.data;
   const safeUrl = safeHttpUrl(ref.url, false);
   const safeSource = safeHttpUrl(ref.source_post, false);
-  const rawImg = previewUrl(ref);
-  const safeImg = rawImg && !appState.unavailable.has(rawImg) ? rawImg : "";
+  const rawSmall = previewUrl(ref, "small");
+  const rawLarge = previewUrl(ref, "large");
+  const safeSmall = rawSmall && !appState.unavailable.has(rawSmall) ? rawSmall : "";
+  const safeLarge = rawLarge && !appState.unavailable.has(rawLarge) ? rawLarge : "";
   const dom = domainFromUrl(safeUrl || safeSource);
   const techs = ref.technique_ids.map((id) => movePillHtml(id)).join("");
   const qual = appState.eligibility?.getSaveQualification(ref) || null;
@@ -592,20 +594,30 @@ function buildDossierParts(node) {
     qual?.viaSecondary && qual.matchedMoves.length
       ? `via ${qual.matchedMoves.map((m) => m.name).join(", ")}`
       : "";
-  const media = safeImg
-    ? `<img class="node-full-media" src="${esc(safeImg)}" alt="${esc(ref.title)}">`
-    : `<div class="node-full-placeholder" style="--op-color:${color}">${glyphSvg("technique", ref.technique_ids[0] || "", "glyph glyph-lg")}<span class="mono-tag">${esc(dom || ref.medium || "reference")}</span></div>`;
+  const placeholderHtml = `<div class="node-full-placeholder" style="--op-color:${color}">${glyphSvg("technique", ref.technique_ids[0] || "", "glyph glyph-lg")}<span class="mono-tag">${esc(dom || ref.medium || "reference")}</span></div>`;
+  let media = placeholderHtml;
+  if (safeLarge && safeSmall && safeLarge !== safeSmall) {
+    media = `<div class="node-full-stage-media">
+      <img class="node-full-media node-full-media-small" src="${esc(safeSmall)}" alt="" aria-hidden="true" decoding="async">
+      <img class="node-full-media node-full-media-large" src="${esc(safeLarge)}" alt="${esc(ref.title)}" decoding="async">
+      ${placeholderHtml}
+    </div>`;
+  } else if (safeLarge || safeSmall) {
+    const src = safeLarge || safeSmall;
+    media = `<div class="node-full-stage-media">
+      <img class="node-full-media is-loaded" src="${esc(src)}" alt="${esc(ref.title)}" decoding="async">
+      ${placeholderHtml}
+    </div>`;
+  }
 
   return {
     eyebrow: `04 Execution · ${esc(ref.origin === "seed" ? "Curated" : ref.origin === "archive" ? "Archive (auto-tagged)" : "Local")}`,
     title: ref.title,
     sub: [ref.creator, dom, ref.medium, qualSub].filter(Boolean).join(" · "),
-    left: `
-      ${media}
-      ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}
-      ${profileHtml}`,
-    right: `
+    media,
+    details: `
       ${qualHtml}
+      ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}
       ${ref.why_it_works ? `<div class="inspect-section"><h3>Why it works</h3><p>${esc(ref.why_it_works)}</p></div>` : ""}
       ${ref.when_to_use ? `<div class="inspect-section"><h3>When to reference / avoid</h3><p>${esc(ref.when_to_use)}</p></div>` : ""}
       <div class="inspect-section">
@@ -614,6 +626,7 @@ function buildDossierParts(node) {
         ${ref.auto_tagged && ref.matched_keywords.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
       </div>
       ${ref.tags?.length ? `<div class="inspect-section"><h3>Tags</h3><div class="inspect-tags">${ref.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join("")}</div></div>` : ""}
+      ${profileHtml}
       ${ref.entry_path ? `<div class="inspect-section"><h3>Repository entry</h3><p><code>${esc(ref.entry_path)}</code></p></div>` : ""}
       <div class="inspect-links">
         ${safeUrl ? `<a class="rail-btn is-accent" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Open resource ↗</a>` : ""}
@@ -628,6 +641,32 @@ function buildDossierParts(node) {
 
 function buildFullHtml(node) {
   const p = buildDossierParts(node);
+  if (node.kind === "save") {
+    const detailsId = `node-details-${String(node.data?.id || "save").replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+    return `
+      <div class="node-full-save-layout" style="--op-color:${p.color}">
+        <div class="node-full-stage">
+          ${p.media}
+          <aside id="${esc(detailsId)}" class="node-full-details node-full-scroll" aria-label="Reference details" hidden>
+            <div class="node-full-details-head">
+              <div class="inspect-eyebrow" style="--op-color:${p.color}">${p.eyebrow}</div>
+              <p class="inspect-creator">${esc(p.foot)}</p>
+            </div>
+            ${p.details}
+          </aside>
+        </div>
+        <div class="node-full-caption">
+          <div class="node-full-caption-copy">
+            <h2 class="node-full-caption-title">${esc(p.title)}</h2>
+            ${p.sub ? `<p class="node-full-caption-sub">${esc(p.sub)}</p>` : ""}
+          </div>
+          <div class="node-full-caption-actions">
+            <button type="button" class="node-full-exit node-full-details-toggle" data-toggle-details aria-expanded="false" aria-controls="${esc(detailsId)}">Details</button>
+            <button type="button" class="node-full-exit" data-exit-full>← Field [Esc]</button>
+          </div>
+        </div>
+      </div>`;
+  }
   return `
     <div class="node-full-head" style="--op-color:${p.color}">
       <div>
