@@ -28,6 +28,12 @@ const MAX_PROMOTED_DOM = 24;
 const DOM_CACHE_LIMIT = 40;
 const IMM_ON_ZOOM = 1.45;
 const IMM_OFF_ZOOM = 1.32;
+const DETAIL_LOCK_ZOOM = 2.4;
+const DETAIL_RELEASE_ZOOM = 2.22;
+const WHEEL_HOLD_MS = 220;
+const WHEEL_RELEASE_DIST = 28;
+const CONTENDER_MARGIN = 0.14;
+const HIT_PAD = 3;
 const RESPONSE_SPEED = 16;
 
 const MID_CARD_SIZE = {
@@ -91,6 +97,11 @@ export class GraphEngine {
     this.hoveredKey = null;
     this.pinnedKey = null;
     this.immersionKey = null;
+    this.detailLocked = false;
+    this.wheelTargetKey = null;
+    this.wheelTargetUntil = 0;
+    this.wheelTargetAnchor = { x: 0, y: 0 };
+    this.lastEffectiveKey = null;
     this.fullBlend = 0;
     this.filterSet = null;
     this.activeNodes = new Set();
@@ -145,24 +156,157 @@ export class GraphEngine {
     if (all) this.dirtyBg = true;
   }
 
+  now() {
+    return typeof performance !== "undefined" ? performance.now() : Date.now();
+  }
+
+  isTargetEligible(node) {
+    if (!node || node.alpha < 0.12) return false;
+    if (this.cb.isNodeEligible && !this.cb.isNodeEligible(node)) return false;
+    return true;
+  }
+
+  isDetailLocked() {
+    return Boolean(this.detailLocked && this.immersionKey && this.nodeMap.has(this.immersionKey));
+  }
+
+  isWheelHoldActive(now = this.now()) {
+    return Boolean(this.wheelTargetKey && now < this.wheelTargetUntil && this.nodeMap.has(this.wheelTargetKey));
+  }
+
+  clearWheelHold() {
+    this.wheelTargetKey = null;
+    this.wheelTargetUntil = 0;
+  }
+
+  resolveBrowsingTargetKey() {
+    const held = this.isWheelHoldActive() ? this.nodeMap.get(this.wheelTargetKey) : null;
+    if (this.isTargetEligible(held)) return held.key;
+    const hovered = this.hoveredKey ? this.nodeMap.get(this.hoveredKey) : null;
+    if (this.isTargetEligible(hovered)) return hovered.key;
+    const pinned = this.pinnedKey ? this.nodeMap.get(this.pinnedKey) : null;
+    if (this.isTargetEligible(pinned)) return pinned.key;
+    return null;
+  }
+
+  getEffectiveTargetKey() {
+    if (this.isDetailLocked()) {
+      const imm = this.nodeMap.get(this.immersionKey);
+      if (this.isTargetEligible(imm)) return imm.key;
+    }
+    const browsing = this.resolveBrowsingTargetKey();
+    if (browsing) return browsing;
+    const imm = this.immersionKey ? this.nodeMap.get(this.immersionKey) : null;
+    if (this.isTargetEligible(imm)) return imm.key;
+    return null;
+  }
+
+  getEffectiveTarget() {
+    const key = this.getEffectiveTargetKey();
+    return key ? this.nodeMap.get(key) || null : null;
+  }
+
+  clearStaleTargets(isValidKey) {
+    let changed = false;
+    if (this.wheelTargetKey && !isValidKey(this.wheelTargetKey)) {
+      this.clearWheelHold();
+      changed = true;
+    }
+    if (this.hoveredKey && !isValidKey(this.hoveredKey)) {
+      this.hoveredKey = null;
+      changed = true;
+    }
+    if (this.immersionKey && !isValidKey(this.immersionKey)) {
+      this.immersionKey = null;
+      this.detailLocked = false;
+      this.fullBlend = 0;
+      this.cb.onImmersionChange?.(null);
+      changed = true;
+    }
+    return changed;
+  }
+
+  clearTransientTargets() {
+    this.clearWheelHold();
+    this.hoveredKey = null;
+    if (!this.isDetailLocked() && this.immersionKey) {
+      this.immersionKey = null;
+      this.fullBlend = 0;
+      this.cb.onImmersionChange?.(null);
+    }
+  }
+
+  syncImmersionTarget() {
+    const relZoom = this.cam.zoom / Math.max(0.01, this.cam.baseScale);
+    const targetRelZoom = this.cam.tz / Math.max(0.01, this.cam.baseScale);
+    const minRelZoom = Math.min(relZoom, targetRelZoom);
+
+    if (this.detailLocked) {
+      const imm = this.immersionKey ? this.nodeMap.get(this.immersionKey) : null;
+      if (!this.isTargetEligible(imm)) {
+        this.detailLocked = false;
+        this.immersionKey = null;
+        this.cb.onImmersionChange?.(null);
+      } else if (targetRelZoom < DETAIL_RELEASE_ZOOM) {
+        this.detailLocked = false;
+      }
+    }
+
+    if (this.detailLocked) return false;
+
+    if (minRelZoom < IMM_OFF_ZOOM) {
+      if (this.immersionKey) {
+        this.immersionKey = null;
+        this.cb.onImmersionChange?.(null);
+        return true;
+      }
+      return false;
+    }
+
+    if (relZoom >= IMM_ON_ZOOM || targetRelZoom >= IMM_ON_ZOOM) {
+      const nextKey = this.resolveBrowsingTargetKey();
+      let changed = false;
+      if (nextKey !== this.immersionKey) {
+        this.immersionKey = nextKey;
+        this.cb.onImmersionChange?.(nextKey ? this.nodeMap.get(nextKey) || null : null);
+        changed = true;
+      }
+      if (relZoom >= DETAIL_LOCK_ZOOM && targetRelZoom >= DETAIL_LOCK_ZOOM && this.immersionKey) {
+        this.detailLocked = true;
+      }
+      return changed;
+    }
+    return false;
+  }
+
   setFilterSet(keysSet) {
     this.filterSet = keysSet ?? null;
+    if (this.filterSet) {
+      const inFilter = (k) => this.nodeMap.has(k) && this.filterSet.has(k);
+      this.clearStaleTargets(inFilter);
+      if (this.pinnedKey && this.cb.isNodeEligible && !this.cb.isNodeEligible(this.nodeMap.get(this.pinnedKey))) {
+        this.pinnedKey = null;
+      }
+    }
     this.updateHighlightClasses();
     this.markDirty(false);
   }
 
   setPinned(key) {
     this.pinnedKey = key || null;
+    this.syncImmersionTarget();
     this.updateHighlightClasses();
     this.markDirty(true);
   }
 
   expandNode(key) {
     const n = this.nodeMap.get(key);
-    if (!n) return;
+    if (!this.isTargetEligible(n)) return;
+    this.clearWheelHold();
     this.hoveredKey = key;
     this.pinnedKey = key;
     this.immersionKey = key;
+    this.detailLocked = true;
     this.cam.tx = n.tx;
     this.cam.ty = n.ty;
     this.cam.tz = this.cam.baseScale * 3.45;
@@ -173,6 +317,8 @@ export class GraphEngine {
   exitImmersion(restoreZoom = true) {
     if (!this.immersionKey) return false;
     const prevKey = this.immersionKey;
+    this.clearWheelHold();
+    this.detailLocked = false;
     this.immersionKey = null;
     if (restoreZoom) {
       const n = this.nodeMap.get(prevKey);
@@ -301,19 +447,20 @@ export class GraphEngine {
     }
 
     if (this.pinnedKey && !this.nodeMap.has(this.pinnedKey)) this.pinnedKey = null;
-    if (this.hoveredKey && !this.nodeMap.has(this.hoveredKey)) this.hoveredKey = null;
-    if (this.immersionKey && !this.nodeMap.has(this.immersionKey)) {
-      this.immersionKey = null;
-      this.fullBlend = 0;
-      this.cb.onImmersionChange?.(null);
-    }
+    this.clearStaleTargets((k) => this.nodeMap.has(k));
 
     this.updateHighlightClasses();
     this.markDirty(true);
   }
 
   applyLayout(layoutResult, immediate = false) {
+    const prevView = this.meta?.view;
     this.meta = layoutResult.meta || { view: "radial" };
+    if (prevView !== this.meta.view || immediate) {
+      this.clearTransientTargets();
+    } else {
+      this.clearWheelHold();
+    }
     for (const n of this.nodes) {
       const t = layoutResult.targets.get(n.key);
       if (!t) continue;
@@ -377,7 +524,7 @@ export class GraphEngine {
 
   setZoom(nextZoom, screenX = this.vw / 2, screenY = this.vh / 2) {
     const z = clamp(nextZoom, Math.min(0.2, this.cam.baseScale * 0.72), Math.max(2.1, this.cam.baseScale * 3.6));
-    if (this.immersionKey && this.fullBlend > 0.15) {
+    if (this.isDetailLocked() && this.fullBlend > 0.15) {
       const imm = this.nodeMap.get(this.immersionKey);
       this.cam.tz = z;
       if (imm) {
@@ -391,6 +538,8 @@ export class GraphEngine {
       this.cam.tx = wx - (screenX - this.vw / 2) / z;
       this.cam.ty = wy - (screenY - this.vh / 2) / z;
     }
+    this.syncImmersionTarget();
+    this.updateHighlightClasses();
     this.markDirty(true);
   }
 
@@ -417,48 +566,78 @@ export class GraphEngine {
   }
 
   updateHighlightClasses() {
-    const focusKey = this.immersionKey || this.hoveredKey || this.pinnedKey;
+    const focusKey = this.getEffectiveTargetKey();
     const { activeNodes, activeEdges } = this.getActiveChain(focusKey);
     this.activeNodes = activeNodes;
     this.activeEdges = activeEdges;
+    if (focusKey !== this.lastEffectiveKey) {
+      this.lastEffectiveKey = focusKey;
+      this.cb.onFocusChange?.(focusKey ? this.nodeMap.get(focusKey) || null : null);
+    }
     this.dirtyEdges = true;
     this.dirtyNodes = true;
     this.dirtyLens = true;
   }
 
   hitTest(sx, sy) {
-    if (this.immersionKey && this.fullBlend > 0.35) {
+    if (this.isDetailLocked()) {
       const n = this.nodeMap.get(this.immersionKey);
       if (n && Math.abs(sx - n.sx) <= n.curW * 0.5 && Math.abs(sy - n.sy) <= n.curH * 0.5) {
         return n;
       }
+      return null;
     }
+    const currentKey = this.isWheelHoldActive() ? this.wheelTargetKey : this.hoveredKey;
     let best = null;
-    let bestScore = -Infinity;
+    let bestDist = Infinity;
+    let currentHit = null;
+    let currentDist = Infinity;
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i];
-      if (n.alpha < 0.12) continue;
-      if (Math.abs(sx - n.sx) > n.curW * 0.5 + 3 || Math.abs(sy - n.sy) > n.curH * 0.5 + 3) continue;
-      const tierScore =
-        n.key === this.hoveredKey
-          ? 100
-          : n.key === this.pinnedKey
-          ? 90
-          : n.att * 40 + (n.kind === "operation" ? 16 : n.kind === "domain" ? 14 : n.kind === "technique" ? 12 : 8);
-      if (tierScore > bestScore) {
-        bestScore = tierScore;
+      if (!this.isTargetEligible(n)) continue;
+      const curHW = Math.max(1, n.curW * 0.5);
+      const curHH = Math.max(1, n.curH * 0.5);
+      const vdx = sx - n.sx;
+      const vdy = sy - n.sy;
+      const inVisible = Math.abs(vdx) <= curHW + HIT_PAD && Math.abs(vdy) <= curHH + HIT_PAD;
+
+      const baseHW = Math.max(1, n.w * this.cam.zoom * 0.5);
+      const baseHH = Math.max(1, n.h * this.cam.zoom * 0.5);
+      const bdx = sx - n.bsx;
+      const bdy = sy - n.bsy;
+      const inBase = Math.abs(bdx) <= baseHW + HIT_PAD && Math.abs(bdy) <= baseHH + HIT_PAD;
+
+      const isCurrent = n.key === currentKey;
+      if (!inVisible && !(isCurrent && inBase)) continue;
+
+      const vDist = inVisible ? Math.hypot(vdx / curHW, vdy / curHH) : Infinity;
+      const bDist = inBase ? Math.hypot(bdx / baseHW, bdy / baseHH) : Infinity;
+      // Only let the current target keep its pre-expansion region so displaced neighbors can't oscillate or steal focus.
+      let dist = isCurrent && !inVisible ? bDist : vDist;
+      if (n.kind !== "save") dist += 0.05;
+
+      if (isCurrent) {
+        currentHit = n;
+        currentDist = dist;
+      }
+      if (dist < bestDist) {
+        bestDist = dist;
         best = n;
       }
+    }
+    if (currentHit && best && best.key !== currentHit.key && bestDist >= currentDist - CONTENDER_MARGIN) {
+      return currentHit;
     }
     return best;
   }
 
   setHovered(node) {
-    const nextKey = node ? node.key : null;
+    const nextKey = node && this.isTargetEligible(node) ? node.key : null;
     if (nextKey === this.hoveredKey) return;
     this.hoveredKey = nextKey;
+    this.syncImmersionTarget();
     this.updateHighlightClasses();
-    if (node) playHover();
+    if (nextKey) playHover();
     this.markDirty(true);
   }
 
@@ -652,12 +831,14 @@ export class GraphEngine {
       this.dragMoved = false;
 
       const hit = !this.spaceDown ? this.hitTest(sx, sy) : null;
-      if (hit && !(this.immersionKey === hit.key && this.fullBlend > 0.35)) {
+      if (hit && !(this.isDetailLocked() && this.immersionKey === hit.key)) {
+        this.clearWheelHold();
         this.draggingNode = hit;
         this.stage.setPointerCapture(e.pointerId);
         return;
       }
 
+      this.clearWheelHold();
       this.draggingCam = true;
       this.stage.classList.add("is-panning");
       this.stage.setPointerCapture(e.pointerId);
@@ -669,7 +850,7 @@ export class GraphEngine {
       this.lens.active = true;
       this.lens.tx = sx;
       this.lens.ty = sy;
-      this.lens.targetStrength = this.fullBlend > 0.55 ? 0 : 1;
+      this.lens.targetStrength = this.isDetailLocked() && this.fullBlend > 0.55 ? 0 : 1;
 
       if (this.draggingNode) {
         const dx = e.clientX - this.lastPointer.x;
@@ -699,8 +880,25 @@ export class GraphEngine {
         return;
       }
 
-      const hit = this.fullBlend > 0.55 ? null : this.hitTest(sx, sy);
-      if (hit) this.setHovered(hit);
+      if (this.isDetailLocked()) {
+        this.stage.style.cursor = this.hitTest(sx, sy) ? "pointer" : "default";
+        this.markDirty(false);
+        return;
+      }
+
+      if (this.wheelTargetKey) {
+        const traveled = Math.hypot(sx - this.wheelTargetAnchor.x, sy - this.wheelTargetAnchor.y);
+        if (traveled >= WHEEL_RELEASE_DIST || !this.isWheelHoldActive()) {
+          this.clearWheelHold();
+        } else {
+          this.stage.style.cursor = "pointer";
+          this.markDirty(true);
+          return;
+        }
+      }
+
+      const hit = this.hitTest(sx, sy);
+      this.setHovered(hit);
       this.stage.style.cursor = hit ? "pointer" : "grab";
       this.markDirty(true);
     });
@@ -750,6 +948,8 @@ export class GraphEngine {
     this.stage.addEventListener("pointerleave", () => {
       this.lens.active = false;
       this.lens.targetStrength = 0;
+      this.clearWheelHold();
+      if (!this.isDetailLocked()) this.setHovered(null);
       this.markDirty(true);
     });
 
@@ -765,7 +965,29 @@ export class GraphEngine {
         const sx = e.clientX - this.rect.left;
         const sy = e.clientY - this.rect.top;
         const rate = e.ctrlKey ? 0.008 : 0.0017;
-        this.setZoom(this.cam.tz * Math.exp(-e.deltaY * rate), sx, sy);
+        const nextZoom = this.cam.tz * Math.exp(-e.deltaY * rate);
+        if (!this.draggingCam && !this.draggingNode && !this.isDetailLocked()) {
+          const now = this.now();
+          if (this.wheelTargetKey && Math.hypot(sx - this.wheelTargetAnchor.x, sy - this.wheelTargetAnchor.y) >= WHEEL_RELEASE_DIST) {
+            this.clearWheelHold();
+          }
+          if (e.deltaY < 0) {
+            if (!this.isWheelHoldActive(now)) {
+              const hit = this.hitTest(sx, sy);
+              this.setHovered(hit);
+              if (hit) {
+                this.wheelTargetKey = hit.key;
+                this.wheelTargetAnchor = { x: sx, y: sy };
+              }
+            }
+            if (this.wheelTargetKey) this.wheelTargetUntil = now + WHEEL_HOLD_MS;
+          } else if (nextZoom / Math.max(0.01, this.cam.baseScale) < DETAIL_RELEASE_ZOOM) {
+            this.clearWheelHold();
+          } else if (this.wheelTargetKey) {
+            this.wheelTargetUntil = now + WHEEL_HOLD_MS;
+          }
+        }
+        this.setZoom(nextZoom, sx, sy);
       },
       { passive: false }
     );
@@ -798,7 +1020,7 @@ export class GraphEngine {
       }
 
       if (this.dirtyBg) {
-        const focusNode = this.hoveredKey ? this.nodeMap.get(this.hoveredKey) : this.pinnedKey ? this.nodeMap.get(this.pinnedKey) : null;
+        const focusNode = this.getEffectiveTarget();
         drawBackground(this.bgCtx, {
           vw: this.vw,
           vh: this.vh,
@@ -826,7 +1048,7 @@ export class GraphEngine {
           nodeMap: this.nodeMap,
           edges: this.edges,
           edgesByOp: this.edgesByOp,
-          hasFocus: Boolean(this.immersionKey || this.hoveredKey || this.pinnedKey),
+          hasFocus: Boolean(this.getEffectiveTargetKey()),
           filterSet: this.filterSet,
           activeNodes: this.activeNodes,
           activeEdges: this.activeEdges,
@@ -841,7 +1063,7 @@ export class GraphEngine {
         this.dirtyNodes = false;
       }
       if (this.dirtyLens) {
-        const focusNode = this.draggingNode || (this.hoveredKey ? this.nodeMap.get(this.hoveredKey) : this.pinnedKey ? this.nodeMap.get(this.pinnedKey) : null);
+        const focusNode = this.draggingNode || this.getEffectiveTarget();
         drawReticleAndBrackets(this.lensCtx, {
           vw: this.vw,
           vh: this.vh,
@@ -850,7 +1072,7 @@ export class GraphEngine {
           fullBlend: this.fullBlend,
           palette: this.palette,
           focusNode,
-          immersionKey: this.immersionKey,
+          immersionKey: this.isDetailLocked() ? this.immersionKey : null,
           draggingCam: this.draggingCam,
           draggingNode: this.draggingNode,
         });
@@ -903,8 +1125,6 @@ export class GraphEngine {
     const relZoom = this.cam.zoom / Math.max(0.01, this.cam.baseScale);
     const useLens = this.lens.strength > 0.02 && this.lens.radius > 10 && !this.draggingCam && !this.draggingNode;
 
-    let bestProxKey = null;
-    let bestProx = 0;
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i];
       if (!n.pinnedDrag) {
@@ -937,32 +1157,23 @@ export class GraphEngine {
       n.bsy = (n.y - this.cam.y) * this.cam.zoom + this.vh * 0.5;
 
       let prox = 0;
-      if (useLens) {
+      if (useLens && this.isTargetEligible(n)) {
         const dist = Math.hypot(n.bsx - this.lens.sx, n.bsy - this.lens.sy);
         if (dist < this.lens.radius) {
           prox = smoothstep(1 - dist / this.lens.radius) * this.lens.strength;
-          if (prox > bestProx) {
-            bestProx = prox;
-            bestProxKey = n.key;
-          }
         }
       }
       n._prox = prox;
     }
 
-    if (relZoom >= IMM_ON_ZOOM && !this.draggingNode && !this.draggingCam) {
-      if (!this.immersionKey) {
-        this.immersionKey = this.hoveredKey || this.pinnedKey || bestProxKey || null;
-        if (this.immersionKey) {
-          this.updateHighlightClasses();
-          this.lens.targetStrength = 0;
-          this.cb.onImmersionChange?.(this.nodeMap.get(this.immersionKey));
-        }
-      }
-    } else if (relZoom < IMM_OFF_ZOOM && this.immersionKey) {
-      this.immersionKey = null;
+    if (this.wheelTargetKey && !this.isWheelHoldActive()) {
+      this.clearWheelHold();
       this.updateHighlightClasses();
-      this.cb.onImmersionChange?.(null);
+    }
+
+    if (!this.draggingNode && !this.draggingCam && this.syncImmersionTarget()) {
+      this.updateHighlightClasses();
+      this.lens.targetStrength = this.isDetailLocked() ? 0 : this.lens.active ? 1 : 0;
     }
 
     const growProgress = this.immersionKey ? clamp01((relZoom - IMM_ON_ZOOM) / 1.95) : 0;
@@ -981,12 +1192,12 @@ export class GraphEngine {
     const fullCX = this.vw * 0.5;
     const fullCY = this.vh * 0.5 + 8;
 
-    const focusKey = this.immersionKey || this.hoveredKey || this.pinnedKey;
+    const focusKey = this.getEffectiveTargetKey();
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i];
       const isImm = n.key === this.immersionKey && growProgress > 0.001;
       const isFocal = n.key === focusKey;
-      const tAtt = isImm || n.key === this.hoveredKey || n.key === this.pinnedKey ? 1 : n._prox * 0.55;
+      const tAtt = isImm || isFocal || n.key === this.pinnedKey ? 1 : n._prox * 0.55;
       const attDiff = tAtt - n.att;
       if (Math.abs(attDiff) > 0.003) {
         n.att += attDiff * attK;
@@ -1094,6 +1305,8 @@ export class GraphEngine {
     const add = (k) => {
       if (k && this.nodeMap.has(k) && promoted.size < MAX_PROMOTED_DOM) promoted.add(k);
     };
+    const effKey = this.getEffectiveTargetKey();
+    add(effKey);
     add(this.immersionKey);
     add(this.hoveredKey);
     add(this.pinnedKey);
@@ -1121,7 +1334,8 @@ export class GraphEngine {
 
   syncPromotedDom() {
     const promoted = this.promotedSet || this.getPromotedSet();
-    const hasFocus = Boolean(this.immersionKey || this.hoveredKey || this.pinnedKey);
+    const effKey = this.getEffectiveTargetKey();
+    const hasFocus = Boolean(effKey);
     const hasFilter = Boolean(this.filterSet);
     const bgNodeOpacity = 1 - smoothstep((this.fullBlend - 0.12) / 0.65);
 
@@ -1131,10 +1345,10 @@ export class GraphEngine {
           card.el.style.display = "none";
           card.vis = false;
         }
-        if (card.clsMask & 32) {
-          card.el.classList.remove("is-fullscreen-panel");
+        if (card.clsMask & 39) {
+          card.el.classList.remove("is-active", "is-pinned", "is-hovered", "is-fullscreen-panel");
           card.fullEl.hidden = true;
-          card.clsMask &= ~32;
+          card.clsMask &= ~39;
         }
       }
     }
@@ -1176,7 +1390,7 @@ export class GraphEngine {
       const isMatch = !hasFilter || this.filterSet.has(key);
       const isActive = hasFocus && this.activeNodes.has(key);
       const isPinned = key === this.pinnedKey;
-      const isHovered = key === this.hoveredKey;
+      const isHovered = key === effKey && key === this.hoveredKey;
       const isDimmed = !isImm && !isHovered && !isPinned && hasFilter && !isMatch;
       const isFull = isImm && this.fullBlend > 0.35;
 
