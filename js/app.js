@@ -11,6 +11,7 @@ import {
   STORY_AXES,
   STORY_BEATS,
   computeFilterMatches,
+  createEligibilityPolicy,
   domainFromUrl,
   exportReferencesJson,
   loadArchiveSaves,
@@ -47,10 +48,10 @@ const appState = {
   unavailable: new Set(),
   visibleRefs: [],
   view: "radial", // radial | flow | orbit | matrix
-  sortMode: "taxonomy", // taxonomy | saves | brief
   query: "",
   appliedBrief: null,
   briefResult: null,
+  eligibility: null,
   pendingImport: [],
   focusKey: null,
   engine: null,
@@ -80,12 +81,43 @@ const INTENSITY_LABELS = {
   loud: "Loud / High-Contrast",
 };
 
+function isEligibleKey(key) {
+  return !appState.eligibility || appState.eligibility.isEligible(key);
+}
+
+function firstEligibleBriefMove() {
+  return appState.briefResult?.top.find((s) => isEligibleKey(`tech:${s.id}`)) || null;
+}
+
 function updateStatus() {
   const engine = appState.engine;
+  const policy = appState.eligibility;
+  const catNode = engine.categoryState?.selectedKey ? engine.nodeMap.get(engine.categoryState.selectedKey) : null;
+  if (catNode && !engine.pinnedKey) {
+    $("graphStatus").textContent = `Highlighted ${catNode.label} examples — click again or Esc to clear`;
+    return;
+  }
   const pin = engine.nodeMap.get(engine.pinnedKey);
-  $("graphStatus").textContent = pin
-    ? `Pinned ${pin.label}`
-    : `${appState.view}, ${currentSaves().length} saves`;
+  if (pin) {
+    if (pin.kind === "save" && policy?.restricted) {
+      const qual = policy.getSaveQualification(pin.data);
+      if (qual.viaSecondary) {
+        const moves = qual.matchedMoves.map((m) => m.name).join(", ");
+        const dimNote = qual.primaryGroupDim && qual.primaryOpName ? ` (primary ${qual.primaryOpName} dimmed)` : "";
+        $("graphStatus").textContent = `Pinned ${pin.label} — qualifies via ${moves}${dimNote}`;
+        return;
+      }
+    }
+    $("graphStatus").textContent = `Pinned ${pin.label}`;
+    return;
+  }
+  if (policy?.restricted) {
+    $("graphStatus").textContent = policy.eligibleSaveCount === 0
+      ? `${appState.view}, 0 matching saves — clear filters to restore`
+      : `${appState.view}, ${policy.eligibleSaveCount} of ${currentSaves().length} saves eligible`;
+    return;
+  }
+  $("graphStatus").textContent = `${appState.view}, ${currentSaves().length} saves`;
 }
 
 function refreshGraph(immediate = false, refit = true) {
@@ -106,27 +138,28 @@ function refreshGraph(immediate = false, refit = true) {
   const counts = saveCountsMap(saves);
   appState.engine.setGraph(nodes, edges, counts);
   if (!appState.engine.nodeMap.has(appState.focusKey)) appState.focusKey = null;
-  applyCurrentLayout(immediate, refit);
   applyFilterHighlight();
+  applyCurrentLayout(immediate, refit);
 }
 
 function applyCurrentLayout(immediate = false, refit = true) {
   const saves = currentSaves();
+  const policy = appState.eligibility;
+  const fallbackKey = policy?.restricted
+    ? (firstEligibleBriefMove() ? `tech:${firstEligibleBriefMove().id}` : policy.matched?.values().next().value || null)
+    : appState.index.techMap.has("contrast-sparkline")
+    ? "tech:contrast-sparkline"
+    : `tech:${appState.index.flat[0]?.technique.id || ""}`;
   const focusKey =
-    appState.focusKey ||
-    appState.engine.pinnedKey ||
-    (appState.index.techMap.has("contrast-sparkline")
-      ? "tech:contrast-sparkline"
-      : `tech:${appState.index.flat[0]?.technique.id || ""}`);
+    (appState.focusKey && isEligibleKey(appState.focusKey) ? appState.focusKey : null) ||
+    (appState.engine.pinnedKey && isEligibleKey(appState.engine.pinnedKey) ? appState.engine.pinnedKey : null) ||
+    fallbackKey;
   const layout = computeLayout(appState.view, appState.index, saves, appState.engine.nodes, {
     focusKey,
     imagesOnly: appState.dataset === "images",
     narrow: window.innerWidth <= 780,
-    sortMode: appState.sortMode,
-    briefScores: appState.briefResult?.scoreMap,
   });
   appState.engine.applyLayout(layout, immediate);
-  $("sortToggle").hidden = appState.view !== "matrix";
   for (const button of document.querySelectorAll("[data-view]")) {
     button.setAttribute("aria-pressed", String(button.dataset.view === appState.view));
   }
@@ -169,18 +202,10 @@ function toggleSound() {
   button.dataset.tip = muted ? "Unmute · M" : "Mute · M";
 }
 
-function setSort(mode) {
-  appState.sortMode = mode;
-  for (const button of document.querySelectorAll("[data-sort]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.sort === mode));
-  }
-}
-
 function resetView() {
   appState.query = "";
   $("searchInput").value = "";
   $("clearSearch").hidden = true;
-  setSort("taxonomy");
   clearBriefState();
   appState.engine.exitImmersion(false);
   appState.engine.setHovered(null);
@@ -245,14 +270,32 @@ function setupPopovers() {
 
 /* ---------- Search + Brief Highlighting ---------- */
 function applyFilterHighlight() {
-  const { matched, countLabel } = computeFilterMatches(
+  const policy = createEligibilityPolicy(
     appState.index,
     currentSaves(),
     appState.query,
     appState.briefResult
   );
-  $("searchCount").textContent = countLabel;
-  appState.engine.setFilterSet(matched);
+  appState.eligibility = policy;
+  $("searchCount").textContent =
+    policy.briefActive && !policy.searchActive
+      ? `${policy.eligibleSaveCount} ${policy.eligibleSaveCount === 1 ? "save" : "saves"}`
+      : policy.countLabel;
+  $("briefOrbit").hidden = !firstEligibleBriefMove();
+  if (policy.restricted) {
+    if (appState.focusKey && !policy.isEligible(appState.focusKey)) appState.focusKey = null;
+    if (appState.engine.hoveredKey && !policy.isEligible(appState.engine.hoveredKey)) {
+      appState.engine.setHovered(null);
+    }
+    if (appState.engine.pinnedKey && !policy.isEligible(appState.engine.pinnedKey)) {
+      appState.engine.setPinned(null);
+    }
+    if (appState.engine.immersionKey && !policy.isEligible(appState.engine.immersionKey)) {
+      appState.engine.exitImmersion(false);
+    }
+  }
+  appState.engine.setFilterSet(policy.matched);
+  updateStatus();
 }
 
 /* ---------- Slide-Over Drawer ---------- */
@@ -283,7 +326,7 @@ function closeDrawer() {
 function jumpToNode(key, orbit = false) {
   closePopover();
   const n = appState.engine.nodeMap.get(key);
-  if (!n) return;
+  if (!n || !isEligibleKey(key)) return false;
   appState.focusKey = key;
   if (orbit) {
     appState.engine.exitImmersion(false);
@@ -293,12 +336,23 @@ function jumpToNode(key, orbit = false) {
     appState.engine.focusNode(key, 1.2);
   }
   updateStatus();
+  return true;
 }
 
 function movePillHtml(id) {
   const f = appState.index.techMap.get(id);
   if (!f) return "";
+  if (appState.eligibility?.restricted && !isEligibleKey(`tech:${id}`)) {
+    return `<span class="tag-pill muted">${esc(f.technique.name)}</span>`;
+  }
   return `<button type="button" class="tag-pill is-op" style="--op-color:${opColor(f.operation.id)}" data-jump="tech:${id}">${esc(f.technique.name)}</button>`;
+}
+
+function categoryJumpPillHtml(key, label, color) {
+  if (appState.eligibility?.restricted && !isEligibleKey(key)) {
+    return `<span class="tag-pill muted">${esc(label)}</span>`;
+  }
+  return `<button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="${esc(key)}">${esc(label)}</button>`;
 }
 
 function buildRadarSvg(storyVec, color) {
@@ -381,7 +435,7 @@ function buildDossierParts(node) {
         (d) => `
       <div class="route-card">
         <div class="route-card-head">
-          <button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="dom:${op.id}::${d.id}">${esc(d.name)}</button>
+          ${categoryJumpPillHtml(`dom:${op.id}::${d.id}`, d.name, color)}
           <span class="mono-tag">${d.techniques.length} MOVES</span>
         </div>
         <p>${esc(d.choose_when || d.description)}</p>
@@ -424,7 +478,7 @@ function buildDossierParts(node) {
         (t) => `
       <div class="route-card">
         <div class="route-card-head">
-          <button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="tech:${t.id}">${esc(t.name)}</button>
+          ${categoryJumpPillHtml(`tech:${t.id}`, t.name, color)}
           <span class="mono-tag">${esc(INTENSITY_LABELS[t.intensity] || t.intensity || "")}</span>
         </div>
         <p>${esc(t.trigger || t.definition)}</p>
@@ -439,7 +493,7 @@ function buildDossierParts(node) {
         <div class="inspect-section"><h3>Choose this route when</h3><p>${esc(dom.choose_when || dom.description)}</p></div>
         ${profileHtml}
         <div class="inspect-section"><h3>Overview</h3><p>${esc(dom.description)}</p></div>
-        ${sibling ? `<div class="inspect-section"><h3>Alternative route under ${esc(op.name)}</h3><p><button type="button" class="tag-pill is-op" style="--op-color:${color}" data-jump="dom:${op.id}::${sibling.id}">${esc(sibling.name)}</button> — ${esc(sibling.choose_when || sibling.description)}</p></div>` : ""}`,
+        ${sibling ? `<div class="inspect-section"><h3>Alternative route under ${esc(op.name)}</h3><p>${categoryJumpPillHtml(`dom:${op.id}::${sibling.id}`, sibling.name, color)} — ${esc(sibling.choose_when || sibling.description)}</p></div>` : ""}`,
       right: `<div class="inspect-section"><h3>Moves on this route (${dom.techniques.length})</h3><div class="route-list">${movesHtml}</div></div>`,
       foot: `Click any move to inspect triggers, pairings, and sequences`,
       color,
@@ -449,6 +503,10 @@ function buildDossierParts(node) {
   if (node.kind === "technique") {
     const { operation: op, domain: dom, technique: t } = node.data;
     const linked = saves.filter((r) => r.technique_ids.includes(t.id));
+    const eligibleLinked = appState.eligibility?.restricted
+      ? linked.filter((r) => isEligibleKey(`save:${r.id}`))
+      : linked;
+    const hiddenCount = linked.length - eligibleLinked.length;
     const intensityLabel = INTENSITY_LABELS[t.intensity] || t.intensity || "";
     const pairsHtml = (t.pairs_with || [])
       .map((pair) => {
@@ -495,17 +553,19 @@ function buildDossierParts(node) {
           </div>
         </div>
         <div class="inspect-section">
-          <h3>Linked saves (${linked.length})</h3>
+          <h3>Linked saves (${eligibleLinked.length}${hiddenCount ? ` of ${linked.length}` : ""})</h3>
           ${(() => {
-            if (!linked.length) return `<p class="muted">No saves mapped to this move yet.</p>`;
+            if (!eligibleLinked.length) {
+              return `<p class="muted">${hiddenCount ? "No eligible saves match the active filter." : "No saves mapped to this move yet."}</p>`;
+            }
             const hasPreview = (r) => {
               const u = previewUrl(r);
               return Boolean(u && !appState.unavailable.has(u));
             };
-            const ordered = [...linked].sort((a, b) => Number(hasPreview(b)) - Number(hasPreview(a)));
+            const ordered = [...eligibleLinked].sort((a, b) => Number(hasPreview(b)) - Number(hasPreview(a)));
             const shown = ordered.slice(0, 24);
-            const extra = linked.length - shown.length;
-            return `<div class="inspect-tags">${shown.map((r) => `<button type="button" class="tag-pill" data-jump="save:${esc(r.id)}">${esc(r.title)}</button>`).join("")}${extra > 0 ? `<span class="tag-pill muted">+${extra} more · use Orbit or Search</span>` : ""}</div>`;
+            const extra = eligibleLinked.length - shown.length;
+            return `<div class="inspect-tags">${shown.map((r) => `<button type="button" class="tag-pill" data-jump="save:${esc(r.id)}">${esc(r.title)}</button>`).join("")}${extra > 0 ? `<span class="tag-pill muted">+${extra} more · use Orbit or Search</span>` : ""}${hiddenCount > 0 ? `<span class="tag-pill muted">${hiddenCount} hidden by filter</span>` : ""}</div>`;
           })()}
         </div>
         <div class="inspect-links">
@@ -519,23 +579,50 @@ function buildDossierParts(node) {
   const ref = node.data;
   const safeUrl = safeHttpUrl(ref.url, false);
   const safeSource = safeHttpUrl(ref.source_post, false);
-  const rawImg = previewUrl(ref);
-  const safeImg = rawImg && !appState.unavailable.has(rawImg) ? rawImg : "";
+  const rawSmall = previewUrl(ref, "small");
+  const rawLarge = previewUrl(ref, "large");
+  const safeSmall = rawSmall && !appState.unavailable.has(rawSmall) ? rawSmall : "";
+  const safeLarge = rawLarge && !appState.unavailable.has(rawLarge) ? rawLarge : "";
   const dom = domainFromUrl(safeUrl || safeSource);
   const techs = ref.technique_ids.map((id) => movePillHtml(id)).join("");
-  const media = safeImg
-    ? `<img class="node-full-media" src="${esc(safeImg)}" alt="${esc(ref.title)}">`
-    : `<div class="node-full-placeholder" style="--op-color:${color}">${glyphSvg("technique", ref.technique_ids[0] || "", "glyph glyph-lg")}<span class="mono-tag">${esc(dom || ref.medium || "reference")}</span></div>`;
+  const qual = appState.eligibility?.getSaveQualification(ref) || null;
+  const qualHtml =
+    qual?.restricted && qual.eligible && qual.matchedMoves.length
+      ? `<div class="inspect-section">
+          <h3>${qual.viaSecondary ? "Qualifies via secondary move" : "Matches active brief"}</h3>
+          <p>${qual.matchedMoves
+            .map((m) => `${esc(m.opName)} → ${esc(m.name)}${m.reasons.length ? ` (${esc(m.reasons.join(", "))})` : ""}`)
+            .join(" · ")}${qual.primaryGroupDim && qual.primaryOpName ? ` <span class="muted">— primary heading ${esc(qual.primaryOpName)} is outside this brief</span>` : ""}</p>
+        </div>`
+      : "";
+  const qualSub =
+    qual?.viaSecondary && qual.matchedMoves.length
+      ? `via ${qual.matchedMoves.map((m) => m.name).join(", ")}`
+      : "";
+  const placeholderHtml = `<div class="node-full-placeholder" style="--op-color:${color}">${glyphSvg("technique", ref.technique_ids[0] || "", "glyph glyph-lg")}<span class="mono-tag">${esc(dom || ref.medium || "reference")}</span></div>`;
+  let media = placeholderHtml;
+  if (safeLarge && safeSmall && safeLarge !== safeSmall) {
+    media = `<div class="node-full-stage-media">
+      <img class="node-full-media node-full-media-small" src="${esc(safeSmall)}" alt="" aria-hidden="true" decoding="async">
+      <img class="node-full-media node-full-media-large" src="${esc(safeLarge)}" alt="${esc(ref.title)}" decoding="async">
+      ${placeholderHtml}
+    </div>`;
+  } else if (safeLarge || safeSmall) {
+    const src = safeLarge || safeSmall;
+    media = `<div class="node-full-stage-media">
+      <img class="node-full-media is-loaded" src="${esc(src)}" alt="${esc(ref.title)}" decoding="async">
+      ${placeholderHtml}
+    </div>`;
+  }
 
   return {
     eyebrow: `04 Execution · ${esc(ref.origin === "seed" ? "Curated" : ref.origin === "archive" ? "Archive (auto-tagged)" : "Local")}`,
     title: ref.title,
-    sub: [ref.creator, dom, ref.medium].filter(Boolean).join(" · "),
-    left: `
-      ${media}
+    sub: [ref.creator, dom, ref.medium, qualSub].filter(Boolean).join(" · "),
+    media,
+    details: `
+      ${qualHtml}
       ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}
-      ${profileHtml}`,
-    right: `
       ${ref.why_it_works ? `<div class="inspect-section"><h3>Why it works</h3><p>${esc(ref.why_it_works)}</p></div>` : ""}
       ${ref.when_to_use ? `<div class="inspect-section"><h3>When to reference / avoid</h3><p>${esc(ref.when_to_use)}</p></div>` : ""}
       <div class="inspect-section">
@@ -544,6 +631,7 @@ function buildDossierParts(node) {
         ${ref.auto_tagged && ref.matched_keywords.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
       </div>
       ${ref.tags?.length ? `<div class="inspect-section"><h3>Tags</h3><div class="inspect-tags">${ref.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join("")}</div></div>` : ""}
+      ${profileHtml}
       ${ref.entry_path ? `<div class="inspect-section"><h3>Repository entry</h3><p><code>${esc(ref.entry_path)}</code></p></div>` : ""}
       <div class="inspect-links">
         ${safeUrl ? `<a class="rail-btn is-accent" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">Open resource ↗</a>` : ""}
@@ -558,6 +646,32 @@ function buildDossierParts(node) {
 
 function buildFullHtml(node) {
   const p = buildDossierParts(node);
+  if (node.kind === "save") {
+    const detailsId = `node-details-${String(node.data?.id || "save").replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+    return `
+      <div class="node-full-save-layout" style="--op-color:${p.color}">
+        <div class="node-full-stage">
+          ${p.media}
+          <aside id="${esc(detailsId)}" class="node-full-details node-full-scroll" aria-label="Reference details" hidden>
+            <div class="node-full-details-head">
+              <div class="inspect-eyebrow" style="--op-color:${p.color}">${p.eyebrow}</div>
+              <p class="inspect-creator">${esc(p.foot)}</p>
+            </div>
+            ${p.details}
+          </aside>
+        </div>
+        <div class="node-full-caption">
+          <div class="node-full-caption-copy">
+            <h2 class="node-full-caption-title">${esc(p.title)}</h2>
+            ${p.sub ? `<p class="node-full-caption-sub">${esc(p.sub)}</p>` : ""}
+          </div>
+          <div class="node-full-caption-actions">
+            <button type="button" class="node-full-exit node-full-details-toggle" data-toggle-details aria-expanded="false" aria-controls="${esc(detailsId)}">Details</button>
+            <button type="button" class="node-full-exit" data-exit-full>← Field [Esc]</button>
+          </div>
+        </div>
+      </div>`;
+  }
   return `
     <div class="node-full-head" style="--op-color:${p.color}">
       <div>
@@ -695,7 +809,6 @@ function clearBriefState() {
   $("briefOrbit").hidden = true;
   $("briefClear").hidden = true;
   applyFilterHighlight();
-  if (appState.view === "matrix" && appState.sortMode === "brief") applyCurrentLayout(false, false);
 }
 
 function renderBriefFilters(brief) {
@@ -749,15 +862,13 @@ function applyBrief(brief) {
         </button>`
         )
         .join("")
-    : `<p class="rail-note">No matches yet — pick an intent, story beat, intensity, or keyword.</p>`;
+    : `<p class="rail-note">No matching moves or saves — clear or broaden your brief.</p>`;
   $("briefResults").querySelectorAll("[data-jump]").forEach((b) =>
     b.addEventListener("click", () => jumpToNode(b.dataset.jump, false))
   );
   appState.engine.setPinned(null);
   appState.focusKey = null;
-  updateStatus();
   applyFilterHighlight();
-  if (appState.view === "matrix") applyCurrentLayout(false, false);
 }
 
 function setupBriefTranslator() {
@@ -795,7 +906,7 @@ function setupBriefTranslator() {
   });
 
   $("briefOrbit").addEventListener("click", () => {
-    const top = appState.briefResult?.top[0];
+    const top = firstEligibleBriefMove();
     if (!top) return;
     jumpToNode(`tech:${top.id}`, true);
   });
@@ -852,7 +963,9 @@ function setupAddAndImport() {
     if (appState.dataset === "images") setDataset("all");
     else refreshGraph(false, false);
     closeDrawer();
-    jumpToNode(`save:${ref.id}`, false);
+    if (!jumpToNode(`save:${ref.id}`, false) && appState.eligibility?.restricted) {
+      $("graphStatus").textContent = `Saved ${ref.title} (outside active filter)`;
+    }
   });
 
   $("importFile").addEventListener("change", async (e) => {
@@ -994,8 +1107,15 @@ async function init() {
       },
       onPreviewError: previewFailed,
       isPreviewUnavailable: (url) => appState.unavailable.has(url),
+      isNodeEligible: (n) => isEligibleKey(n?.key),
       buildFullHtml: (n) => buildFullHtml(n),
       onPin: (n) => {
+        if (n && !isEligibleKey(n.key)) {
+          appState.engine.setPinned(null);
+          appState.focusKey = null;
+          updateStatus();
+          return;
+        }
         if (n) {
           appState.focusKey = n.key;
           if (appState.view === "orbit") applyCurrentLayout(false, true);
@@ -1005,6 +1125,11 @@ async function init() {
         updateStatus();
       },
       onImmersionChange: (n) => {
+        if (n && !isEligibleKey(n.key)) {
+          appState.engine.exitImmersion(false);
+          updateStatus();
+          return;
+        }
         if (n) {
           closePopover();
           appState.focusKey = n.key;
@@ -1012,6 +1137,7 @@ async function init() {
         updateStatus();
       },
       onOrbit: (key) => jumpToNode(key, true),
+      onCategoryHighlight: () => updateStatus(),
       onDelete: (id) => deleteLocalSave(id),
     }
   );
@@ -1036,13 +1162,6 @@ async function init() {
   // Toolbar controls
   document.querySelectorAll("[data-view]").forEach((button) =>
     button.addEventListener("click", () => setView(button.dataset.view))
-  );
-  document.querySelectorAll("[data-sort]").forEach((button) =>
-    button.addEventListener("click", () => {
-      setSort(button.dataset.sort);
-      closePopover(true);
-      applyCurrentLayout(false, false);
-    })
   );
   document.querySelectorAll("[data-dataset]").forEach((button) =>
     button.addEventListener("click", () => setDataset(button.dataset.dataset))
@@ -1070,6 +1189,8 @@ async function init() {
         closeDrawer();
       } else if ($("commandBar").querySelector('[aria-expanded="true"]')) {
         closePopover(true);
+      } else if (appState.engine?.clearCategorySelection?.()) {
+        updateStatus();
       } else {
         appState.engine.setHovered(null);
         appState.engine.setPinned(null);

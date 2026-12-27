@@ -3,7 +3,7 @@
  *   - radial: concentric Operations -> Domains -> Techniques -> Saves visual halo
  *   - flow:   top-down 01 Operation -> 02 Domain -> 03 Technique -> 04 Execution waterfall
  *   - orbit:  concentric focus rings around the pinned node (Direct / 2 Hops / Peripheral)
- *   - matrix: structured Operation x Domain contact sheet (sortable)
+ *   - matrix: structured Operation x Domain contact sheet
  */
 
 import { computeStoryVector } from "./data.js";
@@ -168,25 +168,110 @@ function computeRadial(index, saves, nodes, imagesOnly) {
   });
 
   if (imagesOnly) {
-    // Stagger the thumbnails while keeping each move's examples together.
-    const ordered = [...saves].sort((a, b) =>
-      (techAngle.get(a.technique_ids[0]) ?? 0) - (techAngle.get(b.technique_ids[0]) ?? 0));
-    // At most 30 per ring leaves room for the diagonal of a thumbnail.
-    const rings = Math.max(2, Math.ceil(ordered.length / 30));
-    const radii = Array.from({ length: rings }, (_, i) => 818 + i * 166);
-    const slots = Math.max(1, Math.ceil(ordered.length / rings)) * rings;
-    const step = Math.PI * 2 / slots;
-    const width = slots > 54 ? 138 : 148;
-    const start = circularMean(ordered.map((ref, i) => (techAngle.get(ref.technique_ids[0]) ?? 0) - i * step));
-    ordered.forEach((ref, i) => {
-      const angle = start + i * step;
-      const r = radii[i % rings];
-      targets.set(`save:${ref.id}`, {
-        x: Math.cos(angle) * r, y: Math.sin(angle) * r, w: width, h: width * 0.625,
-        alpha: 1, tier: 3, angle,
+    // V1 circumference-scaled elliptical rings: compact core + zero-overlap AABB packing
+    // while keeping each move's examples grouped by sector angle.
+    const slotOffset = (a) => normAngle(a + Math.PI / 2);
+    const coreBoxes = [];
+    const rOpV1 = 145;
+    const rDomV1 = 250;
+    const rTechV1 = [385, 495];
+    const domStepV1 = (Math.PI * 2) / Math.max(1, index.domMap.size);
+    const techStepV1 = (Math.PI * 2) / Math.max(1, index.flat.length);
+    ops.forEach((op, oi) => {
+      const oa = -Math.PI / 2 + oi * opSector;
+      const opBox = { x: Math.cos(oa) * rOpV1, y: Math.sin(oa) * rOpV1, w: 124, h: 34 };
+      targets.set(`op:${op.id}`, { ...opBox, alpha: 1, tier: 0, angle: oa });
+      coreBoxes.push(opBox);
+      op.domains.forEach((dom, di) => {
+        const da = oa + (di - (op.domains.length - 1) / 2) * domStepV1;
+        const domKey = `${op.id}::${dom.id}`;
+        const domBox = { x: Math.cos(da) * rDomV1, y: Math.sin(da) * rDomV1, w: 98, h: 26 };
+        targets.set(`dom:${domKey}`, { ...domBox, alpha: 1, tier: 1, angle: da });
+        coreBoxes.push(domBox);
+        dom.techniques.forEach((tech, ti) => {
+          const ta = da + (ti - (dom.techniques.length - 1) / 2) * techStepV1;
+          const rT = rTechV1[(oi * 6 + di * 3 + ti) % rTechV1.length];
+          techAngle.set(tech.id, ta);
+          const techBox = { x: Math.cos(ta) * rT, y: Math.sin(ta) * rT, w: 118, h: 26 };
+          targets.set(`tech:${tech.id}`, { ...techBox, alpha: 1, tier: 2, angle: ta });
+          coreBoxes.push(techBox);
+        });
       });
     });
-    return { targets, meta: { view: "radial", imagesOnly: true, radii: [rOp, rDom, 580, ...radii] } };
+
+    const cardW = 138;
+    const cardH = cardW * 0.625;
+    const gap = 8;
+    const stepMul = 1.04;
+    const rx0 = 626;
+    const ry0 = 566;
+    const rings = [];
+    const collides = (x, y, list) => {
+      for (let i = list.length - 1; i >= 0; i--) {
+        const b = list[i];
+        if (Math.abs(x - b.x) < (cardW + (b.w ?? cardW)) * 0.5 + gap &&
+            Math.abs(y - b.y) < (cardH + (b.h ?? cardH)) * 0.5 + gap) return true;
+      }
+      return false;
+    };
+
+    let remaining = saves.length;
+    let k = 0;
+    while (remaining > 0) {
+      const rx = rx0 + k * (cardW + gap) * stepMul;
+      const ry = ry0 + k * (cardH + gap) * stepMul;
+      const prevPts = rings.length ? rings[rings.length - 1].pts : [];
+      const pts = [];
+      const stepA = Math.min(0.006, Math.max(0.0015, 2.5 / Math.max(rx, ry)));
+      const startA = -Math.PI / 2 + (k % 2) * 0.05;
+      for (let a = startA; a < startA + Math.PI * 2; a += stepA) {
+        const x = Math.cos(a) * rx;
+        const y = Math.sin(a) * ry;
+        if (pts.length && collides(x, y, pts)) continue;
+        if (prevPts.length && collides(x, y, prevPts)) continue;
+        if (k === 0 && collides(x, y, coreBoxes)) continue;
+        pts.push({ a, x, y, w: cardW, h: cardH });
+      }
+      while (pts.length > 1 && collides(pts[pts.length - 1].x, pts[pts.length - 1].y, [pts[0]])) {
+        pts.pop();
+      }
+      if (!pts.length) {
+        k++;
+        continue;
+      }
+      const take = Math.min(remaining, pts.length);
+      rings.push({ rx, ry, cap: pts.length, count: take, pts });
+      remaining -= take;
+      k++;
+    }
+
+    const chosenSlots = [];
+    for (const rg of rings) {
+      for (let j = 0; j < rg.count; j++) {
+        const idx = rg.count === rg.cap ? j : Math.floor((j * rg.cap) / rg.count);
+        chosenSlots.push(rg.pts[idx]);
+      }
+    }
+    chosenSlots.sort((a, b) => slotOffset(a.a) - slotOffset(b.a));
+    const ordered = [...saves].sort((a, b) =>
+      slotOffset(techAngle.get(a.technique_ids[0]) ?? -Math.PI / 2) -
+      slotOffset(techAngle.get(b.technique_ids[0]) ?? -Math.PI / 2));
+    ordered.forEach((ref, i) => {
+      const slot = chosenSlots[i];
+      targets.set(`save:${ref.id}`, {
+        x: slot.x, y: slot.y, w: cardW, h: cardH,
+        alpha: 1, tier: 3, angle: slot.a,
+      });
+    });
+    return {
+      targets,
+      meta: {
+        view: "radial",
+        imagesOnly: true,
+        radii: [rOpV1, rDomV1, 440],
+        ellipses: rings.map((r) => ({ rx: r.rx, ry: r.ry, count: r.count, cap: r.cap })),
+      },
+    };
   }
   if (!isDense) {
     // Curated saves placed around the angular centroid of their tagged techniques
@@ -523,15 +608,8 @@ function computeOrbit(index, saves, nodes, focusKey) {
   };
 }
 
-function computeMatrix(index, saves, sortMode, briefScores, imagesOnly, narrow) {
+function computeMatrix(index, saves, imagesOnly, narrow) {
   const targets = new Map();
-  const saveCountByTech = new Map();
-
-  for (const ref of saves) {
-    for (const tid of ref.technique_ids) {
-      saveCountByTech.set(tid, (saveCountByTech.get(tid) || 0) + 1);
-    }
-  }
 
   // Group primary save display once per save so no save renders twice
   const primarySaveByTech = new Map();
@@ -542,27 +620,7 @@ function computeMatrix(index, saves, sortMode, briefScores, imagesOnly, narrow) 
     primarySaveByTech.get(first).push(ref);
   }
 
-  const ops = [...index.taxonomy.operations];
-  if (sortMode === "saves") {
-    ops.sort((a, b) => {
-      const sa = a.domains.flatMap((d) => d.techniques).reduce((s, t) => s + (saveCountByTech.get(t.id) || 0), 0);
-      const sb = b.domains.flatMap((d) => d.techniques).reduce((s, t) => s + (saveCountByTech.get(t.id) || 0), 0);
-      return sb - sa;
-    });
-  } else if (sortMode === "brief" && briefScores && briefScores.size) {
-    ops.sort((a, b) => {
-      const sa = Math.max(0, ...a.domains.flatMap((d) => d.techniques).map((t) => briefScores.get(t.id) || 0));
-      const sb = Math.max(0, ...b.domains.flatMap((d) => d.techniques).map((t) => briefScores.get(t.id) || 0));
-      return sb - sa;
-    });
-  }
-
-  const sortedMoves = dom => {
-    const moves = [...dom.techniques];
-    const scores = sortMode === "saves" ? saveCountByTech : sortMode === "brief" ? briefScores : null;
-    if (scores) moves.sort((a, b) => (scores.get(b.id) || 0) - (scores.get(a.id) || 0));
-    return moves;
-  };
+  const ops = index.taxonomy.operations;
 
   // Keep the same intent columns when filtering, with a denser grid for the full library.
   const columns = narrow ? 3 : ops.length;
@@ -579,7 +637,7 @@ function computeMatrix(index, saves, sortMode, briefScores, imagesOnly, narrow) 
     for (const dom of op.domains) {
       y += 60;
       targets.set(`dom:${op.id}::${dom.id}`, { x, y, w: 230, h: 36, alpha: 1, tier: 1 });
-      for (const tech of sortedMoves(dom)) {
+      for (const tech of dom.techniques) {
         y += 44;
         targets.set(`tech:${tech.id}`, { x, y, w: 244, h: 34, alpha: 1, tier: 2 });
         const group = primarySaveByTech.get(tech.id) || [];
@@ -601,6 +659,6 @@ function computeMatrix(index, saves, sortMode, briefScores, imagesOnly, narrow) 
 export function computeLayout(view, index, saves, nodes, options = {}) {
   if (view === "flow") return computeFlow(index, saves);
   if (view === "orbit") return computeOrbit(index, saves, nodes, options.focusKey);
-  if (view === "matrix") return computeMatrix(index, saves, options.sortMode || "taxonomy", options.briefScores, options.imagesOnly, options.narrow);
+  if (view === "matrix") return computeMatrix(index, saves, options.imagesOnly, options.narrow);
   return computeRadial(index, saves, nodes, options.imagesOnly);
 }
