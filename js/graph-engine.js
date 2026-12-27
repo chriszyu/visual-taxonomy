@@ -45,6 +45,7 @@ export const DETAIL_REENTER_COOLDOWN_MS = 320;
 const DETAIL_OPEN_ZOOM = 2.55;
 const DETAIL_SNAP_SEC = 0.22;
 const DOUBLE_CLICK_MS = 340;
+const DOUBLE_TAP_MS = 460;
 const WHEEL_HOLD_MS = 220;
 const WHEEL_RELEASE_DIST = 28;
 const CONTENDER_MARGIN = 0.14;
@@ -130,7 +131,7 @@ export class GraphEngine {
     this.promotedSet = new Set();
 
     this.draggingCam = false;
-    this.draggingNode = null;
+    this.pressedNode = null;
     this.dragMoved = false;
     this.lastPointer = { x: 0, y: 0 };
     this.lastClickKey = null;
@@ -205,7 +206,7 @@ export class GraphEngine {
   }
 
   isTargetEligible(node) {
-    if (!node || node.alpha < 0.12) return false;
+    if (!node || node.layoutHidden || node.alpha < 0.12) return false;
     if (!isKeyEligible(this.filterSet, node.key)) return false;
     if (this.cb.isNodeEligible && !this.cb.isNodeEligible(node)) return false;
     return true;
@@ -230,7 +231,7 @@ export class GraphEngine {
     const hovered = this.hoveredKey ? this.nodeMap.get(this.hoveredKey) : null;
     if (this.isTargetEligible(hovered)) return hovered.key;
     const pinned = this.pinnedKey ? this.nodeMap.get(this.pinnedKey) : null;
-    if (this.isTargetEligible(pinned)) return pinned.key;
+    if (this.isTargetEligible(pinned) && pinned.kind === "save") return pinned.key;
     return null;
   }
 
@@ -277,6 +278,8 @@ export class GraphEngine {
   clearTransientTargets() {
     this.clearWheelHold();
     this.hoveredKey = null;
+    this.lastClickKey = null;
+    this.categoryState = setCategoryHover(this.categoryState, null, this.nodeMap, this.filterSet);
     if (!this.isDetailLocked() && this.immersionKey) {
       this.immersionKey = null;
       this.detailEase = 0;
@@ -304,7 +307,9 @@ export class GraphEngine {
         this.cb.onImmersionChange?.(null);
       } else if (targetRelZoom < DETAIL_RELEASE_ZOOM) {
         this.detailLocked = false;
-        this.detailEase = Math.min(this.detailEase, clamp01((relZoom - IMM_ON_ZOOM) / 1.95));
+        this.savedBrowseView = null;
+        this.clearWheelHold();
+        this.detailEase = 0;
         this.detailCuePlayedFor = null;
         this.detailExitCooldownUntil = this.now() + DETAIL_REENTER_COOLDOWN_MS;
       }
@@ -330,18 +335,21 @@ export class GraphEngine {
       const nextKey = canCategoryTakeZoom(candidate, { filterSet: this.filterSet }) ? candidateKey : null;
       let changed = false;
       if (nextKey !== this.immersionKey) {
+        if (this.savedBrowseView?.targetKey !== nextKey) this.savedBrowseView = null;
+        this.detailEase = 0;
         this.immersionKey = nextKey;
         this.cb.onImmersionChange?.(nextKey ? this.nodeMap.get(nextKey) || null : null);
         changed = true;
       }
       if (
         this.now() >= this.detailExitCooldownUntil &&
-        relZoom >= DETAIL_LOCK_ZOOM &&
+        this.savedBrowseView?.targetKey === this.immersionKey &&
+        relZoom >= DETAIL_LOCK_ZOOM - 0.001 &&
         targetRelZoom >= DETAIL_LOCK_ZOOM &&
         this.immersionKey
       ) {
-        this.captureBrowseView(this.immersionKey);
         this.detailLocked = true;
+        changed = true;
         if (this.prefersReducedMotion()) {
           this.detailEase = 1;
           this.fullBlend = 1;
@@ -363,12 +371,20 @@ export class GraphEngine {
         this.pinnedKey = null;
         this.cb.onPin?.(null);
       }
-      if (this.draggingNode && !eligible(this.draggingNode.key)) {
-        this.draggingNode = null;
+      if (this.pressedNode && !eligible(this.pressedNode.key)) {
+        this.pressedNode = null;
       }
     }
     this.categoryState = sanitizeCategoryHighlight(this.categoryState, this.nodeMap, this.filterSet);
     this.updateHighlightClasses();
+    this.markDirty(true);
+  }
+
+  selectCategory(key) {
+    if (!isCategoryNode(this.nodeMap.get(key)) || !isKeyEligible(this.filterSet, key)) return;
+    this.categoryState = toggleCategoryHighlight(createCategoryHighlightState(), key, this.nodeMap, this.filterSet).state;
+    this.updateHighlightClasses();
+    this.cb.onCategoryHighlight?.(this.nodeMap.get(key));
     this.markDirty(true);
   }
 
@@ -398,12 +414,12 @@ export class GraphEngine {
     this.detailExitCooldownUntil = 0;
     const prevImm = this.immersionKey;
     this.hoveredKey = key;
-    this.pinnedKey = key;
+    if (!isCategoryNode(n)) this.pinnedKey = key;
     this.immersionKey = key;
     this.detailLocked = true;
     this.cam.tx = n.tx;
     this.cam.ty = n.ty;
-    this.cam.tz = Math.max(this.cam.baseScale * DETAIL_OPEN_ZOOM, this.cam.tz);
+    this.cam.tz = this.cam.baseScale * DETAIL_OPEN_ZOOM;
     if (this.prefersReducedMotion()) {
       this.cam.x = this.cam.tx;
       this.cam.y = this.cam.ty;
@@ -429,11 +445,11 @@ export class GraphEngine {
     this.detailCuePlayedFor = null;
     this.detailExitCooldownUntil = this.now() + DETAIL_REENTER_COOLDOWN_MS;
     this.immersionKey = null;
+    if (isCategoryNode(this.nodeMap.get(prevKey))) this.hoveredKey = null;
     if (restoreSavedView && saved) {
-      const maxSafeZoom = this.cam.baseScale * (DETAIL_RELEASE_ZOOM - 0.04);
       this.cam.tx = saved.x;
       this.cam.ty = saved.y;
-      this.cam.tz = Math.min(saved.zoom, maxSafeZoom);
+      this.cam.tz = saved.zoom;
     } else if (restoreZoom) {
       const n = this.nodeMap.get(prevKey);
       this.cam.tz = Math.min(this.cam.baseScale * 1.12, this.cam.tz);
@@ -456,6 +472,12 @@ export class GraphEngine {
           ? saved.triggerEl
           : this.stage;
       target?.focus?.({ preventScroll: true });
+      // The toolbar trigger is hidden until the promoted card has demoted.
+      if (target !== this.stage && typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => {
+          if (!this.isDetailLocked() && target?.isConnected) target.focus({ preventScroll: true });
+        });
+      }
     }
     this.updateHighlightClasses();
     this.markDirty(true);
@@ -530,7 +552,6 @@ export class GraphEngine {
         curH: prev ? prev.h * this.cam.zoom : 28,
         att: prev ? prev.att : 0,
         inited: Boolean(prev),
-        pinnedDrag: false,
         micro: false,
       };
     });
@@ -594,14 +615,15 @@ export class GraphEngine {
     }
     for (const n of this.nodes) {
       const t = layoutResult.targets.get(n.key);
+      n.layoutHidden = !t;
       if (!t) continue;
+      n.tier = t.tier;
       n.tx = t.x;
       n.ty = t.y;
       n.tw = t.w;
       n.th = t.h;
       n.talpha = t.alpha ?? 1;
       n.micro = Boolean(t.micro);
-      n.pinnedDrag = false;
       const card = this.domCards.get(n.key);
       if (card) card.el.classList.toggle("is-micro", n.micro);
       if (immediate) {
@@ -624,11 +646,13 @@ export class GraphEngine {
       minY = Infinity,
       maxY = -Infinity;
     for (const n of this.nodes) {
+      if (n.layoutHidden) continue;
       minX = Math.min(minX, n.tx - n.tw / 2);
       maxX = Math.max(maxX, n.tx + n.tw / 2);
       minY = Math.min(minY, n.ty - n.th / 2);
       maxY = Math.max(maxY, n.ty + n.th / 2);
     }
+    if (!Number.isFinite(minX)) return;
     const bw = Math.max(200, maxX - minX);
     const bh = Math.max(200, maxY - minY);
     const topInset = 16;
@@ -636,8 +660,8 @@ export class GraphEngine {
     const bottomInset = this.toolbarInset;
     if (narrowOverview) padding = 8;
     const availW = Math.max(260, this.vw - 32 - padding * 2);
-    const availH = Math.max(220, this.vh - topInset - bottomInset - padding);
-    const z = clamp(Math.min(availW / bw, availH / bh), narrowOverview ? 0.10 : 0.22, 1.15);
+    const availH = Math.max(100, this.vh - topInset - bottomInset - padding);
+    const z = clamp(Math.min(availW / bw, availH / bh), 0.01, 1.15);
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     const offsetScreenY = (topInset - bottomInset) / 2;
@@ -655,29 +679,52 @@ export class GraphEngine {
 
   setZoom(nextZoom, screenX = this.vw / 2, screenY = this.vh / 2) {
     const base = Math.max(0.01, this.cam.baseScale);
-    const prevRel = this.cam.tz / base;
+    const locked = this.isDetailLocked();
+    const target = this.nodeMap.get(this.hoveredKey);
+    const inward = nextZoom > this.cam.tz;
     let z = clamp(nextZoom, Math.min(0.2, base * 0.72), Math.max(2.1, base * 3.6));
-    if (!this.isDetailLocked() && this.now() < this.detailExitCooldownUntil && z > this.cam.tz && z / base >= DETAIL_LOCK_ZOOM) {
-      z = Math.min(z, base * (DETAIL_RELEASE_ZOOM - 0.04));
-    }
-    if (!this.isDetailLocked() && prevRel < DETAIL_LOCK_ZOOM && z / base >= DETAIL_LOCK_ZOOM) {
-      const targetKey = this.resolveBrowsingTargetKey();
-      if (targetKey) this.captureBrowseView(targetKey, { x: screenX, y: screenY });
-    }
-    if (this.isDetailLocked() && this.fullBlend > 0.15) {
-      const imm = this.nodeMap.get(this.immersionKey);
-      this.cam.tz = z;
-      if (imm) {
-        this.cam.tx = imm.tx;
-        this.cam.ty = imm.ty;
+    if (locked) {
+      // Extra inward wheel ticks must never accumulate behind the full image.
+      if (inward) return;
+      if (z < base * DETAIL_RELEASE_ZOOM && this.savedBrowseView) {
+        const saved = this.savedBrowseView;
+        this.cam.tx = saved.x;
+        this.cam.ty = saved.y;
+        this.cam.tz = saved.zoom;
+        screenX = saved.anchorX;
+        screenY = saved.anchorY;
+        if (isCategoryNode(this.nodeMap.get(this.immersionKey))) this.hoveredKey = null;
+        if (z < base * IMM_OFF_ZOOM) {
+          const subject = this.nodeMap.get(this.immersionKey);
+          this.cam.tx = subject.tx;
+          this.cam.ty = subject.ty;
+          screenX = this.vw / 2;
+          screenY = this.vh / 2;
+        }
+        // Keep easing the image back while making the field interactive now.
+        this.detailLocked = false;
+        this.savedBrowseView = null;
+        this.clearWheelHold();
+        this.detailCuePlayedFor = null;
+        this.detailExitCooldownUntil = this.now() + DETAIL_REENTER_COOLDOWN_MS;
+      }
+    } else if (inward && z >= base * DETAIL_LOCK_ZOOM && target?.kind === "save") {
+      if (this.now() < this.detailExitCooldownUntil) {
+        z = base * (DETAIL_RELEASE_ZOOM - 0.04);
+      } else {
+        if (this.savedBrowseView?.targetKey !== target.key) this.savedBrowseView = null;
+        this.captureBrowseView(target.key, { x: screenX, y: screenY });
+        z = Math.min(z, base * DETAIL_OPEN_ZOOM);
       }
     } else {
-      const wx = (screenX - this.vw / 2) / this.cam.tz + this.cam.tx;
-      const wy = (screenY - this.vh / 2) / this.cam.tz + this.cam.ty;
-      this.cam.tz = z;
-      this.cam.tx = wx - (screenX - this.vw / 2) / z;
-      this.cam.ty = wy - (screenY - this.vh / 2) / z;
+      this.savedBrowseView = null;
     }
+    // Zoom about the pointer in the field. Only the foreground card travels
+    // to stage center, so reversing never pans the neighborhood away.
+    const delta = 1 / this.cam.tz - 1 / z;
+    this.cam.tx += (screenX - this.vw / 2) * delta;
+    this.cam.ty += (screenY - this.vh / 2) * delta;
+    this.cam.tz = z;
     this.syncImmersionTarget();
     this.updateHighlightClasses();
     this.markDirty(true);
@@ -719,7 +766,10 @@ export class GraphEngine {
       filterSet: this.filterSet,
       imageTargetKey: focusKey,
     });
+    const changedCategory = overlay.categoryKey !== this.highlightOverlay?.categoryKey ||
+      overlay.hoveredCategoryKey !== this.highlightOverlay?.hoveredCategoryKey;
     this.highlightOverlay = overlay;
+    if (changedCategory) this.cb.onCategoryCue?.(overlay);
     this.activeNodes = overlay.activeNodes;
     this.activeEdges = overlay.activeEdges;
     if (focusKey !== this.lastEffectiveKey) {
@@ -760,12 +810,16 @@ export class GraphEngine {
       const inBase = Math.abs(bdx) <= baseHW + HIT_PAD && Math.abs(bdy) <= baseHH + HIT_PAD;
 
       const isCurrent = n.key === currentKey;
-      if (!inVisible && !(isCurrent && inBase)) continue;
+      if (!inVisible && !inBase) continue;
 
       const vDist = inVisible ? Math.hypot(vdx / curHW, vdy / curHH) : Infinity;
       const bDist = inBase ? Math.hypot(bdx / baseHW, bdy / baseHH) : Infinity;
-      // Only let the current target keep its pre-expansion region so displaced neighbors can't oscillate or steal focus.
-      let dist = isCurrent && !inVisible ? bDist : vDist;
+      // A card moving aside during a sweep can still be reached near its
+      // original center. A visible center always wins over a displaced one.
+      let dist = vDist;
+      if (isCurrent) dist = Math.min(dist, bDist);
+      else if (n.kind === "save" && bDist < 0.45) dist = Math.min(dist, bDist + 0.22);
+      if (!Number.isFinite(dist)) continue;
       if (n.kind !== "save") dist += 0.05;
 
       if (isCurrent) {
@@ -851,7 +905,7 @@ export class GraphEngine {
       const ref = n.data;
       const dom = domainFromUrl(ref.url || ref.source_post);
       const primaryTechId = ref.technique_ids[0] || "";
-      const rawUrl = previewUrl(ref);
+      const rawUrl = previewUrl(ref, "small");
       const url = rawUrl && !this.cb.isPreviewUnavailable?.(rawUrl) ? rawUrl : "";
       const thumbHtml = `${url ? `<img class="save-thumb" src="${esc(url)}" alt="${esc(ref.title)}" decoding="async">` : ""}
            <div class="save-fallback">
@@ -935,15 +989,18 @@ export class GraphEngine {
 
     // Keyboard navigation when the graph stage itself has focus
     this.stage.addEventListener("keydown", (e) => {
-      if (e.target !== this.stage || this.immersionKey || !this.nodes.length) return;
+      if (e.target !== this.stage || this.isDetailLocked() || !this.nodes.length) return;
       if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowUp") {
         e.preventDefault();
-        const eligible = this.nodes.filter((n) => isKeyEligible(this.filterSet, n.key));
+        const eligible = this.nodes.filter((n) => !n.layoutHidden && isKeyEligible(this.filterSet, n.key));
         if (!eligible.length) return;
         const delta = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
         const curIdx = this.pinnedKey ? eligible.findIndex((n) => n.key === this.pinnedKey) : -1;
         const nextIdx = (curIdx + delta + eligible.length) % eligible.length;
         const nextNode = eligible[nextIdx];
+        this.clearTransientTargets();
+        if (isCategoryNode(nextNode)) this.selectCategory(nextNode.key);
+        else this.clearCategorySelection();
         this.focusNode(nextNode.key, 1.0);
         playPin();
         this.cb.onPin?.(nextNode);
@@ -986,6 +1043,10 @@ export class GraphEngine {
         e.stopPropagation();
         const key = jumpBtn.dataset.jump;
         if (!isKeyEligible(this.filterSet, key)) return;
+        if (!this.nodeMap.has(key) || this.nodeMap.get(key).layoutHidden) {
+          this.cb.onStoryJump?.(key);
+          return;
+        }
         this.expandNode(key);
         const n = this.nodeMap.get(key);
         if (n) this.cb.onPin?.(n);
@@ -1006,6 +1067,26 @@ export class GraphEngine {
       }
     });
 
+    const touches = new Map();
+    let pinch = null;
+    const measurePinch = () => {
+      const [a, b] = touches.values();
+      return {
+        distance: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
+        x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+      };
+    };
+    const cancelDrag = () => {
+      this.pressedNode = null;
+      this.draggingCam = false;
+      this.dragMoved = true;
+      this.stage.classList.remove("is-panning");
+    };
+    this.stage.addEventListener("pointercancel", (e) => {
+      touches.delete(e.pointerId);
+      if (!touches.size) pinch = null;
+      cancelDrag();
+    });
     this.stage.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       const target = e.target instanceof Element ? e.target : null;
@@ -1015,50 +1096,63 @@ export class GraphEngine {
 
       const sx = e.clientX - this.rect.left;
       const sy = e.clientY - this.rect.top;
+      if (e.pointerType === "touch") {
+        touches.set(e.pointerId, { x: sx, y: sy });
+        this.stage.setPointerCapture(e.pointerId);
+        if (touches.size >= 2) {
+          cancelDrag();
+          pinch = measurePinch();
+          this.clearWheelHold();
+          if (!this.isDetailLocked()) {
+            const hit = this.hitTest(pinch.x, pinch.y);
+            this.setHovered(hit?.kind === "save" ? hit : null);
+          }
+          return;
+        }
+      }
       this.lastPointer = { x: e.clientX, y: e.clientY };
       this.dragMoved = false;
 
-      const hit = !this.spaceDown ? this.hitTest(sx, sy) : null;
-      if (hit && !(this.isDetailLocked() && this.immersionKey === hit.key)) {
-        this.clearWheelHold();
-        this.draggingNode = hit;
-        this.stage.setPointerCapture(e.pointerId);
-        return;
-      }
-
       this.clearWheelHold();
-      this.draggingCam = true;
-      this.stage.classList.add("is-panning");
+      this.pressedNode = this.spaceDown || this.isDetailLocked() ? null : this.hitTest(sx, sy);
+      this.draggingCam = !this.pressedNode;
       this.stage.setPointerCapture(e.pointerId);
     });
 
     this.stage.addEventListener("pointermove", (e) => {
       const sx = e.clientX - this.rect.left;
       const sy = e.clientY - this.rect.top;
+      if (touches.has(e.pointerId)) {
+        touches.set(e.pointerId, { x: sx, y: sy });
+        if (pinch) {
+          if (touches.size === 2) {
+            const next = measurePinch();
+            this.setZoom(this.cam.tz * next.distance / pinch.distance, pinch.x, pinch.y);
+            pinch = next;
+          }
+          return;
+        }
+        if (this.isDetailLocked()) return;
+      }
       this.lens.active = true;
       this.lens.tx = sx;
       this.lens.ty = sy;
       this.lens.targetStrength = this.isDetailLocked() && this.fullBlend > 0.55 ? 0 : 1;
 
-      if (this.draggingNode) {
+      // The press remembers the click target only until the pan threshold.
+      // Measure from pointerdown so a slow drag also cancels the click.
+      if (this.pressedNode || this.draggingCam) {
         const dx = e.clientX - this.lastPointer.x;
         const dy = e.clientY - this.lastPointer.y;
-        if (Math.hypot(dx, dy) > 2) this.dragMoved = true;
-        this.lastPointer = { x: e.clientX, y: e.clientY };
-        const n = this.draggingNode;
-        n.tx += dx / this.cam.zoom;
-        n.ty += dy / this.cam.zoom;
-        n.x = n.tx;
-        n.y = n.ty;
-        n.pinnedDrag = true;
-        this.markDirty(false);
-        return;
-      }
-
-      if (this.draggingCam) {
-        const dx = e.clientX - this.lastPointer.x;
-        const dy = e.clientY - this.lastPointer.y;
-        if (Math.hypot(dx, dy) > 2) this.dragMoved = true;
+        if (!this.dragMoved) {
+          if (Math.hypot(dx, dy) < (e.pointerType === "touch" ? 6 : 4)) return;
+          this.dragMoved = true;
+          this.pressedNode = null;
+          this.draggingCam = true;
+          this.stage.classList.add("is-panning");
+          if (!this.isDetailLocked()) this.setHovered(null);
+        }
+        if (this.isDetailLocked()) return;
         this.lastPointer = { x: e.clientX, y: e.clientY };
         this.cam.tx -= dx / this.cam.zoom;
         this.cam.ty -= dy / this.cam.zoom;
@@ -1105,7 +1199,12 @@ export class GraphEngine {
     });
 
     this.stage.addEventListener("pointerup", (e) => {
-      const wasNode = this.draggingNode;
+      touches.delete(e.pointerId);
+      if (pinch) {
+        if (!touches.size) pinch = null;
+        return;
+      }
+      const wasNode = this.pressedNode;
       const wasCam = this.draggingCam;
       if (wasNode || wasCam) {
         try {
@@ -1114,10 +1213,11 @@ export class GraphEngine {
           // already released
         }
       }
-      this.draggingNode = null;
+      this.pressedNode = null;
       this.draggingCam = false;
       this.stage.classList.remove("is-panning");
 
+      if (this.dragMoved || !wasNode || isCategoryNode(wasNode)) this.lastClickKey = null;
       if (wasNode && !this.dragMoved && isKeyEligible(this.filterSet, wasNode.key)) {
         if (isCategoryNode(wasNode)) {
           const res = toggleCategoryHighlight(this.categoryState, wasNode.key, this.nodeMap, this.filterSet);
@@ -1127,26 +1227,30 @@ export class GraphEngine {
           this.markDirty(true);
           return;
         }
-        const now = this.now();
-        const isDouble = this.lastClickKey === wasNode.key && now - this.lastClickTs < DOUBLE_CLICK_MS;
+        const now = e.timeStamp ?? this.now();
+        const interval = e.pointerType === "touch" ? DOUBLE_TAP_MS : DOUBLE_CLICK_MS;
+        const isDouble = this.lastClickKey === wasNode.key && now - this.lastClickTs < interval;
         this.lastClickKey = wasNode.key;
         this.lastClickTs = now;
         if (isDouble) {
+          this.lastClickKey = null;
           this.expandNode(wasNode.key, { triggerEl: this.stage });
           this.cb.onPin?.(wasNode);
         } else {
           this.pinnedKey = wasNode.key;
+          this.setHovered(wasNode);
           this.updateHighlightClasses();
           playPin();
-          this.cb.onPin?.(wasNode);
+          this.cb.onPin?.(wasNode, { delay: interval });
           this.markDirty(true);
         }
       } else if (wasCam && !this.dragMoved) {
-        if (this.immersionKey) {
+        if (this.isDetailLocked()) {
           this.exitImmersion(true);
         } else if (this.pinnedKey || this.hoveredKey || this.categoryState.selectedKey) {
-          this.setHovered(null);
           this.pinnedKey = null;
+          this.setHovered(null);
+          this.syncImmersionTarget();
           this.categoryState = clearCategoryHighlight(this.categoryState);
           this.updateHighlightClasses();
           this.cb.onPin?.(null);
@@ -1164,7 +1268,7 @@ export class GraphEngine {
         this.categoryState = setCategoryHover(this.categoryState, null, this.nodeMap, this.filterSet);
         this.updateHighlightClasses();
       }
-      if (!this.isDetailLocked()) this.setHovered(null);
+      if (!this.isDetailLocked() && !pinch) this.setHovered(null);
       this.markDirty(true);
     });
 
@@ -1187,23 +1291,22 @@ export class GraphEngine {
         const sx = e.clientX - this.rect.left;
         const sy = e.clientY - this.rect.top;
         const rate = e.ctrlKey ? 0.008 : 0.0017;
-        const nextZoom = this.cam.tz * Math.exp(-e.deltaY * rate);
-        // Immediate reversal if user scrolls outward while easing into detail.
-        if (this.isDetailLocked() && e.deltaY > 0 && this.detailEase < 0.99) {
-          const base = Math.max(0.01, this.cam.baseScale);
-          this.detailLocked = false;
-          this.detailEase = Math.min(this.detailEase, clamp01((this.cam.zoom / base - IMM_ON_ZOOM) / 1.95));
-          this.detailCuePlayedFor = null;
-          this.detailExitCooldownUntil = this.now() + DETAIL_REENTER_COOLDOWN_MS;
+        if (this.draggingCam || this.pressedNode || !e.deltaY) return;
+        const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.vh : 1);
+        let nextZoom = this.cam.tz * Math.exp(-pixels * rate);
+        if (this.isDetailLocked() && pixels > 0 && this.detailEase < 0.99) {
+          nextZoom = Math.min(nextZoom, this.cam.baseScale * (DETAIL_RELEASE_ZOOM - 0.04));
         }
-        if (!this.draggingCam && !this.draggingNode && !this.isDetailLocked()) {
+        if (!this.isDetailLocked()) {
           const now = this.now();
           if (this.wheelTargetKey && Math.hypot(sx - this.wheelTargetAnchor.x, sy - this.wheelTargetAnchor.y) >= WHEEL_RELEASE_DIST) {
             this.clearWheelHold();
           }
           if (e.deltaY < 0) {
             if (!this.isWheelHoldActive(now)) {
-              const hit = this.hitTest(sx, sy);
+              const candidate = this.hitTest(sx, sy);
+              const hit = candidate?.kind === "save" ? candidate : null;
+              this.clearWheelHold();
               this.setHovered(hit);
               if (hit) {
                 this.wheelTargetKey = hit.key;
@@ -1294,7 +1397,7 @@ export class GraphEngine {
         this.dirtyNodes = false;
       }
       if (this.dirtyLens) {
-        const focusNode = this.draggingNode || this.getEffectiveTarget();
+        const focusNode = this.getEffectiveTarget();
         drawReticleAndBrackets(this.lensCtx, {
           vw: this.vw,
           vh: this.vh,
@@ -1305,7 +1408,6 @@ export class GraphEngine {
           focusNode,
           immersionKey: this.isDetailLocked() ? this.immersionKey : null,
           draggingCam: this.draggingCam,
-          draggingNode: this.draggingNode,
         });
         this.dirtyLens = false;
       }
@@ -1317,9 +1419,10 @@ export class GraphEngine {
 
   step(dt) {
     const rate = RESPONSE_SPEED * 0.68;
-    const k = 1 - Math.exp(-rate * dt);
-    const camK = 1 - Math.exp(-Math.min(26, rate * 1.25) * dt);
-    const attK = 1 - Math.exp(-Math.min(24, rate * 1.15) * dt);
+    const reducedMotion = this.prefersReducedMotion();
+    const k = reducedMotion ? 1 : 1 - Math.exp(-rate * dt);
+    const camK = reducedMotion ? 1 : 1 - Math.exp(-Math.min(26, rate * 1.25) * dt);
+    const attK = reducedMotion ? 1 : 1 - Math.exp(-Math.min(24, rate * 1.15) * dt);
     let moving = false;
 
     const dxCam = this.cam.tx - this.cam.x;
@@ -1340,7 +1443,7 @@ export class GraphEngine {
     const lxDiff = this.lens.tx - this.lens.sx;
     const lyDiff = this.lens.ty - this.lens.sy;
     if (Math.abs(lStrDiff) > 0.004 || Math.abs(lxDiff) > 0.25 || Math.abs(lyDiff) > 0.25) {
-      if (this.lens.active && !this.draggingCam && !this.draggingNode) {
+      if (this.lens.active && !this.draggingCam && !this.pressedNode) {
         this.lens.sx = this.lens.tx;
         this.lens.sy = this.lens.ty;
       } else {
@@ -1354,21 +1457,19 @@ export class GraphEngine {
     }
 
     const relZoom = this.cam.zoom / Math.max(0.01, this.cam.baseScale);
-    const useLens = this.lens.strength > 0.02 && this.lens.radius > 10 && !this.draggingCam && !this.draggingNode;
+    const useLens = this.lens.strength > 0.02 && this.lens.radius > 10 && !this.draggingCam && !this.pressedNode;
 
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i];
-      if (!n.pinnedDrag) {
-        const dx = n.tx - n.x;
-        const dy = n.ty - n.y;
-        if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
-          n.x += dx * k;
-          n.y += dy * k;
-          moving = true;
-        } else {
-          n.x = n.tx;
-          n.y = n.ty;
-        }
+      const dx = n.tx - n.x;
+      const dy = n.ty - n.y;
+      if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
+        n.x += dx * k;
+        n.y += dy * k;
+        moving = true;
+      } else {
+        n.x = n.tx;
+        n.y = n.ty;
       }
       const dw = n.tw - n.w;
       const dh = n.th - n.h;
@@ -1402,14 +1503,15 @@ export class GraphEngine {
       this.updateHighlightClasses();
     }
 
-    if (!this.draggingNode && !this.draggingCam && this.syncImmersionTarget()) {
+    if (!this.pressedNode && !this.draggingCam && this.syncImmersionTarget()) {
       this.updateHighlightClasses();
       this.lens.targetStrength = this.isDetailLocked() ? 0 : this.lens.active ? 1 : 0;
     }
 
-    const zoomGrow = this.immersionKey ? clamp01((relZoom - IMM_ON_ZOOM) / 1.95) : 0;
+    // Keep the lens local through comparison. Only committed detail takes the stage.
+    const zoomGrow = this.immersionKey ? 0.14 * clamp01((relZoom - IMM_ON_ZOOM) / (DETAIL_LOCK_ZOOM - IMM_ON_ZOOM)) : 0;
     if (this.isDetailLocked()) {
-      if (this.prefersReducedMotion()) {
+      if (reducedMotion) {
         if (this.detailEase !== 1) {
           this.detailEase = 1;
           moving = true;
@@ -1419,7 +1521,7 @@ export class GraphEngine {
         moving = true;
       }
     } else if (this.detailEase > 0) {
-      if (this.prefersReducedMotion()) {
+      if (reducedMotion) {
         this.detailEase = 0;
         moving = true;
       } else {
@@ -1429,7 +1531,7 @@ export class GraphEngine {
     }
     const growProgress = this.immersionKey ? Math.max(zoomGrow, smoothstep(this.detailEase)) : 0;
     const sizeBlend = Math.pow(growProgress, 1.15);
-    const centerBlend = smoothstep((growProgress - 0.12) / 0.78);
+    const centerBlend = smoothstep((growProgress - 0.14) / 0.82);
     const nextFullBlend = smoothstep((growProgress - 0.30) / 0.55);
     if (Math.abs(nextFullBlend - this.fullBlend) > 0.002) {
       this.fullBlend = nextFullBlend;
@@ -1445,7 +1547,7 @@ export class GraphEngine {
 
     const isSaveFull = Boolean(this.immersionKey && this.nodeMap.get(this.immersionKey)?.kind === "save");
     const fullW = isSaveFull ? Math.max(300, this.vw - 36) : Math.min(1040, this.vw - 44);
-    const fullH = isSaveFull ? Math.max(320, this.vh - 36) : Math.max(360, this.vh - 108);
+    const fullH = isSaveFull ? this.vh - 36 : this.vh - Math.min(108, this.vh * 0.12);
     const fullCX = this.vw * 0.5;
     const fullCY = isSaveFull ? this.vh * 0.5 : this.vh * 0.5 + 8;
 
@@ -1469,7 +1571,9 @@ export class GraphEngine {
         // Ticket B graduated sizing: cap incidental hover jump below 292x268 while staying ahead of boosted peers.
         const mid = MID_CARD_SIZE[n.kind] || MID_CARD_SIZE.technique;
         const growT = Math.pow(n.att, 0.9);
-        const capW = n.kind === "save" ? Math.max(curW, clamp(curW * 1.95, 112, 204), curW * 1.3 * 1.15) : Math.max(curW, mid.w);
+        const capW = n.kind === "save"
+          ? Math.min(this.vw - 32, Math.max(curW, clamp(curW * 1.95, 112, 204), curW * 1.5))
+          : Math.max(curW, mid.w);
         const capH = n.kind === "save" ? Math.max(curH, capW * Math.max(n.h / Math.max(1, n.w), 0.82)) : Math.max(curH, mid.h);
         curW = curW + (capW - curW) * growT;
         curH = curH + (capH - curH) * growT;
@@ -1488,7 +1592,7 @@ export class GraphEngine {
 
       let txS = n.bsx;
       let tyS = n.bsy;
-      if (isFocal && !isImm && n.att > 0.32) {
+      if (isFocal && !this.isDetailLocked() && n.att > 0.32) {
         const minX = 16 + curW * 0.5;
         const maxX = this.vw - 16 - curW * 0.5;
         const minY = 16 + curH * 0.5;
@@ -1505,13 +1609,13 @@ export class GraphEngine {
 
     const sepFade = 1 - smoothstep((this.fullBlend - 0.05) / 0.65);
     const focalNode = focusKey ? this.nodeMap.get(focusKey) : null;
-    if (focalNode && sepFade > 0.01 && focalNode.att > 0.18 && !this.draggingCam) {
+    if (!reducedMotion && focalNode && sepFade > 0.01 && focalNode.att > 0.18 && !this.draggingCam) {
       const fx = focalNode._txS;
       const fy = focalNode._tyS;
       const strength = smoothstep((focalNode.att - 0.18) / 0.55) * sepFade;
       for (let i = 0; i < this.nodes.length; i++) {
         const n = this.nodes[i];
-        if (n === focalNode || n.pinnedDrag) continue;
+        if (n === focalNode) continue;
         let dx = n._txS - fx;
         let dy = n._tyS - fy;
         if (Math.hypot(dx, dy) < 1) {
@@ -1534,7 +1638,7 @@ export class GraphEngine {
 
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i];
-      if (!n.inited || this.draggingCam || this.draggingNode === n) {
+      if (!n.inited || this.draggingCam) {
         n.sx = n._txS;
         n.sy = n._tyS;
         n.inited = true;
@@ -1561,20 +1665,19 @@ export class GraphEngine {
   getPromotedSet() {
     const promoted = new Set();
     const add = (k) => {
-      if (k && this.nodeMap.has(k) && promoted.size < MAX_PROMOTED_DOM) promoted.add(k);
+      if (k && this.nodeMap.has(k) && !this.nodeMap.get(k).layoutHidden && promoted.size < MAX_PROMOTED_DOM) promoted.add(k);
     };
     const effKey = this.getEffectiveTargetKey();
     add(effKey);
     add(this.immersionKey);
     add(this.hoveredKey);
     add(this.pinnedKey);
-    if (this.draggingNode) add(this.draggingNode.key);
     if (this.fullBlend > 0.72) return promoted;
 
     const candidates = [];
     for (const n of this.nodes) {
       // Keep neighboring saves on canvas: the small image is enough until focus.
-      if (n.kind === "save" || promoted.has(n.key) || n.alpha < 0.08 || !isKeyEligible(this.filterSet, n.key)) continue;
+      if (n.layoutHidden || n.kind === "save" || promoted.has(n.key) || n.alpha < 0.08 || !isKeyEligible(this.filterSet, n.key)) continue;
       const inView = n.sx + n.curW * 0.5 >= -40 && n.sx - n.curW * 0.5 <= this.vw + 40 && n.sy + n.curH * 0.5 >= -40 && n.sy - n.curH * 0.5 <= this.vh + 40;
       if (!inView) continue;
       const isChain = this.activeNodes.has(n.key);
@@ -1646,11 +1749,11 @@ export class GraphEngine {
       }
 
       const isMatch = !hasFilter || this.filterSet.has(key);
-      const isActive = hasFocus && isMatch && this.activeNodes.has(key);
+      const isActive = (hasFocus || this.highlightOverlay?.hasFocus) && isMatch && this.activeNodes.has(key);
       const isPinned = isMatch && key === this.pinnedKey;
       const isHovered = isMatch && key === effKey && key === this.hoveredKey;
       const isDimmed = hasFilter && !isMatch;
-      const isFull = isImm && isMatch && this.fullBlend > 0.35;
+      const isFull = isImm && this.isDetailLocked() && isMatch && this.fullBlend > 0.35;
       el.inert = isDimmed;
       el.style.pointerEvents = isDimmed ? "none" : "";
       if (isDimmed) {
@@ -1660,7 +1763,7 @@ export class GraphEngine {
         el.removeAttribute("aria-hidden");
       }
 
-      const opStr = isImm ? "1" : (n.alpha * bgNodeOpacity * (isDimmed ? 0.24 : 1)).toFixed(2);
+      const opStr = isImm ? "1" : (n.alpha * bgNodeOpacity * (isDimmed ? 0.15 : this.highlightOverlay?.categoryKey && !isActive ? 0.35 : 1)).toFixed(2);
       if (card.op !== opStr) {
         el.style.opacity = opStr;
         card.op = opStr;
@@ -1695,6 +1798,7 @@ export class GraphEngine {
         if (mask & 32) {
           this.ensureFullContent(card);
           card.fullEl.hidden = false;
+          card.fullEl.querySelector?.("[data-toggle-details], [data-exit-full]")?.focus?.({ preventScroll: true });
         } else {
           card.fullEl.hidden = true;
         }

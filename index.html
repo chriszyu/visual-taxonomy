@@ -38,10 +38,16 @@
       <canvas id="lens-canvas" class="stage-canvas stage-canvas-top" aria-hidden="true"></canvas>
     </main>
 
+    <div id="graphContext" hidden>
+      <span id="contextLabel"></span>
+      <button id="categoryDetails" type="button">Details</button>
+      <button id="categoryClear" type="button" aria-label="Clear highlight">×</button>
+    </div>
+
     <div id="commandWrap" class="command-wrap" role="group" aria-label="Graph toolbar">
-      <div id="activeBrief" role="group" aria-label="Active brief filters" hidden>
+      <div id="activeBrief" role="group" aria-label="Active filters" hidden>
         <div id="briefFilters"></div>
-        <button type="button" id="clearFilters" aria-label="Clear all brief filters">Clear all</button>
+        <button type="button" id="clearFilters" aria-label="Clear all filters">Clear all</button>
       </div>
       <div id="commandBar" class="command-bar">
         <div class="search-group" role="search">
@@ -50,6 +56,12 @@
           <span id="searchCount" class="cmd-count" aria-live="polite"></span>
           <button id="clearSearch" class="cmd-clear" type="button" hidden aria-label="Clear search">×</button>
           <button id="briefToggle" class="brief-button" type="button" aria-expanded="false" aria-controls="briefPopover">Brief</button>
+          <button id="paletteToggle" type="button" aria-label="Color and lightness" aria-controls="palettePopover" aria-expanded="false" data-tip="Color and lightness">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 0 18c2.1 0 2.8-1.5 2-3.1-.8-1.8.2-3.4 2.2-3.4H18c2 0 3-1.4 3-3.4C21 6.5 16.6 3 12 3Z"/>
+              <circle cx="7" cy="12" r="1"/><circle cx="10" cy="8" r="1"/><circle cx="15" cy="8" r="1"/>
+            </svg>
+          </button>
         </div>
 
         <div class="tool-group" id="viewButtons" role="group" aria-label="Graph view">
@@ -77,6 +89,11 @@
           </button>
         </div>
 
+        <button id="matrixGroup" type="button" aria-label="Group Matrix by" aria-controls="matrixPopover" aria-expanded="false" hidden>
+          <span id="matrixLabel">Story</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
         <div class="tool-group" id="datasetButtons" role="group" aria-label="Show saves">
           <button type="button" data-dataset="images">Images only</button>
           <button type="button" data-dataset="all">All</button>
@@ -103,6 +120,29 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>
           </button>
         </div>
+      </div>
+
+      <section id="palettePopover" class="tool-popover" aria-label="Color and lightness filters" hidden>
+        <div class="brief-head">
+          <h2>Color &amp; lightness</h2>
+          <button type="button" id="paletteReset">Reset</button>
+        </div>
+        <div class="field-label" id="colorLabel">Color family</div>
+        <div class="palette-options" id="colorOptions" role="group" aria-labelledby="colorLabel"></div>
+        <div class="field-label" id="lightLabel">Lightness</div>
+        <div class="palette-options" id="lightOptions" role="group" aria-labelledby="lightLabel"></div>
+        <div class="field-label" id="saturationLabel">Saturation</div>
+        <div class="palette-options" id="saturationOptions" role="group" aria-labelledby="saturationLabel"></div>
+        <div class="palette-footer">
+          <span id="paletteCount" aria-live="polite"></span>
+          <button id="paletteDone" type="button">Done</button>
+        </div>
+      </section>
+
+      <div id="matrixPopover" class="tool-popover action-list" role="group" aria-label="Group Matrix by" hidden>
+        <span>Group Matrix by</span>
+        <button type="button" data-group="story" aria-pressed="true">Story</button>
+        <button type="button" data-group="color" aria-pressed="false">Color</button>
       </div>
 
       <div id="sharePopover" class="tool-popover action-list" role="group" aria-label="Share and manage saves" hidden>

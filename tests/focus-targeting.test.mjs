@@ -619,14 +619,15 @@ test("stale targets clear on data, filter, and view changes; drag and pan suppre
     engine.draggingCam = true;
     const b = screenPos(engine, "save:b");
     moveTo(stage, b.x, b.y);
-    assert.equal(engine.hoveredKey, "save:a", "pan suppresses target switch");
+    assert.equal(engine.hoveredKey, null, "pan releases transient hover");
+    assert.equal(engine.pinnedKey, "save:a", "pan preserves selection");
     engine.draggingCam = false;
 
-    // While dragging node, moving across B does not switch hover
-    engine.draggingNode = engine.nodeMap.get("save:a");
+    // While a node is pressed, moving across B does not switch hover
+    engine.pressedNode = engine.nodeMap.get("save:a");
     moveTo(stage, b.x, b.y);
-    assert.equal(engine.hoveredKey, "save:a", "node drag suppresses target switch");
-    engine.draggingNode = null;
+    assert.equal(engine.hoveredKey, null, "press suppresses target switch");
+    engine.pressedNode = null;
 
     // Filter change excluding A clears stale hover, immersion, and wheel hold
     briefEligible = new Set(["save:b", "save:c"]);

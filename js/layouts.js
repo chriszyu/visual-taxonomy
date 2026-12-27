@@ -7,6 +7,7 @@
  */
 
 import { computeStoryVector } from "./data.js";
+import { compareProfiles, orbitRelation, colorMatrix } from "./visual.js";
 
 function circularMean(angles) {
   if (!angles.length) return -Math.PI / 2;
@@ -107,7 +108,63 @@ export function buildEdges(index, saves) {
   return edges;
 }
 
-function computeRadial(index, saves, nodes, imagesOnly) {
+// Reuse the same collision checks for Story and Visual rings. The last
+// ring may be sparse, so distribute its items around the whole ellipse.
+export function packRings(count, cardW, cardH, rx0, ry0, coreBoxes = [], stretch = 1, sector = null) {
+  const gap = 8;
+  const stepMul = 1.04;
+  const rings = [];
+  const collides = (x, y, list) => {
+    for (let i = list.length - 1; i >= 0; i--) {
+      const b = list[i];
+      if (Math.abs(x - b.x) < (cardW + (b.w ?? cardW)) * 0.5 + gap &&
+          Math.abs(y - b.y) < (cardH + (b.h ?? cardH)) * 0.5 + gap) return true;
+    }
+    return false;
+  };
+
+  let remaining = count;
+  let k = 0;
+  while (remaining > 0) {
+    const rx = rx0 + k * (cardW + gap) * stepMul;
+    const ry = ry0 + k * (cardH + gap) * stepMul * stretch;
+    const prevPts = rings.length ? rings[rings.length - 1].pts : [];
+    const pts = [];
+    const stepA = Math.min(0.006, Math.max(0.0015, 2.5 / Math.max(rx, ry)));
+    const startA = sector ? sector.start : -Math.PI / 2 + (k % 2) * 0.05;
+    const endA = sector ? sector.end : startA + Math.PI * 2;
+    for (let a = startA; a < endA; a += stepA) {
+      const x = Math.cos(a) * rx;
+      const y = Math.sin(a) * ry;
+      if (pts.length && collides(x, y, pts)) continue;
+      if (prevPts.length && collides(x, y, prevPts)) continue;
+      if (k <= 1 && collides(x, y, coreBoxes)) continue;
+      pts.push({ ring: k, a, x, y, w: cardW, h: cardH });
+    }
+    while (pts.length > 1 && collides(pts[pts.length - 1].x, pts[pts.length - 1].y, [pts[0]])) {
+      pts.pop();
+    }
+    if (!pts.length) {
+      k++;
+      continue;
+    }
+    const take = Math.min(remaining, pts.length);
+    rings.push({ rx, ry, cap: pts.length, count: take, pts });
+    remaining -= take;
+    k++;
+  }
+
+  const chosenSlots = [];
+  for (const rg of rings) {
+    for (let j = 0; j < rg.count; j++) {
+      const idx = rg.count === rg.cap ? j : Math.floor((j * rg.cap) / rg.count);
+      chosenSlots.push(rg.pts[idx]);
+    }
+  }
+  return { rings, chosenSlots };
+}
+
+function computeRadial(index, saves, nodes, imagesOnly, narrow) {
   const targets = new Map();
   const techAngle = new Map();
   const opAngle = new Map();
@@ -199,59 +256,9 @@ function computeRadial(index, saves, nodes, imagesOnly) {
       });
     });
 
-    const cardW = 138;
-    const cardH = cardW * 0.625;
-    const gap = 8;
-    const stepMul = 1.04;
-    const rx0 = 626;
-    const ry0 = 566;
-    const rings = [];
-    const collides = (x, y, list) => {
-      for (let i = list.length - 1; i >= 0; i--) {
-        const b = list[i];
-        if (Math.abs(x - b.x) < (cardW + (b.w ?? cardW)) * 0.5 + gap &&
-            Math.abs(y - b.y) < (cardH + (b.h ?? cardH)) * 0.5 + gap) return true;
-      }
-      return false;
-    };
-
-    let remaining = saves.length;
-    let k = 0;
-    while (remaining > 0) {
-      const rx = rx0 + k * (cardW + gap) * stepMul;
-      const ry = ry0 + k * (cardH + gap) * stepMul;
-      const prevPts = rings.length ? rings[rings.length - 1].pts : [];
-      const pts = [];
-      const stepA = Math.min(0.006, Math.max(0.0015, 2.5 / Math.max(rx, ry)));
-      const startA = -Math.PI / 2 + (k % 2) * 0.05;
-      for (let a = startA; a < startA + Math.PI * 2; a += stepA) {
-        const x = Math.cos(a) * rx;
-        const y = Math.sin(a) * ry;
-        if (pts.length && collides(x, y, pts)) continue;
-        if (prevPts.length && collides(x, y, prevPts)) continue;
-        if (k === 0 && collides(x, y, coreBoxes)) continue;
-        pts.push({ a, x, y, w: cardW, h: cardH });
-      }
-      while (pts.length > 1 && collides(pts[pts.length - 1].x, pts[pts.length - 1].y, [pts[0]])) {
-        pts.pop();
-      }
-      if (!pts.length) {
-        k++;
-        continue;
-      }
-      const take = Math.min(remaining, pts.length);
-      rings.push({ rx, ry, cap: pts.length, count: take, pts });
-      remaining -= take;
-      k++;
-    }
-
-    const chosenSlots = [];
-    for (const rg of rings) {
-      for (let j = 0; j < rg.count; j++) {
-        const idx = rg.count === rg.cap ? j : Math.floor((j * rg.cap) / rg.count);
-        chosenSlots.push(rg.pts[idx]);
-      }
-    }
+    const cardW = narrow ? 106 : 138;
+    const cardH = narrow ? 110 : cardW * 0.625;
+    const { rings, chosenSlots } = packRings(saves.length, cardW, cardH, 626, narrow ? 725 : 566, coreBoxes, narrow ? 1.7 : 1);
     chosenSlots.sort((a, b) => slotOffset(a.a) - slotOffset(b.a));
     const ordered = [...saves].sort((a, b) =>
       slotOffset(techAngle.get(a.technique_ids[0]) ?? -Math.PI / 2) -
@@ -329,32 +336,15 @@ function computeRadial(index, saves, nodes, imagesOnly) {
       const rel = (a) => ((a - oa + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       items.sort((a, b) => rel(a.techA) - rel(b.techA));
 
-      let cursor = 0;
-      let shell = 0;
-      while (cursor < items.length) {
-        const r = 785 + shell * 58;
-        maxRadius = Math.max(maxRadius, r);
-        const arcLen = r * halfSpan * 2;
-        const cap = Math.max(4, Math.floor(arcLen / 82));
-        const slice = items.slice(cursor, cursor + cap);
-        const count = slice.length;
-        slice.forEach((item, idx) => {
-          const frac = count === 1 ? 0 : idx / (count - 1) - 0.5;
-          const a = oa + frac * halfSpan * 2;
-          targets.set(`save:${item.ref.id}`, {
-            x: Math.cos(a) * r,
-            y: Math.sin(a) * r,
-            w: 72,
-            h: 44,
-            alpha: 0.96,
-            tier: 3,
-            angle: a,
-            micro: true,
-          });
-        });
-        cursor += cap;
-        shell++;
-      }
+      const { chosenSlots, rings } = packRings(items.length, 72, 44, 785, 785, [], 80 / 52, {
+        start: oa - halfSpan, end: oa + halfSpan,
+      });
+      maxRadius = Math.max(maxRadius, rings.at(-1).rx);
+      chosenSlots.sort((a, b) => a.a - b.a);
+      items.forEach(({ ref }, i) => {
+        const { x, y, a } = chosenSlots[i];
+        targets.set(`save:${ref.id}`, { x, y, w: 72, h: 44, alpha: 0.96, tier: 3, angle: a, micro: true });
+      });
     }
     return {
       targets,
@@ -469,7 +459,46 @@ function computeFlow(index, saves) {
   };
 }
 
-function computeOrbit(index, saves, nodes, focusKey) {
+// A save is a reference point for both storytelling and appearance.
+// Category-centered orbits still use the taxonomy graph below.
+function referenceOrbit(center, nodes, profiles, narrow) {
+  const targets = new Map([[center.key, { x: 0, y: 0, w: 250, h: 176, tier: 0, alpha: 1 }]]);
+  const buckets = [[], [], [], [], []];
+  for (const node of nodes) {
+    if (node === center) continue;
+    const { tier, score } = node.kind === "save"
+      ? orbitRelation(center.data, node.data, profiles)
+      : { tier: 4, score: Infinity };
+    buckets[tier].push({ node, score });
+  }
+  const rings = [];
+  const names = ["", "Story + palette", "Shared move", "Similar palette", "Other"];
+  let rx = narrow ? 242 : 292, ry = narrow ? 252 : 213;
+  for (let tier = 1; tier <= 4; tier++) {
+    const group = buckets[tier];
+    if (!group.length) continue;
+    group.sort((a, b) => a.score - b.score || a.node.key.localeCompare(b.node.key));
+    const w = [0, 152, 126, 126, 88][tier], h = Math.round(w * 0.67);
+    const packed = packRings(group.length, w, h, rx, ry, [], narrow ? 1.85 : 1);
+    group.forEach(({ node }, i) => {
+      const { x, y } = packed.chosenSlots[i];
+      targets.set(node.key, {
+        x, y, w, h: node.kind === "save" ? h : 30, tier,
+        alpha: tier === 4 ? 0.42 : 1, micro: tier === 4,
+      });
+    });
+    const last = packed.rings.at(-1);
+    if (tier < 4) rings.push({
+      rx: last.rx + w * 0.68, r: last.ry + h * 0.95,
+      label: names[tier] + " · " + group.length,
+    });
+    rx = last.rx + w * 1.55;
+    ry = last.ry + h * 1.9;
+  }
+  return { targets, meta: { view: "orbit", focusKey: center.key, reference: true, rings, names } };
+}
+
+function computeOrbit(index, saves, nodes, focusKey, profiles, narrow) {
   const targets = new Map();
   const nodeMap = new Map(nodes.map((n) => [n.key, n]));
   const focal =
@@ -478,6 +507,8 @@ function computeOrbit(index, saves, nodes, focusKey) {
     nodes.find((n) => n.kind === "technique") ||
     nodes[0];
   if (!focal) return { targets, meta: { view: "orbit", rings: [] } };
+
+  if (focal.kind === "save" && profiles) return referenceOrbit(focal, nodes, profiles, narrow);
 
   // Build undirected adjacency map for 1-hop & 2-hop rings
   const adj = new Map();
@@ -527,7 +558,12 @@ function computeOrbit(index, saves, nodes, focusKey) {
 
   const placeRing = (keys, baseR, maxPerShell, sizeFn, alpha, tier) => {
     if (!keys.length) return baseR;
-    const isDense = keys.length > maxPerShell;
+    const diagonal = (key, dense) => {
+      const { w, h } = sizeFn(nodeMap.get(key), dense);
+      return Math.hypot(w, h) + 4;
+    };
+    const isDense = keys.length > maxPerShell || (keys.length > 1 &&
+      2 * baseR * Math.sin(Math.PI / keys.length) < Math.max(...keys.map(key => diagonal(key, false))));
     if (!isDense) {
       keys.forEach((k, i) => {
         const a = -Math.PI / 2 + (i / keys.length) * Math.PI * 2;
@@ -539,9 +575,10 @@ function computeOrbit(index, saves, nodes, focusKey) {
     let idx = 0;
     let shell = 0;
     let lastR = baseR;
+    const stride = Math.max(...keys.map(key => diagonal(key, true)));
     while (idx < keys.length) {
-      const r = baseR + shell * 66;
-      const cap = Math.max(maxPerShell, Math.floor((Math.PI * 2 * r) / 86));
+      const r = baseR + shell * stride;
+      const cap = Math.max(1, Math.floor(Math.PI / Math.asin(stride / (2 * r))));
       const slice = keys.slice(idx, idx + cap);
       slice.forEach((k, i) => {
         const a = -Math.PI / 2 + shell * 0.25 + (i / slice.length) * Math.PI * 2;
@@ -555,7 +592,7 @@ function computeOrbit(index, saves, nodes, focusKey) {
     return lastR;
   };
 
-  const r1Base = Math.max(295, Math.ceil((ring1.length * 164) / (Math.PI * 2)));
+  const r1Base = Math.max(295, Math.ceil((Math.min(18, ring1.length) * 164) / (Math.PI * 2)));
   const r1 = placeRing(
     ring1,
     r1Base,
@@ -582,17 +619,15 @@ function computeOrbit(index, saves, nodes, focusKey) {
     2
   );
 
-  const r3 = placeRing(
-    ring3,
-    Math.max(700, r2 + 165),
-    42,
-    (n, dense) =>
-      n.kind === "save"
-        ? { w: dense ? 56 : 70, h: dense ? 36 : 44, micro: true }
-        : { w: 96, h: 26 },
-    0.28,
-    3
-  );
+  // Fill the horizontal space around the direct and two-hop circles.
+  const outer = Math.max(700, r2 + 165);
+  const { chosenSlots, rings } = packRings(ring3.length, 102, 64, outer * 1.25, outer);
+  ring3.forEach((key, i) => {
+    const { x, y } = chosenSlots[i];
+    const h = nodeMap.get(key).kind === "save" ? 64 : 30;
+    targets.set(key, { x, y, w: 102, h, alpha: 0.52, tier: 3, micro: true });
+  });
+  const r3 = rings.at(-1)?.ry || outer;
 
   return {
     targets,
@@ -602,7 +637,7 @@ function computeOrbit(index, saves, nodes, focusKey) {
       rings: [
         { r: r1, label: `DIRECT · ${ring1.length}` },
         { r: r2, label: `2 HOPS · ${ring2.length}` },
-        { r: r3, label: `PERIPHERAL · ${ring3.length}` },
+        { r: r3, rx: rings.at(-1)?.rx, label: `PERIPHERAL · ${ring3.length}` },
       ],
     },
   };
@@ -625,9 +660,9 @@ function computeMatrix(index, saves, imagesOnly, narrow) {
   // Keep the same intent columns when filtering, with a denser grid for the full library.
   const columns = narrow ? 3 : ops.length;
   const dense = !imagesOnly && saves.length > 35;
-  const perRow = dense ? 9 : 2;
+  const perRow = dense ? 9 : saves.length > 135 ? 3 : 2;
   const cellW = 252 / perRow;
-  const cellH = dense ? 18 : 84;
+  const cellH = dense ? 18 : perRow === 3 ? 58 : 84;
   let rowStart = 0, rowEnd = 0;
   ops.forEach((op, i) => {
     if (i && i % columns === 0) rowStart = rowEnd + 80;
@@ -645,7 +680,7 @@ function computeMatrix(index, saves, imagesOnly, narrow) {
           targets.set(`save:${ref.id}`, {
             x: x + (j % perRow - (perRow - 1) / 2) * cellW,
             y: y + 22 + (Math.floor(j / perRow) + 0.5) * cellH,
-            w: dense ? 24 : 118, h: dense ? 14 : 74, alpha: 1, tier: 3, micro: dense,
+            w: dense ? 24 : cellW - 8, h: dense ? 14 : cellH - 10, alpha: 1, tier: 3, micro: dense,
           });
         });
         y += Math.ceil(group.length / perRow) * cellH;
@@ -657,8 +692,17 @@ function computeMatrix(index, saves, imagesOnly, narrow) {
 }
 
 export function computeLayout(view, index, saves, nodes, options = {}) {
+  const { profiles, narrow, focusKey } = options;
+  if (view === "orbit") return computeOrbit(index, saves, nodes, focusKey, profiles, narrow);
+  if (view === "matrix" && options.byColor) return colorMatrix(saves, profiles, narrow);
+  if (profiles?.size) {
+    // Preserve story groups and the original ordering of unclassified entries.
+    const order = new Map(index.flat.map((f, i) => [f.technique.id, i]));
+    saves = [...saves].sort((a, b) =>
+      (order.get(a.technique_ids[0]) ?? Infinity) - (order.get(b.technique_ids[0]) ?? Infinity)
+      || compareProfiles(profiles.get(a.id), profiles.get(b.id)));
+  }
   if (view === "flow") return computeFlow(index, saves);
-  if (view === "orbit") return computeOrbit(index, saves, nodes, options.focusKey);
-  if (view === "matrix") return computeMatrix(index, saves, options.imagesOnly, options.narrow);
-  return computeRadial(index, saves, nodes, options.imagesOnly);
+  if (view === "matrix") return computeMatrix(index, saves, options.imagesOnly, narrow);
+  return computeRadial(index, saves, nodes, options.imagesOnly, options.narrow);
 }

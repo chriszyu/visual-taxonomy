@@ -1,0 +1,201 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import { createEligibilityPolicy } from "../js/data.js";
+import { describePixels, familyName, colorMatrix, matchesVisual, createVisualFilters } from "../js/visual.js";
+import { buildGraphNodes, computeLayout } from "../js/layouts.js";
+import { buildSyntheticSaves, loadPublicDataset, mountGraphHarness } from "./fixtures/synthetic-graph.mjs";
+
+const { index } = loadPublicDataset();
+const fixture = buildSyntheticSaves(index);
+
+test("preview and staged build include the entire browser module graph", () => {
+  const root = new URL("../", import.meta.url);
+  const server = readFileSync(new URL("scripts/preview.mjs", root), "utf8");
+  const visited = new Set();
+  function check(url) {
+    if (visited.has(url.href)) return;
+    visited.add(url.href);
+    const path = url.href.slice(root.href.length);
+    assert.ok(server.includes(JSON.stringify(path)), "missing preview module " + path);
+    for (const [, dependency] of readFileSync(url, "utf8").matchAll(/from\s+["'](\.\.?\/[^"']+\.js)["']/g)) {
+      check(new URL(dependency, url));
+    }
+  }
+  check(new URL("js/app.js", root));
+});
+
+const blue = [25, 64, 240, 255], white = [255, 255, 255, 255], gray = [150, 150, 150, 255];
+
+test("transparent pixels, neutral tones and white margins are handled separately", () => {
+  assert.equal(describePixels([1, 2, 3, 0]), null);
+  assert.equal(familyName(null), "Unclassified");
+  assert.equal(familyName(describePixels(gray)), "Gray");
+  assert.equal(familyName(describePixels([22, 22, 22, 255])), "Black");
+  const margin = Array(4).fill(white).flat();
+  assert.equal(familyName(describePixels([...blue, ...margin])), "Blue");
+  assert.equal(familyName(describePixels([...blue, ...margin, ...white])), "White");
+});
+
+test("a split frame and a flat gray frame can share lightness but retain distinct tonal distributions", () => {
+  const split = describePixels([1, 1, 1, 255, ...white]);
+  const flat = describePixels([128, 128, 128, 255]);
+  assert.ok(Math.abs(split.light - flat.light) < 0.001);
+  assert.deepEqual(split.tones, [0.5, 0, 0, 0, 0.5]);
+  assert.deepEqual(flat.tones, [0, 0, 1, 0, 0]);
+});
+
+test("story layouts order images by palette within each move without changing the source records", () => {
+  const saves = ["white", "darkBlue", "blue", "red"].map(id => ({ ...fixture[0], id }));
+  const profiles = new Map([
+    ["red", describePixels([240, 16, 20, 255])], ["white", describePixels(white)],
+    ["blue", describePixels(blue)], ["darkBlue", describePixels([10, 30, 150, 255])],
+  ]);
+  const nodes = buildGraphNodes(index, saves);
+  for (const view of ["radial", "flow", "matrix"]) {
+    const { targets } = computeLayout(view, index, saves, nodes, { profiles, imagesOnly: true });
+    assert.deepEqual([...targets.keys()].filter(k => k.startsWith("save:")),
+      ["save:red", "save:blue", "save:darkBlue", "save:white"], view);
+  }
+  assert.deepEqual(saves.map(s => s.id), ["white", "darkBlue", "blue", "red"]);
+});
+
+test("Matrix orders by lightness and Orbit keeps the closest palette near the selected image", () => {
+  const saves = fixture.map((s, i) => ({ ...s, id: String(i) }));
+  const profiles = new Map(saves.map(({ id }) => [id, describePixels(white)]));
+  profiles.set("0", describePixels(blue));
+  profiles.set("1", describePixels([40, 80, 250, 255]));
+  profiles.delete("7");
+  const matrix = colorMatrix(saves, profiles);
+  assert.ok(matrix.meta.labels.some(l => l.text.startsWith("Unclassified")));
+  assert.ok(matrix.targets.get("save:1").x < matrix.targets.get("save:0").x);
+  saves[2].technique_ids.push(saves[0].technique_ids[0]);
+  saves[3].technique_ids.push(saves[0].technique_ids[0]);
+  profiles.set("2", describePixels(blue));
+  const nodes = buildGraphNodes(index, saves);
+  const { targets } = computeLayout("orbit", index, saves, nodes, { focusKey: "save:0", profiles });
+  const radius = id => Math.hypot(targets.get("save:" + id).x, targets.get("save:" + id).y);
+  assert.equal(radius("0"), 0);
+  assert.equal(targets.get("save:2").tier, 1, "secondary move and palette");
+  assert.equal(targets.get("save:3").tier, 2, "shared move");
+  assert.equal(targets.get("save:1").tier, 3, "similar palette");
+  assert.equal(targets.get("save:7").tier, 4, "no sample and unrelated story");
+  assert.ok(radius("2") < radius("3") && radius("3") < radius("1"));
+});
+
+test("visual facets combine alternatives within each dimension and intersect with search and Brief", () => {
+  const filters = createVisualFilters();
+  assert.equal(matchesVisual(null, filters), true);
+  const sample = describePixels(blue);
+  filters.color.add(0).add(sample.family);
+  filters.light.add(1);
+  assert.ok(matchesVisual(sample, filters));
+  assert.equal(matchesVisual(null, filters), false);
+  filters.saturation.add(0);
+  assert.equal(matchesVisual(sample, filters), false);
+  filters.saturation.add(2);
+  assert.ok(matchesVisual(sample, filters));
+  const ref = fixture.at(-1);
+  const brief = { matchedTechIds: new Set(["layer-peel"]), matchedSaves: [{ ref }], top: [] };
+  const policy = createEligibilityPolicy(index, fixture, "theta", brief, new Set([ref.id]));
+  assert.equal(policy.eligibleSaveCount, 1);
+  assert.ok(policy.isEligible("tech:layer-peel"));
+  assert.ok(!policy.isEligible("tech:deep-establishing"));
+  assert.equal(createEligibilityPolicy(index, fixture, "theta", brief, new Set()).matched.size, 0);
+});
+
+function checkBoxes(targets, count) {
+  const boxes = [...targets].filter(([key]) => key.startsWith("save:")).map(([, box]) => box);
+  assert.equal(boxes.length, count);
+  for (const [i, a] of boxes.entries()) {
+    assert.ok(Number.isFinite(a.x) && Number.isFinite(a.y));
+    for (let j = 0; j < i; j++) {
+      const b = boxes[j];
+      assert.ok(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2,
+        "overlapping saves " + i + " and " + j);
+    }
+  }
+}
+
+for (const count of [56, 223, 500, 1500]) {
+  test("stable, distinct thumbnail bounds with " + count + " synthetic saves", () => {
+    const saves = Array.from({ length: count }, (_, i) => ({ ...fixture[i % fixture.length], id: String(i) }));
+    const profiles = new Map(saves.map((s, i) => [s.id, describePixels(i % 3 ? blue : gray)]));
+    const nodes = buildGraphNodes(index, saves);
+    for (const view of ["matrix", "radial", "flow", "orbit"]) {
+      for (const narrow of [false, true]) {
+        const options = { profiles, focusKey: "save:0", imagesOnly: true, narrow };
+        checkBoxes(computeLayout(view, index, saves, nodes, options).targets, count);
+        if (view === "matrix") checkBoxes(colorMatrix(saves, profiles, narrow).targets, count);
+      }
+    }
+    checkBoxes(computeLayout("radial", index, saves, nodes).targets, count);
+  });
+}
+
+test("overscroll in full view cannot trap the next outward gesture", async () => {
+  const h = await mountGraphHarness({ index, saves: fixture, view: "radial", imagesOnly: true });
+  try {
+    const [a] = h.pickDistinctSaves();
+    h.pointerMove(a.sx, a.sy);
+    h.wheel(a.sx, a.sy, -405);
+    h.settle();
+    const before = { x: a.sx, y: a.sy };
+    h.wheel(a.sx, a.sy, -650);
+    h.settle();
+    assert.ok(h.engine.isDetailLocked());
+    h.wheel(a.sx, a.sy, -900);
+    h.settle();
+    h.wheel(a.sx, a.sy, 130);
+    h.settle();
+    assert.ok(!h.engine.isDetailLocked());
+    assert.equal(h.engine.savedBrowseView, null);
+    assert.ok(Math.hypot(before.x - a.sx, before.y - a.sy) < 20);
+  } finally {
+    h.destroy();
+  }
+});
+
+test("a two-finger pinch zooms about the midpoint without selecting or dragging a node", async () => {
+  const h = await mountGraphHarness({ index, saves: fixture, view: "radial", imagesOnly: true });
+  try {
+    const touch = (type, pointerId, clientX) => h.stage.dispatchEvent({
+      type, pointerId, pointerType: "touch", clientX, clientY: 420, button: 0,
+    });
+    touch("pointerdown", 1, 550);
+    touch("pointerdown", 2, 650);
+    touch("pointermove", 1, 510);
+    touch("pointermove", 2, 690);
+    touch("pointerup", 1, 510);
+    touch("pointerup", 2, 690);
+    h.settle();
+    assert.ok(Math.abs(h.engine.cam.zoom / h.engine.cam.baseScale - 1.8) < 0.01);
+    assert.equal(h.engine.pinnedKey, null);
+    assert.equal(h.engine.pressedNode, null);
+    assert.equal(h.engine.draggingCam, false);
+  } finally {
+    h.destroy();
+  }
+});
+
+test("reduced motion leaves neighboring centers stationary during a pointer sweep", async () => {
+  const { imageSaves } = loadPublicDataset();
+  const h = await mountGraphHarness({ index, saves: imageSaves, view: "matrix" });
+  try {
+    h.engine.prefersReducedMotion = () => true;
+    const saves = h.engine.nodes.filter(n => n.kind === "save");
+    const a = saves[0];
+    const [b] = saves.slice(1).sort((x, y) =>
+      Math.hypot(x.sx - a.sx, x.sy - a.sy) - Math.hypot(y.sx - a.sx, y.sy - a.sy));
+    const start = [b.sx, b.sy];
+    h.pointerMove(a.sx, a.sy);
+    h.settle();
+    assert.deepEqual([b.sx, b.sy], start);
+    h.pointerMove(...start);
+    h.settle();
+    assert.equal(h.engine.getEffectiveTargetKey(), b.key);
+  } finally {
+    h.destroy();
+  }
+});
