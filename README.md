@@ -6,7 +6,16 @@ Instead of filing screenshots by surface style ("minimal", "editorial", "Y2K"), 
 
 **[Open the live interactive library →](https://chriszyu.github.io/visual-taxonomy/)** · [Read the static taxonomy index](https://chriszyu.github.io/visual-taxonomy/taxonomy/) · [Data contract](docs/taxonomy-data.md)
 
-![Visual Taxonomy interactive node graph](assets/preview.png)
+<a href="https://github.com/user-attachments/assets/a30eff0a-5563-4ab1-8743-6f26b6bbb02d">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/preview.png">
+    <img src="assets/showreel.webp" alt="Watch a portrait open in the graph, reveal its storytelling profile, and stay pinned as related images gather in Orbit and Matrix groups the library by color.">
+  </picture>
+</a>
+
+**[Watch the 19-second showreel](https://github.com/user-attachments/assets/a30eff0a-5563-4ab1-8743-6f26b6bbb02d)** · Recorded with 646 local image previews. The public library shows a smaller selection.
+
+The reel features [Sun and Moon (2019)](entries/anatofinnstark-sun-and-moon-2019/index.md) and [Look Ever Further Ahead](entries/francouebourdin-look-further-ahead/index.md).
 
 ## Why this exists
 
@@ -32,7 +41,7 @@ The public app needs no build step, bundler, or backend. See [Private visual pre
 ## What you can do
 
 - **Switch across 4 graph views (`V` / `1–4`):** Move between **Radial** (compact elliptical rings), **Flow** (top-down `01 → 04` waterfall), **Orbit** (focus rings around any pinned item), and **Matrix** (contact sheet grouped by **Story** or **Color**).
-- **Browse images at any zoom:** Drag anywhere on the canvas to pan. Hover an image and scroll or pinch to zoom; move to another image at any zoom level to switch focus without resetting the view. Keep zooming — or double-click / press `Enter` — to fill the stage while keeping the image prominent. Single-click pins an item. Open **Details** for notes, lighting distribution, moves, and source links. Press `Esc` to return to your previous camera view, or `R` to reset. With the stage focused, use arrow keys to step through eligible items.
+- **Browse images at any zoom:** Drag anywhere on the canvas to pan. Hover an image and scroll or pinch to zoom. Move to another image at any zoom level to switch focus without resetting the view. Single-click to pin it. Keep zooming, double-click, or press `Enter` to fill the stage and see the storytelling profile, notes, lighting distribution, moves, and source links. Press `Esc` to return to your previous camera view, or `R` to reset. With the stage focused, use arrow keys to step through eligible items.
 - **Explore by story:** Click any Intent, Decision Route, or Move label to highlight related saves (including secondary tags) without moving the camera. Click it again or press `Esc` to clear. Within each move, Radial, Flow, and Matrix order previews by color family and lightness.
 - **Route a brief & search (`F`):** Search by subject, tone, or technique from the bottom toolbar (`Search subject, tone, technique…`). Click the **3-line filter icon** beside search to open **Brief** and pick an Intent, Story Beat, Visual Intensity, and moods to highlight matching moves and saves. Dimmed nonmatches stay in place and remain inert. Remove active filter chips one by one or use **Clear all**.
 - **Filter by color and lighting:** Click the **palette icon** next to the Brief filter to filter by color family, lightness, and saturation. Image Details also shows shadow, midtone, and highlight distribution sampled locally in memory from same-origin thumbnails.
