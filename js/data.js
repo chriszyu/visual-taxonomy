@@ -701,6 +701,186 @@ export function computeFilterMatches(index, saves, query = "", briefResult = nul
   return { matched, countLabel };
 }
 
+export function isKeyEligible(filterSet, key) {
+  return filterSet == null || (Boolean(key) && filterSet.has(key));
+}
+
+export function createEligibilityPolicy(index, saves, query = "", briefResult = null) {
+  const q = String(query || "").trim();
+  const searchActive = Boolean(q);
+  const briefTechIds = briefResult?.matchedTechIds || null;
+  const briefActive = briefTechIds !== null;
+  const { matched, countLabel } = computeFilterMatches(index, saves, query, briefResult);
+  const restricted = matched !== null;
+
+  const isEligible = (key) => isKeyEligible(matched, key);
+  const filterEligibleKeys = (keys) => [...keys].filter(isEligible);
+
+  const saveById = new Map(saves.map((s) => [s.id, s]));
+  const eligibleSaveCount = restricted
+    ? saves.reduce((n, s) => n + (matched.has(`save:${s.id}`) ? 1 : 0), 0)
+    : saves.length;
+  const eligibleTechCount = restricted
+    ? index.flat.reduce((n, f) => n + (matched.has(`tech:${f.technique.id}`) ? 1 : 0), 0)
+    : index.flat.length;
+
+  const topReasonById = new Map(
+    (briefResult?.top || []).map((entry) => [entry.id, entry])
+  );
+
+  function getEligibleDescendants(categoryKey) {
+    if (!categoryKey || !isEligible(categoryKey)) {
+      return { techIds: [], saveIds: [], keys: [] };
+    }
+    let techIds = [];
+    if (categoryKey.startsWith("op:")) {
+      const op = index.opMap.get(categoryKey.slice(3));
+      if (op) {
+        techIds = op.domains.flatMap((d) => d.techniques.map((t) => t.id));
+      }
+    } else if (categoryKey.startsWith("dom:")) {
+      const dom = index.domMap.get(categoryKey.slice(4));
+      if (dom) {
+        techIds = dom.domain.techniques.map((t) => t.id);
+      }
+    } else if (categoryKey.startsWith("tech:")) {
+      const tid = categoryKey.slice(5);
+      if (index.techMap.has(tid)) techIds = [tid];
+    } else {
+      return { techIds: [], saveIds: [], keys: [] };
+    }
+
+    const eligibleTechIds = techIds.filter((tid) => isEligible(`tech:${tid}`));
+    const eligibleTechSet = new Set(eligibleTechIds);
+    const domKeys = new Set();
+    for (const tid of eligibleTechIds) {
+      const f = index.techMap.get(tid);
+      if (f && isEligible(`dom:${f.domainKey}`)) domKeys.add(`dom:${f.domainKey}`);
+    }
+    const saveIds = saves
+      .filter((s) => isEligible(`save:${s.id}`) && s.technique_ids.some((tid) => eligibleTechSet.has(tid)))
+      .map((s) => s.id);
+
+    const keys = [
+      ...(categoryKey.startsWith("op:") ? [...domKeys] : []),
+      ...eligibleTechIds.map((tid) => `tech:${tid}`),
+      ...saveIds.map((id) => `save:${id}`),
+    ];
+    return { techIds: eligibleTechIds, saveIds, keys };
+  }
+
+  function getSaveQualification(refOrId) {
+    const ref = typeof refOrId === "string" ? saveById.get(refOrId) : refOrId;
+    if (!ref) {
+      return {
+        eligible: false,
+        restricted,
+        viaPrimary: false,
+        viaSecondary: false,
+        primaryTechId: "",
+        primaryOpId: "",
+        primaryOpName: "",
+        primaryGroupDim: false,
+        searchMatched: false,
+        matchedMoves: [],
+        secondaryMoves: [],
+      };
+    }
+    const primaryTechId = ref.technique_ids?.[0] || "";
+    const primaryEntry = primaryTechId ? index.techMap.get(primaryTechId) : null;
+    const primaryOpId = primaryEntry?.operation.id || "";
+    const primaryOpName = primaryEntry?.operation.name || "";
+    const eligible = isEligible(`save:${ref.id}`);
+
+    if (!restricted) {
+      return {
+        eligible: true,
+        restricted: false,
+        viaPrimary: true,
+        viaSecondary: false,
+        primaryTechId,
+        primaryOpId,
+        primaryOpName,
+        primaryGroupDim: false,
+        searchMatched: false,
+        matchedMoves: [],
+        secondaryMoves: [],
+      };
+    }
+    if (!eligible) {
+      return {
+        eligible: false,
+        restricted: true,
+        viaPrimary: false,
+        viaSecondary: false,
+        primaryTechId,
+        primaryOpId,
+        primaryOpName,
+        primaryGroupDim: Boolean(primaryOpId && !isEligible(`op:${primaryOpId}`)),
+        searchMatched: false,
+        matchedMoves: [],
+        secondaryMoves: [],
+      };
+    }
+
+    const matchedMoves = briefActive
+      ? (ref.technique_ids || [])
+          .map((tid, idx) => {
+            if (!briefTechIds.has(tid)) return null;
+            const f = index.techMap.get(tid);
+            if (!f) return null;
+            const ranked = topReasonById.get(tid);
+            return {
+              id: tid,
+              name: f.technique.name,
+              opId: f.operation.id,
+              opName: f.operation.name,
+              domKey: f.domainKey,
+              domName: f.domain.name,
+              isPrimary: idx === 0,
+              score: ranked?.score ?? briefResult?.scoreMap?.get(tid) ?? 0,
+              reasons: ranked?.reasons || [],
+            };
+          })
+          .filter(Boolean)
+      : [];
+
+    const secondaryMoves = matchedMoves.filter((m) => !m.isPrimary);
+    const viaPrimary = briefActive ? matchedMoves.some((m) => m.isPrimary) : searchActive;
+    const viaSecondary = briefActive && !viaPrimary && secondaryMoves.length > 0;
+    const primaryGroupDim = Boolean(primaryOpId && !isEligible(`op:${primaryOpId}`));
+
+    return {
+      eligible: true,
+      restricted: true,
+      viaPrimary,
+      viaSecondary,
+      primaryTechId,
+      primaryOpId,
+      primaryOpName,
+      primaryGroupDim,
+      searchMatched: searchActive,
+      matchedMoves,
+      secondaryMoves,
+    };
+  }
+
+  return {
+    matched,
+    restricted,
+    briefActive,
+    searchActive,
+    briefTechIds,
+    countLabel,
+    eligibleSaveCount,
+    eligibleTechCount,
+    isEligible,
+    filterEligibleKeys,
+    getEligibleDescendants,
+    getSaveQualification,
+  };
+}
+
 /* ---------- Import / Export ---------- */
 function walkInstagram(node, found) {
   if (Array.isArray(node)) {
