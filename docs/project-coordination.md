@@ -1,0 +1,65 @@
+# Project coordination
+
+The [master roadmap (#45)](https://github.com/chriszyu/visual-taxonomy/issues/45) is the live issue index and status source. This document describes durable process and proposed GitHub Projects configuration; it does not snapshot status or imply that the board already exists.
+
+## Workstreams
+
+- **Player:** reusable visualization, versioned taxonomy and portable library contract, provider-neutral ingestion, integration and distribution.
+- **Personal library:** editorial relevance audit, private preview coverage, classification of qualified references and reversible migration. Do not assume every social-media save has a storytelling mechanism.
+- **Shared governance:** task coordination, media rights/privacy and independent QA.
+
+The player should be able to load different collections without source changes. The personal library is a separate collection, not an implicit public dataset. Architecture decisions belong to #46; editorial audit criteria belong to #47. Neither is pre-approved by this planning document.
+
+## Project configuration
+
+Create an account-level **private** GitHub Project titled **Visual Taxonomy — Roadmap**, link the issues indexed in #45, and configure these fields:
+
+| Field | Options/type |
+|---|---|
+| Status | Backlog, Ready, In progress, Blocked, Review, Done |
+| Phase | P0 Foundation, P1 Visualization, P2 Personal library, P3 Portable architecture, P4 Integration, P5 Distribution, Shared |
+| Workstream | Player, Personal library, Shared governance |
+| Priority | P0 critical, P1 next, P2 normal, P3 later |
+| Capability tier | T4 architecture, T3 complex engineering, T2 scoped execution, T1 routine |
+| Recommended ChatGPT | Text: model and effort |
+| Recommended Gemini | Text: model and effort |
+| Claimed agent | Text: actual tool/agent or unclaimed |
+| Actual model | Text: actual model and effort, or unknown |
+| Human review | Required, Pending, Approved |
+
+Views: roadmap grouped by phase; Kanban grouped by Status; agent queue filtered to Ready and unclaimed; personal library filtered by workstream. Prefer issue links for dependencies and project fields for views, with #45 for the phase-level summary. Auto-add new relevant issues only where supported, sync closure status without inferring epic completion from a merged PR, and keep personal data out of public tracking. See #49 for execution and verified project URL.
+
+## Model routing
+
+| Capability | ChatGPT | Gemini | When to use |
+|---|---|---|---|
+| T4 architecture | Astra High | Carbon High | Expensive-to-reverse decisions, architecture contracts, independent integration audit |
+| T3 complex engineering | Sol Medium–High | Neon Medium–High | Cross-module work, architecture implementation, difficult visual editorial judgment |
+| T2 scoped execution | Terra Medium | Helium Medium | Explicit scope, testable acceptance, calibrated media batches |
+| T1 routine processing | Terra Low | Hydrogen Low | Issue hygiene, routine metadata or mechanical repetitive tasks |
+
+The recommendations are proposed operational alternatives, not measured cross-provider equivalences. Use the model available in the agent's environment and appropriate to its tools and media modality; escalate if ambiguity or failures warrant it. Record actual model, not recommended model. Validate the routing with #52.
+
+## Claim and handoff
+
+Use the workflow in [AGENTS.md](../AGENTS.md). A claim is a coordination signal, not an atomic lock. Independent agents should only work on non-overlapping scopes; agree on shared schema before parallel implementation. Do not assume Projects fields are accessible to every connector: issue descriptions, comments, PRs and repo docs remain authoritative for agent context.
+
+Handoff template:
+
+- Disposition: ready for review / blocked / partial / done
+- Completed:
+- Verification (including unrun checks):
+- Remaining:
+- Blockers:
+- Artifacts (branch / PR / commit):
+- Next action:
+- Actual agent/model and effort:
+- Human review: pending unless verified
+
+## Editorial audit
+
+Keep actual visual storytelling references distinct from craft-only inspiration, read-later resources, personal or fandom saves, duplicates, and insufficient evidence. Fan art can be a high-quality reference **if its mechanism is observable**; do not conflate taste, relevance and artistic quality. Review the actual media before assigning a move, preserve original IDs and raw source data, use non-destructive dispositions and make uncertainty explicit. Follow #47, #50 and #57 for rubric approval, calibration and batch audit. Keep private audit records and media outside public Git. Only report appropriate aggregate results publicly.
+
+## Approval gates
+
+Architecture #46 -> player #53 and ingestion #54; rubric #47 -> pilot #50 -> batch #57; media rights #48 gates new media acquisition. Architecture + player + pilot -> migration #51; player + ingestion + migration -> independent integration audit #56 -> release #55. The phase-level roadmap has the exact current issue links/status. Do not close existing work solely because a related PR was merged.
