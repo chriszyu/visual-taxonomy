@@ -3942,6 +3942,40 @@
       "date_saved": "2020-08-28"
     },
     {
+      "id": "save-atmos-earth",
+      "slug": "atmos-earth",
+      "entry_path": "entries/atmos-earth/index.md",
+      "title": "Atmos",
+      "url": "https://atmos.earth/",
+      "source_post": "",
+      "image_url": "",
+      "image_link_url": "https://atmos.earth/",
+      "creator": "Atmos",
+      "medium": "web",
+      "tags": [
+        "climate",
+        "nature",
+        "editorial",
+        "photography",
+        "green",
+        "contemplative",
+        "serif"
+      ],
+      "technique_ids": [
+        "visual-metaphor",
+        "partial-occlusion",
+        "type-as-protagonist"
+      ],
+      "notes": "The year-end feature places a white serif headline over a dark green photograph of trees reflected in droplets. Discovered via Minimal Gallery.",
+      "what_it_is": "The year-end feature places a white serif headline over a dark green photograph of trees reflected in droplets. Discovered via Minimal Gallery.",
+      "why_it_works": "The droplets frame separate views of the canopy. Their curved edges give the headline about wonder a concrete visual counterpart, while the darker space supports the white type.",
+      "when_to_use": "Use for an editorial opening that invites a closer look. Avoid placing long captions over the bright reflections.",
+      "provenance": "curated entry · Codex (Issue #37)",
+      "saved_context": "Saved 2026-12-27",
+      "added_by": "Codex (Issue #37)",
+      "date_saved": "2026-12-27"
+    },
+    {
       "id": "save-aurelien-predal-spiderverse-colorkeys",
       "slug": "aurelien-predal-spiderverse-colorkeys",
       "entry_path": "entries/aurelien-predal-spiderverse-colorkeys/index.md",
@@ -5470,6 +5504,39 @@
       "saved_context": "Saved 2021-05-21",
       "added_by": "Muse (agent)",
       "date_saved": "2021-05-21"
+    },
+    {
+      "id": "save-blond-design",
+      "slug": "blond-design",
+      "entry_path": "entries/blond-design/index.md",
+      "title": "BLOND",
+      "url": "https://www.blond.cc/",
+      "source_post": "",
+      "image_url": "",
+      "image_link_url": "https://www.blond.cc/",
+      "creator": "BLOND",
+      "medium": "web",
+      "tags": [
+        "industrial-design",
+        "studio",
+        "typography",
+        "yellow",
+        "bold",
+        "workplace"
+      ],
+      "technique_ids": [
+        "type-as-protagonist",
+        "chromatic-anchor",
+        "scale-dominance"
+      ],
+      "notes": "A fluorescent yellow wordmark stretches across the lower half of a photograph of the design studio. A small yellow strip carries the studio statement above the desks. Discovered via Minimal Gallery.",
+      "what_it_is": "A fluorescent yellow wordmark stretches across the lower half of a photograph of the design studio. A small yellow strip carries the studio statement above the desks. Discovered via Minimal Gallery.",
+      "why_it_works": "The repeated yellow connects the statement to the name. The scale of the letters lets the studio remain visible through the gaps while the name reads first.",
+      "when_to_use": "Use for a studio introduction where the workspace matters. Avoid covering the product when its details carry the story.",
+      "provenance": "curated entry · Codex (Issue #37)",
+      "saved_context": "Saved 2026-12-27",
+      "added_by": "Codex (Issue #37)",
+      "date_saved": "2026-12-27"
     },
     {
       "id": "save-bloop-bleep-robot-sketch",

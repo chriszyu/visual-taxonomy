@@ -298,12 +298,6 @@ def parse_hoverstates_html(html_text: str, rss_meta: dict[str, dict] | None = No
     matches = anchor_re.findall(html_text)
     if not matches:
         matches = re.findall(r'<a\s+[^>]*href="(https?://[^"]+)"[^>]*>(.*?)</a>', html_text, re.I | re.S)
-    # Also grab nearby headings to match RSS titles where available.
-    headings = [strip_tags(h).lower() for h in re.findall(r"<h[1-4][^>]*>(.*?)</h[1-4]>", html_text, re.I | re.S)]
-    rss_by_host = {}
-    for t_key, info in rss_meta.items():
-        rss_by_host[t_key.replace(" ", "")] = (t_key, info)
-
     for raw_href, inner in matches:
         url = clean_url(html_lib.unescape(raw_href))
         if not url or not is_creator_host(url, "hoverstat.es"):
@@ -317,17 +311,16 @@ def parse_hoverstates_html(html_text: str, rss_meta: dict[str, dict] | None = No
         title = label if label and not label.startswith(("http", "www.")) else urlparse(url).netloc.removeprefix("www.")
         gallery_url = "https://www.hoverstat.es/"
         notes = ""
-        # Match RSS metadata by title/heading/host stem if present.
-        for t_key, info in rss_meta.items():
-            compact = re.sub(r"[^a-z0-9]", "", t_key)
-            if compact and (compact in host_stem or host_stem in compact):
-                title = t_key.title()
-                gallery_url = info.get("gallery_url") or gallery_url
-                notes = info.get("notes") or ""
-                break
-        elif_headings = [h for h in headings if host_stem and host_stem in re.sub(r"[^a-z0-9]", "", h)]
-        if not notes and elif_headings:
-            title = elif_headings[0].title()
+        # Partial matches can credit another site's editorial notes.
+        matches_by_title = [
+            (key, info) for key, info in rss_meta.items()
+            if re.sub(r"[^a-z0-9]", "", key) == host_stem or key == label.lower()
+        ]
+        if len(matches_by_title) == 1:
+            key, info = matches_by_title[0]
+            title = key.title()
+            gallery_url = info.get("gallery_url") or gallery_url
+            notes = info.get("notes") or ""
         out.append({
             "url": url,
             "title": title,
@@ -365,20 +358,63 @@ def format_csv(rows: list[dict]) -> str:
     return buf.getvalue()
 
 
-def collect_source(name: str, delay: float, today: str) -> tuple[list[dict], str]:
+def minimal_posts(rp, delay: float, today: str, limit: int) -> list[dict]:
+    """Read only recent post pages, counting attempts even for duplicate destinations."""
+    home = GALLERIES["minimal"]["home"]
+
+    def read(url: str) -> str:
+        if not url.startswith(home) or not rp.can_fetch(USER_AGENT, url):
+            return ""
+        time.sleep(delay)
+        status, _, body = fetch_text(url)
+        if status in (404, 410):
+            return ""
+        if status != 200 or is_bot_gate(body):
+            raise ValueError(f"stopped at {url} (HTTP {status} or challenge)")
+        return body
+
+    items = []
+    try:
+        index = ET.fromstring(read(GALLERIES["minimal"]["sitemap"]))
+        maps = [loc.text for loc in index.findall(".//{*}loc")
+                if loc.text and re.fullmatch(r"https://minimal[.]gallery/wp-sitemap-posts-post-[0-9]+[.]xml", loc.text)]
+        if not maps:
+            return []
+        posts = ET.fromstring(read(maps[-1]))
+        urls = [loc.text for loc in posts.findall(".//{*}loc") if loc.text]
+        for url in reversed(urls[-limit:]):
+            body = read(url)
+            featured = re.findall(r'<a\s+[^>]*class="single-post-gallery-button"[^>]*>.*?</a>', body, re.I | re.S)
+            heading = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.I | re.S)
+            for item in parse_minimal_html("".join(featured), today):
+                if heading:
+                    item["title"] = strip_tags(heading.group(1))
+                item["gallery_url"] = url
+                items.append(item)
+    except (ET.ParseError, ValueError) as exc:
+        print(f"Minimal Gallery sitemap: {exc}", file=sys.stderr)
+    return items
+
+
+def collect_source(name: str, delay: float, today: str, post_limit: int = 0) -> tuple[list[dict], str]:
     info = GALLERIES[name]
     if info["status"] != "open":
         return [], f"SKIP {name}: {info['notes']}"
     home = info["home"]
     r_status, _, r_text = fetch_text(urljoin(home, "/robots.txt"), 50_000)
+    if r_status not in (200, 404, 410) or is_bot_gate(r_text):
+        return [], f"SKIP {name}: robots.txt unavailable or gated (HTTP {r_status})"
     rp = build_robot_parser(home, r_text if r_status == 200 else None)
     if not rp.can_fetch(USER_AGENT, home):
         return [], f"SKIP {name}: disallowed by robots.txt"
+    delay = max(delay, rp.crawl_delay(USER_AGENT) or 0)
     time.sleep(delay)
 
     rss_meta: dict[str, dict] = {}
     if name == "hoverstates" and info["feed"] and rp.can_fetch(USER_AGENT, info["feed"]):
         f_status, _, f_text = fetch_text(info["feed"], 200_000)
+        if f_status not in (200, 404, 410) or is_bot_gate(f_text):
+            return [], f"SKIP {name}: feed unavailable or gated (HTTP {f_status})"
         if f_status == 200:
             rss_meta = parse_hoverstates_rss(f_text)
         time.sleep(delay)
@@ -391,6 +427,8 @@ def collect_source(name: str, delay: float, today: str) -> tuple[list[dict], str
 
     if name == "minimal":
         items = parse_minimal_html(body, today=today)
+        if post_limit:
+            items = minimal_posts(rp, delay, today, post_limit) + items
     elif name == "deadsimple":
         items = parse_deadsimple_html(body, today=today)
     elif name == "hoverstates":
@@ -408,6 +446,8 @@ def main() -> int:
     parser.add_argument("--format", choices=("json", "csv"), default="json")
     parser.add_argument("--out", type=Path, default=None, help="Output file path (stdout if omitted).")
     parser.add_argument("--audit", action="store_true", help="Print Phase 1 gallery readiness summary and exit.")
+    parser.add_argument("--minimal-posts", type=int, default=0, choices=range(26),
+                        help="Also inspect up to 25 recent Minimal Gallery sitemap posts.")
     args = parser.parse_args()
 
     if args.audit:
@@ -422,7 +462,7 @@ def main() -> int:
     sources = ["minimal", "deadsimple", "hoverstates"] if args.source == "all" else [args.source]
     all_raw: list[dict] = []
     for src in sources:
-        items, msg = collect_source(src, args.delay, today)
+        items, msg = collect_source(src, max(1, args.delay), today, args.minimal_posts)
         print(msg, file=sys.stderr)
         all_raw.extend(items)
 
