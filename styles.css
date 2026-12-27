@@ -150,7 +150,7 @@ code {
   pointer-events: none;
   container: node / size;
   contain: layout style size;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   border: 1px solid var(--line);
   background: var(--node-bg);
   color: var(--ink);
@@ -196,12 +196,12 @@ code {
 }
 
 .graph-node.is-micro {
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .graph-node.is-fullscreen-panel {
   pointer-events: auto;
-  border-radius: 10px;
+  border-radius: 0;
   border-color: color-mix(in srgb, var(--op-color) 65%, var(--line-strong));
   background: var(--surface-solid);
   box-shadow: var(--shadow);
@@ -275,7 +275,7 @@ code {
   width: 100%;
   max-height: min(48vh, 460px);
   object-fit: contain;
-  border-radius: 2px;
+  border-radius: 0;
   border: 1px solid var(--line);
   display: block;
   margin-bottom: 10px;
@@ -289,7 +289,7 @@ code {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   border: 1px solid var(--line);
   margin-bottom: 14px;
   background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--op-color) 18%, transparent), transparent 72%),
@@ -340,15 +340,10 @@ code {
 
 /* Operation node */
 .node-operation {
-  border-radius: 999px;
+  border-radius: 0;
   border-width: 1.5px;
   border-color: color-mix(in srgb, var(--op-color) 70%, var(--line));
-  transition: border-color 0.14s ease, background-color 0.14s ease, border-radius 0.18s ease;
-}
-
-.node-operation.is-hovered,
-.node-operation.is-pinned {
-  border-radius: 10px;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .op-inner {
@@ -401,7 +396,7 @@ code {
 
 /* Domain node */
 .node-domain {
-  border-radius: 4px;
+  border-radius: 0;
   border-left: 2.5px solid var(--op-color);
 }
 
@@ -433,9 +428,6 @@ code {
 }
 
 @container node (min-width: 170px) and (min-height: 76px) {
-  .node-operation {
-    border-radius: 10px;
-  }
   .op-inner,
   .dom-inner {
     justify-content: flex-start;
@@ -464,7 +456,7 @@ code {
 
 /* Technique node + progressive LoD */
 .node-technique {
-  border-radius: 5px;
+  border-radius: 0;
   border-left: 2px solid color-mix(in srgb, var(--op-color) 80%, transparent);
 }
 
@@ -739,7 +731,7 @@ code {
 
 /* Save Satellite node */
 .graph-node.node-save {
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .save-inner {

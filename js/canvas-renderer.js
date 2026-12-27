@@ -24,16 +24,6 @@ function parseHexRgb(hex) {
   return `${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)}`;
 }
 
-function drawRoundedRectPath(ctx, x, y, w, h, r) {
-  const rad = Math.min(r, w * 0.5, h * 0.5);
-  ctx.moveTo(x + rad, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rad);
-  ctx.arcTo(x + w, y + h, x, y + h, rad);
-  ctx.arcTo(x, y + h, x, y, rad);
-  ctx.arcTo(x, y, x + w, y, rad);
-  ctx.closePath();
-}
-
 function drawCornerBrackets(ctx, x, y, w, h, leg) {
   ctx.beginPath();
   ctx.moveTo(x, y + leg);
@@ -359,10 +349,8 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.fill();
       continue;
     }
-    const rad = n.kind === "operation" ? h * 0.5 : n.kind === "save" ? 2 : n.micro ? 3 : 5;
-
     ctx.beginPath();
-    drawRoundedRectPath(ctx, x, y, w, h, rad);
+    ctx.rect(x, y, w, h);
     ctx.fillStyle = pal.nodeBg;
     ctx.fill();
 
@@ -387,7 +375,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     }
 
     ctx.beginPath();
-    drawRoundedRectPath(ctx, x, y, w, h, rad);
+    ctx.rect(x, y, w, h);
     ctx.lineWidth = n.kind === "operation" || (hasFilter && isMatch) ? 1.4 : 1;
     ctx.strokeStyle =
       n.kind === "operation" || isActive || (hasFilter && isMatch)
