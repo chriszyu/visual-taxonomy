@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Storytelling Taxonomy — Intent, routes and design techniques</title>
+<meta name="description" content="A decision-first, machine-readable taxonomy of visual storytelling intent, decision routes and design techniques for designers and AI agents.">
+<link rel="canonical" href="https://chriszyu.github.io/visual-taxonomy/taxonomy/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Visual Storytelling Taxonomy — Text index">
+<meta property="og:description" content="Browse visual storytelling techniques by intent and decision route.">
+<meta property="og:url" content="https://chriszyu.github.io/visual-taxonomy/taxonomy/">
+<style>
+:root{color-scheme:light dark;--bg:#f9f8f6;--ink:#202124;--muted:#52565d;--line:#d5d8dd;--accent:#285d79}
+@media(prefers-color-scheme:dark){:root{--bg:#161819;--ink:#f0f1f2;--muted:#b7bcc1;--line:#45494e;--accent:#aadcf0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.045em;line-height:1.05;margin:1.5rem 0 1rem}h2{font-size:1.9rem;margin:2.5rem 0 .4rem;line-height:1.2}h3{font-size:1.3rem;margin:1.8rem 0 .4rem}h4{font-size:1.08rem;margin:.2rem 0 .4rem}a{color:var(--accent);text-underline-offset:.15em}a:focus-visible{outline:2px solid;padding:.1rem}nav ul{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;list-style:none;padding:0}p{margin:.4rem 0 .7rem}article{border-top:1px solid var(--line);padding:1rem 0}.muted{color:var(--muted)}code{overflow-wrap:anywhere}section,article{scroll-margin-top:1rem}footer{border-top:1px solid var(--line);padding-top:1rem;margin-top:2rem}
+</style>
+</head>
+<body>
+<main>
+<a href="../">← Interactive graph</a>
+<h1>Visual Storytelling Taxonomy</h1>
+<p class="muted">Version 2.0.0 · 6 intents · 12 decision routes · 36 techniques</p>
+<p>A decision-first design reference for humans and AI agents. Start with the storytelling job, choose the relevant decision route, then select a technique based on its trigger and constraints.</p>
+<p><a href="../data/taxonomy.json">Canonical JSON</a> · <a href="../data/taxonomy.schema.json">JSON Schema</a> · <a href="https://github.com/chriszyu/visual-taxonomy#readme">Repository and usage guide</a></p>
+<nav aria-label="Storytelling intents"><ul>
+<li><a href="#orient">Orient</a></li>
+<li><a href="#focus">Focus</a></li>
+<li><a href="#contrast">Contrast</a></li>
+<li><a href="#progress">Progress</a></li>
+<li><a href="#reveal">Reveal</a></li>
+<li><a href="#connect">Connect</a></li>
+</ul></nav>
+<section id="orient"><h2>Orient</h2>
+<p><strong>How do I ground the viewer and lower cognitive load?</strong></p>
+<p>Establish the world, anchor spatial memory, and make the viewer feel safe before asking them to process stakes or detail.</p>
+<p>Reach for Orient on an opening beat, inside a dense archive/product, or right after a high-contrast climax when the audience needs to know where they stand.</p>
+<section id="spatial"><h3>Spatial</h3>
+<p>Anchor physical scale, depth, or an explorable map of the world.</p>
+<p><strong>Choose when:</strong> Choose Spatial when the viewer must grasp an environment, product ecosystem, or large library at a glance.</p>
+<article id="deep-establishing"><h4>Deep Establishing</h4>
+<p>Compose clear foreground, midground, and background planes so scale and setting register before the action begins.</p>
+<p><strong>Use when:</strong> Use when opening a story, brand world, or hero section where environment explains what the subject is up against.</p>
+<p><strong>Avoid when:</strong> Avoid on small cards or dense toolbars where depth turns into clutter — use high-key-clarity or negative-space-isolation instead.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, transition · ID: <code>deep-establishing</code></p>
+</article>
+<article id="spatial-index"><h4>Spatial Index</h4>
+<p>Lay an archive, catalog, or system out on a navigable 2D field instead of hiding it behind paginated lists or menus.</p>
+<p><strong>Use when:</strong> Use when users or viewers need to see the shape of a whole collection and spot patterns across items.</p>
+<p><strong>Avoid when:</strong> Avoid for linear step-by-step arguments where free roaming dilutes the point — use martini-glass-arc or scroll-choreography instead.</p>
+<p class="muted">Intensity: minimal · Story beats: opening, exploration · ID: <code>spatial-index</code></p>
+</article>
+<article id="high-key-clarity"><h4>High-Key Clarity</h4>
+<p>Use open, evenly lit surfaces, generous whitespace, and low tonal contrast so structure reads with zero friction.</p>
+<p><strong>Use when:</strong> Use for minimalist brands, documentation, onboarding, or whenever trust and fast scanning matter more than drama.</p>
+<p><strong>Avoid when:</strong> Avoid when the brief demands urgency, rebellion, or theatrical mood — use chiaroscuro-pool or chromatic-anchor instead.</p>
+<p class="muted">Intensity: minimal · Story beats: opening, proof, exploration · ID: <code>high-key-clarity</code></p>
+</article>
+</section>
+<section id="structural"><h3>Structural</h3>
+<p>Orient the viewer inside a multi-beat sequence so they always know where they are.</p>
+<p><strong>Choose when:</strong> Choose Structural when guiding an audience across scenes, scroll sections, or interactive steps without losing them.</p>
+<article id="martini-glass-arc"><h4>Martini Glass Arc</h4>
+<p>Open with a tight, author-guided narrative stem that teaches the thesis, then widen into free reader-driven exploration.</p>
+<p><strong>Use when:</strong> Use for interactive case studies, product launches, and data stories where dropping users straight into a complex tool would lose them.</p>
+<p><strong>Avoid when:</strong> Avoid for pure utility apps returning users open daily — go straight to spatial-index or high-key-clarity instead.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, exploration · ID: <code>martini-glass-arc</code></p>
+</article>
+<article id="tacit-landmark"><h4>Tacit Landmark</h4>
+<p>Embed quiet persistent anchors—step indices, crosshairs, progress rails, or pulsing handles—that orient and teach without instruction text.</p>
+<p><strong>Use when:</strong> Use when an unfamiliar layout, canvas, or story needs orientation cues without slapping modal tooltips or tutorial banners on top.</p>
+<p><strong>Avoid when:</strong> Avoid when a single irreversible action needs explicit confirmation copy — pair with clear labels instead.</p>
+<p class="muted">Intensity: minimal · Story beats: opening, transition, exploration · ID: <code>tacit-landmark</code></p>
+</article>
+<article id="consistent-eyeline"><h4>Consistent Eyeline</h4>
+<p>Keep the focal target, reading direction, or subject gaze anchored to the same screen zone across consecutive cuts or slides.</p>
+<p><strong>Use when:</strong> Use across slide decks, product walkthroughs, and multi-shot sequences so rapid cuts feel seamless instead of jarring.</p>
+<p><strong>Avoid when:</strong> Avoid when you deliberately want a jolt or plot twist — use edge-instability or category-subversion instead.</p>
+<p class="muted">Intensity: minimal · Story beats: transition, proof · ID: <code>consistent-eyeline</code></p>
+</article>
+</section>
+</section>
+<section id="focus"><h2>Focus</h2>
+<p><strong>What single protagonist must command the eye first?</strong></p>
+<p>Eliminate visual competition so one subject, word, or action unmistakably owns the beat.</p>
+<p>Reach for Focus when everything on screen has equal weight, a hero moment feels timid, or you have under a second to land a focal point.</p>
+<section id="staging"><h3>Staging</h3>
+<p>Use emptiness, light, and shadow to give one quiet subject total gravity.</p>
+<p><strong>Choose when:</strong> Choose Staging when the brief calls for minimalism, restraint, atmosphere, or luxury rather than loud scale.</p>
+<article id="negative-space-isolation"><h4>Negative Space Isolation</h4>
+<p>Surround a single subject with vast, quiet emptiness so nothing in the frame can compete with it.</p>
+<p><strong>Use when:</strong> Use in minimalist designs, hero launches, or whenever a single artifact or line of copy carries enough craft to stand alone.</p>
+<p><strong>Avoid when:</strong> Avoid if the isolated subject itself is generic stock imagery — pair with tactile-friction or use scale-dominance instead.</p>
+<p class="muted">Intensity: minimal · Story beats: opening, climax · ID: <code>negative-space-isolation</code></p>
+</article>
+<article id="chiaroscuro-pool"><h4>Chiaroscuro Pool</h4>
+<p>Plunge the periphery into deep shadow and carve out one dramatic pool of light directly on the subject.</p>
+<p><strong>Use when:</strong> Use for dark-mode hero moments, dramatic film beats, or product climaxes where you want tunnel-vision intensity.</p>
+<p><strong>Avoid when:</strong> Avoid for utility dashboards, forms, or approachable everyday brands — use high-key-clarity or negative-space-isolation instead.</p>
+<p class="muted">Intensity: loud · Story beats: escalation, climax · ID: <code>chiaroscuro-pool</code></p>
+</article>
+<article id="ambient-light-sweep"><h4>Ambient Light Sweep</h4>
+<p>Move a soft gradient, reflection, or shader glow across a quiet surface to create living focal presence without competing imagery.</p>
+<p><strong>Use when:</strong> Use for minimal heroes, brand backdrops, or meditative transitions that need motion and emotion without busy photography.</p>
+<p><strong>Avoid when:</strong> Avoid as an unbranded generic purple-blue AI backdrop — give it a deliberate palette-thread or tactile-friction grain.</p>
+<p class="muted">Intensity: minimal · Story beats: opening, transition · ID: <code>ambient-light-sweep</code></p>
+</article>
+</section>
+<section id="geometry"><h3>Geometry</h3>
+<p>Use scale, directional lines, and monumental type to force instant visual hierarchy.</p>
+<p><strong>Choose when:</strong> Choose Geometry when the brief needs bold energy, immediate scan hierarchy, or editorial authority.</p>
+<article id="scale-dominance"><h4>Scale Dominance</h4>
+<p>Render the hero element dramatically larger than everything around it, breaking normal proportional hierarchy.</p>
+<p><strong>Use when:</strong> Use when a single product, metric, or visual idea must dominate a busy feed or landing hero instantly.</p>
+<p><strong>Avoid when:</strong> Avoid making every section oversized — if everything is huge, nothing dominates; contrast it against genuinely small supporting detail.</p>
+<p class="muted">Intensity: loud · Story beats: opening, climax · ID: <code>scale-dominance</code></p>
+</article>
+<article id="leading-lines"><h4>Leading Lines</h4>
+<p>Align architectural edges, grids, connector threads, or subject gaze so geometry physically steers the eye straight to the focal point.</p>
+<p><strong>Use when:</strong> Use in multi-element layouts, diagrams, or scenes where viewers might otherwise wander off the main narrative path.</p>
+<p><strong>Avoid when:</strong> Avoid letting decorative lines point off the edge of the canvas — every strong vector should terminate on the beat&#x27;s subject.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, escalation, transition · ID: <code>leading-lines</code></p>
+</article>
+<article id="type-as-protagonist"><h4>Type as Protagonist</h4>
+<p>Make typography itself the primary visual actor—through scale, physical material, motion, or spatial choreography—replacing separate illustration.</p>
+<p><strong>Use when:</strong> Use when you have a killer headline, brand name, or manifesto and no photography can beat the weight of the words themselves.</p>
+<p><strong>Avoid when:</strong> Avoid for dense body paragraphs or utility labels where reading speed matters — keep expressive type to one hero beat.</p>
+<p class="muted">Intensity: loud · Story beats: opening, climax · ID: <code>type-as-protagonist</code></p>
+</article>
+</section>
+</section>
+<section id="contrast"><h2>Contrast</h2>
+<p><strong>How do I create tension, stakes, or unmistakable difference?</strong></p>
+<p>Use sharp visual or conceptual friction so the viewer feels conflict, urgency, or why this choice is unlike the status quo.</p>
+<p>Reach for Contrast when the work feels polite, generic, or low-stakes—or when pitching a bold before/after shift against category conventions.</p>
+<section id="sensory"><h3>Sensory</h3>
+<p>Create immediate visceral friction through color, material texture, or framing instability.</p>
+<p><strong>Choose when:</strong> Choose Sensory when difference must be felt in under half a second before a single word is read.</p>
+<article id="chromatic-anchor"><h4>Chromatic Anchor</h4>
+<p>Set one highly saturated, unmistakable hue against a monochrome or muted field so visual energy snaps straight to it.</p>
+<p><strong>Use when:</strong> Use in loud or minimalist-with-a-spike designs where one signal, product, or active path must slice through noise instantly.</p>
+<p><strong>Avoid when:</strong> Avoid using multiple competing saturated hues at once — if everything is neon, contrast collapses; check color-blind legibility too.</p>
+<p class="muted">Intensity: loud · Story beats: opening, escalation, climax · ID: <code>chromatic-anchor</code></p>
+</article>
+<article id="tactile-friction"><h4>Tactile Friction</h4>
+<p>Juxtapose opposing physical surfaces—fluid ink against rigid vector grid, raw grain against clinical glass, handmade against machined.</p>
+<p><strong>Use when:</strong> Use when digital UI feels sterile or synthetic and you want viewers to feel material craft before reading copy.</p>
+<p><strong>Avoid when:</strong> Avoid tiny micro-textures that turn to muddy noise at thumbnail scale — keep material contrast bold and well lit.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, escalation, proof · ID: <code>tactile-friction</code></p>
+</article>
+<article id="edge-instability"><h4>Edge Instability</h4>
+<p>Push the protagonist close to the frame border, break symmetry, or tilt the axis so gravity feels off-balance.</p>
+<p><strong>Use when:</strong> Use during an escalation or conflict beat when a neat centered composition feels far too safe for the emotion of the scene.</p>
+<p><strong>Avoid when:</strong> Avoid on resolution, checkout, or trust beats where calm stability is needed — resolve back to high-key-clarity or negative-space-isolation.</p>
+<p class="muted">Intensity: loud · Story beats: escalation, climax · ID: <code>edge-instability</code></p>
+</article>
+</section>
+<section id="narrative"><h3>Narrative</h3>
+<p>Create conceptual tension through competing ideas, wit, or deliberate rule-breaking.</p>
+<p><strong>Choose when:</strong> Choose Narrative when the viewer is reading an argument, comparison, pitch deck, or brand manifesto.</p>
+<article id="contrast-sparkline"><h4>Contrast Sparkline</h4>
+<p>Alternate consecutive beats between &#x27;what is&#x27; (friction, clutter, status quo) and &#x27;what could be&#x27; (clarity, possibility) until the new reality wins.</p>
+<p><strong>Use when:</strong> Use in pitch decks, product launches, and case studies where a single flat claim feels forgettable.</p>
+<p><strong>Avoid when:</strong> Avoid in a single static thumbnail with no sequence — use before-after-gap or chromatic-anchor instead.</p>
+<p class="muted">Intensity: loud · Story beats: escalation, climax · ID: <code>contrast-sparkline</code></p>
+</article>
+<article id="word-image-counterpoint"><h4>Word-Image Counterpoint</h4>
+<p>Make the headline and the visual carry two distinct, complementary—or playfully opposing—halves of one idea so meaning clicks in the gap.</p>
+<p><strong>Use when:</strong> Use when literal illustration (&#x27;happy team smiling next to word teamwork&#x27;) feels clichés-ridden and dead.</p>
+<p><strong>Avoid when:</strong> Avoid in safety-critical UX or hurried mobile instructions where literal clarity beats cleverness — use visual-metaphor instead.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, escalation, climax · ID: <code>word-image-counterpoint</code></p>
+</article>
+<article id="category-subversion"><h4>Category Subversion</h4>
+<p>Intentionally reject the default visual codes of your industry and import an unexpected genre grammar that fits your actual point of view.</p>
+<p><strong>Use when:</strong> Use when every competitor in the category looks identical (e.g. same SaaS gradient + bento cards) and blending in is fatal.</p>
+<p><strong>Avoid when:</strong> Avoid breaking usability conventions just to look weird — subvert aesthetic clichés while keeping tacit-landmark navigation clear.</p>
+<p class="muted">Intensity: loud · Story beats: opening, climax · ID: <code>category-subversion</code></p>
+</article>
+</section>
+</section>
+<section id="progress"><h2>Progress</h2>
+<p><strong>How do I carry the viewer across time, states, and rhythm?</strong></p>
+<p>Choreograph motion, transitions, and cadence so the story moves forward without ever breaking spatial memory.</p>
+<p>Reach for Progress when abrupt page cuts break context, a sequence feels sluggish or monotonous, or transformation happens over time.</p>
+<section id="continuity"><h3>Continuity</h3>
+<p>Preserve object identity while views, forms, or camera depth evolve.</p>
+<p><strong>Choose when:</strong> Choose Continuity when transitioning between states, layouts, or scenes without forcing the viewer to rebuild their mental map.</p>
+<article id="object-constancy-morph"><h4>Object Constancy Morph</h4>
+<p>Glide, resize, and re-arrange the exact same on-screen elements into a new view instead of hard-cutting to a fresh screen.</p>
+<p><strong>Use when:</strong> Use when switching between views (Radial → Flow → Orbit → Matrix), sorting items, or expanding a summary into detail.</p>
+<p><strong>Avoid when:</strong> Avoid morphing two completely unrelated concepts — a clean cut is more honest than a fake morph.</p>
+<p class="muted">Intensity: minimal · Story beats: transition, exploration · ID: <code>object-constancy-morph</code></p>
+</article>
+<article id="match-cut"><h4>Match Cut</h4>
+<p>Bridge two different scenes, products, or eras by aligning a shared silhouette, contour, or motion vector across the cut.</p>
+<p><strong>Use when:</strong> Use in reels, sizzle videos, or multi-slide stories when you need to leap across time or context without losing narrative thread.</p>
+<p><strong>Avoid when:</strong> Avoid forcing awkward shape matches that distort composition — if the link is conceptual rather than visual, use parallel-composition.</p>
+<p class="muted">Intensity: balanced · Story beats: transition, escalation · ID: <code>match-cut</code></p>
+</article>
+<article id="scroll-choreography"><h4>Scroll Choreography</h4>
+<p>Bind timeline progression, camera depth, or visual transformation directly to the viewer&#x27;s scroll gesture.</p>
+<p><strong>Use when:</strong> Use for product launches, interactive essays, and visual explainers where pacing should match the reader&#x27;s own curiosity.</p>
+<p><strong>Avoid when:</strong> Avoid hijacking scroll speed or locking users inside slow animations — keep scrubbing responsive, reversible, and respectful of reduced-motion.</p>
+<p class="muted">Intensity: balanced · Story beats: escalation, transition, climax · ID: <code>scroll-choreography</code></p>
+</article>
+</section>
+<section id="pacing"><h3>Pacing</h3>
+<p>Shape tempo, anticipation, and breathing room across visual beats.</p>
+<p><strong>Choose when:</strong> Choose Pacing when the story&#x27;s emotional arc depends on rhythm, tension-and-release, or letting a moment land.</p>
+<article id="rhythm-with-break"><h4>Rhythm with One Break</h4>
+<p>Establish a steady, predictable cadence of spacing, scale, or cut length—then break that rhythm sharply on the single beat that matters.</p>
+<p><strong>Use when:</strong> Use in galleries, landing pages, decks, and edits that feel monotonous or lack a clear climax.</p>
+<p><strong>Avoid when:</strong> Avoid breaking the rhythm on every beat — without at least 3 steady beats of affinity first, there is no pattern to break.</p>
+<p class="muted">Intensity: balanced · Story beats: escalation, climax · ID: <code>rhythm-with-break</code></p>
+</article>
+<article id="arrested-motion"><h4>Arrested Motion</h4>
+<p>Freeze a dynamic action, bloom, or transformation mid-trajectory—neither start nor finish—so kinetic energy hangs in the frame.</p>
+<p><strong>Use when:</strong> Use in static heroes, product stills, or interactive generators where a finished resting pose feels lifeless.</p>
+<p><strong>Avoid when:</strong> Avoid when the viewer needs to inspect the final completed artifact cleanly — pair with or follow into high-key-clarity.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, escalation · ID: <code>arrested-motion</code></p>
+</article>
+<article id="aspect-linger"><h4>Aspect Linger</h4>
+<p>Pause plot forward-motion to dwell across quiet detail, texture, and environmental frames so mood and weight sink in.</p>
+<p><strong>Use when:</strong> Use right before a climax or right after a major reveal so fast-moving stories feel human and cinematic rather than frantic.</p>
+<p><strong>Avoid when:</strong> Avoid in urgent conversion funnels or impatient utility tasks — use leading-lines or chromatic-anchor instead.</p>
+<p class="muted">Intensity: minimal · Story beats: opening, transition · ID: <code>aspect-linger</code></p>
+</article>
+</section>
+</section>
+<section id="reveal"><h2>Reveal</h2>
+<p><strong>What should I withhold first so seeing it changes the reading?</strong></p>
+<p>Control disclosure and cognitive closure so curiosity pulls the viewer deeper and the payoff earns belief.</p>
+<p>Reach for Reveal when showing everything upfront overwhelms, a teaser needs intrigue, or exposing the inner craft is your strongest proof.</p>
+<section id="progressive"><h3>Progressive</h3>
+<p>Unfold layers interactively as the viewer zooms, hovers, or peels back the surface.</p>
+<p><strong>Choose when:</strong> Choose Progressive when dense detail lives inside an interactive screen and should appear only as the user leans in.</p>
+<article id="zoom-as-navigation"><h4>Zoom as Navigation</h4>
+<p>Expand a compact landmark continuously into a full-viewport dossier as the user zooms or selects it, replacing abrupt page loads and modals.</p>
+<p><strong>Use when:</strong> Use in spatial libraries, node graphs, and interactive dossiers where opening popups or switching routes breaks mental maps.</p>
+<p><strong>Avoid when:</strong> Avoid for simple linear articles or forms where native scrolling is faster — use scroll-choreography instead.</p>
+<p class="muted">Intensity: minimal · Story beats: transition, exploration · ID: <code>zoom-as-navigation</code></p>
+</article>
+<article id="layer-peel"><h4>Layer Peel</h4>
+<p>Slice, x-ray, or explode an object or interface apart to expose the structure, tokens, or engineering underneath the polished shell.</p>
+<p><strong>Use when:</strong> Use when audiences doubt a glossy surface and seeing the internals (architecture, materials, tokens, wireframe) builds instant credibility.</p>
+<p><strong>Avoid when:</strong> Avoid showing messy internals that have no visual order — organize the cutaway into 3–4 readable strata.</p>
+<p class="muted">Intensity: balanced · Story beats: climax, proof · ID: <code>layer-peel</code></p>
+</article>
+<article id="partial-occlusion"><h4>Partial Occlusion</h4>
+<p>Deliberately crop, mask, or overlap the subject so only a distinctive fragment shows, inviting the viewer to lean in and reconstruct the whole.</p>
+<p><strong>Use when:</strong> Use for teasers, editorial covers, and hover-reveal cards where giving everything away immediately kills intrigue.</p>
+<p><strong>Avoid when:</strong> Avoid obscuring critical product comprehension on first-time utility screens — use high-key-clarity instead.</p>
+<p class="muted">Intensity: minimal · Story beats: opening, escalation · ID: <code>partial-occlusion</code></p>
+</article>
+</section>
+<section id="inference"><h3>Inference</h3>
+<p>Leave a deliberate cognitive gap so the viewer completes the meaning themselves.</p>
+<p><strong>Choose when:</strong> Choose Inference when a static frame, comparison, or hard evidence lets the audience draw the conclusion with more force than a claim.</p>
+<article id="before-after-gap"><h4>Before-After Gap</h4>
+<p>Present the starting friction and the transformed end state side by side, omitting the middle so the viewer&#x27;s brain supplies the leap.</p>
+<p><strong>Use when:</strong> Use for redesign case studies, productivity tools, and performance wins where the delta is the whole story.</p>
+<p><strong>Avoid when:</strong> Avoid unfair straw-man &#x27;before&#x27; states — keep framing and lighting identical so the improvement feels honest.</p>
+<p class="muted">Intensity: balanced · Story beats: escalation, proof, climax · ID: <code>before-after-gap</code></p>
+</article>
+<article id="process-as-proof"><h4>Process as Proof</h4>
+<p>Make the real research notes, heuristics, telemetry, sketches, or working code the visual centerpiece rather than hiding it behind marketing gloss.</p>
+<p><strong>Use when:</strong> Use on proof beats, case studies, and technical products where skeptical buyers trust receipts over adjectives.</p>
+<p><strong>Avoid when:</strong> Avoid dumping raw unedited logs — curate the 2–3 artifacts that clearly show *why* the decision worked.</p>
+<p class="muted">Intensity: minimal · Story beats: proof, climax · ID: <code>process-as-proof</code></p>
+</article>
+<article id="silhouette-clue"><h4>Silhouette Clue</h4>
+<p>Strip surface detail down to a shadow, footprint, reflection, or stark silhouette so the viewer recognizes the unseen protagonist by trace alone.</p>
+<p><strong>Use when:</strong> Use when a brand mark, character, or product silhouette is iconic—or when a mystery beat should imply presence without literal depiction.</p>
+<p><strong>Avoid when:</strong> Avoid with generic rectangular shapes (like a plain phone slab) that carry no recognizable silhouette — use tactile-friction instead.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, escalation · ID: <code>silhouette-clue</code></p>
+</article>
+</section>
+</section>
+<section id="connect"><h2>Connect</h2>
+<p><strong>How do I bind separate scenes, ideas, or emotions into one coherent story?</strong></p>
+<p>Weave recurring motifs, color arcs, metaphors, and shared cultural lineage so isolated beats lock together into a world the audience feels part of.</p>
+<p>Reach for Connect when sections feel like disconnected slides, an abstract idea needs an instant human bridge, or a multi-act story needs emotional cohesion.</p>
+<section id="callback"><h3>Callback</h3>
+<p>Link separate moments across a story through recurring visual echoes, color arcs, or mirrored framing.</p>
+<p><strong>Choose when:</strong> Choose Callback when you have multiple sections, acts, or screens that must feel like chapters of one unified narrative.</p>
+<article id="motif-echo"><h4>Motif Echo</h4>
+<p>Introduce a small signature visual element—a bracket, glyph, gesture, or sound—early and reprise it at pivotal later beats.</p>
+<p><strong>Use when:</strong> Use across multi-page sites, decks, and brand systems so the closing beat subconsciously rhymes with the opening.</p>
+<p><strong>Avoid when:</strong> Avoid repeating a motif identically everywhere until it becomes wallpaper — let its scale or color evolve with the story.</p>
+<p class="muted">Intensity: minimal · Story beats: opening, transition, climax · ID: <code>motif-echo</code></p>
+</article>
+<article id="palette-thread"><h4>Palette Thread</h4>
+<p>Map an intentional shift in color temperature or hue across acts (a Pixar-style color script) so emotional weather evolves with the story.</p>
+<p><strong>Use when:</strong> Use across multi-section pages, films, or pitch decks where each act represents a distinct emotional state (e.g., cold problem → warm resolution).</p>
+<p><strong>Avoid when:</strong> Avoid random rainbow section colors with no narrative logic — every hue shift must correspond to a real change in stakes or meaning.</p>
+<p class="muted">Intensity: loud · Story beats: escalation, transition, climax · ID: <code>palette-thread</code></p>
+</article>
+<article id="parallel-composition"><h4>Parallel Composition</h4>
+<p>Mirror the exact framing, grid structure, or silhouette across two different scenes or subjects so the viewer immediately links them as twins or cause-and-effect.</p>
+<p><strong>Use when:</strong> Use when linking Act 1 to Act 3, comparing two user personas, or showing how two visually different works share the same underlying mechanism.</p>
+<p><strong>Avoid when:</strong> Avoid pairing two subjects with no meaningful contrast or evolution — the rhyme needs a twist to land.</p>
+<p class="muted">Intensity: balanced · Story beats: transition, proof, climax · ID: <code>parallel-composition</code></p>
+</article>
+</section>
+<section id="bridge"><h3>Bridge</h3>
+<p>Connect abstract ideas to shared human symbols, rituals, or trusted craft lineage.</p>
+<p><strong>Choose when:</strong> Choose Bridge when an unfamiliar concept needs an instant mental model or emotional credibility borrowed from the real world.</p>
+<article id="visual-metaphor"><h4>Visual Metaphor</h4>
+<p>Translate an abstract system, algorithm, or strategy into one concrete, familiar physical object or diagram whose rules the viewer already knows.</p>
+<p><strong>Use when:</strong> Use when explaining technical systems, taxonomies, or abstract value props that turn into jargon when written in prose.</p>
+<p><strong>Avoid when:</strong> Avoid strained or clichéd metaphors (lightbulbs, puzzle pieces, chessboards) — pick a mechanism whose physics genuinely matches your product.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, proof · ID: <code>visual-metaphor</code></p>
+</article>
+<article id="ceremonial-elevation"><h4>Ceremonial Elevation</h4>
+<p>Use gallery plinths, museum-grade framing, laurels, or deliberate ritual spacing to signal that an artifact deserves reverent attention.</p>
+<p><strong>Use when:</strong> Use for showcases, awards, portfolio centerpieces, or flagship releases where presentation should turn a utility into an occasion.</p>
+<p><strong>Avoid when:</strong> Avoid elevating mundane settings or everyday utility controls — ceremony without craft reads as pretentious.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, climax · ID: <code>ceremonial-elevation</code></p>
+</article>
+<article id="era-and-code-echo"><h4>Era &amp; Code Echo</h4>
+<p>Borrow honest visual grammar from a beloved physical or historical craft—archival paper, optical viewfinders, Swiss print, analog film—to anchor modern work in lineage.</p>
+<p><strong>Use when:</strong> Use when a brand or digital instrument wants tactile soul and enduring lineage instead of disposable trendiness.</p>
+<p><strong>Avoid when:</strong> Avoid costume-level nostalgia that hurts legibility or feels pasted on — borrow structural discipline (grids, type, optics), not gimmick filters.</p>
+<p class="muted">Intensity: balanced · Story beats: opening, proof · ID: <code>era-and-code-echo</code></p>
+</article>
+</section>
+</section>
+<footer>Generated from the canonical public taxonomy. Cite technique IDs and version. Original taxonomy and implementation: <a href="https://www.chriszyu.com/">Chris Yu</a>. Referenced works retain their creators’ rights; adapt mechanisms rather than copying visuals.</footer>
+</main>
+</body>
+</html>
