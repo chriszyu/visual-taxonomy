@@ -86,6 +86,17 @@ class ImportTests(unittest.TestCase):
         self.assertTrue(small.is_file())
         self.assertEqual(index.read_bytes(), before)
 
+    def test_select_reviewed_entries_only(self):
+        first = self.batch().rename(self.base / "first.zip")
+        second = self.batch(name="other.jpg", slug="other")
+        paths = [first, second]
+        with self.assertRaisesRegex(ValueError, "absent"):
+            import_previews(paths, self.media, self.refs, True, {"example", "typo"})
+        self.assertFalse(self.media.exists())
+        import_previews(paths, self.media, self.refs, True, {"example"})
+        self.assertEqual(json.loads((self.media / "index.json").read_text())["slugs"], ["example"])
+        self.assertFalse((self.media / "other-small.webp").exists())
+
     def test_existing_pair_conflict_leaves_directory_unchanged(self):
         self.media.mkdir()
         dest = self.media / "example-large.webp"

@@ -29,6 +29,8 @@ python3 scripts/import_previews.py --media ../private-media --write ../incoming/
 
 The first command validates without writing. Both accept multiple ZIPs. Each ZIP needs a flat `manifest.json` keyed by exact image filename, with one still JPEG, PNG or WebP per slug. Each record supplies `slug`, `creator`, `instagram_url` (or `source_url`), `move`, `selection_status` (`observed` or `partial`), `dimensions` as `[width, height]` and `format` as `JPEG`, `PNG` or `WEBP`. Keep unavailable entries out of the ZIP. Retain the original manifest separately for the distinction between inspected selections and fallback covers.
 
+For a mixed batch, pass `--slug first-save --slug second-save` to both commands to import only those reviewed entries. The importer checks the ZIP inventory and validates the selected images. A missing requested slug stops the import before any files are written. Omitting the option imports every entry.
+
 The importer checks every batch before writing, rejects unknown slugs and public-image conflicts, reuses identical files and refuses to overwrite different ones. Run one import at a time. It updates the index after writing the pairs. Refresh the local graph to see them. Only the external directory changes.
 
 Run the importer tests with `python3 -B -m unittest discover -s tests -p 'test_import_previews.py'`. They use synthetic images in a temporary directory.

@@ -57,7 +57,7 @@ def previews(archive, name, item, refs):
             yield f"{slug}-{size}.webp", data.getvalue()
 
 
-def import_previews(paths, media, refs, write=False):
+def import_previews(paths, media, refs, write=False, selected=None):
     media = media.resolve()
     if media == ROOT or ROOT in media.parents:
         raise ValueError("Keep preview media outside the repository")
@@ -87,6 +87,8 @@ def import_previews(paths, media, refs, write=False):
                 if slug in seen:
                     raise ValueError(f"Duplicate selection for {slug}")
                 seen.add(slug)
+                if selected is not None and slug not in selected:
+                    continue
                 for filename, data in previews(archive, name, item, refs):
                     dest = media / filename
                     if dest.is_symlink() or (dest.exists() and dest.read_bytes() != data):
@@ -95,6 +97,11 @@ def import_previews(paths, media, refs, write=False):
                         pending[dest] = data
                 counts[item["selection_status"]] += 1
 
+    if selected is not None:
+        missing = selected - seen
+        if missing:
+            raise ValueError(f"Requested slugs absent from archives: {sorted(missing)}")
+        seen = selected
     added = sorted(seen.difference(slugs))
     if write and (added or pending):
         media.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -119,11 +126,12 @@ def main():
     parser.add_argument("archives", type=Path, nargs="+")
     parser.add_argument("--media", type=Path, required=True, help="External preview directory")
     parser.add_argument("--write", action="store_true", help="Import after visual review")
+    parser.add_argument("--slug", action="append", help="Import only this reviewed slug. Repeat for more.")
     args = parser.parse_args()
     refs = json.loads((ROOT / "data/references.json").read_bytes())["references"]
     try:
         counts, added, files = import_previews(
-            args.archives, args.media, {r["slug"]: r for r in refs}, args.write)
+            args.archives, args.media, {r["slug"]: r for r in refs}, args.write, set(args.slug) if args.slug else None)
     except (BadZipFile, KeyError, ValueError, OSError, TypeError) as exc:
         parser.error(str(exc))
     print("Imported" if args.write else "Dry run", f"— {counts['observed']} observed, "
