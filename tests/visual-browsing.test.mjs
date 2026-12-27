@@ -118,7 +118,7 @@ function checkBoxes(targets, count) {
   }
 }
 
-for (const count of [56, 223, 500, 1500]) {
+for (const count of [56, 223, 425, 500, 1500]) {
   test("stable, distinct thumbnail bounds with " + count + " synthetic saves", () => {
     const saves = Array.from({ length: count }, (_, i) => ({ ...fixture[i % fixture.length], id: String(i) }));
     const profiles = new Map(saves.map((s, i) => [s.id, describePixels(i % 3 ? blue : gray)]));
