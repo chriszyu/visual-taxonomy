@@ -52,10 +52,12 @@
       <div id="commandBar" class="command-bar">
         <div class="search-group" role="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.75"/><path d="m16 16 5 5"/></svg>
-          <input id="searchInput" type="search" placeholder="Search saves, moves, creators…" autocomplete="off" aria-label="Search techniques and saves">
+          <input id="searchInput" type="search" placeholder="Search subject, tone, technique…" autocomplete="off" aria-label="Search subject, tone, or technique">
           <span id="searchCount" class="cmd-count" aria-live="polite"></span>
           <button id="clearSearch" class="cmd-clear" type="button" hidden aria-label="Clear search">×</button>
-          <button id="briefToggle" class="brief-button" type="button" aria-expanded="false" aria-controls="briefPopover">Brief</button>
+          <button id="briefToggle" class="brief-button" type="button" aria-label="Filter by brief" data-tip="Filter by brief" aria-expanded="false" aria-controls="briefPopover">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
+          </button>
           <button id="paletteToggle" type="button" aria-label="Color and lightness" aria-controls="palettePopover" aria-expanded="false" data-tip="Color and lightness">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3a9 9 0 1 0 0 18c2.1 0 2.8-1.5 2-3.1-.8-1.8.2-3.4 2.2-3.4H18c2 0 3-1.4 3-3.4C21 6.5 16.6 3 12 3Z"/>
@@ -93,11 +95,6 @@
           <span id="matrixLabel">Story</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-
-        <div class="tool-group" id="datasetButtons" role="group" aria-label="Show saves">
-          <button type="button" data-dataset="images">Images only</button>
-          <button type="button" data-dataset="all">All</button>
-        </div>
 
         <div class="tool-group" id="actions">
           <button type="button" id="themeToggle" aria-label="Switch to light mode" data-tip="Light mode">
