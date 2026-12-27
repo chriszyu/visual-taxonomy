@@ -974,7 +974,7 @@ code {
   inset-inline: 0;
   margin-inline: auto;
   z-index: 85;
-  width: min(972px, 100% - 28px);
+  width: min(640px, 100% - 28px);
 }
 
 .command-bar, .tool-popover, #loadError {
@@ -1071,37 +1071,34 @@ code {
   height: 24px;
 }
 
-.command-bar .brief-button {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  background: var(--surface-2);
-  border: 1px solid var(--line-strong);
-}
-
-.command-bar .brief-button svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .command-bar button:hover, .action-list button:hover, .command-bar [aria-expanded="true"] {
   color: var(--ink);
   background: var(--line);
 }
 
-.command-bar [aria-pressed="true"][data-view],
+.command-bar [aria-pressed="true"],
+.command-bar [aria-expanded="true"],
 .command-bar .has-filters {
   background: var(--selected);
   color: var(--ink);
 }
 
-[data-view][aria-pressed="true"] svg { stroke-width: 2; }
-[data-view][aria-pressed="true"] :is(rect, circle) { fill: currentColor; }
+.command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) svg,
+#themeToggle:active svg { stroke-width: 2; }
+
+.command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) :is(rect, circle, .icon-fill):not(mask rect, mask circle),
+#themeToggle:active :is(.sun circle, .moon) { fill: currentColor; }
+
+#briefToggle:is([aria-expanded="true"], .has-filters) svg { stroke-width: 2.5; }
+
+#paletteToggle:is([aria-expanded="true"], .has-filters) .icon-fill {
+  fill: currentColor;
+  mask: url(#paletteDotsMask);
+}
+#paletteToggle:is([aria-expanded="true"], .has-filters) .icon-dot { opacity: 0; }
+
+#shareToggle .icon-active-fill { fill: currentColor; stroke: none; opacity: 0; }
+#shareToggle[aria-expanded="true"] .icon-active-fill { opacity: 1; }
 
 :root[data-theme="light"] #themeToggle .sun,
 :root:not([data-theme="light"]) #themeToggle .moon,
