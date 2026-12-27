@@ -1,0 +1,18 @@
+# Visual Taxonomy
+
+> A decision-first visual storytelling taxonomy and interactive design reference graph for designers and AI agents.
+
+Choose a storytelling intent, then a decision route, then a move based on trigger, avoid-when constraints, story beat and visual intensity. Reference techniques by stable ID and version; adapt mechanisms, not the surface appearance of other creators' work.
+
+## Start here
+- [Static taxonomy index](https://chriszyu.github.io/visual-taxonomy/taxonomy/): browse intents, routes and moves without JavaScript.
+- [Public interactive graph](https://chriszyu.github.io/visual-taxonomy/): explore visual storytelling techniques.
+- [README](https://github.com/chriszyu/visual-taxonomy#readme): overview and agent usage.
+
+## Machine-readable contract
+- [Canonical taxonomy JSON](https://chriszyu.github.io/visual-taxonomy/data/taxonomy.json): versioned decision-first data.
+- [Taxonomy JSON Schema](https://chriszyu.github.io/visual-taxonomy/data/taxonomy.schema.json): structural contract.
+- [Data contract and validation](https://github.com/chriszyu/visual-taxonomy/blob/main/docs/taxonomy-data.md): fields, stable identifiers, validation and citation.
+
+## Optional
+- [License](https://github.com/chriszyu/visual-taxonomy/blob/main/LICENSE): MIT for the original project; third-party referenced works retain separate rights.

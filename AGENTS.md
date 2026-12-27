@@ -24,3 +24,9 @@ Co-authored-by: Codex <codex@localhost>
 Keep the same metadata in the PR description so it can survive squash merges. When authorized to squash-merge, explicitly preserve the relevant trailers in the resulting commit message, accurately reflecting all contributors and verified review status. If a merge tool cannot preserve the trailers, report that limitation before merging. Do not rewrite existing commits to add attribution.
 
 Repository governance, branch protection, tests, and privacy rules remain in force. The trailers are an audit convention, not proof of authorship or review; Git Blame still identifies the last recorded author, with agent details accessible in that commit's message.
+
+## Public discoverability
+
+For intentionally public changes, follow the [repository discoverability standard](https://github.com/chriszyu/chriszyu/blob/main/docs/repository-discoverability.md). Use descriptive topics and public metadata, useful documentation and stable machine-readable data. Never optimize or cross-link private, authenticated, confidential, or intentionally non-indexed content. Do not imply guaranteed search ranking or unrestricted third-party media rights.
+
+When editing `data/taxonomy.json`, run `python3 scripts/generate_taxonomy_index.py` and `python3 scripts/generate_taxonomy_index.py --check` and validate against `data/taxonomy.schema.json`. Keep the private preview boundary unchanged.

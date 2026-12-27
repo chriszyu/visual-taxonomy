@@ -1,8 +1,8 @@
 # Visual Taxonomy
 
-A personal library of visual references organized by the **mechanism** underneath each image — explored as an interactive node graph for both humans and AI agents.
+A machine-readable visual storytelling taxonomy and interactive design reference library for designers and AI agents. Organize visual references by the **mechanism** underneath each image, then choose techniques by intent, decision route and move.
 
-**[Open the live interactive graph →](https://chriszyu.github.io/visual-taxonomy/)**
+**[Open the live interactive graph →](https://chriszyu.github.io/visual-taxonomy/)** · [Read the static taxonomy index](https://chriszyu.github.io/visual-taxonomy/taxonomy/) · [Data contract](docs/taxonomy-data.md)
 
 ![Visual Taxonomy interactive node graph](assets/preview.png)
 
@@ -38,6 +38,8 @@ The public app needs no build step, bundler or backend. See [Private visual prev
 - **Share** opens Add save, Import saves and Export JSON. Added and imported saves stay in this browser. Export downloads the selected collection, including saves outside the current search highlights.
 
 ## For AI agents
+
+Start with the [canonical taxonomy data](data/taxonomy.json), its [JSON Schema](data/taxonomy.schema.json) and [data contract](docs/taxonomy-data.md). The generated [text index](taxonomy/index.html) exposes the intent → decision route → move hierarchy without JavaScript. Run `python3 scripts/generate_taxonomy_index.py --check` when editing taxonomy content.
 
 When designing or building from this library:
 
