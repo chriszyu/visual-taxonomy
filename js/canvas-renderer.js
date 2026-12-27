@@ -180,12 +180,22 @@ export function drawBackground(ctx, s) {
 
   const ox = toSX(0);
   const oy = toSY(0);
-  if (meta.view === "radial" && meta.radii) {
-    for (const r of meta.radii) {
-      ctx.beginPath();
-      ctx.setLineDash(r > 700 ? [3, 6] : []);
-      ctx.arc(ox, oy, r * z, 0, Math.PI * 2);
-      ctx.stroke();
+  if (meta.view === "radial" && (meta.radii || meta.ellipses)) {
+    if (meta.radii) {
+      for (const r of meta.radii) {
+        ctx.beginPath();
+        ctx.setLineDash(r > 700 ? [3, 6] : []);
+        ctx.arc(ox, oy, r * z, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    if (meta.ellipses) {
+      ctx.setLineDash([3, 6]);
+      for (const el of meta.ellipses) {
+        ctx.beginPath();
+        ctx.ellipse(ox, oy, el.rx * z, el.ry * z, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
     ctx.setLineDash([]);
   } else if (meta.view === "orbit" && meta.rings) {
@@ -230,6 +240,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     edges,
     edgesByOp,
     hasFocus,
+    highlightOverlay = null,
     filterSet,
     activeNodes,
     activeEdges,
@@ -268,19 +279,19 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     }
   };
 
-  // 1. Batched dimmed edges (at most 6 stroke calls — one per operation)
+  // 1. Batched dimmed edges (quieter Ticket B weights so thumbnails read first)
   if (!isMatrix || hasFocus) {
     const dimAlpha = hasFilter
-      ? 0.048
+      ? 0.032
       : edges.length > 1000
-      ? 0.034
+      ? 0.022
       : edges.length > 140
-      ? 0.11
-      : 0.18;
+      ? 0.055
+      : 0.1;
 
     ctx.save();
     ctx.globalAlpha = bgNodeOpacity;
-    ctx.lineWidth = hasFilter ? 0.85 : 1.05;
+    ctx.lineWidth = hasFilter ? 0.7 : edges.length > 1000 ? 0.65 : edges.length > 140 ? 0.8 : 0.9;
     for (const [opId, list] of edgesByOp.entries()) {
       ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.defaultRgb},${dimAlpha})`;
       ctx.beginPath();
@@ -293,14 +304,15 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.stroke();
     }
 
-    // 2. Highlighted active or filtered edges on top
+    // 2. Highlighted active or filtered edges on top (with restrained category hover cue)
     if (hasFocus || hasFilter) {
       const hiList = hasFocus
         ? hasFilter
           ? [...activeEdges].filter((e) => filterSet.has(e.from) && filterSet.has(e.to))
           : [...activeEdges]
         : edges.filter((e) => filterSet.has(e.from) && filterSet.has(e.to));
-      const hiAlpha = hasFocus ? 0.92 : 0.74;
+      const isCue = hasFocus && highlightOverlay?.categoryEmphasis === "cue";
+      const hiAlpha = isCue ? 0.42 : hasFocus ? 0.92 : 0.74;
       const byOpHi = new Map();
       for (const e of hiList) {
         let b = byOpHi.get(e.opId);
@@ -310,7 +322,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
         }
         b.push(e);
       }
-      ctx.lineWidth = hasFocus ? 1.85 : 1.5;
+      ctx.lineWidth = isCue ? 1.35 : hasFocus ? 1.85 : 1.5;
       for (const [opId, list] of byOpHi.entries()) {
         ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.defaultRgb},${hiAlpha})`;
         ctx.beginPath();
@@ -334,7 +346,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     if (x + w < -20 || x > vw + 20 || y + h < -20 || y > vh + 20) continue;
 
     const isMatch = !hasFilter || filterSet.has(n.key);
-    const isActive = hasFocus && isMatch && activeNodes.has(n.key);
+    const isActive = hasFocus && isMatch && (activeNodes.has(n.key) || Boolean(highlightOverlay?.categoryNodes?.has(n.key)));
     const isDimmed = hasFilter && !isMatch;
     const alpha = n.alpha * bgNodeOpacity * (isDimmed ? 0.22 : 1);
     if (alpha < 0.03) continue;

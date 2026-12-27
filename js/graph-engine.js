@@ -14,6 +14,17 @@ import {
   drawReticleAndBrackets,
   smoothstep,
 } from "./canvas-renderer.js";
+import {
+  canCategoryTakeZoom,
+  clearCategoryHighlight,
+  createCategoryHighlightState,
+  isCategoryNode,
+  resolveHighlightOverlay,
+  sanitizeCategoryHighlight,
+  setCategoryHover,
+  shouldCategoryYieldProximity,
+  toggleCategoryHighlight,
+} from "./category-highlight.js";
 import { LIGHT_OP_COLORS, OP_COLORS, STORY_AXES, domainFromUrl, isKeyEligible, opColor } from "./data.js";
 import { previewUrl } from "./previews.js";
 import { glyphSvg } from "./glyphs.js";
@@ -100,6 +111,8 @@ export class GraphEngine {
 
     this.hoveredKey = null;
     this.pinnedKey = null;
+    this.categoryState = createCategoryHighlightState();
+    this.highlightOverlay = null;
     this.immersionKey = null;
     this.detailLocked = false;
     this.detailEase = 0;
@@ -312,7 +325,9 @@ export class GraphEngine {
     }
 
     if (relZoom >= IMM_ON_ZOOM || targetRelZoom >= IMM_ON_ZOOM) {
-      const nextKey = this.resolveBrowsingTargetKey();
+      const candidateKey = this.resolveBrowsingTargetKey();
+      const candidate = candidateKey ? this.nodeMap.get(candidateKey) : null;
+      const nextKey = canCategoryTakeZoom(candidate, { filterSet: this.filterSet }) ? candidateKey : null;
       let changed = false;
       if (nextKey !== this.immersionKey) {
         this.immersionKey = nextKey;
@@ -352,8 +367,18 @@ export class GraphEngine {
         this.draggingNode = null;
       }
     }
+    this.categoryState = sanitizeCategoryHighlight(this.categoryState, this.nodeMap, this.filterSet);
     this.updateHighlightClasses();
     this.markDirty(true);
+  }
+
+  clearCategorySelection() {
+    if (!this.categoryState.selectedKey && !this.categoryState.hoveredKey) return false;
+    this.categoryState = clearCategoryHighlight(this.categoryState);
+    this.updateHighlightClasses();
+    this.cb.onCategoryHighlight?.(null);
+    this.markDirty(true);
+    return true;
   }
 
   setPinned(key) {
@@ -367,7 +392,7 @@ export class GraphEngine {
 
   expandNode(key, options = {}) {
     const n = this.nodeMap.get(key);
-    if (!this.isTargetEligible(n)) return;
+    if (!this.isTargetEligible(n) || !canCategoryTakeZoom(n, { explicit: true, filterSet: this.filterSet })) return;
     this.captureBrowseView(key, { x: n.sx, y: n.sy }, options.triggerEl || null);
     this.clearWheelHold();
     this.detailExitCooldownUntil = 0;
@@ -553,6 +578,7 @@ export class GraphEngine {
 
     if (this.pinnedKey && !this.nodeMap.has(this.pinnedKey)) this.pinnedKey = null;
     this.clearStaleTargets((k) => this.nodeMap.has(k));
+    this.categoryState = sanitizeCategoryHighlight(this.categoryState, this.nodeMap, this.filterSet);
 
     this.updateHighlightClasses();
     this.markDirty(true);
@@ -684,9 +710,18 @@ export class GraphEngine {
 
   updateHighlightClasses() {
     const focusKey = this.getEffectiveTargetKey();
-    const { activeNodes, activeEdges } = this.getActiveChain(focusKey);
-    this.activeNodes = activeNodes;
-    this.activeEdges = activeEdges;
+    const imageChain = this.getActiveChain(focusKey);
+    const overlay = resolveHighlightOverlay({
+      state: this.categoryState,
+      imageChain,
+      adj: this.adj,
+      nodeMap: this.nodeMap,
+      filterSet: this.filterSet,
+      imageTargetKey: focusKey,
+    });
+    this.highlightOverlay = overlay;
+    this.activeNodes = overlay.activeNodes;
+    this.activeEdges = overlay.activeEdges;
     if (focusKey !== this.lastEffectiveKey) {
       this.lastEffectiveKey = focusKey;
       this.cb.onFocusChange?.(focusKey ? this.nodeMap.get(focusKey) || null : null);
@@ -1051,7 +1086,20 @@ export class GraphEngine {
       }
 
       const hit = this.hitTest(sx, sy);
-      this.setHovered(hit);
+      if (hit && isCategoryNode(hit)) {
+        this.setHovered(null);
+        const nextCat = setCategoryHover(this.categoryState, hit.key, this.nodeMap, this.filterSet);
+        if (nextCat.hoveredKey !== this.categoryState.hoveredKey) {
+          this.categoryState = nextCat;
+          this.updateHighlightClasses();
+        }
+      } else {
+        if (this.categoryState.hoveredKey) {
+          this.categoryState = setCategoryHover(this.categoryState, null, this.nodeMap, this.filterSet);
+          this.updateHighlightClasses();
+        }
+        this.setHovered(hit);
+      }
       this.stage.style.cursor = hit ? "pointer" : "grab";
       this.markDirty(true);
     });
@@ -1071,12 +1119,19 @@ export class GraphEngine {
       this.stage.classList.remove("is-panning");
 
       if (wasNode && !this.dragMoved && isKeyEligible(this.filterSet, wasNode.key)) {
+        if (isCategoryNode(wasNode)) {
+          const res = toggleCategoryHighlight(this.categoryState, wasNode.key, this.nodeMap, this.filterSet);
+          this.categoryState = res.state;
+          this.updateHighlightClasses();
+          this.cb.onCategoryHighlight?.(this.categoryState.selectedKey ? wasNode : null);
+          this.markDirty(true);
+          return;
+        }
         const now = this.now();
         const isDouble = this.lastClickKey === wasNode.key && now - this.lastClickTs < DOUBLE_CLICK_MS;
         this.lastClickKey = wasNode.key;
         this.lastClickTs = now;
-        const expandOnRepeat = wasNode.kind !== "save" && this.pinnedKey === wasNode.key;
-        if (isDouble || expandOnRepeat) {
+        if (isDouble) {
           this.expandNode(wasNode.key, { triggerEl: this.stage });
           this.cb.onPin?.(wasNode);
         } else {
@@ -1089,11 +1144,13 @@ export class GraphEngine {
       } else if (wasCam && !this.dragMoved) {
         if (this.immersionKey) {
           this.exitImmersion(true);
-        } else if (this.pinnedKey || this.hoveredKey) {
+        } else if (this.pinnedKey || this.hoveredKey || this.categoryState.selectedKey) {
           this.setHovered(null);
           this.pinnedKey = null;
+          this.categoryState = clearCategoryHighlight(this.categoryState);
           this.updateHighlightClasses();
           this.cb.onPin?.(null);
+          this.cb.onCategoryHighlight?.(null);
           this.markDirty(true);
         }
       }
@@ -1103,6 +1160,10 @@ export class GraphEngine {
       this.lens.active = false;
       this.lens.targetStrength = 0;
       this.clearWheelHold();
+      if (this.categoryState.hoveredKey) {
+        this.categoryState = setCategoryHover(this.categoryState, null, this.nodeMap, this.filterSet);
+        this.updateHighlightClasses();
+      }
       if (!this.isDetailLocked()) this.setHovered(null);
       this.markDirty(true);
     });
@@ -1217,7 +1278,8 @@ export class GraphEngine {
           nodeMap: this.nodeMap,
           edges: this.edges,
           edgesByOp: this.edgesByOp,
-          hasFocus: Boolean(this.getEffectiveTargetKey()),
+          hasFocus: Boolean(this.highlightOverlay?.hasFocus ?? this.getEffectiveTargetKey()),
+          highlightOverlay: this.highlightOverlay,
           filterSet: this.filterSet,
           activeNodes: this.activeNodes,
           activeEdges: this.activeEdges,
@@ -1326,7 +1388,7 @@ export class GraphEngine {
       n.bsy = (n.y - this.cam.y) * this.cam.zoom + this.vh * 0.5;
 
       let prox = 0;
-      if (useLens && this.isTargetEligible(n)) {
+      if (useLens && this.isTargetEligible(n) && !shouldCategoryYieldProximity(n)) {
         const dist = Math.hypot(n.bsx - this.lens.sx, n.bsy - this.lens.sy);
         if (dist < this.lens.radius) {
           prox = smoothstep(1 - dist / this.lens.radius) * this.lens.strength;
@@ -1392,7 +1454,7 @@ export class GraphEngine {
       const n = this.nodes[i];
       const isImm = n.key === this.immersionKey && growProgress > 0.001;
       const isFocal = n.key === focusKey;
-      const tAtt = isImm || isFocal || n.key === this.pinnedKey ? 1 : n._prox * 0.55;
+      const tAtt = isImm || isFocal || n.key === this.pinnedKey ? 1 : n._prox * 0.72;
       const attDiff = tAtt - n.att;
       if (Math.abs(attDiff) > 0.003) {
         n.att += attDiff * attK;
@@ -1404,19 +1466,20 @@ export class GraphEngine {
       let curW = n.w * this.cam.zoom;
       let curH = n.h * this.cam.zoom;
       if (isFocal) {
+        // Ticket B graduated sizing: cap incidental hover jump below 292x268 while staying ahead of boosted peers.
         const mid = MID_CARD_SIZE[n.kind] || MID_CARD_SIZE.technique;
         const growT = Math.pow(n.att, 0.9);
-        const targetMidW = Math.max(curW, mid.w);
-        const targetMidH = Math.max(curH, mid.h);
-        curW = curW + (targetMidW - curW) * growT;
-        curH = curH + (targetMidH - curH) * growT;
+        const capW = n.kind === "save" ? Math.max(curW, clamp(curW * 1.95, 112, 204), curW * 1.3 * 1.15) : Math.max(curW, mid.w);
+        const capH = n.kind === "save" ? Math.max(curH, capW * Math.max(n.h / Math.max(1, n.w), 0.82)) : Math.max(curH, mid.h);
+        curW = curW + (capW - curW) * growT;
+        curH = curH + (capH - curH) * growT;
         if (isImm) {
           curW = curW + (fullW - curW) * sizeBlend;
           curH = curH + (fullH - curH) * sizeBlend;
         }
       } else {
         const hasImage = n.kind === "save" && previewUrl(n.data, "small");
-        const boost = 1 + n.att * (hasImage ? (n.micro ? 1.6 : 0.85) : n.micro ? 0.35 : 0.12);
+        const boost = 1 + n.att * (hasImage ? 0.42 : n.micro ? 0.24 : 0.14);
         curW *= boost;
         curH *= boost;
       }

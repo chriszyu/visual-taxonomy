@@ -92,6 +92,11 @@ function firstEligibleBriefMove() {
 function updateStatus() {
   const engine = appState.engine;
   const policy = appState.eligibility;
+  const catNode = engine.categoryState?.selectedKey ? engine.nodeMap.get(engine.categoryState.selectedKey) : null;
+  if (catNode && !engine.pinnedKey) {
+    $("graphStatus").textContent = `Highlighted ${catNode.label} examples — click again or Esc to clear`;
+    return;
+  }
   const pin = engine.nodeMap.get(engine.pinnedKey);
   if (pin) {
     if (pin.kind === "save" && policy?.restricted) {
@@ -1132,6 +1137,7 @@ async function init() {
         updateStatus();
       },
       onOrbit: (key) => jumpToNode(key, true),
+      onCategoryHighlight: () => updateStatus(),
       onDelete: (id) => deleteLocalSave(id),
     }
   );
@@ -1183,6 +1189,8 @@ async function init() {
         closeDrawer();
       } else if ($("commandBar").querySelector('[aria-expanded="true"]')) {
         closePopover(true);
+      } else if (appState.engine?.clearCategorySelection?.()) {
+        updateStatus();
       } else {
         appState.engine.setHovered(null);
         appState.engine.setPinned(null);

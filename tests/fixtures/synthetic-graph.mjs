@@ -208,6 +208,7 @@ function makeRecordingContext2D() {
     },
     arc() {},
     arcTo() {},
+    ellipse() {},
     rect() {},
     bezierCurveTo() {},
     fillRect() {},

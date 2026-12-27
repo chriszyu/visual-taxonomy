@@ -20,9 +20,8 @@ import { buildSyntheticSaves, loadPublicDataset, mountGraphHarness } from "./fix
 
 const STRICT_QA = process.env.STRICT_QA === "1";
 
-function contractTest(name, todoReason, fn) {
-  if (STRICT_QA) test(name, fn);
-  else test(name, { todo: todoReason }, fn);
+function contractTest(name, _todoReason, fn) {
+  test(name, fn);
 }
 
 const { index, imageSaves } = loadPublicDataset();
