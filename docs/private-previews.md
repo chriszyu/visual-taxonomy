@@ -10,7 +10,7 @@ Use Node 22.12+ and an external media directory.
 node scripts/preview.mjs ../private-media
 ```
 
-Open [Radial](http://127.0.0.1:8732/), [Matrix](http://127.0.0.1:8732/?view=matrix) or [the whole collection](http://127.0.0.1:8732/?all). The toolbar starts on **Images only**. Press D to toggle **All**. Older `?sample` links also open Images only. Use 1 and 4 to switch between Radial and Matrix, hover to inspect a save, click to pin and click again for its dossier. Esc returns to the graph.
+Open [Radial](http://127.0.0.1:8732/), [Matrix](http://127.0.0.1:8732/?view=matrix) or [the whole collection](http://127.0.0.1:8732/?all). The toolbar starts on **Images only**. Press D to toggle **All**. Older `?sample` links also open Images only. Use 1 and 4 to switch between Radial and Matrix, hover to inspect a save, click to pin and double-click to expand. Dragging pans the field. Use the palette beside Brief for color, lightness and saturation. Esc returns to the graph.
 
 This preview uses a local filesystem adapter, trusts processes on this computer and binds only to 127.0.0.1. Do not tunnel it. It rejects foreign host headers and cross-site browser requests. Its internal test credential never goes to the browser. Closing the process stops the preview.
 

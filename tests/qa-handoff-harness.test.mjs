@@ -235,7 +235,7 @@ contractTest(
   }
 );
 
-test("drag and pan suppress unintended click-pin and preserve camera/node movement", async () => {
+test("dragging the background, a save or a label pans without repositioning nodes", async () => {
   const saves = buildSyntheticSaves(index);
   const h = await mountGraphHarness({ index, saves, view: "radial", imagesOnly: true });
   try {
@@ -251,15 +251,21 @@ test("drag and pan suppress unintended click-pin and preserve camera/node moveme
     assert.ok(Math.hypot(h.engine.cam.x - camBefore.x, h.engine.cam.y - camBefore.y) > 10, "pan must move camera");
     assert.equal(h.getSnapshot().pinnedKey, null, "pan must not pin node");
 
-    // Node drag on A must move A without pinning or expanding.
-    const aNow = h.engine.nodeMap.get(a.key);
-    const aBefore = { x: aNow.x, y: aNow.y };
-    h.pointerDown(aNow.sx, aNow.sy, 2);
-    h.pointerMove(aNow.sx + 40, aNow.sy + 30, 2);
-    h.pointerUp(aNow.sx + 40, aNow.sy + 30, 2);
-    h.settle();
-    assert.ok(Math.hypot(aNow.x - aBefore.x, aNow.y - aBefore.y) > 10, "drag must move node");
-    assert.equal(h.getSnapshot().immersionKey, null, "drag must not expand node");
+    for (const node of [a, h.engine.nodes.find(n => n.kind === "operation")]) {
+      const positions = h.engine.nodes.map(n => [n.tx, n.ty]);
+      const { x, y, zoom } = h.engine.cam;
+      const { sx, sy } = node;
+      h.pointerDown(sx, sy, 2);
+      for (let i = 1; i <= 40; i++) h.pointerMove(sx + i, sy + i, 2);
+      h.pointerUp(sx + 40, sy + 40, 2);
+      h.settle();
+      assert.deepEqual(h.engine.nodes.map(n => [n.tx, n.ty]), positions);
+      assert.ok(Math.abs((x - h.engine.cam.x) * zoom - 40) < 0.1);
+      assert.ok(Math.abs((y - h.engine.cam.y) * zoom - 40) < 0.1);
+      assert.equal(h.engine.pinnedKey, null);
+      assert.equal(h.engine.categoryState.selectedKey, null);
+      assert.equal(h.engine.immersionKey, null);
+    }
   } finally {
     h.destroy();
   }

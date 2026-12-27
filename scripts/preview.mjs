@@ -12,7 +12,7 @@ const { references } = JSON.parse(await read("data/references.json"));
 const files = new Set([
   "index.html", "styles.css", "favicon.svg", "data/taxonomy.json", "data/references.json",
   "data/ux-resources.json", "js/app.js", "js/graph-engine.js", "js/layouts.js", "js/data.js",
-  "js/glyphs.js", "js/canvas-renderer.js", "js/sound.js", "js/previews.js",
+  "js/glyphs.js", "js/canvas-renderer.js", "js/sound.js", "js/previews.js", "js/category-highlight.js", "js/visual.js",
   ...references.map(r => r.image_url).filter(p => /^(assets\/thumbs|entries\/[\w-]+)\/[\w-]+\.(webp|jpe?g|avif|png)$/.test(p)),
 ]);
 if (process.argv[2] === "--build") {

@@ -10,7 +10,6 @@ import {
   opColor,
   STORY_AXES,
   STORY_BEATS,
-  computeFilterMatches,
   createEligibilityPolicy,
   domainFromUrl,
   exportReferencesJson,
@@ -26,6 +25,10 @@ import {
 } from "./data.js";
 import { glyphSvg } from "./glyphs.js";
 import { previewUrl, withImages } from "./previews.js";
+import {
+  families, sampleThumbnails, familyName, createVisualFilters, matchesVisual,
+  lightNames, lightBand, saturationNames, saturationBand,
+} from "./visual.js";
 import { GraphEngine } from "./graph-engine.js";
 import { buildEdges, buildGraphNodes, computeLayout } from "./layouts.js";
 import { isSoundEnabled, playLayout, setSoundEnabled } from "./sound.js";
@@ -45,6 +48,9 @@ const appState = {
   archiveRefs: [],
   archiveLoaded: false,
   dataset: "images",
+  matrixGroup: "story",
+  profiles: new Map(),
+  filters: createVisualFilters(),
   unavailable: new Set(),
   visibleRefs: [],
   view: "radial", // radial | flow | orbit | matrix
@@ -89,7 +95,42 @@ function firstEligibleBriefMove() {
   return appState.briefResult?.top.find((s) => isEligibleKey(`tech:${s.id}`)) || null;
 }
 
+function updateContext() {
+  const { engine, eligibility, profiles } = appState;
+  if (!engine) return;
+  const overlay = engine.highlightOverlay;
+  const selected = engine.nodeMap.get(overlay?.categoryKey);
+  const cue = engine.nodeMap.get(overlay?.hoveredCategoryKey);
+  const item = engine.getEffectiveTarget();
+  const parts = [];
+  if (selected) {
+    const count = overlay.categorySaveKeys.size;
+    parts.push(selected.label, count + (count === 1 ? " example" : " examples"));
+  } else if (cue) {
+    parts.push(cue.label);
+  }
+  if (item?.kind === "save") {
+    const profile = profiles.get(item.id);
+    if (engine.meta.reference && item.tier > 0 && item.tier < 4) parts.push(engine.meta.names[item.tier]);
+    if (profile && (engine.meta.byColor || engine.meta.reference || hasVisualFilters() || engine.pinnedKey === item.key)) {
+      parts.push(familyName(profile), lightNames[lightBand(profile.light)]);
+    }
+    if (engine.meta.byColor && !selected) {
+      const move = appState.index.techMap.get(item.data.technique_ids[0]);
+      if (move) parts.push(move.technique.name);
+    }
+  }
+  if (item?.kind === "save" && eligibility?.briefActive && eligibility.isEligible(item.key)) {
+    const moves = eligibility.getSaveQualification(item.data).matchedMoves;
+    if (moves.length) parts.push("Matches " + moves.map(m => m.name).join(", "));
+  }
+  $("contextLabel").textContent = parts.join("  ·  ");
+  $("graphContext").hidden = !parts.length;
+  $("categoryClear").hidden = $("categoryDetails").hidden = !selected;
+}
+
 function updateStatus() {
+  updateContext();
   const engine = appState.engine;
   const policy = appState.eligibility;
   const catNode = engine.categoryState?.selectedKey ? engine.nodeMap.get(engine.categoryState.selectedKey) : null;
@@ -134,29 +175,38 @@ function refreshGraph(immediate = false, refit = true) {
     button.setAttribute("aria-pressed", String(button.dataset.dataset === appState.dataset));
   }
   const nodes = buildGraphNodes(appState.index, saves);
-  const edges = buildEdges(appState.index, saves);
-  const counts = saveCountsMap(saves);
-  appState.engine.setGraph(nodes, edges, counts);
+  appState.engine.setGraph(nodes, buildEdges(appState.index, saves), saveCountsMap(saves));
   if (!appState.engine.nodeMap.has(appState.focusKey)) appState.focusKey = null;
   applyFilterHighlight();
   applyCurrentLayout(immediate, refit);
+  // Resolve new samples together so the field only has to settle once.
+  const missing = images.filter(ref => !appState.profiles.has(ref.id));
+  if (missing.length) {
+    $("paletteToggle").setAttribute("aria-busy", "true");
+    sampleThumbnails(missing, appState.engine).then(samples => {
+      if (appState.visibleRefs !== saves) return;
+      for (const ref of missing) appState.profiles.set(ref.id, samples.get(ref.id) || null);
+      $("paletteToggle").removeAttribute("aria-busy");
+      applyFilterHighlight();
+      if (!appState.engine.isDetailLocked()) applyCurrentLayout(false, appState.view === "orbit" || isColorMatrix());
+    });
+  } else $("paletteToggle").removeAttribute("aria-busy");
+}
+
+function isColorMatrix() {
+  return appState.view === "matrix" && appState.matrixGroup === "color";
 }
 
 function applyCurrentLayout(immediate = false, refit = true) {
   const saves = currentSaves();
-  const policy = appState.eligibility;
-  const fallbackKey = policy?.restricted
-    ? (firstEligibleBriefMove() ? `tech:${firstEligibleBriefMove().id}` : policy.matched?.values().next().value || null)
-    : appState.index.techMap.has("contrast-sparkline")
-    ? "tech:contrast-sparkline"
-    : `tech:${appState.index.flat[0]?.technique.id || ""}`;
-  const focusKey =
-    (appState.focusKey && isEligibleKey(appState.focusKey) ? appState.focusKey : null) ||
-    (appState.engine.pinnedKey && isEligibleKey(appState.engine.pinnedKey) ? appState.engine.pinnedKey : null) ||
-    fallbackKey;
-  const layout = computeLayout(appState.view, appState.index, saves, appState.engine.nodes, {
-    focusKey,
-    imagesOnly: appState.dataset === "images",
+  const { engine, profiles, view } = appState;
+  const focusKey = [appState.focusKey, engine.pinnedKey, engine.categoryState.selectedKey]
+    .find(key => key && isEligibleKey(key) && engine.nodeMap.has(key))
+    || engine.nodes.find(n => n.kind === "save" && isEligibleKey(n.key) && profiles.get(n.id))?.key
+    || engine.nodes.find(n => n.kind === "save" && isEligibleKey(n.key))?.key;
+  $("matrixGroup").hidden = view !== "matrix";
+  const layout = computeLayout(view, appState.index, saves, engine.nodes, {
+    focusKey, profiles, byColor: isColorMatrix(), imagesOnly: appState.dataset === "images",
     narrow: window.innerWidth <= 780,
   });
   appState.engine.applyLayout(layout, immediate);
@@ -167,7 +217,23 @@ function applyCurrentLayout(immediate = false, refit = true) {
   updateStatus();
 }
 
+function setMatrixGroup(group) {
+  closePopover(true);
+  appState.matrixGroup = group;
+  $("matrixLabel").textContent = group === "color" ? "Color" : "Story";
+  for (const button of document.querySelectorAll("[data-group]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.group === group));
+  }
+  const { engine } = appState;
+  engine.exitImmersion(false);
+  engine.clearTransientTargets();
+  if (group === "color" && engine.pinnedKey && !engine.pinnedKey.startsWith("save:")) engine.setPinned(null);
+  applyCurrentLayout();
+  playLayout();
+}
+
 function setView(view) {
+  appState.engine.exitImmersion(false);
   closePopover();
   appState.view = view;
   playLayout();
@@ -203,6 +269,9 @@ function toggleSound() {
 }
 
 function resetView() {
+  appState.filters = createVisualFilters();
+  if (appState.matrixGroup === "color") setMatrixGroup("story");
+  appState.engine.clearCategorySelection();
   appState.query = "";
   $("searchInput").value = "";
   $("clearSearch").hidden = true;
@@ -270,17 +339,25 @@ function setupPopovers() {
 
 /* ---------- Search + Brief Highlighting ---------- */
 function applyFilterHighlight() {
+  const { filters, profiles } = appState;
+  const visualIds = hasVisualFilters()
+    ? new Set(currentSaves().filter(ref => matchesVisual(profiles.get(ref.id), filters)).map(ref => ref.id))
+    : null;
   const policy = createEligibilityPolicy(
     appState.index,
     currentSaves(),
     appState.query,
-    appState.briefResult
+    appState.briefResult,
+    visualIds
   );
   appState.eligibility = policy;
   $("searchCount").textContent =
-    policy.briefActive && !policy.searchActive
+    policy.restricted
       ? `${policy.eligibleSaveCount} ${policy.eligibleSaveCount === 1 ? "save" : "saves"}`
       : policy.countLabel;
+  const count = policy.eligibleSaveCount;
+  $("paletteCount").textContent = $("paletteToggle").hasAttribute("aria-busy")
+    ? "Reading thumbnails…" : count + (count === 1 ? " match" : " matches");
   $("briefOrbit").hidden = !firstEligibleBriefMove();
   if (policy.restricted) {
     if (appState.focusKey && !policy.isEligible(appState.focusKey)) appState.focusKey = null;
@@ -295,6 +372,9 @@ function applyFilterHighlight() {
     }
   }
   appState.engine.setFilterSet(policy.matched);
+  for (const button of $("briefResults").querySelectorAll("[data-jump]")) {
+    button.disabled = !isEligibleKey(button.dataset.jump);
+  }
   updateStatus();
 }
 
@@ -303,6 +383,7 @@ function openDrawer(tab = "add") {
   closePopover();
   $("drawer").hidden = false;
   $("drawerBackdrop").hidden = false;
+  $("graphContext").inert = true;
   $("commandWrap").inert = true;
   $("stage").inert = true;
   document.querySelectorAll(".dtab").forEach((b) => {
@@ -318,6 +399,7 @@ function openDrawer(tab = "add") {
 function closeDrawer() {
   $("drawer").hidden = true;
   $("drawerBackdrop").hidden = true;
+  $("graphContext").inert = false;
   $("commandWrap").inert = false;
   $("stage").inert = false;
   $("shareToggle").focus();
@@ -325,9 +407,17 @@ function closeDrawer() {
 
 function jumpToNode(key, orbit = false) {
   closePopover();
+  if (!isEligibleKey(key)) return false;
+  if (isColorMatrix() && !key.startsWith("save:")) setMatrixGroup("story");
   const n = appState.engine.nodeMap.get(key);
-  if (!n || !isEligibleKey(key)) return false;
+  if (!n) return false;
   appState.focusKey = key;
+  if (n.kind !== "save") {
+    appState.engine.setPinned(null);
+    appState.engine.selectCategory(key);
+    if (orbit) setView("orbit");
+    return true;
+  }
   if (orbit) {
     appState.engine.exitImmersion(false);
     appState.engine.setPinned(key);
@@ -585,6 +675,18 @@ function buildDossierParts(node) {
   const safeLarge = rawLarge && !appState.unavailable.has(rawLarge) ? rawLarge : "";
   const dom = domainFromUrl(safeUrl || safeSource);
   const techs = ref.technique_ids.map((id) => movePillHtml(id)).join("");
+  const profile = appState.profiles.get(ref.id);
+  const shadows = profile && Math.round(100 * (profile.tones[0] + profile.tones[1]));
+  const highlights = profile && 100 - Math.round(100 * (profile.tones[0] + profile.tones[1] + profile.tones[2]));
+  const toneSummary = profile ? `
+    <div class="inspect-section">
+      <h3>Color &amp; lightness</h3>
+      <p>${familyName(profile)} · ${lightNames[lightBand(profile.light)]} · ${saturationNames[saturationBand(profile.saturation)]}</p>
+      <div class="tone-strip" aria-label="Distribution of thumbnail brightness">
+        ${profile.tones.map((fraction, i) => `<span style="flex:${fraction}" title="${lightNames[i]} · ${Math.round(fraction * 100)}%"></span>`).join("")}
+      </div>
+      <p class="muted">Shadows ${shadows}% · Midtones ${100 - shadows - highlights}% · Highlights ${highlights}%</p>
+    </div>` : "";
   const qual = appState.eligibility?.getSaveQualification(ref) || null;
   const qualHtml =
     qual?.restricted && qual.eligible && qual.matchedMoves.length
@@ -622,6 +724,7 @@ function buildDossierParts(node) {
     media,
     details: `
       ${qualHtml}
+      ${toneSummary}
       ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}
       ${ref.why_it_works ? `<div class="inspect-section"><h3>Why it works</h3><p>${esc(ref.why_it_works)}</p></div>` : ""}
       ${ref.when_to_use ? `<div class="inspect-section"><h3>When to reference / avoid</h3><p>${esc(ref.when_to_use)}</p></div>` : ""}
@@ -798,23 +901,61 @@ function syncBriefForm(brief) {
   $("briefText").value = brief?.briefText || "";
 }
 
+function hasVisualFilters() {
+  return Object.values(appState.filters).some(values => values.size);
+}
+
+const paletteOptions = {
+  color: families.slice(0, -1).map(([label]) => label),
+  light: lightNames,
+  saturation: saturationNames,
+};
+
+function setupPalette() {
+  for (const [key, labels] of Object.entries(paletteOptions)) {
+    labels.forEach((label, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-pressed", "false");
+      button.dataset.dimension = key;
+      button.dataset.index = i;
+      if (key === "color") button.style.setProperty("--swatch", families[i][1]);
+      else button.textContent = label;
+      if (key === "light") button.style.setProperty("--swatch", ["#242628", "#595b5e", "#8f9296", "#c3c6c9", "#f3f4f5"][i]);
+      button.addEventListener("click", () => {
+        const values = appState.filters[key];
+        if (!values.delete(i)) values.add(i);
+        renderFilters();
+        applyFilterHighlight();
+      });
+      $(key + "Options").append(button);
+    });
+  }
+  $("paletteReset").addEventListener("click", () => {
+    appState.filters = createVisualFilters();
+    renderFilters();
+    applyFilterHighlight();
+  });
+  $("paletteDone").addEventListener("click", () => closePopover(true));
+}
+
 function clearBriefState() {
   appState.appliedBrief = null;
   appState.briefResult = null;
   syncBriefForm(null);
-  $("activeBrief").hidden = true;
-  $("briefFilters").replaceChildren();
-  $("briefToggle").classList.remove("has-filters");
+  renderFilters();
   $("briefResults").replaceChildren();
   $("briefOrbit").hidden = true;
   $("briefClear").hidden = true;
   applyFilterHighlight();
 }
 
-function renderBriefFilters(brief) {
+function renderFilters(brief = appState.appliedBrief) {
   const filters = $("briefFilters");
   filters.replaceChildren();
-  function add(label, remove) {
+  function add(label, remove, visual = false) {
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("aria-label", "Remove " + label);
@@ -825,24 +966,41 @@ function renderBriefFilters(brief) {
     button.addEventListener("click", () => {
       const index = [...filters.children].indexOf(button);
       remove();
-      syncBriefForm(brief);
-      applyBrief(brief);
+      if (visual) {
+        renderFilters();
+        applyFilterHighlight();
+      } else {
+        syncBriefForm(brief);
+        applyBrief(brief);
+      }
       (filters.children[index] || filters.lastElementChild || $("briefToggle")).focus();
     });
     filters.append(button);
   }
-  for (const key of Object.keys(briefFields)) {
-    if (brief[key]) add(brief.labels[key], () => { brief[key] = ""; });
+  if (brief) {
+    for (const key of Object.keys(briefFields)) {
+      if (brief[key]) add(brief.labels[key], () => { brief[key] = ""; });
+    }
+    for (const mood of brief.moods) add(mood, () => brief.moods.delete(mood));
+    if (brief.briefText) add(brief.briefText, () => { brief.briefText = ""; });
   }
-  for (const mood of brief.moods) add(mood, () => brief.moods.delete(mood));
-  if (brief.briefText) add(brief.briefText, () => { brief.briefText = ""; });
+  const hasBrief = Boolean(filters.childElementCount);
+  $("briefToggle").classList.toggle("has-filters", hasBrief);
+  $("paletteToggle").classList.toggle("has-filters", hasVisualFilters());
+  for (const button of $("palettePopover").querySelectorAll("[data-dimension]")) {
+    const key = button.dataset.dimension;
+    const i = Number(button.dataset.index);
+    const values = appState.filters[key];
+    const active = values.has(i);
+    button.setAttribute("aria-pressed", String(active));
+    if (active) add(paletteOptions[key][i], () => values.delete(i), true);
+  }
   $("activeBrief").hidden = !filters.childElementCount;
-  $("briefToggle").classList.toggle("has-filters", !!filters.childElementCount);
+  return hasBrief;
 }
 
 function applyBrief(brief) {
-  renderBriefFilters(brief);
-  if ($("activeBrief").hidden) {
+  if (!renderFilters(brief)) {
     clearBriefState();
     if (!$("briefPopover").hidden) $("briefResults").textContent = "Choose a filter or enter a brief to highlight matches.";
     return;
@@ -866,8 +1024,6 @@ function applyBrief(brief) {
   $("briefResults").querySelectorAll("[data-jump]").forEach((b) =>
     b.addEventListener("click", () => jumpToNode(b.dataset.jump, false))
   );
-  appState.engine.setPinned(null);
-  appState.focusKey = null;
   applyFilterHighlight();
 }
 
@@ -901,6 +1057,9 @@ function setupBriefTranslator() {
     if (appState.briefResult?.top.length) closePopover(true);
   });
   $("clearFilters").addEventListener("click", () => {
+    appState.filters = createVisualFilters();
+    appState.query = $("searchInput").value = "";
+    $("clearSearch").hidden = true;
     clearBriefState();
     $("briefToggle").focus();
   });
@@ -1103,13 +1262,13 @@ async function init() {
     },
     {
       onResize: () => {
-        if (!appState.engine.immersionKey) applyCurrentLayout(false, true);
+        if (!appState.engine.isDetailLocked()) applyCurrentLayout(false, true);
       },
       onPreviewError: previewFailed,
       isPreviewUnavailable: (url) => appState.unavailable.has(url),
       isNodeEligible: (n) => isEligibleKey(n?.key),
       buildFullHtml: (n) => buildFullHtml(n),
-      onPin: (n) => {
+      onPin: (n, { delay = 0 } = {}) => {
         if (n && !isEligibleKey(n.key)) {
           appState.engine.setPinned(null);
           appState.focusKey = null;
@@ -1118,7 +1277,16 @@ async function init() {
         }
         if (n) {
           appState.focusKey = n.key;
-          if (appState.view === "orbit") applyCurrentLayout(false, true);
+          if (appState.view === "orbit" && !appState.engine.isDetailLocked()) {
+            // A second click needs to land on the same image before it moves.
+            const recenter = () => {
+              const engine = appState.engine;
+              if (appState.view === "orbit" && engine.pinnedKey === n.key &&
+                  engine.nodeMap.get(n.key) === n && !engine.isDetailLocked()) applyCurrentLayout(false, true);
+            };
+            if (delay) setTimeout(recenter, delay);
+            else recenter();
+          }
         } else {
           appState.focusKey = null;
         }
@@ -1130,18 +1298,25 @@ async function init() {
           updateStatus();
           return;
         }
-        if (n) {
-          closePopover();
-          appState.focusKey = n.key;
-        }
+        if (n && appState.engine.isDetailLocked()) closePopover();
         updateStatus();
       },
       onOrbit: (key) => jumpToNode(key, true),
-      onCategoryHighlight: () => updateStatus(),
+      onFocusChange: updateContext,
+      onCategoryCue: updateContext,
+      onStoryJump: (key) => jumpToNode(key),
+      onCategoryHighlight: (node) => {
+        if (node && appState.view === "orbit") {
+          appState.focusKey = node.key;
+          applyCurrentLayout(false, true);
+        }
+        updateStatus();
+      },
       onDelete: (id) => deleteLocalSave(id),
     }
   );
   setupPopovers();
+  setupPalette();
   refreshGraph(true, true);
   setupBriefTranslator();
   setupAddAndImport();
@@ -1160,6 +1335,17 @@ async function init() {
   });
 
   // Toolbar controls
+  $("categoryDetails").addEventListener("click", () => {
+    if (isColorMatrix()) setMatrixGroup("story");
+    appState.engine.expandNode(appState.engine.categoryState.selectedKey, { triggerEl: $("categoryDetails") });
+  });
+  $("categoryClear").addEventListener("click", () => {
+    appState.engine.clearCategorySelection();
+    $("stage").focus({ preventScroll: true });
+  });
+  for (const button of document.querySelectorAll("[data-group]")) {
+    button.addEventListener("click", () => setMatrixGroup(button.dataset.group));
+  }
   document.querySelectorAll("[data-view]").forEach((button) =>
     button.addEventListener("click", () => setView(button.dataset.view))
   );
@@ -1183,7 +1369,7 @@ async function init() {
   window.addEventListener("keydown", (e) => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
     if (e.key === "Escape") {
-      if (appState.engine?.immersionKey) {
+      if (appState.engine?.isDetailLocked()) {
         appState.engine.exitImmersion(true);
       } else if (!$("drawer").hidden) {
         closeDrawer();
@@ -1199,6 +1385,7 @@ async function init() {
       }
       return;
     }
+    if (appState.engine.isDetailLocked()) return;
     if (typing || !$("drawer").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === "v") setView(VIEW_ORDER[(VIEW_ORDER.indexOf(appState.view) + 1) % VIEW_ORDER.length]);

@@ -178,6 +178,16 @@ export function drawBackground(ctx, s) {
   ctx.lineWidth = 1;
   ctx.font = `600 10px "IBM Plex Mono", ui-monospace, monospace`;
 
+  for (const label of meta.labels || []) {
+    const x = toSX(label.x), y = toSY(label.y);
+    ctx.fillStyle = label.color;
+    ctx.fillRect(x, y - 5, 9, 9);
+    ctx.fillStyle = pal.ink;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label.text, x + 15, y);
+  }
+
   const ox = toSX(0);
   const oy = toSY(0);
   if (meta.view === "radial" && (meta.radii || meta.ellipses)) {
@@ -203,9 +213,14 @@ export function drawBackground(ctx, s) {
     for (const ring of meta.rings) {
       ctx.beginPath();
       ctx.setLineDash([4, 6]);
-      ctx.arc(ox, oy, ring.r * z, 0, Math.PI * 2);
+      ctx.ellipse(ox, oy, (ring.rx || ring.r) * z, ring.r * z, 0, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillText(ring.label, ox + Math.cos(-0.82) * ring.r * z + 6, oy + Math.sin(-0.82) * ring.r * z - 4);
+      if (meta.reference) {
+        ctx.fillStyle = pal.ink;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ring.label, ox, oy - ring.r * z);
+      } else ctx.fillText(ring.label, ox + Math.cos(-0.82) * (ring.rx || ring.r) * z + 6, oy + Math.sin(-0.82) * ring.r * z - 4);
     }
     ctx.setLineDash([]);
   } else if (meta.view === "flow" && meta.rows) {
@@ -280,7 +295,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
   };
 
   // 1. Batched dimmed edges (quieter Ticket B weights so thumbnails read first)
-  if (!isMatrix || hasFocus) {
+  if (!meta.byColor && (!isMatrix || hasFocus) && (!meta.reference || hasFocus)) {
     const dimAlpha = hasFilter
       ? 0.032
       : edges.length > 1000
@@ -312,7 +327,8 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
           : [...activeEdges]
         : edges.filter((e) => filterSet.has(e.from) && filterSet.has(e.to));
       const isCue = hasFocus && highlightOverlay?.categoryEmphasis === "cue";
-      const hiAlpha = isCue ? 0.42 : hasFocus ? 0.92 : 0.74;
+      const dense = hiList.length > 24;
+      const hiAlpha = dense ? (isCue ? 0.11 : 0.21) : isCue ? 0.42 : hasFocus ? 0.92 : 0.5;
       const byOpHi = new Map();
       for (const e of hiList) {
         let b = byOpHi.get(e.opId);
@@ -322,7 +338,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
         }
         b.push(e);
       }
-      ctx.lineWidth = isCue ? 1.35 : hasFocus ? 1.85 : 1.5;
+      ctx.lineWidth = dense ? 0.9 : isCue ? 1.35 : hasFocus ? 1.85 : 1.5;
       for (const [opId, list] of byOpHi.entries()) {
         ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.defaultRgb},${hiAlpha})`;
         ctx.beginPath();
@@ -338,7 +354,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
   ctx.textBaseline = "middle";
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
-    if (promotedSet.has(n.key)) continue;
+    if (n.layoutHidden || promotedSet.has(n.key)) continue;
     const w = n.curW;
     const h = n.curH;
     const x = n.sx - w * 0.5;
@@ -348,7 +364,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     const isMatch = !hasFilter || filterSet.has(n.key);
     const isActive = hasFocus && isMatch && (activeNodes.has(n.key) || Boolean(highlightOverlay?.categoryNodes?.has(n.key)));
     const isDimmed = hasFilter && !isMatch;
-    const alpha = n.alpha * bgNodeOpacity * (isDimmed ? 0.22 : 1);
+    const alpha = n.alpha * bgNodeOpacity * (isDimmed ? 0.14 : highlightOverlay?.categoryKey && !isActive ? 0.35 : 1);
     if (alpha < 0.03) continue;
 
     ctx.globalAlpha = alpha;
@@ -404,7 +420,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.fillRect(x, y + 2, 2.2, h - 4);
     }
 
-    if (w >= 40 && h >= (meta.imagesOnly ? 8 : 10) && !(n.kind === "save" && n.micro && h < 28)) {
+    if (w >= 28 && h >= (meta.imagesOnly ? 7 : 9) && !(n.kind === "save" && n.micro && h < 28)) {
       const fontSize = n.kind === "operation" ? clamp(w * 0.088, 7.5, 12.5) : n.kind === "domain" ? clamp(w * 0.09, 6.8, 9.5) : clamp(w * 0.082, 6.8, 10.5);
       ctx.font = `${n.kind === "operation" ? 600 : 500} ${fontSize.toFixed(1)}px ${n.kind === "domain" ? '"IBM Plex Mono", monospace' : '"Space Grotesk", sans-serif'}`;
       ctx.fillStyle = n.kind === "domain" ? pal.inkDim : pal.ink;
@@ -421,7 +437,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       } else {
         ctx.textAlign = "center";
         const label = n.kind === "domain" ? n.label.toUpperCase() : n.label;
-        const txt = fitText(ctx, label, w - 12);
+        const txt = fitText(ctx, label, w - 6);
         if (txt) ctx.fillText(txt, n.sx + (n.kind === "domain" || n.kind === "technique" ? 1 : 0), n.sy + 0.5);
       }
     }
@@ -430,7 +446,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
 }
 
 export function drawReticleAndBrackets(ctx, s) {
-  const { vw, vh, dpr, lens, fullBlend, palette: pal, focusNode, immersionKey, draggingCam, draggingNode } = s;
+  const { vw, vh, dpr, lens, fullBlend, palette: pal, focusNode, immersionKey, draggingCam } = s;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, vw, vh);
 
@@ -441,7 +457,7 @@ export function drawReticleAndBrackets(ctx, s) {
 
   // 1. Segmented optical reticle ring
   const ringOp = lens.strength * fade;
-  if (ringOp > 0.02 && lens.radius >= 20 && !draggingCam && !draggingNode) {
+  if (ringOp > 0.02 && lens.radius >= 20 && !draggingCam) {
     const { sx, sy, radius: r } = lens;
     ctx.save();
     ctx.lineWidth = 1;

@@ -705,12 +705,30 @@ export function isKeyEligible(filterSet, key) {
   return filterSet == null || (Boolean(key) && filterSet.has(key));
 }
 
-export function createEligibilityPolicy(index, saves, query = "", briefResult = null) {
+export function createEligibilityPolicy(index, saves, query = "", briefResult = null, visualIds = null) {
   const q = String(query || "").trim();
   const searchActive = Boolean(q);
   const briefTechIds = briefResult?.matchedTechIds || null;
   const briefActive = briefTechIds !== null;
-  const { matched, countLabel } = computeFilterMatches(index, saves, query, briefResult);
+  const base = computeFilterMatches(index, saves, query, briefResult);
+  const { countLabel } = base;
+  let matched = base.matched;
+  if (visualIds) {
+    // Only retain paths to surviving saves, including secondary moves that
+    // qualified under the brief. An empty intersection stays restrictive.
+    matched = new Set();
+    for (const ref of saves) {
+      if (!visualIds.has(ref.id) || !isKeyEligible(base.matched, "save:" + ref.id)) continue;
+      matched.add("save:" + ref.id);
+      for (const id of ref.technique_ids) {
+        const path = index.techMap.get(id);
+        if (!path || !isKeyEligible(base.matched, "tech:" + id)) continue;
+        matched.add("tech:" + id);
+        matched.add("dom:" + path.domainKey);
+        matched.add("op:" + path.operation.id);
+      }
+    }
+  }
   const restricted = matched !== null;
 
   const isEligible = (key) => isKeyEligible(matched, key);

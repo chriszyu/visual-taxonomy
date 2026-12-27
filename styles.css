@@ -443,7 +443,7 @@ code {
   }
   .node-full.is-details-open .node-full-stage {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(200px, 42%) minmax(0, 1fr);
+    grid-template-rows: 42% minmax(0, 1fr);
   }
   .node-full-details {
     border-left: 0;
@@ -974,7 +974,7 @@ code {
   inset-inline: 0;
   margin-inline: auto;
   z-index: 85;
-  width: min(847px, 100% - 28px);
+  width: min(972px, 100% - 28px);
 }
 
 .command-bar, .tool-popover, #loadError {
@@ -1090,7 +1090,7 @@ code {
 }
 
 .command-bar [aria-pressed="true"]:is([data-view], [data-dataset]),
-#briefToggle.has-filters {
+.command-bar .has-filters {
   background: var(--selected);
   color: var(--ink);
 }
@@ -1334,7 +1334,7 @@ code {
   flex: none;
   gap: 8px;
   padding: 6px 9px;
-  font: 12px var(--sans);
+  font: 12px/15px var(--sans);
   border: 0;
   border-radius: 2px;
   background: var(--surface-2);
@@ -1752,20 +1752,127 @@ code {
 }
 
 /* Leave the full dossier unobstructed. */
-.app-shell:has(.is-fullscreen-panel) .command-wrap {
+.app-shell:has(.is-fullscreen-panel) :is(.command-wrap, #graphContext) {
   visibility: hidden;
 }
 
-@media (min-width: 781px) and (max-width: 874px) {
+#graphContext {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  z-index: 75;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-line);
+  color: var(--ink);
+  padding: 4px 6px 4px 12px;
+  gap: 6px;
+  font: 12px var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#contextLabel { overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+#graphContext button {
+  pointer-events: auto;
+  color: var(--ink);
+  background: var(--surface-2);
+  cursor: pointer;
+  padding: 7px 10px;
+  border: 0;
+  font: inherit;
+}
+#graphContext button:hover { background: var(--selected); }
+#paletteToggle[aria-busy="true"] { opacity: .55; cursor: progress; }
+#matrixGroup { gap: 4px; padding: 0 9px; height: 32px; background: var(--surface-2); color: var(--ink); }
+#matrixGroup svg { width: 14px; }
+#matrixGroup:hover, #matrixGroup[aria-expanded="true"] { background: var(--selected); }
+#matrixPopover { right: 24%; }
+/* Reserve a row for chips so the first selection doesn't move the swatches. */
+.command-wrap:has(#activeBrief[hidden]) #palettePopover {
+  bottom: calc(100% + 10px + 44px);
+  max-height: calc(100dvh - var(--toolbar-bottom) - 100% - 24px - 44px);
+}
+#palettePopover {
+  left: 0;
+  width: min(430px, 100%);
+  padding: 14px 16px;
+}
+#palettePopover button {
+  font: 12px var(--sans);
+  color: var(--ink-dim);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 2px;
+}
+#palettePopover .field-label { margin: 14px 0 6px; color: var(--ink-dim); }
+.palette-options { display: flex; gap: 3px; }
+#palettePopover .palette-options button {
+  flex: 1;
+  padding: 5px 2px;
+  min-width: 0;
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+#palettePopover button:hover { color: var(--ink); background: var(--line); }
+#palettePopover button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--selected);
+  border-color: var(--ink);
+}
+#palettePopover #colorOptions button { position: relative; padding: 3px; }
+#colorOptions button::before, #lightOptions button::before {
+  content: "";
+  display: block;
+  background: var(--swatch);
+  height: 24px;
+}
+#colorOptions [aria-pressed="true"]::after {
+  position: absolute;
+  content: "✓";
+  inset: 3px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: rgba(0,0,0,.32);
+  font-weight: bold;
+}
+#lightOptions button::before { height: 8px; margin: 0 3px 5px; }
+.palette-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 14px;
+  color: var(--ink-dim);
+  font: 11px var(--mono);
+}
+#palettePopover #paletteDone { color: var(--accent-ink); background: var(--accent); padding-inline: 16px; }
+.tone-strip { display: flex; height: 10px; margin: 8px 0; outline: 1px solid var(--line); }
+.tone-strip span:nth-child(1) { background: #242628; }
+.tone-strip span:nth-child(2) { background: #595b5e; }
+.tone-strip span:nth-child(3) { background: #8f9296; }
+.tone-strip span:nth-child(4) { background: #c3c6c9; }
+.tone-strip span:nth-child(5) { background: #f3f4f5; }
+.node-full-scroll { touch-action: pan-y; }
+
+@media (min-width: 861px) and (max-width: 990px) {
   .command-bar { gap: 7px; }
+  #datasetButtons button { padding-inline: 7px; }
   .tool-group { gap: 1px; }
   .tool-group::before { margin-right: 4px; }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 860px) {
   :root { --toolbar-bottom: max(10px, env(safe-area-inset-bottom)); }
   .command-wrap {
-    width: min(460px, 100% - 16px);
+    width: min(548px, 100% - 16px);
   }
   .command-bar {
     display: grid;
@@ -1774,12 +1881,11 @@ code {
     padding: 7px 10px;
   }
   .search-group { grid-column: 1 / 3; padding-left: 5px; }
-  #viewButtons {
-    grid-row: 2;
-    justify-content: space-between;
-  }
+  #viewButtons { grid-area: 2 / 1; justify-content: space-between; }
   #viewButtons::before { display: none; }
-  #datasetButtons { grid-area: 2 / 2 / 3 / 4; }
+  #matrixGroup { grid-area: 2 / 2; }
+  #matrixPopover { right: 16%; }
+  #datasetButtons { grid-area: 2 / 3; }
   #actions { grid-area: 1 / 3; justify-content: flex-end; }
   #actions::before { display: none; }
   .tool-group { gap: 1px; }
@@ -1792,6 +1898,23 @@ code {
   #activeBrief button { padding: 6px; }
   .brief-field [role="listbox"] { max-height: min(24dvh, 154px); }
   #briefText { font-size: 16px; }
+}
+
+@media (max-width: 495px) {
+  .command-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .search-group { grid-area: 1 / 1 / 2 / 3; }
+  #viewButtons { grid-area: 2 / 1; }
+  #matrixGroup { grid-area: 2 / 2; }
+  #matrixPopover { right: 0; }
+  #datasetButtons { grid-area: 3 / 1; }
+  #actions { grid-area: 3 / 2; justify-content: space-between; }
+  #datasetButtons::before { display: none; }
+  #datasetButtons button { padding-inline: 8px; flex: 1; }
+  .command-bar:has(#matrixGroup[hidden]) #viewButtons { grid-column: 1 / 3; }
+  .command-bar:has(#matrixGroup[hidden]) #viewButtons button { flex: 1; }
+  #palettePopover { padding: 12px; }
+  #colorOptions { display: grid; grid-template-columns: repeat(6, 1fr); }
+  #palettePopover .palette-options button { font-size: 11px; }
 }
 
 @media (max-width: 420px) {
