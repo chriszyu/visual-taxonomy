@@ -286,7 +286,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.beginPath();
       for (let i = 0; i < list.length; i++) {
         const e = list[i];
-        if (hasFocus && activeEdges.has(e)) continue;
+        if (hasFocus && activeEdges.has(e) && (!hasFilter || (filterSet.has(e.from) && filterSet.has(e.to)))) continue;
         if (!hasFocus && hasFilter && filterSet.has(e.from) && filterSet.has(e.to)) continue;
         traceEdge(e);
       }
@@ -295,7 +295,11 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
 
     // 2. Highlighted active or filtered edges on top
     if (hasFocus || hasFilter) {
-      const hiList = hasFocus ? [...activeEdges] : edges.filter((e) => filterSet.has(e.from) && filterSet.has(e.to));
+      const hiList = hasFocus
+        ? hasFilter
+          ? [...activeEdges].filter((e) => filterSet.has(e.from) && filterSet.has(e.to))
+          : [...activeEdges]
+        : edges.filter((e) => filterSet.has(e.from) && filterSet.has(e.to));
       const hiAlpha = hasFocus ? 0.92 : 0.74;
       const byOpHi = new Map();
       for (const e of hiList) {
@@ -330,7 +334,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     if (x + w < -20 || x > vw + 20 || y + h < -20 || y > vh + 20) continue;
 
     const isMatch = !hasFilter || filterSet.has(n.key);
-    const isActive = hasFocus && activeNodes.has(n.key);
+    const isActive = hasFocus && isMatch && activeNodes.has(n.key);
     const isDimmed = hasFilter && !isMatch;
     const alpha = n.alpha * bgNodeOpacity * (isDimmed ? 0.22 : 1);
     if (alpha < 0.03) continue;

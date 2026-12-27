@@ -57,6 +57,7 @@ function makeElement(tag = "div") {
       return { ...this._rect };
     },
     setAttribute() {},
+    removeAttribute() {},
     getAttribute() {
       return null;
     },

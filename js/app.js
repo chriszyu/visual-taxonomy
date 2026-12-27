@@ -1063,6 +1063,7 @@ async function init() {
       },
       onPreviewError: previewFailed,
       isPreviewUnavailable: (url) => appState.unavailable.has(url),
+      isNodeEligible: (n) => isEligibleKey(n?.key),
       buildFullHtml: (n) => buildFullHtml(n),
       onPin: (n) => {
         if (n && !isEligibleKey(n.key)) {

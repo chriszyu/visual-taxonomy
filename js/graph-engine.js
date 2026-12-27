@@ -14,7 +14,7 @@ import {
   drawReticleAndBrackets,
   smoothstep,
 } from "./canvas-renderer.js";
-import { LIGHT_OP_COLORS, OP_COLORS, STORY_AXES, domainFromUrl, opColor } from "./data.js";
+import { LIGHT_OP_COLORS, OP_COLORS, STORY_AXES, domainFromUrl, isKeyEligible, opColor } from "./data.js";
 import { previewUrl } from "./previews.js";
 import { glyphSvg } from "./glyphs.js";
 import { playHover, playPin } from "./sound.js";
@@ -162,6 +162,7 @@ export class GraphEngine {
 
   isTargetEligible(node) {
     if (!node || node.alpha < 0.12) return false;
+    if (!isKeyEligible(this.filterSet, node.key)) return false;
     if (this.cb.isNodeEligible && !this.cb.isNodeEligible(node)) return false;
     return true;
   }
@@ -281,18 +282,26 @@ export class GraphEngine {
 
   setFilterSet(keysSet) {
     this.filterSet = keysSet ?? null;
+    this.filterVersion = (this.filterVersion || 0) + 1;
+    for (const card of this.domCards.values()) card.fullBuiltFor = "";
+    const eligible = (k) => this.nodeMap.has(k) && isKeyEligible(this.filterSet, k) && (!this.cb.isNodeEligible || this.cb.isNodeEligible(this.nodeMap.get(k)));
     if (this.filterSet) {
-      const inFilter = (k) => this.nodeMap.has(k) && this.filterSet.has(k);
-      this.clearStaleTargets(inFilter);
-      if (this.pinnedKey && this.cb.isNodeEligible && !this.cb.isNodeEligible(this.nodeMap.get(this.pinnedKey))) {
+      this.clearStaleTargets(eligible);
+      if (this.pinnedKey && !eligible(this.pinnedKey)) {
         this.pinnedKey = null;
+        this.cb.onPin?.(null);
+      }
+      if (this.draggingNode && !eligible(this.draggingNode.key)) {
+        this.draggingNode = null;
       }
     }
     this.updateHighlightClasses();
-    this.markDirty(false);
+    this.markDirty(true);
   }
 
   setPinned(key) {
+    if (key && !isKeyEligible(this.filterSet, key)) return;
+    if (key && this.cb.isNodeEligible && !this.cb.isNodeEligible(this.nodeMap.get(key))) return;
     this.pinnedKey = key || null;
     this.syncImmersionTarget();
     this.updateHighlightClasses();
@@ -335,7 +344,8 @@ export class GraphEngine {
 
   focusNode(key, minZoomRatio = 1.22) {
     const n = this.nodeMap.get(key);
-    if (!n) return;
+    if (!n || !isKeyEligible(this.filterSet, key)) return;
+    if (this.cb.isNodeEligible && !this.cb.isNodeEligible(n)) return;
     this.pinnedKey = key;
     this.cam.tx = n.tx;
     this.cam.ty = n.ty;
@@ -546,7 +556,9 @@ export class GraphEngine {
   getActiveChain(focusKey) {
     const activeNodes = new Set();
     const activeEdges = new Set();
-    if (!focusKey || !this.nodeMap.has(focusKey)) return { activeNodes, activeEdges };
+    if (!focusKey || !this.nodeMap.has(focusKey) || !isKeyEligible(this.filterSet, focusKey)) {
+      return { activeNodes, activeEdges };
+    }
     activeNodes.add(focusKey);
 
     const walk = (k, dir) => {
@@ -554,8 +566,9 @@ export class GraphEngine {
       if (!a) return;
       for (const e of a[dir]) {
         if (activeEdges.has(e)) continue;
-        activeEdges.add(e);
         const next = dir === "out" ? e.to : e.from;
+        if (!isKeyEligible(this.filterSet, next)) continue;
+        activeEdges.add(e);
         activeNodes.add(next);
         walk(next, dir);
       }
@@ -740,7 +753,7 @@ export class GraphEngine {
   }
 
   ensureFullContent(card) {
-    const token = `${this.saveCounts.size}:${this.nodes.length}`;
+    const token = `${this.saveCounts.size}:${this.nodes.length}:${this.filterVersion || 0}`;
     if (card.fullBuiltFor === token || !this.cb.buildFullHtml) return;
     card.fullEl.innerHTML = this.cb.buildFullHtml(card.node);
     card.fullBuiltFor = token;
@@ -769,14 +782,16 @@ export class GraphEngine {
       if (e.target !== this.stage || this.immersionKey || !this.nodes.length) return;
       if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowUp") {
         e.preventDefault();
+        const eligible = this.nodes.filter((n) => isKeyEligible(this.filterSet, n.key));
+        if (!eligible.length) return;
         const delta = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
-        const curIdx = this.pinnedKey ? this.nodes.findIndex((n) => n.key === this.pinnedKey) : -1;
-        const nextIdx = (curIdx + delta + this.nodes.length) % this.nodes.length;
-        const nextNode = this.nodes[nextIdx];
+        const curIdx = this.pinnedKey ? eligible.findIndex((n) => n.key === this.pinnedKey) : -1;
+        const nextIdx = (curIdx + delta + eligible.length) % eligible.length;
+        const nextNode = eligible[nextIdx];
         this.focusNode(nextNode.key, 1.0);
         playPin();
         this.cb.onPin?.(nextNode);
-      } else if (e.key === "Enter" && this.pinnedKey) {
+      } else if (e.key === "Enter" && this.pinnedKey && isKeyEligible(this.filterSet, this.pinnedKey)) {
         e.preventDefault();
         const node = this.nodeMap.get(this.pinnedKey);
         if (node) {
@@ -799,6 +814,7 @@ export class GraphEngine {
       if (jumpBtn?.dataset.jump) {
         e.stopPropagation();
         const key = jumpBtn.dataset.jump;
+        if (!isKeyEligible(this.filterSet, key)) return;
         this.expandNode(key);
         const n = this.nodeMap.get(key);
         if (n) this.cb.onPin?.(n);
@@ -807,6 +823,7 @@ export class GraphEngine {
       const orbitBtn = target.closest("[data-orbit]");
       if (orbitBtn?.dataset.orbit) {
         e.stopPropagation();
+        if (!isKeyEligible(this.filterSet, orbitBtn.dataset.orbit)) return;
         this.exitImmersion(false);
         this.cb.onOrbit?.(orbitBtn.dataset.orbit);
         return;
@@ -917,7 +934,7 @@ export class GraphEngine {
       this.draggingCam = false;
       this.stage.classList.remove("is-panning");
 
-      if (wasNode && !this.dragMoved) {
+      if (wasNode && !this.dragMoved && isKeyEligible(this.filterSet, wasNode.key)) {
         const now = performance.now();
         const isDouble = this.lastClickKey === wasNode.key && now - this.lastClickTs < 340;
         this.lastClickKey = wasNode.key;
@@ -1316,7 +1333,7 @@ export class GraphEngine {
     const candidates = [];
     for (const n of this.nodes) {
       // Keep neighboring saves on canvas: the small image is enough until focus.
-      if (n.kind === "save" || promoted.has(n.key) || n.alpha < 0.08) continue;
+      if (n.kind === "save" || promoted.has(n.key) || n.alpha < 0.08 || !isKeyEligible(this.filterSet, n.key)) continue;
       const inView = n.sx + n.curW * 0.5 >= -40 && n.sx - n.curW * 0.5 <= this.vw + 40 && n.sy + n.curH * 0.5 >= -40 && n.sy - n.curH * 0.5 <= this.vh + 40;
       if (!inView) continue;
       const isChain = this.activeNodes.has(n.key);
@@ -1388,11 +1405,19 @@ export class GraphEngine {
       }
 
       const isMatch = !hasFilter || this.filterSet.has(key);
-      const isActive = hasFocus && this.activeNodes.has(key);
-      const isPinned = key === this.pinnedKey;
-      const isHovered = key === effKey && key === this.hoveredKey;
-      const isDimmed = !isImm && !isHovered && !isPinned && hasFilter && !isMatch;
-      const isFull = isImm && this.fullBlend > 0.35;
+      const isActive = hasFocus && isMatch && this.activeNodes.has(key);
+      const isPinned = isMatch && key === this.pinnedKey;
+      const isHovered = isMatch && key === effKey && key === this.hoveredKey;
+      const isDimmed = hasFilter && !isMatch;
+      const isFull = isImm && isMatch && this.fullBlend > 0.35;
+      el.inert = isDimmed;
+      el.style.pointerEvents = isDimmed ? "none" : "";
+      if (isDimmed) {
+        el.tabIndex = -1;
+        el.setAttribute("aria-hidden", "true");
+      } else {
+        el.removeAttribute("aria-hidden");
+      }
 
       const opStr = isImm ? "1" : (n.alpha * bgNodeOpacity * (isDimmed ? 0.24 : 1)).toFixed(2);
       if (card.op !== opStr) {

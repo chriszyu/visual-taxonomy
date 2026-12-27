@@ -113,6 +113,10 @@ class FakeElement {
     this.attributes.set(k, String(v));
   }
 
+  removeAttribute(k) {
+    this.attributes.delete(k);
+  }
+
   getAttribute(k) {
     return this.attributes.get(k) ?? null;
   }
@@ -204,6 +208,7 @@ function makeRecordingContext2D() {
     },
     arc() {},
     arcTo() {},
+    rect() {},
     bezierCurveTo() {},
     fillRect() {},
     fill() {},
