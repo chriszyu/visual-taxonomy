@@ -95,34 +95,21 @@ function firstEligibleBriefMove() {
   return appState.briefResult?.top.find((s) => isEligibleKey(`tech:${s.id}`)) || null;
 }
 
+function syncFilterRow() {
+  $("activeBrief").hidden = $("graphContext").hidden && !$("briefFilters").childElementCount;
+}
+
 function updateContext() {
-  const { engine, eligibility } = appState;
+  const engine = appState.engine;
   if (!engine) return;
   const overlay = engine.highlightOverlay;
   const selected = engine.nodeMap.get(overlay?.categoryKey);
-  const cue = engine.nodeMap.get(overlay?.hoveredCategoryKey);
-  const item = engine.getEffectiveTarget();
-  const parts = [];
+  $("graphContext").hidden = !selected;
   if (selected) {
     const count = overlay.categorySaveKeys.size;
-    parts.push(selected.label, count + (count === 1 ? " example" : " examples"));
-  } else if (cue) {
-    parts.push(cue.label);
+    $("contextLabel").textContent = selected.label + " · " + count + (count === 1 ? " example" : " examples");
   }
-  if (item?.kind === "save") {
-    if (engine.meta.reference && item.tier > 0 && item.tier < 4) parts.push(engine.meta.names[item.tier]);
-    if (engine.meta.byColor && !selected) {
-      const move = appState.index.techMap.get(item.data.technique_ids[0]);
-      if (move) parts.push(move.technique.name);
-    }
-  }
-  if (item?.kind === "save" && eligibility?.briefActive && eligibility.isEligible(item.key)) {
-    const moves = eligibility.getSaveQualification(item.data).matchedMoves;
-    if (moves.length) parts.push("Matches " + moves.map(m => m.name).join(", "));
-  }
-  $("contextLabel").textContent = parts.join("  ·  ");
-  $("graphContext").hidden = !parts.length;
-  $("categoryClear").hidden = $("categoryDetails").hidden = !selected;
+  syncFilterRow();
 }
 
 function updateStatus() {
@@ -346,7 +333,8 @@ function applyFilterHighlight(relayout = true) {
     currentSaves(),
     appState.query,
     appState.briefResult,
-    visualIds
+    visualIds,
+    appState.engine.categoryState.selectedKey
   );
   appState.eligibility = policy;
   $("searchCount").textContent =
@@ -382,7 +370,6 @@ function openDrawer(tab = "add") {
   closePopover();
   $("drawer").hidden = false;
   $("drawerBackdrop").hidden = false;
-  $("graphContext").inert = true;
   $("commandWrap").inert = true;
   $("stage").inert = true;
   document.querySelectorAll(".dtab").forEach((b) => {
@@ -398,7 +385,6 @@ function openDrawer(tab = "add") {
 function closeDrawer() {
   $("drawer").hidden = true;
   $("drawerBackdrop").hidden = true;
-  $("graphContext").inert = false;
   $("commandWrap").inert = false;
   $("stage").inert = false;
   $("shareToggle").focus();
@@ -995,7 +981,7 @@ function renderFilters(brief = appState.appliedBrief) {
     button.setAttribute("aria-pressed", String(active));
     if (active) add(paletteOptions[key][i], () => values.delete(i), true);
   }
-  $("activeBrief").hidden = !filters.childElementCount;
+  syncFilterRow();
   return hasBrief;
 }
 
@@ -1057,6 +1043,7 @@ function setupBriefTranslator() {
     if (appState.briefResult?.top.length) closePopover(true);
   });
   $("clearFilters").addEventListener("click", () => {
+    appState.engine.clearCategorySelection();
     appState.filters = createVisualFilters();
     appState.query = $("searchInput").value = "";
     $("clearSearch").hidden = true;
@@ -1267,9 +1254,10 @@ async function init() {
       onPreviewError: previewFailed,
       isPreviewUnavailable: (url) => appState.unavailable.has(url),
       isNodeEligible: (n) => isEligibleKey(n?.key),
+      allowCategorySelection: true,
       buildPreviewRadar: (n) => n.storyVec ? buildRadarSvg(n.storyVec, "var(--op-color)", true) : "",
       buildFullHtml: (n) => buildFullHtml(n),
-      onPin: (n, { delay = 0 } = {}) => {
+      onPin: (n) => {
         if (n && !isEligibleKey(n.key)) {
           appState.engine.setPinned(null);
           appState.focusKey = null;
@@ -1279,14 +1267,7 @@ async function init() {
         if (n) {
           appState.focusKey = n.key;
           if (appState.view === "orbit" && !appState.engine.isDetailLocked()) {
-            // A second click needs to land on the same image before it moves.
-            const recenter = () => {
-              const engine = appState.engine;
-              if (appState.view === "orbit" && engine.pinnedKey === n.key &&
-                  engine.nodeMap.get(n.key) === n && !engine.isDetailLocked()) applyCurrentLayout(false, true);
-            };
-            if (delay) setTimeout(recenter, delay);
-            else recenter();
+            applyCurrentLayout(false, true);
           }
         } else {
           appState.focusKey = null;
@@ -1308,6 +1289,7 @@ async function init() {
       onStoryJump: (key) => jumpToNode(key),
       onCategoryHighlight: (node) => {
         const { engine } = appState;
+        applyFilterHighlight(false);
         if (engine.meta.storyRows) {
           // Keep the clicked row under the pointer when a taller row above it closes.
           const before = node?.ty;
