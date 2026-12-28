@@ -96,7 +96,7 @@ function firstEligibleBriefMove() {
 }
 
 function updateContext() {
-  const { engine, eligibility, profiles } = appState;
+  const { engine, eligibility } = appState;
   if (!engine) return;
   const overlay = engine.highlightOverlay;
   const selected = engine.nodeMap.get(overlay?.categoryKey);
@@ -110,11 +110,7 @@ function updateContext() {
     parts.push(cue.label);
   }
   if (item?.kind === "save") {
-    const profile = profiles.get(item.id);
     if (engine.meta.reference && item.tier > 0 && item.tier < 4) parts.push(engine.meta.names[item.tier]);
-    if (profile && (engine.meta.byColor || engine.meta.reference || hasVisualFilters() || engine.pinnedKey === item.key)) {
-      parts.push(familyName(profile), lightNames[lightBand(profile.light)]);
-    }
     if (engine.meta.byColor && !selected) {
       const move = appState.index.techMap.get(item.data.technique_ids[0]);
       if (move) parts.push(move.technique.name);
@@ -177,7 +173,7 @@ function refreshGraph(immediate = false, refit = true) {
   const nodes = buildGraphNodes(appState.index, saves);
   appState.engine.setGraph(nodes, buildEdges(appState.index, saves), saveCountsMap(saves));
   if (!appState.engine.nodeMap.has(appState.focusKey)) appState.focusKey = null;
-  applyFilterHighlight();
+  applyFilterHighlight(false);
   applyCurrentLayout(immediate, refit);
   // Resolve new samples together so the field only has to settle once.
   const missing = images.filter(ref => !appState.profiles.has(ref.id));
@@ -187,7 +183,7 @@ function refreshGraph(immediate = false, refit = true) {
       if (appState.visibleRefs !== saves) return;
       for (const ref of missing) appState.profiles.set(ref.id, samples.get(ref.id) || null);
       $("paletteToggle").removeAttribute("aria-busy");
-      applyFilterHighlight();
+      applyFilterHighlight(false);
       if (!appState.engine.isDetailLocked()) applyCurrentLayout(false, appState.view === "orbit" || isColorMatrix());
     });
   } else $("paletteToggle").removeAttribute("aria-busy");
@@ -206,6 +202,8 @@ function applyCurrentLayout(immediate = false, refit = true) {
     || engine.nodes.find(n => n.kind === "save" && isEligibleKey(n.key))?.key;
   $("matrixGroup").hidden = view !== "matrix";
   const layout = computeLayout(view, appState.index, saves, engine.nodes, {
+    compact: true, expandedKey: engine.categoryState.selectedKey,
+    matches: engine.filterSet, pinnedKey: engine.pinnedKey,
     focusKey, profiles, byColor: isColorMatrix(), imagesOnly: appState.dataset === "images",
     narrow: window.innerWidth <= 780,
   });
@@ -338,7 +336,7 @@ function setupPopovers() {
 }
 
 /* ---------- Search + Brief Highlighting ---------- */
-function applyFilterHighlight() {
+function applyFilterHighlight(relayout = true) {
   const { filters, profiles } = appState;
   const visualIds = hasVisualFilters()
     ? new Set(currentSaves().filter(ref => matchesVisual(profiles.get(ref.id), filters)).map(ref => ref.id))
@@ -372,6 +370,7 @@ function applyFilterHighlight() {
     }
   }
   appState.engine.setFilterSet(policy.matched);
+  if (relayout && appState.engine.meta.storyRows) applyCurrentLayout(false, false);
   for (const button of $("briefResults").querySelectorAll("[data-jump]")) {
     button.disabled = !isEligibleKey(button.dataset.jump);
   }
@@ -423,6 +422,9 @@ function jumpToNode(key, orbit = false) {
     appState.engine.setPinned(key);
     setView("orbit");
   } else {
+    if (n.layoutHidden && appState.engine.meta.storyRows) {
+      appState.engine.selectCategory(`tech:${n.data.technique_ids[0]}`);
+    }
     appState.engine.focusNode(key, 1.2);
   }
   updateStatus();
@@ -1305,6 +1307,13 @@ async function init() {
       onCategoryCue: updateContext,
       onStoryJump: (key) => jumpToNode(key),
       onCategoryHighlight: (node) => {
+        const { engine } = appState;
+        if (engine.meta.storyRows) {
+          // Keep the clicked row under the pointer when a taller row above it closes.
+          const before = node?.ty;
+          applyCurrentLayout(false, false);
+          if (node?.kind === "technique") engine.cam.ty += node.ty - before;
+        }
         if (node && appState.view === "orbit") {
           appState.focusKey = node.key;
           applyCurrentLayout(false, true);

@@ -53,7 +53,7 @@ for (const view of ["radial", "matrix"]) {
   });
 }
 
-test("Matrix keeps the same intent columns across both filters", () => {
+test("Matrix aligns technique rows and places saves left to right", () => {
   for (const narrow of [false, true]) {
     const columns = (imagesOnly, extra = {}) => {
       const saves = imagesOnly ? withImages(refs) : refs;
@@ -66,7 +66,7 @@ test("Matrix keeps the same intent columns across both filters", () => {
       };
     };
     const all = columns(false);
-    assert.equal(new Set(all.xs).size, narrow ? 3 : 6);
+    assert.equal(new Set(all.xs).size, 6);
     const filtered = columns(true);
     assert.deepEqual(filtered.xs, all.xs);
     // Taxonomy order stays fixed even if legacy sort or Brief score options are passed.
@@ -74,13 +74,16 @@ test("Matrix keeps the same intent columns across both filters", () => {
     const ignored = columns(true, { sortMode: "saves", briefScores });
     assert.deepEqual([...ignored.targets.entries()], [...filtered.targets.entries()]);
     const ops = index.taxonomy.operations;
-    const cols = narrow ? 3 : ops.length;
-    for (let i = 0; i < ops.length; i++) {
-      if (i % cols > 0) assert.ok(all.xs[i] > all.xs[i - 1]);
-      for (const dom of ops[i].domains) {
-        const ys = dom.techniques.map(tech => all.targets.get(`tech:${tech.id}`).y);
-        for (let j = 1; j < ys.length; j++) assert.ok(ys[j] > ys[j - 1]);
-      }
+    const ys = index.flat.map(({ technique }) => all.targets.get(`tech:${technique.id}`).y);
+    assert.ok(ys.every((y, i) => !i || y > ys[i-1]));
+    assert.ok(ops.every(op => all.targets.get(`op:${op.id}`).y === 0));
+    for (const ref of withImages(refs)) {
+      const id = ref.technique_ids[0];
+      const header = filtered.targets.get(`tech:${id}`);
+      const save = filtered.targets.get(`save:${ref.id}`);
+      const op = filtered.targets.get(`op:${index.techMap.get(id).operation.id}`);
+      assert.ok(save.y >= header.y);
+      assert.ok(Math.abs(save.x - op.x) < op.w / 2);
     }
   }
 });
@@ -128,4 +131,18 @@ test("only read-only manifest and thumbnail paths reach private objects", async 
   assert.equal(img.headers.get("Cross-Origin-Resource-Policy"), "same-origin");
   assert.equal(await img.text(), "fixture");
   assert.equal(await (await send("media/saved-index-small.webp", "HEAD")).text(), "");
+});
+
+test("Story Matrix previews each intersection and expands a technique without duplicating records", () => {
+  const [a, b] = index.taxonomy.operations.map(op => op.domains[0].techniques[0].id);
+  const saves = Array.from({length: 7}, (_, i) => ({ ...refs[0], id: String(i), technique_ids: [a, b, b] }));
+  const nodes = buildGraphNodes(index, saves);
+  const matrix = extra => computeLayout("matrix", index, saves, nodes, { imagesOnly: true, compact: true, ...extra });
+  const initial = matrix({ matches: new Set(["save:6"]) });
+  assert.ok(initial.targets.has("save:6"));
+  assert.equal(initial.meta.copies.length, 3 * 3);
+  const expanded = matrix({ expandedKey: `tech:${a}` });
+  assert.equal(expanded.meta.copies.length, 7 + 2 * 3);
+  assert.ok(expanded.targets.get(`tech:${b}`).y > initial.targets.get(`tech:${b}`).y);
+  assert.equal(expanded.targets.size, nodes.length);
 });

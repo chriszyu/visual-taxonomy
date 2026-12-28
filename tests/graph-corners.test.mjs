@@ -187,6 +187,7 @@ test("canvas renderer draws square node containers while preserving circular gly
     fullBlend: 0,
     palette,
     focusNode: nodes[3],
+    pinnedNode: nodes[3],
     immersionKey: null,
     draggingCam: false,
     draggingNode: false,
