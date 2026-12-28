@@ -46,6 +46,7 @@ const appState = {
   seedRefs: [],
   localRefs: [],
   archiveRefs: [],
+  archiveSlugs: [],
   archiveLoaded: false,
   dataset: "images",
   matrixGroup: "story",
@@ -271,7 +272,8 @@ function resetView() {
 async function ensureArchiveLoaded() {
   if (appState.archiveLoaded) return;
   try {
-    const archive = await loadArchiveSaves(appState.index, [...appState.localRefs, ...appState.seedRefs]);
+    const archive = await loadArchiveSaves(appState.index,
+      [...appState.localRefs, ...appState.seedRefs], appState.archiveSlugs);
     appState.archiveRefs = archive.saves;
     appState.archiveLoaded = true;
   } catch {
@@ -1205,14 +1207,15 @@ function renderImportReview() {
 /* ---------- Boot ---------- */
 async function init() {
   setupThemeToggle();
-  const { index, seedRefs, localRefs } = await loadCoreData();
+  const { index, seedRefs, localRefs, archiveSlugs } = await loadCoreData();
   const params = new URLSearchParams(location.search);
   if (params.has("all")) appState.dataset = "all";
   if (VIEW_ORDER.includes(params.get("view"))) appState.view = params.get("view");
   appState.index = index;
   appState.seedRefs = seedRefs;
   appState.localRefs = localRefs;
-  if (appState.dataset === "all" || !withImages([...localRefs, ...seedRefs]).length) {
+  appState.archiveSlugs = archiveSlugs;
+  if (archiveSlugs.length || appState.dataset === "all" || !withImages([...localRefs, ...seedRefs]).length) {
     await ensureArchiveLoaded();
   }
 

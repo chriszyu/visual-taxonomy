@@ -1,13 +1,14 @@
 // Store private paths outside reference records so exports and imports stay portable.
 const privateImages = new WeakMap();
 
-export function registerPreviews(refs, manifest) {
+export function registerPreviews(refs, manifest, keyFor = ref => ref.slug) {
   const slugs = new Set(manifest.slugs);
   for (const ref of refs) {
-    if (!slugs.has(ref.slug) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ref.slug)) continue;
+    const key = keyFor(ref);
+    if (!slugs.has(key) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)) continue;
     privateImages.set(ref, {
-      small: "media/" + ref.slug + "-small.webp",
-      large: "media/" + ref.slug + "-large.webp",
+      small: "media/" + key + "-small.webp",
+      large: "media/" + key + "-large.webp",
     });
   }
 }

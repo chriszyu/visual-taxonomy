@@ -480,22 +480,25 @@ export async function loadCoreData() {
   const index = buildTaxonomyIndex(taxonomy);
   const seedRefs = (refsData.references || []).map((r) => normalizeRef(index, r, "seed"));
   const localRefs = loadLocalReferences(index, seedRefs);
+  let archiveSlugs = [];
   // Only the private host advertises a preview index. Pages stays entirely static.
   if (refsRes.headers?.get("X-Preview-Media") === "1") {
     try {
       const res = await fetch("media/index.json", { cache: "no-store" });
       if (!res.ok) throw Error(String(res.status));
-      registerPreviews(seedRefs, await res.json());
+      const manifest = await res.json();
+      registerPreviews(seedRefs, manifest);
+      if (Array.isArray(manifest.archiveSlugs)) archiveSlugs = manifest.archiveSlugs;
     } catch {
       console.warn("Private previews unavailable. Showing public images only.");
     }
   }
-  return { index, seedRefs, localRefs };
+  return { index, seedRefs, localRefs, archiveSlugs };
 }
 
 let archiveCache = null;
 
-export async function loadArchiveSaves(index, existingRefs) {
+export async function loadArchiveSaves(index, existingRefs, archiveSlugs = []) {
   if (!archiveCache) {
     const res = await fetch("data/ux-resources.json");
     if (!res.ok) throw new Error(`Failed to load data/ux-resources.json (${res.status})`);
@@ -535,6 +538,7 @@ export async function loadArchiveSaves(index, existingRefs) {
       )
     );
   });
+  registerPreviews(out, { slugs: archiveSlugs }, ref => ref.id);
   return { totalRaw: (archiveCache.resources || []).length, saves: out };
 }
 
