@@ -33,16 +33,30 @@ const types = {
   ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
   ".avif": "image/avif", ".svg": "image/svg+xml",
 };
-const get = async key => {
+const readMedia = async (directory, key) => {
   try {
-    const path = await realpath(join(media, key));
-    if (dirname(path) !== media) return null;
+    const path = await realpath(join(directory, key));
+    if (dirname(path) !== directory) return null;
     return { body: await readFile(path) };
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
     return null;
   }
 };
+const archiveFolder = join(media, "muse-archive-previews");
+async function get(key) {
+  const file = await readMedia(media, key);
+  if (key !== "index.json" && (file || !/^ux-resource-\d+-(small|large)\.webp$/.test(key))) return file;
+  const archive = await readMedia(archiveFolder, "index.json");
+  if (!archive) return file;
+  const archiveSlugs = JSON.parse(archive.body).slugs.filter(id => /^ux-resource-\d+$/.test(id));
+  if (key === "index.json") {
+    const index = file ? JSON.parse(file.body) : { slugs: [] };
+    return { body: JSON.stringify({ ...index, archiveSlugs }) };
+  }
+  const id = key.replace(/-(small|large)\.webp$/, "");
+  return archiveSlugs.includes(id) ? readMedia(archiveFolder, key) : null;
+}
 const env = {
   PREVIEW_PASSWORD: randomBytes(32).toString("hex"),
   MEDIA: { get, head: get },
