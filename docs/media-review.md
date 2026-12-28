@@ -1,6 +1,6 @@
 # Media review for gallery acquisition
 
-Proposal for #48, pending owner approval. The decision for #37 covers acquisition, retention and distribution separately.
+Baseline policy from #48 / #60, with a clarification for #37: discovery, live visual review, media retention and distribution are independent decisions.
 
 ## Public inventory at 5873634
 
@@ -20,15 +20,28 @@ Reproduce in a clean checkout of the baseline. Keep file-level results private.
 
 ## Decisions requested
 
-- **Next batch.** Recommend link-first discovery with local capture only for eligible destinations after source review. Check terms, robots, access and permission for the intended storage. Skip blocked, gated or uncertain captures. Retain an appropriate public source link where permitted. If acquisition remains undecided, limit work to existing metadata.
+- **Next batch.** Discovery and live visual review may proceed independently of media retention. Follow the operating lanes below; a missing capture grant is not a reason to stop reviewing otherwise accessible references.
 - **Existing files.** Recommend reviewing the pilot first, then the earlier 56. Owners can supply evidence for continued display or approve a scoped migration to link-only entries, preserving the original metadata. Until that decision, freeze additions and flag the continuing public exposure. Removal from the current branch would leave prior copies accessible. Deletion, history changes and attachment removal each require separate explicit authorization.
 - **Public examples.** Recommend original synthetic samples by default. For any third-party example require evidence covering the exact derivative, repository redistribution, site and any promotional use, plus human sign-off for the proposed files and channels. Keep permission correspondence private. If scope is narrower, restrict use accordingly.
 
-## Operating procedure after approval
+## Operating lanes for #37
+
+| Lane | Default |
+| --- | --- |
+| Discover | Ready: collect permitted public source/destination URLs, deduplicate and record basic factual metadata. Prefer feeds, sitemaps and low-impact requests. |
+| Inspect and classify | Ready: use normal permitted browser access to inspect the actual live page, including interactions or motion if observable. Record original concise evidence notes, editorial disposition and supported move tags in the private ledger. A stored screenshot is not required. Gallery descriptions alone are not visual evidence. |
+| Persist media | Conditional: retain only minimal local previews where source terms or a documented applicable permission/basis cover the intended use and storage. Do not require a separate outreach message when an existing applicable grant suffices. If uncertain, retain the link and original notes, mark capture deferred and continue. |
+| Distribute or publish | Separate approval: no new public third-party media without appropriate evidence and explicit human sign-off. Private hosting is not automatically authorized by local retention. |
+
+For automated discovery and destination inspection respect applicable site terms, robots directives, access controls and rate limits; no gate or paywall bypass. If automation is denied, use an independently permitted manual path or skip. An accessible page is not by itself permission to copy media. Keep original notes, candidate records and personal selections private; report aggregate progress publicly. Do not infer interaction from a still or classify uninspected candidates. Keep the editorial rubric from #47 in force. Do not retry known rejects without new evidence.
+
+For each batch report discovered, deduplicated, inspected, qualified, link-only, captures attempted/succeeded, and deferred/rejected counts separately. Missing permission affects only the media lane. No per-site human approval is needed for permitted link-only work.
+
+## Operating procedure for eligible media and approved public changes
 
 1. Keep the candidate list, original captures and review ledger outside the public checkout and serving root. Use a restricted scratch copy for `scripts/capture_thumbs.py` because it writes to `assets/thumbs`. Never push that copy. Review locally, then use the [private preview workflow](private-previews.md) for approved pairs. Treat authenticated hosting as a separate distribution decision.
 2. Run the approved editorial review before assigning moves. Keep private selections out of public entries. For an approved public link-only entry check both thumbnail directories and entry-local preview files. The [generator](../scripts/sync_entries.py) discovers these automatically. Regenerate references, run `python3 scripts/sync_entries.py --check`, and compare all media paths and metadata against the approved list.
 3. Inspect the staged diff, public build, README, social cards and exported JSON for unexpected files, signed links, private paths and personal selections. Stop on any discrepancy. Use a synthetic manifest and compare exported records before and after registration. The preview map lives outside records, but export copies other fields including notes and imported URLs. Even membership in an Images-only export can disclose a selection. Keep exports private by default.
 4. Run `node --test tests/previews.test.mjs`. Check the public app without a private index. Before any hosted rollout, test signed-out denial for private routes and direct media, authenticated access and failed-image fallback. Record aggregate counts on #48 and refer unresolved items to the owner privately.
 
-Approval on #48 should name the permitted acquisition scope, existing-file decision and public sample rule. Approval of this document alone authorizes no asset operations.
+The #48 decisions on existing files and public samples remain unchanged. This clarification authorizes no new public media, deletion, history rewrite, or change in asset distribution.
