@@ -29,7 +29,7 @@ const { index, imageSaves } = loadPublicDataset();
 function assertTargetAgreement(snap, expectedKey, zoomProbe, label) {
   assert.equal(snap.hoveredKey, expectedKey, `${label}: hoveredKey mismatch`);
   assert.deepEqual(snap.domHoveredKeys, [expectedKey], `${label}: DOM .is-hovered mismatch`);
-  assert.equal(snap.bracketsKey, expectedKey, `${label}: rendered brackets mismatch`);
+  assert.equal(snap.bracketsKey, snap.pinnedKey, `${label}: rendered brackets mismatch`);
   assert.deepEqual(snap.activeSaveKeys, [expectedKey], `${label}: highlighted edge chain mismatch`);
   assert.equal(snap.enlargedSaveKey, expectedKey, `${label}: enlarged save card mismatch`);
   if (zoomProbe) {
@@ -68,6 +68,21 @@ test("stop 1: hovering A at 1x aligns hover, DOM, brackets, edges, and enlargeme
     h.pointerMove(a.sx, a.sy);
     h.settle();
     assertTargetAgreement(h.getSnapshot(), a.key, null, "stop 1 (hover A @ 1x)");
+    const [, b] = h.pickDistinctSaves(460);
+    h.pointerDown(a.sx, a.sy);
+    h.pointerUp(a.sx, a.sy);
+    h.settle();
+    const pinnedWidth = a.curW;
+    h.pointerMove(b.sx, b.sy);
+    h.settle();
+    assert.equal(h.getSnapshot().hoveredKey, b.key);
+    assert.equal(h.getSnapshot().bracketsKey, a.key);
+    assert.equal(a.curW, pinnedWidth);
+    h.pointerDown(b.sx, b.sy);
+    h.pointerUp(b.sx, b.sy);
+    h.settle();
+    assert.equal(h.getSnapshot().bracketsKey, b.key);
+    assert.deepEqual(h.getSnapshot().domPinnedKeys, [b.key]);
   } finally {
     h.destroy();
   }
@@ -400,7 +415,7 @@ test("Flow and Orbit smoke tests mount, settle, and allow Stop 1 hover without e
       h.settle();
       const snap = h.getSnapshot();
       assert.equal(snap.hoveredKey, a.key, `${view}: expected hover on ${a.key}`);
-      assert.equal(snap.bracketsKey, a.key, `${view}: expected brackets on ${a.key}`);
+      assert.equal(snap.bracketsKey, null, `${view}: hover alone should not show brackets`);
     } finally {
       h.destroy();
     }

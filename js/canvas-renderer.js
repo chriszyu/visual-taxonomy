@@ -180,6 +180,13 @@ export function drawBackground(ctx, s) {
 
   for (const label of meta.labels || []) {
     const x = toSX(label.x), y = toSY(label.y);
+    if (label.header) {
+      ctx.fillStyle = pal.ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label.text, x, y);
+      continue;
+    }
     ctx.fillStyle = label.color;
     ctx.fillRect(x, y - 5, 9, 9);
     ctx.fillStyle = pal.ink;
@@ -295,7 +302,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
   };
 
   // 1. Batched dimmed edges (quieter Ticket B weights so thumbnails read first)
-  if (!meta.byColor && (!isMatrix || hasFocus) && (!meta.reference || hasFocus)) {
+  if (!meta.byColor && !isMatrix && (!meta.reference || hasFocus)) {
     const dimAlpha = hasFilter
       ? 0.032
       : edges.length > 1000
@@ -354,7 +361,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
   ctx.textBaseline = "middle";
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
-    if (n.layoutHidden || promotedSet.has(n.key)) continue;
+    if (n.layoutHidden || (!n.copy && promotedSet.has(n.key))) continue;
     const w = n.curW;
     const h = n.curH;
     const x = n.sx - w * 0.5;
@@ -370,6 +377,18 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     ctx.globalAlpha = alpha;
     const opRgb = pal.opRgb[n.opId] || pal.defaultRgb;
     const opHex = pal.opHex[n.opId] || pal.defaultHex;
+    if (meta.storyRows && n.kind !== "save") {
+      const heading = n.kind === "operation";
+      ctx.fillStyle = heading || isActive ? opHex : pal.ink;
+      ctx.font = `${heading ? 600 : 500} ${clamp(w * 0.078, 10, 19)}px "Space Grotesk", sans-serif`;
+      ctx.textAlign = heading ? "center" : "left";
+      ctx.fillText(n.label, heading ? n.sx : x + 16, n.sy, Math.max(1, w - 20));
+      if (meta.expandable.has(n.key)) {
+        ctx.fillStyle = pal.label;
+        ctx.fillText(meta.expandedKey === n.key ? "▾" : "▸", x, n.sy);
+      }
+      continue;
+    }
     const url = n.kind === "save" && previewUrl(n.data, "small");
     if (url && !thumbCache.has(url)) requestThumb(url);
     const img = url && thumbCache.get(url);
@@ -483,19 +502,20 @@ export function drawReticleAndBrackets(ctx, s) {
     ctx.restore();
   }
 
-  // 2. Corner lock-on brackets around hovered / pinned / dragged node
-  if (focusNode && focusNode.key !== immersionKey) {
+  // 2. Corner lock-on brackets mark the selection independently of hover
+  const { pinnedNode } = s;
+  if (pinnedNode && pinnedNode.key !== immersionKey) {
     const gap = 5;
-    const leg = Math.min(10, Math.max(5, Math.round(Math.min(focusNode.curW, focusNode.curH) * 0.26)));
+    const leg = Math.min(10, Math.max(5, Math.round(Math.min(pinnedNode.curW, pinnedNode.curH) * 0.26)));
     ctx.save();
     ctx.lineWidth = 1.35;
-    ctx.strokeStyle = `rgba(${activeRgb},${(0.88 * fade).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.opRgb[pinnedNode.opId] || pal.defaultRgb},${(0.88 * fade).toFixed(3)})`;
     drawCornerBrackets(
       ctx,
-      Math.round(focusNode.sx - focusNode.curW * 0.5) - gap,
-      Math.round(focusNode.sy - focusNode.curH * 0.5) - gap,
-      Math.round(focusNode.curW) + gap * 2,
-      Math.round(focusNode.curH) + gap * 2,
+      Math.round(pinnedNode.sx - pinnedNode.curW * 0.5) - gap,
+      Math.round(pinnedNode.sy - pinnedNode.curH * 0.5) - gap,
+      Math.round(pinnedNode.curW) + gap * 2,
+      Math.round(pinnedNode.curH) + gap * 2,
       leg
     );
     ctx.restore();

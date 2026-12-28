@@ -643,52 +643,70 @@ function computeOrbit(index, saves, nodes, focusKey, profiles, narrow) {
   };
 }
 
-function computeMatrix(index, saves, imagesOnly, narrow) {
+function computeMatrix(index, saves, { imagesOnly, compact, expandedKey, matches, pinnedKey }) {
   const targets = new Map();
 
-  // Group primary save display once per save so no save renders twice
-  const primarySaveByTech = new Map();
+  const ops = index.taxonomy.operations;
+  const rows = new Map(index.flat.map(({ technique }) => [
+    technique.id, ops.map(() => []),
+  ]));
+  // The row requires the exact technique. The column requires any move in that intent.
   for (const ref of saves) {
-    const first = ref.technique_ids[0];
-    if (!first) continue;
-    if (!primarySaveByTech.has(first)) primarySaveByTech.set(first, []);
-    primarySaveByTech.get(first).push(ref);
+    const techniques = new Set(ref.technique_ids.filter(id => rows.has(id)));
+    const intents = new Set([...techniques].map(id => index.techMap.get(id).operation.id));
+    for (const id of techniques) {
+      ops.forEach((op, column) => {
+        if (intents.has(op.id)) rows.get(id)[column].push(ref);
+      });
+    }
   }
 
-  const ops = index.taxonomy.operations;
-
-  // Keep the same intent columns when filtering, with a denser grid for the full library.
-  const columns = narrow ? 3 : ops.length;
-  const dense = !imagesOnly && saves.length > 35;
-  const perRow = dense ? 9 : saves.length > 135 ? 3 : 2;
-  const cellW = 252 / perRow;
-  const cellH = dense ? 18 : perRow === 3 ? 58 : 84;
-  let rowStart = 0, rowEnd = 0;
+  const copies = [];
+  const columns = imagesOnly ? 3 : 5;
+  const pitch = imagesOnly ? 76 : 46;
+  const line = imagesOnly ? 56 : 38;
+  const expandable = new Set();
+  const priority = ref => pinnedKey === `save:${ref.id}` ? 2 : Number(matches?.has(`save:${ref.id}`) ?? false);
+  const centers = ops.map((op, i) => 270 + i * 254);
   ops.forEach((op, i) => {
-    if (i && i % columns === 0) rowStart = rowEnd + 80;
-    const x = (i % columns - (columns - 1) / 2) * 274;
-    let y = rowStart;
-    targets.set(`op:${op.id}`, { x, y, w: 242, h: 48, alpha: 1, tier: 0 });
+    targets.set(`op:${op.id}`, { x: centers[i], y: 0, w: 224, h: 40, tier: 0 });
     for (const dom of op.domains) {
-      y += 60;
-      targets.set(`dom:${op.id}::${dom.id}`, { x, y, w: 230, h: 36, alpha: 1, tier: 1 });
-      for (const tech of dom.techniques) {
-        y += 44;
-        targets.set(`tech:${tech.id}`, { x, y, w: 244, h: 34, alpha: 1, tier: 2 });
-        const group = primarySaveByTech.get(tech.id) || [];
-        group.forEach((ref, j) => {
-          targets.set(`save:${ref.id}`, {
-            x: x + (j % perRow - (perRow - 1) / 2) * cellW,
-            y: y + 22 + (Math.floor(j / perRow) + 0.5) * cellH,
-            w: dense ? 24 : cellW - 8, h: dense ? 14 : cellH - 10, alpha: 1, tier: 3, micro: dense,
-          });
-        });
-        y += Math.ceil(group.length / perRow) * cellH;
-      }
+      targets.set(`dom:${op.id}::${dom.id}`, { x: centers[i], y: 0, w: 1, h: 1, hidden: true });
     }
-    rowEnd = Math.max(rowEnd, y);
   });
-  return { targets, meta: { view: "matrix", imagesOnly } };
+
+  let top = 40;
+  for (const [id, cells] of rows) {
+    const rowKey = `tech:${id}`;
+    if (cells.some(cell => cell.length > columns)) expandable.add(rowKey);
+    const collapsed = compact && expandedKey !== rowKey;
+    const lines = collapsed ? 1 : Math.max(1, ...cells.map(cell => Math.ceil(cell.length / columns)));
+    const y = top + line / 2;
+    targets.set(`tech:${id}`, { x: 0, y, w: 260, h: 38, tier: 2 });
+    cells.forEach((cell, column) => {
+      if (matches || pinnedKey) cell.sort((a, b) => priority(b) - priority(a));
+      const visible = collapsed ? cell.slice(0, columns) : cell;
+      visible.forEach((ref, i) => {
+        const key = `save:${ref.id}`;
+        const box = {
+          x: centers[column] + (i % columns - (columns - 1) / 2) * pitch,
+          y: y + Math.floor(i / columns) * line,
+          w: pitch - 5, h: line - 5, tier: 3, micro: !imagesOnly,
+        };
+        if (!targets.has(key)) {
+          targets.set(key, box);
+        } else if (id === ref.technique_ids[0] && ops[column].id === index.techMap.get(id).operation.id) {
+          copies.push({ key, ...targets.get(key) });
+          targets.set(key, box);
+        } else {
+          copies.push({ key, ...box });
+        }
+      });
+    });
+    top += lines * line + 16;
+  }
+  const labels = [{ text: "Technique", x: 0, y: 0, header: true }];
+  return { targets, meta: { view: "matrix", imagesOnly, labels, storyRows: true, copies, expandable, expandedKey } };
 }
 
 export function computeLayout(view, index, saves, nodes, options = {}) {
@@ -703,6 +721,6 @@ export function computeLayout(view, index, saves, nodes, options = {}) {
       || compareProfiles(profiles.get(a.id), profiles.get(b.id)));
   }
   if (view === "flow") return computeFlow(index, saves);
-  if (view === "matrix") return computeMatrix(index, saves, options.imagesOnly, narrow);
+  if (view === "matrix") return computeMatrix(index, saves, options);
   return computeRadial(index, saves, nodes, options.imagesOnly, options.narrow);
 }

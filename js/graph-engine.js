@@ -100,6 +100,7 @@ export class GraphEngine {
     this.cb = callbacks;
 
     this.nodes = [];
+    this.renderNodes = this.nodes;
     this.nodeMap = new Map();
     this.edges = [];
     this.edgesByOp = new Map();
@@ -559,6 +560,7 @@ export class GraphEngine {
       };
     });
 
+    this.renderNodes = this.nodes;
     this.nodeMap = new Map(this.nodes.map((n) => [n.key, n]));
     this.edges = edges;
 
@@ -618,8 +620,9 @@ export class GraphEngine {
     }
     for (const n of this.nodes) {
       const t = layoutResult.targets.get(n.key);
-      n.layoutHidden = !t;
-      if (!t) continue;
+      const wasHidden = n.layoutHidden;
+      n.layoutHidden = !t || Boolean(t.hidden);
+      if (n.layoutHidden) continue;
       n.tier = t.tier;
       n.tx = t.x;
       n.ty = t.y;
@@ -629,7 +632,7 @@ export class GraphEngine {
       n.micro = Boolean(t.micro);
       const card = this.domCards.get(n.key);
       if (card) card.el.classList.toggle("is-micro", n.micro);
-      if (immediate) {
+      if (immediate || (wasHidden && this.meta.storyRows)) {
         n.x = n.tx;
         n.y = n.ty;
         n.w = n.tw;
@@ -637,6 +640,16 @@ export class GraphEngine {
         n.alpha = n.talpha;
         n.inited = false;
       }
+    }
+    // Repeated cells share the source record, eligibility and pin. Only the
+    // occurrence under the pointer needs the interactive DOM card.
+    this.renderNodes = this.nodes;
+    if (this.meta.copies) {
+      const copies = this.meta.copies.map(({ key, x, y, w, h }) => ({
+        ...this.nodeMap.get(key), copy: true, x, y, w, h, tx: x, ty: y, tw: w, th: h,
+        att: 0, inited: false,
+      }));
+      this.renderNodes = this.nodes.concat(copies);
     }
     this.updateHighlightClasses();
     this.markDirty(true);
@@ -648,7 +661,7 @@ export class GraphEngine {
       maxX = -Infinity,
       minY = Infinity,
       maxY = -Infinity;
-    for (const n of this.nodes) {
+    for (const n of this.renderNodes) {
       if (n.layoutHidden) continue;
       minX = Math.min(minX, n.tx - n.tw / 2);
       maxX = Math.max(maxX, n.tx + n.tw / 2);
@@ -669,15 +682,20 @@ export class GraphEngine {
     // the full extent reachable even when the image rings grow very large.
     const radial = this.meta.view === "radial" && this.meta.imagesOnly;
     const intentZoom = narrowOverview ? 0.42 : 0.54;
-    const z = radial ? Math.max(fit, Math.min(intentZoom, availH / 340)) : fit;
+    const storyRows = this.meta.storyRows;
+    const tableScale = Math.min(1, Math.max(0.48, (this.vw - 48) / bw));
+    const z = radial ? Math.max(fit, Math.min(intentZoom, availH / 340))
+      : storyRows ? Math.max(fit, tableScale) : fit;
     this.cam.minZoom = Math.min(0.2, fit * 0.9, z * 0.72);
     this.previewPauseUntil = 0;
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     const offsetScreenY = (topInset - bottomInset) / 2;
     this.cam.baseScale = z;
-    this.cam.tx = cx;
-    this.cam.ty = cy - offsetScreenY / z;
+    // Start at the table headers when the full sheet extends beyond the viewport.
+    this.cam.tx = storyRows && bw * z > availW ? minX + (this.vw / 2 - 24) / z : cx;
+    this.cam.ty = storyRows && bh * z > availH
+      ? minY + (this.vh / 2 - 68) / z : cy - offsetScreenY / z;
     this.cam.tz = z;
     if (immediate) {
       this.cam.x = this.cam.tx;
@@ -805,7 +823,7 @@ export class GraphEngine {
     this.dirtyLens = true;
   }
 
-  hitTest(sx, sy) {
+  hitTest(sx, sy, selecting = false) {
     if (this.isDetailLocked()) {
       const n = this.nodeMap.get(this.immersionKey);
       if (n && Math.abs(sx - n.sx) <= n.curW * 0.5 && Math.abs(sy - n.sy) <= n.curH * 0.5) {
@@ -818,8 +836,8 @@ export class GraphEngine {
     let bestDist = Infinity;
     let currentHit = null;
     let currentDist = Infinity;
-    for (let i = 0; i < this.nodes.length; i++) {
-      const n = this.nodes[i];
+    for (let i = 0; i < this.renderNodes.length; i++) {
+      const n = this.renderNodes[i];
       if (!this.isTargetEligible(n)) continue;
       const curHW = Math.max(1, n.curW * 0.5);
       const curHH = Math.max(1, n.curH * 0.5);
@@ -833,7 +851,7 @@ export class GraphEngine {
       const bdy = sy - n.bsy;
       const inBase = Math.abs(bdx) <= baseHW + HIT_PAD && Math.abs(bdy) <= baseHH + HIT_PAD;
 
-      const isCurrent = n.key === currentKey;
+      const isCurrent = !n.copy && n.key === currentKey;
       if (!inVisible && !inBase) continue;
 
       const vDist = inVisible ? Math.hypot(vdx / curHW, vdy / curHH) : Infinity;
@@ -857,6 +875,16 @@ export class GraphEngine {
     }
     if (currentHit && best && best.key !== currentHit.key && bestDist >= currentDist - CONTENDER_MARGIN) {
       return currentHit;
+    }
+    if (best?.copy) {
+      const source = this.nodeMap.get(best.key);
+      if (!selecting && best.key === this.pinnedKey) return source;
+      // Exchange slots so keyboard focus, detail and Orbit keep the original key.
+      for (const field of ["x", "y", "tx", "ty", "sx", "sy", "bsx", "bsy"]) {
+        [source[field], best[field]] = [best[field], source[field]];
+      }
+      this.markDirty(true);
+      return source;
     }
     return best;
   }
@@ -1124,7 +1152,7 @@ export class GraphEngine {
       this.dragMoved = false;
 
       this.clearWheelHold();
-      this.pressedNode = this.spaceDown || this.isDetailLocked() ? null : this.hitTest(sx, sy);
+      this.pressedNode = this.spaceDown || this.isDetailLocked() ? null : this.hitTest(sx, sy, true);
       this.draggingCam = !this.pressedNode;
       this.stage.setPointerCapture(e.pointerId);
     });
@@ -1387,7 +1415,7 @@ export class GraphEngine {
           fullBlend: this.fullBlend,
           palette: this.palette,
           meta: this.meta,
-          nodes: this.nodes,
+          nodes: this.renderNodes,
           nodeMap: this.nodeMap,
           edges: this.edges,
           edgesByOp: this.edgesByOp,
@@ -1416,6 +1444,7 @@ export class GraphEngine {
           fullBlend: this.fullBlend,
           palette: this.palette,
           focusNode,
+          pinnedNode: this.nodeMap.get(this.pinnedKey),
           immersionKey: this.isDetailLocked() ? this.immersionKey : null,
           draggingCam: this.draggingCam,
         });
@@ -1469,8 +1498,8 @@ export class GraphEngine {
     const relZoom = this.cam.zoom / Math.max(0.01, this.cam.baseScale);
     const useLens = this.lens.strength > 0.02 && this.lens.radius > 10 && !this.draggingCam && !this.pressedNode;
 
-    for (let i = 0; i < this.nodes.length; i++) {
-      const n = this.nodes[i];
+    for (let i = 0; i < this.renderNodes.length; i++) {
+      const n = this.renderNodes[i];
       const dx = n.tx - n.x;
       const dy = n.ty - n.y;
       if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
@@ -1565,11 +1594,12 @@ export class GraphEngine {
     const fullCY = fullTop + fullH * 0.5;
 
     const focusKey = this.getEffectiveTargetKey();
-    for (let i = 0; i < this.nodes.length; i++) {
-      const n = this.nodes[i];
-      const isImm = n.key === this.immersionKey && growProgress > 0.001;
-      const isFocal = n.key === focusKey;
-      const tAtt = isImm || isFocal || n.key === this.pinnedKey ? 1 : n._prox * 0.72;
+    for (let i = 0; i < this.renderNodes.length; i++) {
+      const n = this.renderNodes[i];
+      const isImm = !n.copy && n.key === this.immersionKey && growProgress > 0.001;
+      const isFocal = !n.copy && n.key === focusKey;
+      const pinnedPreview = !n.copy && n.kind === "save" && n.key === this.pinnedKey;
+      const tAtt = isImm || isFocal || pinnedPreview ? 1 : n._prox * 0.72;
       const attDiff = tAtt - n.att;
       if (Math.abs(attDiff) > 0.003) {
         n.att += attDiff * attK;
@@ -1580,7 +1610,7 @@ export class GraphEngine {
 
       let curW = n.w * this.cam.zoom;
       let curH = n.h * this.cam.zoom;
-      if (isFocal) {
+      if ((isFocal && (!this.meta.storyRows || n.kind === "save" || isImm)) || pinnedPreview) {
         // Ticket B graduated sizing: cap incidental hover jump below 292x268 while staying ahead of boosted peers.
         const mid = MID_CARD_SIZE[n.kind] || MID_CARD_SIZE.technique;
         const growT = Math.pow(n.att, 0.9);
@@ -1590,12 +1620,12 @@ export class GraphEngine {
         const capH = n.kind === "save" ? Math.max(curH, capW * Math.max(n.h / Math.max(1, n.w), 0.82)) : Math.max(curH, mid.h);
         curW = curW + (capW - curW) * growT;
         curH = curH + (capH - curH) * growT;
-        if (n.kind === "save" && preview > 0) {
+        if (n.kind === "save" && (preview > 0 || pinnedPreview)) {
           const image = this.thumbCache.get(previewUrl(n.data, "small"));
           const aspect = image?.naturalWidth / image?.naturalHeight || 1.4;
           const width = Math.min(this.vw - 32, 440, 350 * Math.max(aspect, 0.8));
           const height = Math.min(Math.max(100, this.vh - this.toolbarInset - 20), clamp(width / aspect + 64, 270, 410));
-          const blend = preview * growT;
+          const blend = (pinnedPreview ? 1 : preview) * growT;
           curW += (width - curW) * blend;
           curH += (height - curH) * blend;
         }
@@ -1614,7 +1644,7 @@ export class GraphEngine {
 
       let txS = n.bsx;
       let tyS = n.bsy;
-      if (isFocal && !this.isDetailLocked() && n.att > 0.32) {
+      if ((isFocal || pinnedPreview) && !this.isDetailLocked() && n.att > 0.32) {
         const minX = 16 + curW * 0.5;
         const maxX = this.vw - 16 - curW * 0.5;
         const minY = 16 + curH * 0.5;
@@ -1631,7 +1661,7 @@ export class GraphEngine {
 
     const sepFade = 1 - smoothstep((this.fullBlend - 0.05) / 0.65);
     const focalNode = focusKey ? this.nodeMap.get(focusKey) : null;
-    if (!reducedMotion && focalNode && sepFade > 0.01 && focalNode.att > 0.18 && !this.draggingCam) {
+    if (!this.meta.storyRows && !reducedMotion && focalNode && sepFade > 0.01 && focalNode.att > 0.18 && !this.draggingCam) {
       const fx = focalNode._txS;
       const fy = focalNode._tyS;
       const strength = smoothstep((focalNode.att - 0.18) / 0.55) * sepFade;
@@ -1658,8 +1688,8 @@ export class GraphEngine {
       }
     }
 
-    for (let i = 0; i < this.nodes.length; i++) {
-      const n = this.nodes[i];
+    for (let i = 0; i < this.renderNodes.length; i++) {
+      const n = this.renderNodes[i];
       if (!n.inited || this.draggingCam) {
         n.sx = n._txS;
         n.sy = n._tyS;
@@ -1677,7 +1707,7 @@ export class GraphEngine {
         }
       }
       // Position easing can lag the growing card, especially near a viewport edge.
-      if (n.key === this.immersionKey && this.isDetailLocked() && this.fullBlend > 0.35) {
+      if (!n.copy && n.key === this.immersionKey && this.isDetailLocked() && this.fullBlend > 0.35) {
         n.sx = clamp(n.sx, n.curW / 2, this.vw - n.curW / 2);
         n.sy = clamp(n.sy, n.curH / 2, fullBottom - n.curH / 2);
       }
@@ -1695,6 +1725,12 @@ export class GraphEngine {
       if (k && this.nodeMap.has(k) && !this.nodeMap.get(k).layoutHidden && promoted.size < MAX_PROMOTED_DOM) promoted.add(k);
     };
     const effKey = this.getEffectiveTargetKey();
+    if (this.meta.storyRows) {
+      for (const key of [effKey, this.immersionKey, this.hoveredKey, this.pinnedKey]) {
+        if (key === this.immersionKey || this.nodeMap.get(key)?.kind === "save") add(key);
+      }
+      return promoted;
+    }
     add(effKey);
     add(this.immersionKey);
     add(this.hoveredKey);
@@ -1781,7 +1817,7 @@ export class GraphEngine {
       const isHovered = isMatch && key === effKey && key === this.hoveredKey;
       const isDimmed = hasFilter && !isMatch;
       const isFull = isImm && this.isDetailLocked() && isMatch && this.fullBlend > 0.35;
-      if (n.kind === "save" && isImm && !isFull && w >= 210 && !card.previewRequested) {
+      if (n.kind === "save" && (isImm || isPinned) && !isFull && w >= 210 && !card.previewRequested) {
         card.previewRequested = true;
         const thumb = el.querySelector(".save-thumb");
         const large = previewUrl(n.data, "large");
@@ -1807,7 +1843,7 @@ export class GraphEngine {
         card.op = opStr;
       }
 
-      const zStr = isImm ? "105" : isHovered ? "60" : isPinned ? "50" : isActive ? "30" : "18";
+      const zStr = isImm ? "105" : isPinned ? "60" : isHovered ? "50" : isActive ? "30" : "18";
       if (card.z !== zStr) {
         el.style.zIndex = zStr;
         card.z = zStr;
