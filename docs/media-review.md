@@ -1,6 +1,6 @@
 # Media review for gallery acquisition
 
-Proposal for #48, pending owner approval. The decision for #37 covers acquisition, retention and distribution separately.
+Owner direction for #37: private personal reference capture may proceed under the boundaries below. Public distribution remains a separate decision.
 
 ## Public inventory at 5873634
 
@@ -20,7 +20,7 @@ Reproduce in a clean checkout of the baseline. Keep file-level results private.
 
 ## Decisions requested
 
-- **Next batch.** Recommend link-first discovery with local capture only for eligible destinations after source review. Check terms, robots, access and permission for the intended storage. Skip blocked, gated or uncertain captures. Retain an appropriate public source link where permitted. If acquisition remains undecided, limit work to existing metadata.
+- **Next batch.** The owner authorizes limited screenshots of publicly accessible destinations for personal design research in local private storage or the owner-designated private Drive folder. Individual permission is not a routine prerequisite. Check applicable terms and access restrictions; respect explicit prohibitions, robots directives for automated access, and rate limits. Never bypass access controls or paywalls. Record source and creator where available, review and capture dates, and the intended private use. If a restriction or access issue prevents capture, keep a link-only record and continue. Private storage does not itself establish copyright permission or authorize public use.
 - **Existing files.** Recommend reviewing the pilot first, then the earlier 56. Owners can supply evidence for continued display or approve a scoped migration to link-only entries, preserving the original metadata. Until that decision, freeze additions and flag the continuing public exposure. Removal from the current branch would leave prior copies accessible. Deletion, history changes and attachment removal each require separate explicit authorization.
 - **Public examples.** Recommend original synthetic samples by default. For any third-party example require evidence covering the exact derivative, repository redistribution, site and any promotional use, plus human sign-off for the proposed files and channels. Keep permission correspondence private. If scope is narrower, restrict use accordingly.
 
@@ -31,4 +31,4 @@ Reproduce in a clean checkout of the baseline. Keep file-level results private.
 3. Inspect the staged diff, public build, README, social cards and exported JSON for unexpected files, signed links, private paths and personal selections. Stop on any discrepancy. Use a synthetic manifest and compare exported records before and after registration. The preview map lives outside records, but export copies other fields including notes and imported URLs. Even membership in an Images-only export can disclose a selection. Keep exports private by default.
 4. Run `node --test tests/previews.test.mjs`. Check the public app without a private index. Before any hosted rollout, test signed-out denial for private routes and direct media, authenticated access and failed-image fallback. Record aggregate counts on #48 and refer unresolved items to the owner privately.
 
-Approval on #48 should name the permitted acquisition scope, existing-file decision and public sample rule. Approval of this document alone authorizes no asset operations.
+The owner's private-reference direction applies to new personal research captures. The existing public-file and public-sample decisions are separate and remain unresolved.
