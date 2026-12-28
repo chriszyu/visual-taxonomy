@@ -1,0 +1,12 @@
+[
+  {
+    "id": "study-1",
+    "revision": "strip-v1",
+    "model": "synthetic-reviewer",
+    "scope": "still",
+    "observation": "Four white squares precede one red square.",
+    "interpretation": "The single change of hue directs attention to the endpoint.",
+    "confidence": "high",
+    "candidate_moves": ["chromatic-anchor"]
+  }
+]

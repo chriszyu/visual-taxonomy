@@ -1,5 +1,7 @@
 # Taxonomy data contract
 
+This is the published **Core** vocabulary used by the Explorer and Analyzer. The [portable library proposal](proposals/library-v1/) has its own format version and synthetic examples. Its draft schemas describe collection files separately from the canonical taxonomy. Continue to use the current taxonomy schema for published data.
+
 The canonical [taxonomy.json](../data/taxonomy.json) describes how to select visual storytelling techniques by **intent → decision route → move**. The [static text index](../taxonomy/index.html) is generated from it; the interactive graph uses the same source.
 
 ## Machine-readable use

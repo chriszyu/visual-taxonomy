@@ -1,0 +1,9 @@
+[
+  {
+    "id": "study-1",
+    "title": "Circle to sunset",
+    "sources": [{"platform": "instagram", "source_id": "demo-reel", "locator": "cover"}],
+    "technique_ids": [],
+    "notes": "Request playback before assigning a move."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "study-1",
+    "digest": "ab5ec6df20bd7afc1e45f9894499f60a0eca06ae046370122618979508b218f7",
+    "algorithm": "describe-pixels-native-v1",
+    "family": 0,
+    "light": 0.8426,
+    "saturation": 0.2,
+    "tones": [0, 0.2, 0, 0, 0.8],
+    "weights": [0.4472135955, 0, 0, 0, 0, 0, 0, 0, 0.894427191, 0, 0]
+  }
+]

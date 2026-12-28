@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Visual Taxonomy portable library manifest (proposal)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_version", "library_id", "title", "taxonomy_version", "revision", "references"],
+  "properties": {
+    "format_version": { "const": "1.0.0" },
+    "library_id": { "$ref": "#/$defs/id" },
+    "title": { "$ref": "#/$defs/text" },
+    "taxonomy_version": { "const": "2.0.0" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "references": { "const": "references.json" },
+    "visual": { "const": "analysis/visual.json" },
+    "storytelling": { "const": "analysis/storytelling.json" },
+    "review": { "const": "review/editorial.jsonl" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$" },
+    "text": { "type": "string", "pattern": "\\S" },
+    "strings": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "moves": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "source_id"],
+      "properties": {
+        "platform": { "$ref": "#/$defs/id" },
+        "source_id": { "$ref": "#/$defs/text" },
+        "url": { "type": "string", "pattern": "^https?://[^\\s]+$" },
+        "creator": { "type": "string" },
+        "collection": { "type": "string" },
+        "locator": { "type": "string" },
+        "restrictions": { "type": "string" }
+      }
+    },
+    "references": { "type": "array", "items": { "$ref": "#/$defs/reference" } },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "sources", "technique_ids"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } },
+        "technique_ids": { "$ref": "#/$defs/moves" },
+        "medium": { "type": "string" },
+        "tags": { "$ref": "#/$defs/strings" },
+        "notes": { "type": "string" },
+        "what_it_is": { "type": "string" },
+        "why_it_works": { "type": "string" },
+        "when_to_use": { "type": "string" },
+        "provenance": { "type": "string" },
+        "thumbnail": { "type": "string", "pattern": "^media/thumbnails/[a-z0-9_-]+\\.(webp|png|jpg|jpeg)$" },
+        "preview": { "type": "string", "pattern": "^media/previews/[a-z0-9_-]+\\.(webp|png|jpg|jpeg)$" }
+      }
+    },
+    "visual": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "digest", "algorithm", "family", "light", "saturation", "tones", "weights"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "algorithm": { "$ref": "#/$defs/text" },
+          "family": { "type": "integer", "minimum": 0, "maximum": 10 },
+          "light": { "$ref": "#/$defs/unit" },
+          "saturation": { "$ref": "#/$defs/unit" },
+          "tones": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/$defs/unit" } },
+          "weights": { "type": "array", "minItems": 11, "maxItems": 11, "items": { "$ref": "#/$defs/unit" } }
+        }
+      }
+    },
+    "storytelling": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "revision", "model", "scope", "observation", "interpretation", "confidence", "candidate_moves"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "revision": { "$ref": "#/$defs/text" },
+          "model": { "$ref": "#/$defs/text" },
+          "scope": { "enum": ["missing", "cover", "still", "partial", "full", "interactive"] },
+          "observation": { "$ref": "#/$defs/text" },
+          "interpretation": { "type": "string" },
+          "confidence": { "enum": ["low", "medium", "high"] },
+          "candidate_moves": { "$ref": "#/$defs/moves" }
+        }
+      }
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["batch_version", "batch_id", "agent", "acquired_at", "items"],
+      "properties": {
+        "batch_version": { "const": "1.0.0" },
+        "batch_id": { "$ref": "#/$defs/id" },
+        "agent": { "$ref": "#/$defs/text" },
+        "acquired_at": { "type": "string", "format": "date-time" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "status"],
+            "properties": {
+              "source": { "$ref": "#/$defs/source" },
+              "status": { "enum": ["observed", "partial", "unavailable"] },
+              "file": { "type": "string", "pattern": "^media/[a-z0-9_-]+\\.(png|jpg|jpeg|webp)$" },
+              "dimensions": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } },
+              "reason": { "$ref": "#/$defs/text" }
+            },
+            "if": { "properties": { "status": { "const": "unavailable" } } },
+            "then": { "required": ["reason"], "not": { "required": ["file"] } },
+            "else": { "required": ["file", "dimensions"] }
+          }
+        }
+      }
+    }
+  }
+}

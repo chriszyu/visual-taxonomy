@@ -15,4 +15,5 @@ Choose a storytelling intent, then a decision route, then a move based on trigge
 - [Data contract and validation](https://github.com/chriszyu/visual-taxonomy/blob/main/docs/taxonomy-data.md): fields, stable identifiers, validation and citation.
 
 ## Optional
+- [Proposed three-tier architecture](https://github.com/chriszyu/visual-taxonomy/blob/main/docs/proposals/library-v1/README.md): Core defines the vocabulary, Analyzer proposes interpretations, and Explorer presents the library. Draft interfaces await review. Keep personal files and review history private.
 - [License](https://github.com/chriszyu/visual-taxonomy/blob/main/LICENSE): MIT for the original project; third-party referenced works retain separate rights.
