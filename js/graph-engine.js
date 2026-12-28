@@ -664,6 +664,12 @@ export class GraphEngine {
       maxY = Math.max(maxY, n.ty + n.th / 2);
     }
     if (!Number.isFinite(minX)) return;
+    const bounds = this.meta.tableBounds;
+    if (bounds) {
+      minX = Math.min(minX, bounds.left);
+      maxX = Math.max(maxX, bounds.right);
+      minY = Math.min(minY, bounds.top);
+    }
     const bw = Math.max(200, maxX - minX);
     const bh = Math.max(200, maxY - minY);
     const topInset = 16;
@@ -677,10 +683,10 @@ export class GraphEngine {
     // the full extent reachable even when the image rings grow very large.
     const radial = this.meta.view === "radial" && this.meta.imagesOnly;
     const intentZoom = narrowOverview ? 0.42 : 0.54;
-    const storyRows = this.meta.storyRows;
-    const tableScale = Math.min(1, Math.max(0.48, (this.vw - 48) / bw));
+    const table = this.meta.storyRows || this.meta.byColor;
+    const tableScale = Math.min(1, Math.max(this.meta.byColor ? 0.32 : 0.48, (this.vw - 48) / bw));
     const z = radial ? Math.max(fit, Math.min(intentZoom, availH / 340))
-      : storyRows ? Math.max(fit, tableScale) : fit;
+      : table ? Math.max(fit, tableScale) : fit;
     this.cam.minZoom = Math.min(0.2, fit * 0.9, z * 0.72);
     this.previewPauseUntil = 0;
     const cx = (minX + maxX) / 2;
@@ -688,8 +694,8 @@ export class GraphEngine {
     const offsetScreenY = (topInset - bottomInset) / 2;
     this.cam.baseScale = z;
     // Start at the table headers when the full sheet extends beyond the viewport.
-    this.cam.tx = storyRows && bw * z > availW ? minX + (this.vw / 2 - 24) / z : cx;
-    this.cam.ty = storyRows && bh * z > availH
+    this.cam.tx = table && bw * z > availW ? minX + (this.vw / 2 - 24) / z : cx;
+    this.cam.ty = table && bh * z > availH
       ? minY + (this.vh / 2 - 68) / z : cy - offsetScreenY / z;
     this.cam.tz = z;
     if (immediate) {
@@ -1661,7 +1667,7 @@ export class GraphEngine {
 
     const sepFade = 1 - smoothstep((this.fullBlend - 0.05) / 0.65);
     const focalNode = focusKey ? this.nodeMap.get(focusKey) : null;
-    if (!this.meta.storyRows && !reducedMotion && focalNode && sepFade > 0.01 && focalNode.att > 0.18 && !this.draggingCam) {
+    if (this.meta.view !== "matrix" && !reducedMotion && focalNode && sepFade > 0.01 && focalNode.att > 0.18 && !this.draggingCam) {
       const fx = focalNode._txS;
       const fy = focalNode._tyS;
       const strength = smoothstep((focalNode.att - 0.18) / 0.55) * sepFade;
