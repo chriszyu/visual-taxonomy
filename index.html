@@ -38,14 +38,13 @@
       <canvas id="lens-canvas" class="stage-canvas stage-canvas-top" aria-hidden="true"></canvas>
     </main>
 
-    <div id="graphContext" hidden>
-      <span id="contextLabel"></span>
-      <button id="categoryDetails" type="button">Details</button>
-      <button id="categoryClear" type="button" aria-label="Clear highlight">×</button>
-    </div>
-
     <div id="commandWrap" class="command-wrap" role="group" aria-label="Graph toolbar">
       <div id="activeBrief" role="group" aria-label="Active filters" hidden>
+        <div id="graphContext" hidden>
+          <span id="contextLabel"></span>
+          <button id="categoryDetails" type="button">Details</button>
+          <button id="categoryClear" type="button" aria-label="Clear highlight">×</button>
+        </div>
         <div id="briefFilters"></div>
         <button type="button" id="clearFilters" aria-label="Clear all filters">Clear all</button>
       </div>

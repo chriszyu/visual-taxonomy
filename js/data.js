@@ -705,7 +705,7 @@ export function isKeyEligible(filterSet, key) {
   return filterSet == null || (Boolean(key) && filterSet.has(key));
 }
 
-export function createEligibilityPolicy(index, saves, query = "", briefResult = null, visualIds = null) {
+export function createEligibilityPolicy(index, saves, query = "", briefResult = null, visualIds = null, categoryKey = null) {
   const q = String(query || "").trim();
   const searchActive = Boolean(q);
   const briefTechIds = briefResult?.matchedTechIds || null;
@@ -728,6 +728,32 @@ export function createEligibilityPolicy(index, saves, query = "", briefResult = 
         matched.add("op:" + path.operation.id);
       }
     }
+  }
+  if (categoryKey) {
+    // A category filters the surviving saves independently of which move matched the Brief.
+    const selected = index.flat.filter(({ technique, domainKey, operation }) =>
+      categoryKey === `tech:${technique.id}` || categoryKey === `dom:${domainKey}` ||
+      categoryKey === `op:${operation.id}`);
+    const ids = new Set(selected.map(({ technique }) => technique.id));
+    const combined = new Set([categoryKey]);
+    const addPath = ({ technique, domainKey, operation }) => {
+      combined.add(`tech:${technique.id}`);
+      combined.add(`dom:${domainKey}`);
+      combined.add(`op:${operation.id}`);
+    };
+    for (const ref of saves) {
+      const key = `save:${ref.id}`;
+      if (!isKeyEligible(matched, key) || !ref.technique_ids.some(id => ids.has(id))) continue;
+      combined.add(key);
+      for (const id of ref.technique_ids) {
+        const path = index.techMap.get(id);
+        if (path && (ids.has(id) || isKeyEligible(matched, `tech:${id}`))) addPath(path);
+      }
+    }
+    // Keep the selected label and its ancestors available even with zero matches.
+    if (categoryKey.startsWith("tech:")) selected.forEach(addPath);
+    if (categoryKey.startsWith("dom:") && selected.length) combined.add(`op:${selected[0].operation.id}`);
+    matched = combined;
   }
   const restricted = matched !== null;
 

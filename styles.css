@@ -1338,6 +1338,7 @@ code {
 }
 
 #activeBrief {
+  flex-wrap: wrap;
   margin-bottom: 7px;
   width: fit-content;
   max-width: 100%;
@@ -1779,40 +1780,28 @@ code {
   font-size: 13px;
 }
 
-.app-shell:has(.is-fullscreen-panel) #graphContext {
-  visibility: hidden;
-}
-
 #graphContext {
-  position: fixed;
-  top: max(10px, env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  width: max-content;
-  max-width: calc(100% - 20px);
-  z-index: 75;
-  background: var(--toolbar-bg);
-  border: 1px solid var(--toolbar-line);
-  color: var(--ink);
-  padding: 4px 6px 4px 12px;
-  gap: 6px;
-  font: 12px var(--sans);
-  white-space: nowrap;
-  pointer-events: none;
-}
-#contextLabel { overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
-#graphContext button {
-  pointer-events: auto;
-  color: var(--ink);
+  flex: none;
+  max-width: 100%;
   background: var(--surface-2);
-  cursor: pointer;
-  padding: 7px 10px;
-  border: 0;
-  font: inherit;
+  border-radius: 2px;
+  color: var(--ink);
+  font: 12px/15px var(--sans);
 }
-#graphContext button:hover { background: var(--selected); }
+
+#contextLabel {
+  padding-left: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#briefFilters:empty { display: none; }
+#activeBrief #clearFilters { margin-left: auto; }
+#activeBrief #categoryClear { color: var(--ink-dim); }
+
 #paletteToggle[aria-busy="true"] { opacity: .55; cursor: progress; }
 #matrixGroup { gap: 4px; padding: 0 9px; height: 32px; background: var(--surface-2); color: var(--ink); }
 #matrixGroup svg { width: 14px; }

@@ -241,6 +241,22 @@ test("search-only mode preserves existing behavior including linked primary grou
   assert.equal(qual.searchMatched, true);
 });
 
+test("a chosen technique survives an empty intersection and combines with a secondary Brief match", () => {
+  const key = "tech:deep-establishing";
+  const filter = (visualIds, query = "") =>
+    createEligibilityPolicy(index, syntheticSaves, query, revealBrief(), visualIds, key);
+  const visualIds = new Set(["synth-watercolor-houses", "synth-reveal-other"]);
+  const combined = filter(visualIds);
+  assert.deepEqual(combined.getEligibleDescendants(key).saveIds, ["synth-watercolor-houses"]);
+  assert.equal(combined.getSaveQualification("synth-watercolor-houses").viaSecondary, true);
+  assert.equal(combined.eligibleSaveCount, 1);
+  for (const empty of [filter(new Set()), filter(visualIds, "no-such-title")]) {
+    assert.equal(empty.eligibleSaveCount, 0);
+    assert.ok(empty.isEligible(key));
+    assert.deepEqual(empty.getEligibleDescendants(key).saveIds, []);
+  }
+});
+
 test("eligible category labels retain only eligible descendants", () => {
   const brief = revealBrief();
 

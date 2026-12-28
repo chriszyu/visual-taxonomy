@@ -480,40 +480,40 @@ test("Escape / exitImmersion restores saved browsing camera (x, y, zoom) and key
   }
 });
 
-test("double-click and Enter share expandNode; single-click pin and slow second click stay pinned", () => {
+test("clicking a selected image opens details regardless of timing or pointer type", () => {
   const dom = installDomStubs();
   try {
     const { engine, stage } = makeEngine();
     const a = engine.nodeMap.get("save:portrait-save");
+    const b = engine.nodeMap.get("save:missing-save");
+    const click = (node, pointerType = "mouse") => {
+      const event = { button: 0, pointerId: 1, pointerType, clientX: node.sx, clientY: node.sy };
+      stage.dispatch("pointerdown", event);
+      stage.dispatch("pointerup", event);
+    };
 
-    // Single click pins image without expanding
-    stage.dispatch("pointerdown", { button: 0, pointerId: 1, clientX: a.sx, clientY: a.sy });
-    stage.dispatch("pointerup", { button: 0, pointerId: 1, clientX: a.sx, clientY: a.sy });
-    assert.equal(engine.pinnedKey, "save:portrait-save");
+    click(a);
+    assert.equal(engine.pinnedKey, a.key);
     assert.equal(engine.immersionKey, null);
-
-    // Slow second click (800ms later) must NOT auto-expand image
     dom.advance(800);
-    stage.dispatch("pointerdown", { button: 0, pointerId: 2, clientX: a.sx, clientY: a.sy });
-    stage.dispatch("pointerup", { button: 0, pointerId: 2, clientX: a.sx, clientY: a.sy });
-    assert.equal(engine.pinnedKey, "save:portrait-save");
-    assert.equal(engine.immersionKey, null, "slow second click on image must not hijack into full view");
-
-    // Keyboard Enter on pinned image uses the same expandNode transition
-    stage.dispatch("keydown", { key: "Enter", target: stage });
+    click(a);
     assert.equal(engine.isDetailLocked(), true);
-    assert.equal(engine.immersionKey, "save:portrait-save");
+    assert.equal(engine.immersionKey, a.key);
+    engine.exitImmersion(true);
+    settle(engine, 20);
+
+    click(b, "touch");
+    assert.equal(engine.pinnedKey, b.key);
+    assert.equal(engine.immersionKey, null);
+    dom.advance(180);
+    click(b, "touch");
+    assert.equal(engine.isDetailLocked(), true);
+    assert.equal(engine.immersionKey, b.key);
     engine.exitImmersion(true);
 
-    // Timed double-click (<340ms) expands image through the same path
-    dom.advance(600);
-    stage.dispatch("pointerdown", { button: 0, pointerId: 3, clientX: a.sx, clientY: a.sy });
-    stage.dispatch("pointerup", { button: 0, pointerId: 3, clientX: a.sx, clientY: a.sy });
-    dom.advance(180);
-    stage.dispatch("pointerdown", { button: 0, pointerId: 4, clientX: a.sx, clientY: a.sy });
-    stage.dispatch("pointerup", { button: 0, pointerId: 4, clientX: a.sx, clientY: a.sy });
+    stage.dispatch("keydown", { key: "Enter", target: stage });
     assert.equal(engine.isDetailLocked(), true);
-    assert.equal(engine.immersionKey, "save:portrait-save");
+    assert.equal(engine.immersionKey, b.key);
   } finally {
     dom.restore();
   }

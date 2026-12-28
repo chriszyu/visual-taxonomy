@@ -46,8 +46,6 @@ const PREVIEW_ZOOM = 2;
 const PREVIEW_PAUSE_MS = 280;
 const DETAIL_OPEN_ZOOM = 2.55;
 const DETAIL_SNAP_SEC = 0.22;
-const DOUBLE_CLICK_MS = 340;
-const DOUBLE_TAP_MS = 460;
 const WHEEL_HOLD_MS = 220;
 const WHEEL_RELEASE_DIST = 28;
 const CONTENDER_MARGIN = 0.14;
@@ -138,8 +136,6 @@ export class GraphEngine {
     this.pressedNode = null;
     this.dragMoved = false;
     this.lastPointer = { x: 0, y: 0 };
-    this.lastClickKey = null;
-    this.lastClickTs = 0;
     this.spaceDown = false;
 
     this.vw = 1280;
@@ -282,7 +278,6 @@ export class GraphEngine {
   clearTransientTargets() {
     this.clearWheelHold();
     this.hoveredKey = null;
-    this.lastClickKey = null;
     this.categoryState = setCategoryHover(this.categoryState, null, this.nodeMap, this.filterSet);
     if (!this.isDetailLocked() && this.immersionKey) {
       this.immersionKey = null;
@@ -831,6 +826,14 @@ export class GraphEngine {
       }
       return null;
     }
+    // The enlarged selection is drawn over the grid. Clicks on it take
+    // precedence over thumbnail centers underneath, while hover stays free.
+    if (selecting) {
+      const pinned = this.nodeMap.get(this.pinnedKey);
+      if (pinned?.kind === "save" && this.isTargetEligible(pinned) &&
+          Math.abs(sx - pinned.sx) <= pinned.curW / 2 &&
+          Math.abs(sy - pinned.sy) <= pinned.curH / 2) return pinned;
+    }
     const currentKey = this.isWheelHoldActive() ? this.wheelTargetKey : this.hoveredKey;
     let best = null;
     let bestDist = Infinity;
@@ -838,7 +841,10 @@ export class GraphEngine {
     let currentDist = Infinity;
     for (let i = 0; i < this.renderNodes.length; i++) {
       const n = this.renderNodes[i];
-      if (!this.isTargetEligible(n)) continue;
+      // A label can start a new filter even when its current result count is zero.
+      const filterLabel = selecting && this.cb.allowCategorySelection && isCategoryNode(n)
+        && !n.layoutHidden && n.alpha >= 0.12;
+      if (!filterLabel && !this.isTargetEligible(n)) continue;
       const curHW = Math.max(1, n.curW * 0.5);
       const curHH = Math.max(1, n.curH * 0.5);
       const vdx = sx - n.sx;
@@ -1255,31 +1261,25 @@ export class GraphEngine {
       this.draggingCam = false;
       this.stage.classList.remove("is-panning");
 
-      if (this.dragMoved || !wasNode || isCategoryNode(wasNode)) this.lastClickKey = null;
-      if (wasNode && !this.dragMoved && isKeyEligible(this.filterSet, wasNode.key)) {
+      const filterLabel = this.cb.allowCategorySelection && isCategoryNode(wasNode);
+      if (wasNode && !this.dragMoved && (filterLabel || isKeyEligible(this.filterSet, wasNode.key))) {
         if (isCategoryNode(wasNode)) {
-          const res = toggleCategoryHighlight(this.categoryState, wasNode.key, this.nodeMap, this.filterSet);
+          const res = toggleCategoryHighlight(this.categoryState, wasNode.key, this.nodeMap,
+            filterLabel ? null : this.filterSet);
           this.categoryState = res.state;
           this.updateHighlightClasses();
           this.cb.onCategoryHighlight?.(this.categoryState.selectedKey ? wasNode : null);
           this.markDirty(true);
           return;
         }
-        const now = e.timeStamp ?? this.now();
-        const interval = e.pointerType === "touch" ? DOUBLE_TAP_MS : DOUBLE_CLICK_MS;
-        const isDouble = this.lastClickKey === wasNode.key && now - this.lastClickTs < interval;
-        this.lastClickKey = wasNode.key;
-        this.lastClickTs = now;
-        if (isDouble) {
-          this.lastClickKey = null;
+        if (wasNode.key === this.pinnedKey) {
           this.expandNode(wasNode.key, { triggerEl: this.stage });
-          this.cb.onPin?.(wasNode);
         } else {
           this.pinnedKey = wasNode.key;
           this.setHovered(wasNode);
           this.updateHighlightClasses();
           playPin();
-          this.cb.onPin?.(wasNode, { delay: interval });
+          this.cb.onPin?.(wasNode);
           this.markDirty(true);
         }
       } else if (wasCam && !this.dragMoved) {
