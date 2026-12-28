@@ -1,0 +1,14 @@
+[
+  {
+    "id": "study-1",
+    "title": "One red endpoint",
+    "sources": [
+      {"platform": "local", "source_id": "strip-a", "creator": "Example Studio"},
+      {"platform": "pinterest", "source_id": "demo-pin", "url": "https://example.org/pin", "collection": "Color studies"}
+    ],
+    "medium": "illustration",
+    "technique_ids": ["chromatic-anchor"],
+    "notes": "Use the red square to mark the destination.",
+    "thumbnail": "media/thumbnails/strip.png"
+  }
+]

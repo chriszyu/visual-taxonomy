@@ -1,8 +1,8 @@
 # Visual Taxonomy
 
-One visual library for everything that inspires you — built so both you and your AI agents can understand *why* a reference works and know when to use it.
+**Your references. Your knowledge. Your data.**
 
-Instead of filing screenshots by surface style ("minimal", "editorial", "Y2K"), every save is organized by the **visual storytelling move** underneath it: what it does for the viewer, when to reach for it, and when to leave it alone.
+Explore how an image guides attention, builds tension, or reveals something new. Browse the public collection or run Visual Taxonomy locally. Add your own saves in the browser and export them as readable JSON.
 
 **[Open the live interactive library →](https://chriszyu.github.io/visual-taxonomy/)** · [Read the static taxonomy index](https://chriszyu.github.io/visual-taxonomy/taxonomy/) · [Data contract](docs/taxonomy-data.md)
 
@@ -16,6 +16,24 @@ Instead of filing screenshots by surface style ("minimal", "editorial", "Y2K"), 
 **[Watch the 19-second showreel](https://github.com/user-attachments/assets/a30eff0a-5563-4ab1-8743-6f26b6bbb02d)** · Recorded with 646 local image previews. The public library shows a smaller selection.
 
 The reel features [Sun and Moon (2019)](entries/anatofinnstark-sun-and-moon-2019/index.md) and [Look Ever Further Ahead](entries/francouebourdin-look-further-ahead/index.md).
+
+## Who controls your library?
+
+**Today**, added and imported saves live in this browser for the site where you added them. Before clearing browser data or changing machines, open the same site with `?all` and use **Share → Export JSON**. Export includes the active dataset and can contain personal notes and source links. Keep a separate copy of your media. See [private previews](docs/private-previews.md) for local setup.
+
+**Proposed in [#46](https://github.com/chriszyu/visual-taxonomy/issues/46)**, a folder you choose will hold your references, images, notes and reviewed analyses. You’ll be able to move that folder between computers, switch AI providers, and keep the collection after uninstalling the app. You decide what an agent may inspect and what to share. Original creators retain their rights.
+
+## How the three tiers fit together
+
+![Proposed architecture. Explorer presents references, Analyzer collects and interprets them, and Core defines and validates the files in your own folder.](assets/architecture.svg)
+
+| Tier | Available today | Proposed next |
+| --- | --- | --- |
+| **Explorer** · Presentation | Radial, Flow, Orbit, Matrix, search, Brief and visual filters | Open and switch between independent libraries |
+| **Analyzer** · Intelligence | Browser color sampling, keyword suggestions, capture scripts and a reviewed Muse ZIP importer | Source skills, a local CLI, evidence-based classification and resumable batches |
+| **Core** · Knowledge | Versioned taxonomy, schema and curated entries | Portable library format, validation, backups and recovery |
+
+For example, a cinematographer could collect stills from a folder, ask an agent to flag shots where lighting directs attention, review those suggestions and browse the accepted examples in Matrix. The [architecture proposal and synthetic libraries](docs/proposals/library-v1/) describe that workflow. Follow [the roadmap](https://github.com/chriszyu/visual-taxonomy/issues/45) for implementation and review.
 
 ## Why this exists
 
@@ -34,7 +52,7 @@ Six storytelling verbs (**Orient · Focus · Contrast · Progress · Reveal · C
 ## Try it
 
 - **Live site:** [chriszyu.github.io/visual-taxonomy](https://chriszyu.github.io/visual-taxonomy/) — zero install, runs in any modern browser.
-- **Run locally:** Clone the repo, run `python3 -m http.server 8000`, and open `http://localhost:8000`.
+- **Run locally:** Clone the repo, run `python3 -m http.server 8000 --bind 127.0.0.1`, and open `http://localhost:8000`. Browser saves are specific to the address and port you use.
 
 The public app needs no build step, bundler, or backend. See [Private visual previews](docs/private-previews.md) to review local external thumbnails via `node scripts/preview.mjs ../private-media` (`http://127.0.0.1:8732/`) or stage a separate authenticated Cloudflare Worker with R2.
 
@@ -51,6 +69,8 @@ The public app needs no build step, bundler, or backend. See [Private visual pre
 - **Appearance, sound & share:** Toggle dark or light mode with the sun/moon icon, mute or unmute subtle sound with `M`, and open **Share** for **Add save**, **Import saves** (JSON/CSV, kept locally in your browser), and **Export JSON**.
 
 ## For AI agents
+
+Use the [editorial rubric](docs/editorial-review.md) and [media review](docs/media-review.md) for evidence and permission decisions. The [proposed Analyzer workflow](docs/proposals/library-v1/#analyzer-operations) covers source skills, the CLI and later API and MCP integrations. The commands below work with the current repository.
 
 Start with the machine-readable [taxonomy](data/taxonomy.json), its [JSON Schema](data/taxonomy.schema.json), the [data contract](docs/taxonomy-data.md), and [`llms.txt`](llms.txt). The generated [static text index](taxonomy/index.html) exposes the full Intent → Decision Route → Move hierarchy without JavaScript.
 

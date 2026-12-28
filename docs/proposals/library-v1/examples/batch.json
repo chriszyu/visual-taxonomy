@@ -1,0 +1,19 @@
+{
+  "batch_version": "1.0.0",
+  "batch_id": "demo-batch",
+  "agent": "synthetic-collector",
+  "acquired_at": "2026-01-01T00:00:00Z",
+  "items": [
+    {
+      "source": {"platform": "pinterest", "source_id": "demo-pin", "collection": "Color studies"},
+      "status": "observed",
+      "file": "media/strip.png",
+      "dimensions": [320, 64]
+    },
+    {
+      "source": {"platform": "instagram", "source_id": "demo-reel", "locator": "cover"},
+      "status": "unavailable",
+      "reason": "Playback unavailable"
+    }
+  ]
+}

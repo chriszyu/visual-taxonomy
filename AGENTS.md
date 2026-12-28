@@ -33,6 +33,8 @@ When editing `data/taxonomy.json`, run `python3 scripts/generate_taxonomy_index.
 
 ## Project coordination and handoff
 
+Use the three tier names in [the architecture proposal](docs/proposals/library-v1/). Core owns contracts and validation, Analyzer handles acquisition and interpretation, and Explorer presents references. The user controls the library. Treat draft schemas and CLI examples as proposals until #46 receives independent review and explicit owner acceptance. Preserve human corrections and require an approved scope before sharing data with any external agent.
+
 The [roadmap issue #45](https://github.com/chriszyu/visual-taxonomy/issues/45) is the canonical live index of phases, status, dependencies and task-specific ChatGPT/Gemini recommendations. See [project coordination](docs/project-coordination.md) for the stable workflow. Read these and the task before working. GitHub Projects is an execution view of issues, not a second roadmap source.
 
 - Claim one unblocked issue by commenting with actual agent/model, planned scope, files/branch and dependencies. Check for an existing claim immediately before implementing; if another active claim exists, coordinate instead of editing the same files. A comment is not an atomic lock; human resolves simultaneous claims. Recommended model names are not actual provenance.

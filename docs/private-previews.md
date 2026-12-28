@@ -1,5 +1,7 @@
 # Private visual previews
 
+The current Explorer can display approved previews for known references using this workflow. Back up the external media directory and original batch manifests separately from browser exports. The [proposed Analyzer intake](proposals/library-v1/#analyzer-operations) also covers new, unclassified sources. Use the legacy ZIP format below with the current importer.
+
 GitHub Pages continues to serve public metadata and any thumbnails already tracked by Git. The private app uses the same graph and an independent media index. It does not change the interview deck, share its credentials or require a public bucket.
 
 ## Local review
