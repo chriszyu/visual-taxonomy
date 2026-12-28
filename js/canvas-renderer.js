@@ -178,6 +178,9 @@ export function drawBackground(ctx, s) {
   ctx.lineWidth = 1;
   ctx.font = `600 10px "IBM Plex Mono", ui-monospace, monospace`;
 
+  if (meta.byColor) {
+    ctx.font = `600 ${clamp(21 * z, 11, 18)}px "Space Grotesk", sans-serif`;
+  }
   for (const label of meta.labels || []) {
     const x = toSX(label.x), y = toSY(label.y);
     if (label.header) {
@@ -192,7 +195,8 @@ export function drawBackground(ctx, s) {
     ctx.fillStyle = pal.ink;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(label.text, x + 15, y);
+    if (meta.byColor) ctx.fillText(label.text, x + 15, y, 168 * z - 15);
+    else ctx.fillText(label.text, x + 15, y);
   }
 
   const ox = toSX(0);

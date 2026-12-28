@@ -125,41 +125,69 @@ export function orbitRelation(center, other, profiles) {
 }
 
 export function colorMatrix(saves, profiles, narrow = false) {
-  const targets = new Map(), labels = [];
-  const groups = families.map(() => []);
+  const targets = new Map();
+  const labels = [];
+  const rows = families.map(() => saturationNames.map(() => []));
+  const unclassified = [];
   for (const save of saves) {
     const sample = profiles.get(save.id);
-    groups[sample?.family ?? unknown].push({ key: "save:" + save.id, sample });
+    const entry = { key: "save:" + save.id, sample };
+    if (!sample) unclassified.push(entry);
+    else rows[sample.family][saturationBand(sample.saturation)].push(entry);
   }
-  for (const group of groups) group.sort((a, b) => b.sample?.light - a.sample?.light || a.key.localeCompare(b.key));
-  const place = (entry, x, y, w = 138, h = 104) => targets.set(entry.key, { x, y, w, h, alpha: 1 });
-  function label(i, x, y, suffix = "") {
-    const [name, color] = families[i];
-    labels.push({ x, y, color, text: name + suffix });
-  }
-  const known = groups.slice(0, unknown).flat();
-  const columns = Math.max(3, Math.ceil(Math.sqrt(known.length * (narrow ? 0.46 : 1.15))));
-  // Pack each family as one block, keeping short groups in the shorter column.
-  const lanes = narrow ? 2 : known.length > 100 ? 4 : 3;
-  const width = Math.max(2, Math.ceil(columns / lanes));
-  const ends = Array(lanes).fill(0);
-  groups.slice(0, unknown).forEach((group, i) => {
-    if (!group.length) return;
-    const lane = ends.indexOf(Math.min(...ends));
-    const x = lane * (width * 150 + 36), y = ends[lane];
-    label(i, x - 68, y);
-    group.forEach((item, j) => place(item, x + j % width * 150, y + 100 + Math.floor(j / width) * 116));
-    ends[lane] += Math.ceil(group.length / width) * 116 + 96;
+
+  // Leave more room for populated bands while keeping the same column
+  // boundaries for every family. Each band wraps independently.
+  const pitch = 58;
+  const line = 45;
+  const gap = 22;
+  const start = 176;
+  const limits = narrow ? [4, 6, 3] : [12, 12, 12];
+  const columns = saturationNames.map((_, band) => {
+    const peak = Math.max(...rows.map(row => row[band].length));
+    return Math.max(3, Math.min(limits[band], Math.ceil(Math.sqrt(peak) * 0.85)));
   });
-  if (groups[unknown].length) {
-    const positions = [...targets.values()];
-    const x = positions.length ? Math.min(...positions.map(t => t.x)) : 0;
-    const y = positions.length ? Math.max(...positions.map(t => t.y)) + 146 : 0;
-    const width = Math.max(6, columns * 3);
-    label(unknown, x - 68, y, "  ·  " + groups[unknown].length);
-    groups[unknown].forEach((item, i) => place(item, x - 46 + i % width * 56, y + 84 + Math.floor(i / width) * 42, 50, 36));
+  const widths = columns.map(count => count * pitch);
+  const left = [start, start + widths[0] + gap, start + widths[0] + widths[1] + 2 * gap];
+  const right = left[2] + widths[2];
+  const hasSamples = rows.some(row => row.some(cell => cell.length));
+  if (hasSamples) {
+    saturationNames.forEach((text, i) => {
+      labels.push({ text, x: left[i] + widths[i] / 2, y: 0, header: true });
+    });
   }
-  return { targets, meta: { view: "matrix", byColor: true, imagesOnly: true, labels } };
+
+  const place = (entry, x, y) => targets.set(entry.key, {
+    x, y, w: pitch - 5, h: line - 5, alpha: 1,
+  });
+  let y = hasSamples ? 48 : 0;
+  rows.forEach((row, family) => {
+    const lines = Math.max(...row.map((cell, i) => Math.ceil(cell.length / columns[i])));
+    if (!lines) return;
+    const [text, color] = families[family];
+    labels.push({ text, color, x: 0, y });
+    row.forEach((cell, band) => {
+      cell.sort((a, b) => a.sample.saturation - b.sample.saturation ||
+        b.sample.light - a.sample.light || a.key.localeCompare(b.key));
+      cell.forEach((item, i) => place(item,
+        left[band] + (i % columns[band] + 0.5) * pitch,
+        y + Math.floor(i / columns[band]) * line));
+    });
+    y += lines * line + 16;
+  });
+
+  if (unclassified.length) {
+    // Unknown saturation has no position on the scale.
+    labels.push({ text: families[unknown][0], color: families[unknown][1], x: 0, y });
+    const count = Math.floor((right - start) / pitch);
+    unclassified.sort((a, b) => a.key.localeCompare(b.key));
+    unclassified.forEach((item, i) => place(item,
+      start + (i % count + 0.5) * pitch, y + Math.floor(i / count) * line));
+  }
+  return { targets, meta: {
+    view: "matrix", byColor: true, imagesOnly: true, labels,
+    tableBounds: { left: 0, right, top: hasSamples ? -18 : -line / 2 },
+  } };
 }
 
 export function familyName(profile) {

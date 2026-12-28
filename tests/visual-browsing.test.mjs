@@ -61,15 +61,31 @@ test("story layouts order images by palette within each move without changing th
   assert.deepEqual(saves.map(s => s.id), ["white", "darkBlue", "blue", "red"]);
 });
 
-test("Matrix orders by lightness and Orbit keeps the closest palette near the selected image", () => {
+test("Color Matrix aligns families vertically and saturation bands horizontally", () => {
+  const saves = ["vivid", "balanced", "muted", "red", "missing"].map(id => ({ id }));
+  const profiles = new Map([
+    ["vivid", describePixels(blue)],
+    ["balanced", { ...describePixels(blue), saturation: 0.16 }],
+    ["muted", { ...describePixels(blue), saturation: 0.15 }],
+    ["red", describePixels([255, 0, 0, 255])],
+  ]);
+  for (const narrow of [false, true]) {
+    const { targets, meta } = colorMatrix(saves, profiles, narrow);
+    const at = id => targets.get("save:" + id);
+    assert.deepEqual(meta.labels.map(l => l.text), ["Muted", "Balanced", "Vivid", "Red", "Blue", "Unclassified"]);
+    assert.equal(at("red").x, at("vivid").x);
+    assert.ok(at("red").y < at("muted").y && at("vivid").y < at("missing").y);
+    assert.equal(at("muted").y, at("vivid").y);
+    assert.ok(at("muted").x < at("balanced").x && at("balanced").x < at("vivid").x);
+  }
+});
+
+test("Orbit keeps the closest palette near the selected image", () => {
   const saves = fixture.map((s, i) => ({ ...s, id: String(i) }));
   const profiles = new Map(saves.map(({ id }) => [id, describePixels(white)]));
   profiles.set("0", describePixels(blue));
   profiles.set("1", describePixels([40, 80, 250, 255]));
   profiles.delete("7");
-  const matrix = colorMatrix(saves, profiles);
-  assert.ok(matrix.meta.labels.some(l => l.text.startsWith("Unclassified")));
-  assert.ok(matrix.targets.get("save:1").x < matrix.targets.get("save:0").x);
   saves[2].technique_ids.push(saves[0].technique_ids[0]);
   saves[3].technique_ids.push(saves[0].technique_ids[0]);
   profiles.set("2", describePixels(blue));
