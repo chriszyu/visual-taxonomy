@@ -25,8 +25,6 @@ The reel features [Sun and Moon (2019)](entries/anatofinnstark-sun-and-moon-2019
 
 ## How the three tiers fit together
 
-![Proposed architecture. Explorer presents references, Analyzer collects and interprets them, and Core defines and validates the files in your own folder.](assets/architecture.svg)
-
 | Tier | Available today | Proposed next |
 | --- | --- | --- |
 | **Explorer** · Presentation | Radial, Flow, Orbit, Matrix, search, Brief and visual filters | Open and switch between independent libraries |
@@ -44,7 +42,10 @@ References end up scattered across Instagram saves, open tabs, and folders with 
 Visual Taxonomy keeps your references in one place and maps each one along a single decision path:
 
 ```text
-01 Intent (storytelling verb) -> 02 Decision Route (choose_when) -> 03 Move -> 04 Execution (your saves)
+01 Intent (storytelling verb) -> 
+02 Decision Route (choose_when) -> 
+03 Move -> 
+04 Execution (your saves)
 ```
 
 Six storytelling verbs (**Orient · Focus · Contrast · Progress · Reveal · Connect**) branch into **12 decision routes** and **36 concrete moves**. Each move carries **triggers**, **avoid-when redirects**, **story beats**, **visual intensity** (*Minimal / Balanced / Loud*), **complementary pairings**, and **Before → Move → After sequences**. You can browse visually to spark ideas, and agents can read the exact same files to make grounded design choices.
