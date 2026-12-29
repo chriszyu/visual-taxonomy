@@ -1061,13 +1061,19 @@ code {
   padding: 8px 12px 8px 18px;
 }
 
-/* Clip only the glass and brackets so tooltips and focus rings can extend outside. */
+/* Keep the decoration separate from tooltips and focus rings. */
 .command-bar::before,
 .command-bar::after {
   content: "";
   position: absolute;
   pointer-events: none;
   z-index: -1;
+}
+
+.command-bar::before {
+  inset: -1px;
+  --cut: 8px;
+  --stroke: 1px;
   --end: calc(100% - var(--cut));
   clip-path: polygon(var(--cut) 0, var(--end) 0, 100% var(--cut), 100% var(--end),
                      var(--end) 100%, var(--cut) 100%, 0 var(--end), 0 var(--cut));
@@ -1079,27 +1085,26 @@ code {
     linear-gradient(315deg, currentColor var(--stroke-end), transparent var(--stroke-end)),
     linear-gradient(45deg, currentColor var(--stroke-end), transparent var(--stroke-end));
   background-origin: border-box;
-}
-
-.command-bar::before {
-  inset: -1px;
-  --cut: 8px;
-  --stroke: 1px;
   color: var(--frame);
   border-color: currentColor;
   background-image: var(--corners), var(--glass-layers);
 }
 
 .command-bar::after {
+  /* Center each cross on the intersection of the extended frame edges. */
   inset: -6px;
-  --cut: 12px;
-  --stroke: 2px;
-  color: var(--hud);
-  background-image: var(--corners);
-  --mark: linear-gradient(black 0 0);
-  mask: var(--mark) top left, var(--mark) top right, var(--mark) bottom left, var(--mark) bottom right;
-  mask-size: var(--cut) var(--cut);
-  mask-repeat: no-repeat;
+  --arm: linear-gradient(var(--hud) 0 0);
+  background:
+    var(--arm) left 4px top 0 / 2px 10px,
+    var(--arm) left 0 top 4px / 10px 2px,
+    var(--arm) right 4px top 0 / 2px 10px,
+    var(--arm) right 0 top 4px / 10px 2px,
+    var(--arm) left 4px bottom 0 / 2px 10px,
+    var(--arm) left 0 bottom 4px / 10px 2px,
+    var(--arm) right 4px bottom 0 / 2px 10px,
+    var(--arm) right 0 bottom 4px / 10px 2px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 2px #000);
 }
 
 /* Let the images tint the glass only when their details can be blurred. */
