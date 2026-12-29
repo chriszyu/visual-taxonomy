@@ -223,3 +223,22 @@ test("hover previews preserve aspect ratio, leave the tile clear and fit above t
     assert.equal(ctx.calls.length, 0, "skip redundant or unavailable previews");
   }
 });
+
+test("Orbit hover keeps the selected image and the hovered thumbnail visible", () => {
+  const palette = buildPalette({}, { ink: "#ffffff", nodeBg: "#000000", label: "#666" });
+  const image = { complete: true, naturalWidth: 640, naturalHeight: 640 };
+  for (const vw of [390, 1082]) {
+    const ctx = createRecordingCtx();
+    const center = { sx: vw / 2, sy: 360, curW: vw < 500 ? 180 : 260, curH: 160 };
+    const node = { sx: center.sx - center.curW / 2 - 68, sy: 350, curW: 64, curH: 44 };
+    drawHoverPreview(ctx, node, image, {
+      vw, bottom: 720, radius: 148, attention: 1, palette, relativeZoom: 1, center,
+    });
+    const [, x, y, w, h] = ctx.calls.find(c => c.name === "drawImage").args;
+    assert.ok(w > node.curW * 2 && x >= 0 && y >= 0 && x + w <= vw && y + h <= 720);
+    for (const tile of [node, center]) {
+      assert.ok(Math.abs(x + w / 2 - tile.sx) >= (tile.curW + w) / 2 ||
+        Math.abs(y + h / 2 - tile.sy) >= (tile.curH + h) / 2);
+    }
+  }
+});

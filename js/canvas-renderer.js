@@ -471,7 +471,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
 
 // Draw on the pointer-transparent overlay. Keep the original thumbnail
 // and its hit area intact, even when the preview spans other cells.
-export function drawHoverPreview(ctx, node, image, { vw, bottom, radius, attention, relativeZoom, palette, pointer }) {
+export function drawHoverPreview(ctx, node, image, { vw, bottom, radius, attention, relativeZoom, palette, pointer, center }) {
   if (!image?.complete || !image.naturalWidth || !image.naturalHeight || attention < 0.45) return;
   const pad = 12;
   const size = Math.min(240 * clamp(Math.sqrt(relativeZoom), 0.55, 1.15), vw * 0.4, bottom * 0.38);
@@ -499,6 +499,33 @@ export function drawHoverPreview(ctx, node, image, { vw, bottom, radius, attenti
     if (above < pad && below + h > bottom - pad) return;
     top = above >= pad && (below + h > bottom - pad || pointer?.ty >= y) ? above : below;
     left = clamp(Math.round(x - w / 2), pad, vw - w - pad);
+  }
+
+  if (center) {
+    // Keep both images visible for comparison. Prefer the usual hover position,
+    // then the closest clear spot alongside the center or the hovered tile.
+    const clear = (px, py, n) => Math.abs(px + w / 2 - n.sx) >= (w + n.curW) / 2 + pad ||
+      Math.abs(py + h / 2 - n.sy) >= (h + n.curH) / 2 + pad;
+    if (!clear(left, top, center)) {
+      const cx = center.sx, cy = center.sy;
+      const candidates = [
+        [leftSide, top], [right, top],
+        [cx - center.curW / 2 - pad - w, top], [cx + center.curW / 2 + pad, top],
+        [x - w / 2, cy - center.curH / 2 - pad - h], [x - w / 2, cy + center.curH / 2 + pad],
+        [x - w / 2, y - node.curH / 2 - pad - h], [x - w / 2, y + node.curH / 2 + pad],
+      ];
+      let nearest = Infinity;
+      for (const [px, py] of candidates) {
+        const a = clamp(px, pad, vw - pad - w);
+        const b = clamp(py, pad, bottom - pad - h);
+        const distance = Math.hypot(a + w / 2 - x, b + h / 2 - y);
+        if (distance < nearest && clear(a, b, center) && clear(a, b, node)) {
+          nearest = distance;
+          left = a;
+          top = b;
+        }
+      }
+    }
   }
 
   ctx.save();

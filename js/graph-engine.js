@@ -624,6 +624,10 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
+  get orbitCenter() {
+    return this.meta.reference ? this.nodeMap.get(this.meta.focusKey) : null;
+  }
+
   get fixedSlots() {
     return this.meta.view === "flow" || this.meta.view === "orbit" || this.meta.view === "matrix";
   }
@@ -641,7 +645,7 @@ export class GraphEngine {
       maxY = -Infinity;
     for (const n of this.renderNodes) {
       if (n.layoutHidden) continue;
-      if (n.kind === "save") widestSave = Math.max(widestSave, n.tw);
+      if (n.kind === "save" && n !== this.orbitCenter) widestSave = Math.max(widestSave, n.tw);
       minX = Math.min(minX, n.tx - n.tw / 2);
       maxX = Math.max(maxX, n.tx + n.tw / 2);
       minY = Math.min(minY, n.ty - n.th / 2);
@@ -1395,14 +1399,14 @@ export class GraphEngine {
 
   previewNode() {
     if (!this.fixedSlots || this.isDetailLocked()) return null;
-    // A visible pin owns the preview even as hover highlights other tiles.
+    // Orbit already displays the selected image at the center. Other views pin the overlay.
     const pin = this.nodeMap.get(this.pinnedKey);
-    if (pin?.kind === "save" && this.isTargetEligible(pin) &&
+    if (!this.orbitCenter && pin?.kind === "save" && this.isTargetEligible(pin) &&
         pin.sx >= 0 && pin.sx <= this.vw && pin.sy >= 0 && pin.sy <= this.vh - this.toolbarInset) return pin;
 
     const hover = this.nodeMap.get(this.hoveredKey);
     if (this.draggingCam || !this.stage.classList.contains("has-mouse") ||
-        hover?.kind !== "save" || !this.isTargetEligible(hover)) return null;
+        hover?.kind !== "save" || hover === this.orbitCenter || !this.isTargetEligible(hover)) return null;
     // The field can move out from under a stationary pointer on zoom-out.
     return Math.abs(hover.sx - this.lens.tx) <= hover.curW / 2 + HIT_PAD &&
       Math.abs(hover.sy - this.lens.ty) <= hover.curH / 2 + HIT_PAD ? hover : null;
@@ -1478,6 +1482,7 @@ export class GraphEngine {
           drawHoverPreview(this.lensCtx, preview, image, {
             vw: this.vw, bottom: this.vh - this.toolbarInset, radius: this.lens.radius, attention: preview.att,
             relativeZoom: this.cam.zoom / this.cam.baseScale, palette: this.palette,
+            center: this.orbitCenter,
             pointer: preview.key === this.pinnedKey && this.lens.active ? this.lens : null,
           });
         }
@@ -1631,6 +1636,7 @@ export class GraphEngine {
     const fullCY = fullTop + fullH * 0.5;
 
     const focusKey = this.getEffectiveTargetKey();
+    const center = this.orbitCenter;
     for (let i = 0; i < this.renderNodes.length; i++) {
       const n = this.renderNodes[i];
       const isImm = !n.copy && n.key === this.immersionKey && growProgress > 0.001;
@@ -1650,7 +1656,12 @@ export class GraphEngine {
       if (fixedSlots) {
         // Use only the gutter for emphasis. Moving nearby cards makes
         // the next target disappear as the pointer approaches it.
-        if (n.kind === "save" && (isFocal || pinnedPreview)) {
+        if (n === center) {
+          // Keep the center in view at close zoom without limiting the surrounding tiles.
+          const scale = Math.min(1, (this.vw - 40) / curW, (fullH - 20) / curH);
+          curW *= scale;
+          curH *= scale;
+        } else if (n.kind === "save" && (isFocal || pinnedPreview)) {
           const extra = this.slotGutter * this.cam.zoom * n.att;
           curW += extra;
           curH += extra;
@@ -1780,6 +1791,7 @@ export class GraphEngine {
     add(this.immersionKey);
     add(this.hoveredKey);
     add(this.pinnedKey);
+    add(this.orbitCenter?.key);
     if (this.fullBlend > 0.72) return promoted;
 
     const candidates = [];
@@ -1814,10 +1826,11 @@ export class GraphEngine {
           card.el.style.display = "none";
           card.vis = false;
         }
-        if (card.clsMask & 39) {
-          card.el.classList.remove("is-active", "is-pinned", "is-hovered", "is-fullscreen-panel");
+        const transient = 1 | 2 | 4 | 32 | 64;
+        if (card.clsMask & transient) {
+          card.el.classList.remove("is-active", "is-pinned", "is-hovered", "is-fullscreen-panel", "is-orbit-center");
           card.fullEl.hidden = true;
-          card.clsMask &= ~39;
+          card.clsMask &= ~transient;
         }
       }
     }
@@ -1865,7 +1878,8 @@ export class GraphEngine {
       const isFull = isImm && this.isDetailLocked() && isMatch && this.fullBlend > 0.35;
       // Start with the thumbnail during a sweep. Upgrade only after hover settles.
       const settledPreview = n === preview && (isPinned || n.att > 0.98);
-      const largeCard = (isImm || isPinned) && w >= 210;
+      const isCenter = n === this.orbitCenter;
+      const largeCard = isCenter || ((isImm || isPinned) && w >= 210);
       if (card.thumb && !isFull && !card.previewRequested && (settledPreview || largeCard)) {
         card.previewRequested = true;
         const thumb = card.thumb;
@@ -1910,7 +1924,8 @@ export class GraphEngine {
         (isHovered ? 4 : 0) |
         (hasFilter && isMatch ? 8 : 0) |
         (isDimmed ? 16 : 0) |
-        (isFull ? 32 : 0);
+        (isFull ? 32 : 0) |
+        (isCenter ? 64 : 0);
       if (card.clsMask !== mask) {
         el.classList.toggle("is-active", Boolean(mask & 1));
         el.classList.toggle("is-pinned", Boolean(mask & 2));
@@ -1918,6 +1933,7 @@ export class GraphEngine {
         el.classList.toggle("is-match", Boolean(mask & 8));
         el.classList.toggle("is-dimmed", Boolean(mask & 16));
         el.classList.toggle("is-fullscreen-panel", Boolean(mask & 32));
+        el.classList.toggle("is-orbit-center", isCenter);
         if (mask & 32) {
           this.ensureFullContent(card);
           card.fullEl.hidden = false;

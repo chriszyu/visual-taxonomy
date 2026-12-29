@@ -105,7 +105,7 @@ test("regrouping Orbit centers the new pin above the toolbar at the current zoom
   try {
     const { engine } = h;
     const [first, next] = h.pickDistinctSaves();
-    const profiles = new Map();
+    const profiles = new Map([[next.id, { ...describePixels(blue), aspect: 0.6 }]]);
     const regroup = (node, zoom = null) => {
       engine.setPinned(node.key);
       engine.applyLayout(computeLayout("orbit", index, fixture, engine.nodes, { focusKey: node.key, profiles }));
@@ -119,10 +119,23 @@ test("regrouping Orbit centers the new pin above the toolbar at the current zoom
     assert.ok(zoom > engine.cam.baseScale);
     regroup(next, zoom);
     assert.equal(engine.cam.zoom, zoom);
-    assert.equal(engine.previewNode()?.key, next.key);
+    assert.equal(engine.orbitCenter, next);
+    assert.equal(engine.previewNode(), null, "the center has no duplicate floating preview");
+    assert.ok(next.curH > 230 && Math.abs(next.curW / next.curH - 0.6) < 0.01);
     assert.equal(next.sx, engine.vw / 2);
     assert.ok(Math.abs(next.sy - (engine.vh - engine.toolbarInset + 16) / 2) < 1);
-    assert.ok(Math.hypot(first.x, first.y) > 0);
+    const positions = () => engine.nodes.map(n => [n.sx, n.sy]);
+    const before = positions();
+    h.pointerMove(first.sx, first.sy);
+    h.stage.classList.add("has-mouse");
+    h.settle();
+    assert.equal(engine.previewNode(), first);
+    assert.deepEqual(positions(), before, "hover leaves the rings stationary");
+    assert.equal(engine.orbitCenter, next);
+    h.pointerMove(next.sx, next.sy);
+    h.stage.classList.add("has-mouse");
+    h.settle();
+    assert.equal(engine.previewNode(), null);
     h.pointerDown(next.sx, next.sy);
     h.pointerUp(next.sx, next.sy);
     h.settle();

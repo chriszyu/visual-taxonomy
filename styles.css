@@ -970,6 +970,10 @@ code {
   background: var(--node-bg);
 }
 
+.is-orbit-center .save-meta {
+  display: none;
+}
+
 .save-title {
   display: block;
   font-size: 13px;
