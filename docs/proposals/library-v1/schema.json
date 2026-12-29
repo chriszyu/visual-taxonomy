@@ -13,7 +13,8 @@
     "references": { "const": "references.json" },
     "visual": { "const": "analysis/visual.json" },
     "storytelling": { "const": "analysis/storytelling.json" },
-    "review": { "const": "review/editorial.jsonl" }
+    "review": { "const": "review/editorial.jsonl" },
+    "excluded_ids": { "$ref": "#/$defs/moves" }
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$" },
@@ -21,6 +22,16 @@
     "strings": { "type": "array", "items": { "$ref": "#/$defs/text" } },
     "moves": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
     "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "scope": { "enum": ["missing", "cover", "still", "partial", "full", "interactive"] },
+    "safe_url": {
+      "type": "string",
+      "pattern": "^https?://[^\\s]+$",
+      "allOf": [
+        { "not": { "pattern": "^https?://[^/\\s]*@" } },
+        { "not": { "pattern": "[?&]([Xx]-[Aa][Mm][Zz]-[Ss][Ii][Gg][Nn][Aa][Tt][Uu][Rr][Ee]|[Ss][Ii][Gg][Nn][Aa][Tt][Uu][Rr][Ee]|[Ss][Ii][Gg]|[Tt][Oo][Kk][Ee][Nn]|[Aa][Cc][Cc][Ee][Ss][Ss]_[Tt][Oo][Kk][Ee][Nn])=" } }
+      ]
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
@@ -28,7 +39,7 @@
       "properties": {
         "platform": { "$ref": "#/$defs/id" },
         "source_id": { "$ref": "#/$defs/text" },
-        "url": { "type": "string", "pattern": "^https?://[^\\s]+$" },
+        "url": { "$ref": "#/$defs/safe_url" },
         "creator": { "type": "string" },
         "collection": { "type": "string" },
         "locator": { "type": "string" },
@@ -52,8 +63,8 @@
         "why_it_works": { "type": "string" },
         "when_to_use": { "type": "string" },
         "provenance": { "type": "string" },
-        "thumbnail": { "type": "string", "pattern": "^media/thumbnails/[a-z0-9_-]+\\.(webp|png|jpg|jpeg)$" },
-        "preview": { "type": "string", "pattern": "^media/previews/[a-z0-9_-]+\\.(webp|png|jpg|jpeg)$" }
+        "thumbnail": { "type": "string", "pattern": "^media/thumbnails/[a-z0-9_-]+\\.(webp|avif|png|jpg|jpeg)$" },
+        "preview": { "type": "string", "pattern": "^media/previews/[a-z0-9_-]+\\.(webp|avif|png|jpg|jpeg)$" }
       }
     },
     "visual": {
@@ -64,7 +75,8 @@
         "required": ["id", "digest", "algorithm", "family", "light", "saturation", "tones", "weights"],
         "properties": {
           "id": { "$ref": "#/$defs/id" },
-          "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "source_field": { "enum": ["thumbnail", "preview"] },
+          "digest": { "$ref": "#/$defs/sha256" },
           "algorithm": { "$ref": "#/$defs/text" },
           "family": { "type": "integer", "minimum": 0, "maximum": 10 },
           "light": { "$ref": "#/$defs/unit" },
@@ -79,16 +91,111 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "revision", "model", "scope", "observation", "interpretation", "confidence", "candidate_moves"],
+        "required": ["proposal_id", "id", "revision", "library_revision", "model", "scope", "observation", "interpretation", "confidence", "candidate_moves"],
         "properties": {
+          "proposal_id": { "$ref": "#/$defs/id" },
           "id": { "$ref": "#/$defs/id" },
           "revision": { "$ref": "#/$defs/text" },
+          "library_revision": { "type": "integer", "minimum": 1 },
+          "media_digest": { "$ref": "#/$defs/sha256" },
           "model": { "$ref": "#/$defs/text" },
-          "scope": { "enum": ["missing", "cover", "still", "partial", "full", "interactive"] },
+          "scope": { "$ref": "#/$defs/scope" },
           "observation": { "$ref": "#/$defs/text" },
           "interpretation": { "type": "string" },
           "confidence": { "enum": ["low", "medium", "high"] },
           "candidate_moves": { "$ref": "#/$defs/moves" }
+        },
+        "if": { "properties": { "scope": { "const": "missing" } } },
+        "else": { "required": ["media_digest"] }
+      }
+    },
+    "review_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id", "reference_id", "source_id", "revision", "claim_id",
+        "raw_tags", "original_moves", "subject",
+        "medium", "reviewer", "model", "rubric", "reviewed_at",
+        "evidence", "class", "confidence", "quality",
+        "disposition", "reason", "candidate_moves",
+        "duplicate_of", "supersedes", "adjudicator"
+      ],
+      "properties": {
+        "event_id": { "$ref": "#/$defs/text" },
+        "reference_id": { "$ref": "#/$defs/id" },
+        "platform": { "$ref": "#/$defs/id" },
+        "source_id": { "$ref": "#/$defs/text" },
+        "revision": { "$ref": "#/$defs/text" },
+        "claim_id": { "$ref": "#/$defs/text" },
+        "raw_tags": { "type": "array", "items": { "type": "string" } },
+        "original_moves": { "type": "array", "items": { "type": "string" } },
+        "subject": { "type": "array", "items": { "type": "string" } },
+        "medium": { "$ref": "#/$defs/text" },
+        "reviewer": { "$ref": "#/$defs/text" },
+        "model": { "$ref": "#/$defs/text" },
+        "rubric": { "$ref": "#/$defs/text" },
+        "reviewed_at": { "type": "string", "format": "date-time" },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scope", "locator", "observation", "interpretation", "alternative"],
+          "properties": {
+            "scope": { "$ref": "#/$defs/scope" },
+            "locator": { "type": "string" },
+            "observation": { "type": "string" },
+            "interpretation": { "type": "string" },
+            "alternative": { "type": "string" }
+          }
+        },
+        "class": { "enum": ["A", "B", "C", "D", "E", "U"] },
+        "confidence": { "enum": ["low", "medium", "high"] },
+        "quality": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["visibility", "specificity", "transfer"],
+              "properties": {
+                "visibility": { "type": "integer", "minimum": 0, "maximum": 2 },
+                "specificity": { "type": "integer", "minimum": 0, "maximum": 2 },
+                "transfer": { "type": "integer", "minimum": 0, "maximum": 2 }
+              }
+            }
+          ]
+        },
+        "disposition": { "enum": ["queue", "inspiration", "read-later", "personal", "link", "set-aside", "hold"] },
+        "reason": { "$ref": "#/$defs/text" },
+        "candidate_moves": { "$ref": "#/$defs/moves" },
+        "duplicate_of": { "type": ["string", "null"] },
+        "supersedes": { "type": ["string", "null"] },
+        "adjudicator": { "type": ["string", "null"] }
+      }
+    },
+    "public_export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format_version", "taxonomy_version", "exported_at", "references"],
+      "properties": {
+        "format_version": { "const": "1.0.0" },
+        "taxonomy_version": { "const": "2.0.0" },
+        "exported_at": { "type": "string", "format": "date-time" },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["public_id", "title", "technique_ids"],
+            "properties": {
+              "public_id": { "$ref": "#/$defs/id" },
+              "title": { "$ref": "#/$defs/text" },
+              "technique_ids": { "$ref": "#/$defs/moves" },
+              "medium": { "type": "string" },
+              "credit": { "type": "string" },
+              "url": { "$ref": "#/$defs/safe_url" },
+              "thumbnail": { "type": "string", "pattern": "^media/thumbnails/[a-z0-9_-]+\\.(webp|avif|png|jpg|jpeg)$" }
+            }
+          }
         }
       }
     },
@@ -109,15 +216,18 @@
             "additionalProperties": false,
             "required": ["source", "status"],
             "properties": {
+              "reference_id": { "$ref": "#/$defs/id" },
               "source": { "$ref": "#/$defs/source" },
               "status": { "enum": ["observed", "partial", "unavailable"] },
-              "file": { "type": "string", "pattern": "^media/[a-z0-9_-]+\\.(png|jpg|jpeg|webp)$" },
+              "scope": { "enum": ["cover", "still", "partial", "full", "interactive"] },
+              "file": { "type": "string", "pattern": "^media/[a-z0-9_-]+\\.(png|jpg|jpeg|webp|avif)$" },
+              "sha256": { "$ref": "#/$defs/sha256" },
               "dimensions": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } },
               "reason": { "$ref": "#/$defs/text" }
             },
             "if": { "properties": { "status": { "const": "unavailable" } } },
             "then": { "required": ["reason"], "not": { "required": ["file"] } },
-            "else": { "required": ["file", "dimensions"] }
+            "else": { "required": ["file", "dimensions", "sha256", "scope"] }
           }
         }
       }

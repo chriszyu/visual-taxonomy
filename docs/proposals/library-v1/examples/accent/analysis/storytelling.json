@@ -1,7 +1,10 @@
 [
   {
+    "proposal_id": "p-synthetic-1",
     "id": "study-1",
     "revision": "strip-v1",
+    "library_revision": 2,
+    "media_digest": "ab5ec6df20bd7afc1e45f9894499f60a0eca06ae046370122618979508b218f7",
     "model": "synthetic-reviewer",
     "scope": "still",
     "observation": "Four white squares precede one red square.",

@@ -7,7 +7,9 @@
     {
       "source": {"platform": "pinterest", "source_id": "demo-pin", "collection": "Color studies"},
       "status": "observed",
+      "scope": "still",
       "file": "media/strip.png",
+      "sha256": "ab5ec6df20bd7afc1e45f9894499f60a0eca06ae046370122618979508b218f7",
       "dimensions": [320, 64]
     },
     {

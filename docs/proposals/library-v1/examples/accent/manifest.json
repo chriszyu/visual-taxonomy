@@ -6,5 +6,7 @@
   "revision": 2,
   "references": "references.json",
   "visual": "analysis/visual.json",
-  "storytelling": "analysis/storytelling.json"
+  "storytelling": "analysis/storytelling.json",
+  "review": "review/editorial.jsonl",
+  "excluded_ids": []
 }
