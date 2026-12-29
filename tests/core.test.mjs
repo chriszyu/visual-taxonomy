@@ -35,8 +35,27 @@ const referencesJson = readJson("data/references.json");
 const index = buildTaxonomyIndex(taxonomy);
 const curatedSaves = referencesJson.references.map((r) => normalizeRef(index, r, "seed"));
 
-// Provide minimal fetch backed by local repo files for loadArchiveSaves
+// Provide minimal fetch backed by local repo files and a synthetic archive fixture
+// (personal data/ux-resources.json lives outside Git in private-library/).
+const syntheticArchive = {
+  resources: [
+    ...Array.from({ length: 24 }, (_, i) => ({
+      id: `syn-arch-${i + 1}`,
+      title: `Synthetic Archive Resource ${i + 1}`,
+      external_url: `https://archive-demo-${i + 1}.example/`,
+      resource_type: i % 3 === 0 ? "typography" : "pattern",
+      notes: i % 4 === 0 ? "grid layout index" : "sample reference",
+    })),
+    // Internal duplicate URL
+    { id: "syn-arch-dup-internal", title: "Internal Dup", external_url: "https://WWW.archive-demo-1.example" },
+    // Duplicate of curated public entry
+    { id: "syn-arch-dup-curated", title: "Curated Dup", external_url: curatedSaves[0].url },
+  ],
+};
 globalThis.fetch = async (relPath) => {
+  if (relPath === "data/ux-resources.json") {
+    return { ok: true, status: 200, json: async () => syntheticArchive };
+  }
   const full = path.join(ROOT, relPath);
   const text = fs.readFileSync(full, "utf8");
   return { ok: true, status: 200, json: async () => JSON.parse(text) };
@@ -218,8 +237,8 @@ test("buildPalette uses the dark graph colors without dead keys", () => {
 
 test("loadArchiveSaves deduplicates against curated entries AND internal archive duplicates", async () => {
   const { totalRaw, saves } = await loadArchiveSaves(index, curatedSaves);
-  assert.equal(totalRaw, 275);
-  assert.ok(saves.length > 180 && saves.length < 230, `unexpected unique count: ${saves.length}`);
+  assert.equal(totalRaw, syntheticArchive.resources.length);
+  assert.equal(saves.length, 24);
 
   const seenUrls = new Set(curatedSaves.map((r) => normalizeUrl(r.url)).filter(Boolean));
   for (const s of saves) {
@@ -227,6 +246,35 @@ test("loadArchiveSaves deduplicates against curated entries AND internal archive
     if (!nu) continue;
     assert.ok(!seenUrls.has(nu), `duplicate normalized URL leaked: ${nu}`);
     seenUrls.add(nu);
+  }
+});
+
+test("public demo catalog excludes Instagram, includes valid thumbnails, and covers all 36 moves", async () => {
+  assert.ok(curatedSaves.length >= 100 && curatedSaves.length <= 150, `unexpected demo size: ${curatedSaves.length}`);
+  const coveredMoves = new Set();
+  const coveredOps = new Set();
+  for (const r of curatedSaves) {
+    assert.ok(!/instagram\.com/i.test(r.url), `Instagram URL leaked: ${r.id}`);
+    assert.ok(!/instagram\.com/i.test(r.source_post), `Instagram source_post leaked: ${r.id}`);
+    assert.ok(r.image_url.startsWith("assets/thumbs/"), `missing public thumb path: ${r.id}`);
+    assert.ok(fs.existsSync(path.join(ROOT, r.image_url)), `missing thumb file: ${r.image_url}`);
+    for (const tid of r.technique_ids) {
+      coveredMoves.add(tid);
+      coveredOps.add(index.techMap.get(tid).operation.id);
+    }
+  }
+  assert.equal(coveredOps.size, 6);
+  assert.equal(coveredMoves.size, 36);
+
+  // Fresh module import verifies 404 fallback without touching module cache above
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
+  try {
+    const mod = await import("../js/data.js?archive404=1");
+    const empty = await mod.loadArchiveSaves(index, curatedSaves);
+    assert.deepEqual(empty, { totalRaw: 0, saves: [] });
+  } finally {
+    globalThis.fetch = origFetch;
   }
 });
 
