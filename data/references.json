@@ -2707,6 +2707,37 @@
       "date_saved": "2026-11-24"
     },
     {
+      "id": "save-anorak-film-manifesto-roster",
+      "slug": "anorak-film-manifesto-roster",
+      "entry_path": "entries/anorak-film-manifesto-roster/index.md",
+      "title": "ANORAK Film",
+      "url": "https://anorakfilm.com/",
+      "source_post": "https://www.hoverstat.es/",
+      "image_url": "",
+      "image_link_url": "https://anorakfilm.com/",
+      "creator": "ANORAK Film",
+      "medium": "web",
+      "tags": [
+        "film",
+        "production",
+        "typography",
+        "manifesto",
+        "roster"
+      ],
+      "technique_ids": [
+        "type-as-protagonist",
+        "rhythm-with-break"
+      ],
+      "notes": "A film production company homepage composed as a wall-to-wall typographic manifesto where bold director names punctuate a running light-weight poetic script about making ideas.",
+      "what_it_is": "A film production company homepage composed as a wall-to-wall typographic manifesto where bold director names punctuate a running light-weight poetic script about making ideas.",
+      "why_it_works": "Interleaving bold clickable director names inside a continuous light-weight prose rhythm turns a plain roster into an editorial voice piece where weight contrast does all the visual pacing.",
+      "when_to_use": "Reference for director rosters, agencies, and editorial indexes that want personality without hero photography. Avoid when visitors need multi-attribute filtering across dozens of people.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
+    },
+    {
       "id": "save-another-day-breathe",
       "slug": "another-day-breathe",
       "entry_path": "entries/another-day-breathe/index.md",
@@ -4373,6 +4404,36 @@
       "date_saved": "2023-06-11"
     },
     {
+      "id": "save-ballet-national-de-marseille",
+      "slug": "ballet-national-de-marseille",
+      "entry_path": "entries/ballet-national-de-marseille/index.md",
+      "title": "Ballet National de Marseille",
+      "url": "https://www.ballet-de-marseille.com/",
+      "source_post": "https://www.hoverstat.es/",
+      "image_url": "",
+      "image_link_url": "https://www.ballet-de-marseille.com/",
+      "creator": "Ballet National de Marseille / (LA)HORDE",
+      "medium": "web",
+      "tags": [
+        "typography",
+        "performing-arts",
+        "swiss",
+        "poster",
+        "editorial"
+      ],
+      "technique_ids": [
+        "type-as-protagonist"
+      ],
+      "notes": "A contemporary dance company homepage built as an oversized black-and-white typographic poster grid (News, Activites, Artistes, Agenda, Search opposite (LA)HORDE) that compresses into compact scannable rows inside the Agenda.",
+      "what_it_is": "A contemporary dance company homepage built as an oversized black-and-white typographic poster grid (News, Activites, Artistes, Agenda, Search opposite (LA)HORDE) that compresses into compact scannable rows inside the Agenda.",
+      "why_it_works": "Treating navigation itself as monumental display typography gives the institution unmistakable poster energy on entry while reserving smaller functional type for actual schedule scanning.",
+      "when_to_use": "Reference for cultural institutions, festivals, and editorial launches where typographic voice carries the brand. Avoid repeating hero display scale inside dense tables or schedules.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
+    },
+    {
       "id": "save-ballister-boldheart-bust",
       "slug": "ballister-boldheart-bust",
       "entry_path": "entries/ballister-boldheart-bust/index.md",
@@ -4617,6 +4678,37 @@
       "saved_context": "Saved 2019-07-04",
       "added_by": "Muse (agent)",
       "date_saved": "2019-07-04"
+    },
+    {
+      "id": "save-beckmans-college-2024-index",
+      "slug": "beckmans-college-2024-index",
+      "entry_path": "entries/beckmans-college-2024-index/index.md",
+      "title": "Beckmans College of Design 2024",
+      "url": "https://beckmans.college/2024/sv",
+      "source_post": "https://www.hoverstat.es/",
+      "image_url": "",
+      "image_link_url": "https://beckmans.college/2024/sv",
+      "creator": "Beckmans College of Design",
+      "medium": "web",
+      "tags": [
+        "exhibition",
+        "directory",
+        "grid",
+        "brutalist",
+        "cohort"
+      ],
+      "technique_ids": [
+        "spatial-index",
+        "zoom-as-navigation"
+      ],
+      "notes": "A graduate exhibition catalog structured as a ruled cohort spreadsheet where hovering or clicking a student expands their sculpture or project image and bio directly in place over the grid.",
+      "what_it_is": "A graduate exhibition catalog structured as a ruled cohort spreadsheet where hovering or clicking a student expands their sculpture or project image and bio directly in place over the grid.",
+      "why_it_works": "Keeping the entire cohort matrix visible while zooming into a single student lets the viewer move from overview to detail without losing spatial context or neighboring works.",
+      "when_to_use": "Reference for catalogs, exhibitions, and archives where relationships across peers matter as much as the individual piece. Avoid when each item requires deep multi-section storytelling.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
     },
     {
       "id": "save-becorn-photos-2022",
@@ -15452,6 +15544,37 @@
       "date_saved": "2022-05-28"
     },
     {
+      "id": "save-geokash-desktop-collage",
+      "slug": "geokash-desktop-collage",
+      "entry_path": "entries/geokash-desktop-collage/index.md",
+      "title": "GEOKASH Desktop Collage",
+      "url": "https://geokash.com/",
+      "source_post": "https://deadsimplesites.com/",
+      "image_url": "",
+      "image_link_url": "https://geokash.com/",
+      "creator": "Geokash",
+      "medium": "web",
+      "tags": [
+        "portfolio",
+        "desktop-metaphor",
+        "collage",
+        "artifacts",
+        "interactive"
+      ],
+      "technique_ids": [
+        "visual-metaphor",
+        "tacit-landmark"
+      ],
+      "notes": "A personal portfolio staged as a sky-blue desktop scattered with cutout physical artifacts (cyberdeck Pelican case, cyan iPod, watch, wicker basket) and an always-visible left index that opens overlapping project windows.",
+      "what_it_is": "A personal portfolio staged as a sky-blue desktop scattered with cutout physical artifacts (cyberdeck Pelican case, cyan iPod, watch, wicker basket) and an always-visible left index that opens overlapping project windows.",
+      "why_it_works": "The desktop metaphor makes the body of work feel like a personal desk you can unpack, while keeping the persistent left index as a tacit landmark so opening multiple overlapping windows never disorients the viewer.",
+      "when_to_use": "Reference for playful portfolios, personal archives, or multi-artifact showcases where browsing is part of the story. Avoid for linear reading or time-critical checkout flows.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
+    },
+    {
       "id": "save-geometric-art",
       "slug": "geometric-art",
       "entry_path": "entries/geometric-art/index.md",
@@ -18000,6 +18123,36 @@
       "saved_context": "Saved 2022-11-17",
       "added_by": "Muse (agent)",
       "date_saved": "2022-11-17"
+    },
+    {
+      "id": "save-hfbk-graduates-25",
+      "slug": "hfbk-graduates-25",
+      "entry_path": "entries/hfbk-graduates-25/index.md",
+      "title": "HFBK Graduates 2025",
+      "url": "https://www.graduates.hfbk.net/25/",
+      "source_post": "https://www.hoverstat.es/",
+      "image_url": "",
+      "image_link_url": "https://www.graduates.hfbk.net/25/",
+      "creator": "HFBK Hamburg",
+      "medium": "web",
+      "tags": [
+        "exhibition",
+        "photography",
+        "carousel",
+        "art-school",
+        "editorial"
+      ],
+      "technique_ids": [
+        "partial-occlusion"
+      ],
+      "notes": "An art school graduate showcase that frames full-bleed exhibition photography (performers in tall red hats) while letting a colorful sliver of the next photograph peek along the right edge.",
+      "what_it_is": "An art school graduate showcase that frames full-bleed exhibition photography (performers in tall red hats) while letting a colorful sliver of the next photograph peek along the right edge.",
+      "why_it_works": "The narrow occluded edge preview signals an ongoing exhibition sequence and invites the viewer to step forward without splitting attention from the dominant frame.",
+      "when_to_use": "Reference for horizontal galleries, lookbooks, and editorial sequences where you want subtle forward momentum. Avoid if the edge sliver crops an important focal subject awkwardly.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
     },
     {
       "id": "save-hibrido-studio",
@@ -21573,6 +21726,36 @@
       "date_saved": "2019-04-04"
     },
     {
+      "id": "save-koto-coastal-cabins",
+      "slug": "koto-coastal-cabins",
+      "entry_path": "entries/koto-coastal-cabins/index.md",
+      "title": "Koto Design",
+      "url": "https://koto.co.uk/",
+      "source_post": "https://deadsimplesites.com/",
+      "image_url": "",
+      "image_link_url": "https://koto.co.uk/",
+      "creator": "Koto Design",
+      "medium": "web",
+      "tags": [
+        "architecture",
+        "atmospheric",
+        "hospitality",
+        "framing",
+        "editorial"
+      ],
+      "technique_ids": [
+        "deep-establishing"
+      ],
+      "notes": "An architectural cabin studio homepage framed from inside a dark charred-timber doorway looking out onto a wet deck reflection and a surfer facing a misty horizon.",
+      "what_it_is": "An architectural cabin studio homepage framed from inside a dark charred-timber doorway looking out onto a wet deck reflection and a surfer facing a misty horizon.",
+      "why_it_works": "Opening from an occupant viewpoint inside the structure grounds the architecture in atmosphere and place rather than showing a detached exterior elevation.",
+      "when_to_use": "Reference for architecture, travel, and spatial products where how it feels to stand inside the environment matters more than a spec sheet. Avoid when buyers immediately need floorplans or pricing.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
+    },
+    {
       "id": "save-koysun-bright-house-paint-reel",
       "slug": "koysun-bright-house-paint-reel",
       "entry_path": "entries/koysun-bright-house-paint-reel/index.md",
@@ -22183,6 +22366,36 @@
       "saved_context": "Saved 2026-09-23",
       "added_by": "Muse (agent)",
       "date_saved": "2026-09-23"
+    },
+    {
+      "id": "save-lafour-desert-filmstrip",
+      "slug": "lafour-desert-filmstrip",
+      "entry_path": "entries/lafour-desert-filmstrip/index.md",
+      "title": "LAFOUR",
+      "url": "https://lafour.com/",
+      "source_post": "https://hoverstat.es/features/lafour",
+      "image_url": "",
+      "image_link_url": "https://lafour.com/",
+      "creator": "LAFOUR",
+      "medium": "web",
+      "tags": [
+        "editorial",
+        "fashion",
+        "photography",
+        "landscape",
+        "filmstrip"
+      ],
+      "technique_ids": [
+        "scale-dominance"
+      ],
+      "notes": "An eyewear and creative showcase that opens on a solitary dark silhouette crossing vast desert dunes above a quiet horizontal bottom filmstrip selector, contrasting wide landscape scale with close-up product shots.",
+      "what_it_is": "An eyewear and creative showcase that opens on a solitary dark silhouette crossing vast desert dunes above a quiet horizontal bottom filmstrip selector, contrasting wide landscape scale with close-up product shots.",
+      "why_it_works": "Leading with an expansive human-in-landscape frame makes the subsequent jump to intimate eyewear close-ups hit harder, anchored by a restrained filmstrip that keeps navigation out of the photograph.",
+      "when_to_use": "Reference for luxury, editorial, or lookbook sites where alternating monumental distance and tight detail creates dramatic pacing. Avoid for catalog browsing that requires fast multi-item comparison.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
     },
     {
       "id": "save-lantern-festival-colour-palette",
@@ -30750,6 +30963,36 @@
       "date_saved": "2019-01-18"
     },
     {
+      "id": "save-peter-mekhaeil-pixel-island",
+      "slug": "peter-mekhaeil-pixel-island",
+      "entry_path": "entries/peter-mekhaeil-pixel-island/index.md",
+      "title": "Peter Mekhaeil — Pixel Island",
+      "url": "https://www.petermekhaeil.com/",
+      "source_post": "https://deadsimplesites.com/",
+      "image_url": "",
+      "image_link_url": "https://www.petermekhaeil.com/",
+      "creator": "Peter Mekhaeil",
+      "medium": "web",
+      "tags": [
+        "portfolio",
+        "pixel-art",
+        "rpg",
+        "retro",
+        "playful"
+      ],
+      "technique_ids": [
+        "era-and-code-echo"
+      ],
+      "notes": "A software engineer personal site framed as a bright 16-bit RPG floating island hero whose game vocabulary carries straight into an Inventory-style project screen with pixel icons.",
+      "what_it_is": "A software engineer personal site framed as a bright 16-bit RPG floating island hero whose game vocabulary carries straight into an Inventory-style project screen with pixel icons.",
+      "why_it_works": "Borrowing a cohesive retro-game visual language turns a standard developer bio and project list into a memorable character sheet, because the metaphor extends into navigation rather than stopping at decoration.",
+      "when_to_use": "Reference when a personal site, indie tool, or playful launch benefits from an immediately recognizable cultural code. Avoid if the retro styling clashes with serious enterprise trust signals.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
+    },
+    {
       "id": "save-peter-nevins-colorwheels",
       "slug": "peter-nevins-colorwheels",
       "entry_path": "entries/peter-nevins-colorwheels/index.md",
@@ -32807,6 +33050,36 @@
       "date_saved": "2019-05-05"
     },
     {
+      "id": "save-reboot-studio",
+      "slug": "reboot-studio",
+      "entry_path": "entries/reboot-studio/index.md",
+      "title": "REBOOT Studio",
+      "url": "https://reboot.studio/",
+      "source_post": "https://deadsimplesites.com/",
+      "image_url": "",
+      "image_link_url": "https://reboot.studio/",
+      "creator": "REBOOT",
+      "medium": "web",
+      "tags": [
+        "studio",
+        "3d",
+        "wordmark",
+        "scale",
+        "identity"
+      ],
+      "technique_ids": [
+        "scale-dominance"
+      ],
+      "notes": "A design and research studio landing page where miniature human figures sit inside and walk across giant 3D black REBOOT letterforms before a manifesto scrolls across the lower edge.",
+      "what_it_is": "A design and research studio landing page where miniature human figures sit inside and walk across giant 3D black REBOOT letterforms before a manifesto scrolls across the lower edge.",
+      "why_it_works": "Placing familiar human figures inside the letterforms immediately turns a studio wordmark into an architectural monument, establishing physical scale without a single line of explanatory copy.",
+      "when_to_use": "Reference when a hero identity or product name needs to feel monumental and inhabited rather than flat. Avoid when the extra 3D weight slows entry to dense utility workflows.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
+    },
+    {
       "id": "save-redid-whole-piece-because-love-create",
       "slug": "redid-whole-piece-because-love-create",
       "entry_path": "entries/redid-whole-piece-because-love-create/index.md",
@@ -33294,6 +33567,36 @@
       "saved_context": "Saved 2026-07-29",
       "added_by": "Antigravity (agent)",
       "date_saved": "2026-07-29"
+    },
+    {
+      "id": "save-residence-acid-wordmark",
+      "slug": "residence-acid-wordmark",
+      "entry_path": "entries/residence-acid-wordmark/index.md",
+      "title": "Residence",
+      "url": "https://www.residence.co/",
+      "source_post": "https://deadsimplesites.com/",
+      "image_url": "",
+      "image_link_url": "https://www.residence.co/",
+      "creator": "Residence",
+      "medium": "web",
+      "tags": [
+        "brand",
+        "collective",
+        "wordmark",
+        "acid-color",
+        "hero"
+      ],
+      "technique_ids": [
+        "scale-dominance"
+      ],
+      "notes": "A creative network landing page with a full-bleed acid-lime canvas and a giant cropped black Residence wordmark anchored at the bottom edge that resolves into a quiet statement on scroll.",
+      "what_it_is": "A creative network landing page with a full-bleed acid-lime canvas and a giant cropped black Residence wordmark anchored at the bottom edge that resolves into a quiet statement on scroll.",
+      "why_it_works": "Pairing a single electric color field with a bleeding monumental wordmark makes the collective identity unmistakable in a fraction of a second before breaking down into smaller explanatory copy.",
+      "when_to_use": "Reference for bold brand announcements, creative collectives, and campaign heroes that want instant silhouette recognition. Avoid overusing the same saturated full-bleed treatment across interior pages.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
     },
     {
       "id": "save-rice-prioritization-framework-developed-intercom",
@@ -34126,6 +34429,36 @@
       "date_saved": "2026-12-04"
     },
     {
+      "id": "save-ryan-stephen-prototypes",
+      "slug": "ryan-stephen-prototypes",
+      "entry_path": "entries/ryan-stephen-prototypes/index.md",
+      "title": "Ryan Stephen — Prototypes & Process",
+      "url": "https://ryanstephen.co/",
+      "source_post": "https://deadsimplesites.com/",
+      "image_url": "",
+      "image_link_url": "https://ryanstephen.co/",
+      "creator": "Ryan Stephen",
+      "medium": "web",
+      "tags": [
+        "portfolio",
+        "prototypes",
+        "mobile",
+        "tactile",
+        "process"
+      ],
+      "technique_ids": [
+        "process-as-proof"
+      ],
+      "notes": "A product designer portfolio opening with a 3x3 grid of hands holding live phone and AR prototypes, where toggling into Process reveals the underlying modeling workspace alongside the finished artifact.",
+      "what_it_is": "A product designer portfolio opening with a 3x3 grid of hands holding live phone and AR prototypes, where toggling into Process reveals the underlying modeling workspace alongside the finished artifact.",
+      "why_it_works": "Pairing tactile in-hand device shots with working construction files turns craft claims into visible evidence instead of polished marketing renders.",
+      "when_to_use": "Reference for design engineering portfolios, hardware/software launches, and case studies where showing how something was built earns trust. Avoid when the audience only cares about high-level outcomes.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
+    },
+    {
       "id": "save-ryanpeachturner-bull-rider-process",
       "slug": "ryanpeachturner-bull-rider-process",
       "entry_path": "entries/ryanpeachturner-bull-rider-process/index.md",
@@ -34834,6 +35167,37 @@
       "saved_context": "Saved 2023-06-18",
       "added_by": "Muse (agent)",
       "date_saved": "2023-06-18"
+    },
+    {
+      "id": "save-schema-magazine-white-still-life",
+      "slug": "schema-magazine-white-still-life",
+      "entry_path": "entries/schema-magazine-white-still-life/index.md",
+      "title": "Schema Magazine",
+      "url": "https://www.schemamagazine.com/",
+      "source_post": "https://www.hoverstat.es/",
+      "image_url": "",
+      "image_link_url": "https://www.schemamagazine.com/",
+      "creator": "Schema Magazine",
+      "medium": "web",
+      "tags": [
+        "editorial",
+        "magazine",
+        "still-life",
+        "monochrome",
+        "tactile"
+      ],
+      "technique_ids": [
+        "high-key-clarity",
+        "tactile-friction"
+      ],
+      "notes": "An independent publication homepage featuring a high-key monochrome-white still life (painted white banana, yogurt tub, pinned lotus root, cracked eggshell, marshmallow) overlaid with a translucent Schema wordmark.",
+      "what_it_is": "An independent publication homepage featuring a high-key monochrome-white still life (painted white banana, yogurt tub, pinned lotus root, cracked eggshell, marshmallow) overlaid with a translucent Schema wordmark.",
+      "why_it_works": "Stripping the scene to luminous off-whites throws every subtle surface texture—linen weave, glossy ceramic, pins in lotus root—into sharp relief, creating uncanny tactile tension without dark shadows.",
+      "when_to_use": "Reference for editorial covers, print-to-web art direction, and material-driven brand worlds where quiet brightness amplifies texture. Avoid if transparent overlays reduce nav legibility on smaller screens.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
     },
     {
       "id": "save-schematics-n-scores",
@@ -36163,6 +36527,36 @@
       "saved_context": "Saved 2024-01-10",
       "added_by": "Muse (agent)",
       "date_saved": "2024-01-10"
+    },
+    {
+      "id": "save-simon-denny-split-press",
+      "slug": "simon-denny-split-press",
+      "entry_path": "entries/simon-denny-split-press/index.md",
+      "title": "Simon Denny",
+      "url": "https://simondenny.net/",
+      "source_post": "https://www.hoverstat.es/",
+      "image_url": "",
+      "image_link_url": "https://simondenny.net/",
+      "creator": "Simon Denny",
+      "medium": "web",
+      "tags": [
+        "art",
+        "exhibition",
+        "split-screen",
+        "archive",
+        "editorial"
+      ],
+      "technique_ids": [
+        "scroll-choreography"
+      ],
+      "notes": "An artist archive split into two columns: fixed press clippings and critical essays on the left paired with a scrolling stream of Times Square billboards and exhibition installations on the right.",
+      "what_it_is": "An artist archive split into two columns: fixed press clippings and critical essays on the left paired with a scrolling stream of Times Square billboards and exhibition installations on the right.",
+      "why_it_works": "Anchoring the contextual press column while the visual work scrolls beside it gives each installation a steady interpretive frame without forcing the viewer to bounce between pages.",
+      "when_to_use": "Reference for editorial essays, exhibition documentation, and research-heavy case studies where source text should stay alongside changing visual evidence. Avoid on narrow viewports without a clean single-column fallback.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
     },
     {
       "id": "save-simpleat-food-animation",
@@ -38043,6 +38437,37 @@
       "saved_context": "Saved 2026-11-24",
       "added_by": "Muse (agent)",
       "date_saved": "2026-11-24"
+    },
+    {
+      "id": "save-studio-305-wind-typography",
+      "slug": "studio-305-wind-typography",
+      "entry_path": "entries/studio-305-wind-typography/index.md",
+      "title": "Studio 305 — Live Wind Typography",
+      "url": "https://threezerofive.studio/",
+      "source_post": "https://www.hoverstat.es/",
+      "image_url": "",
+      "image_link_url": "https://threezerofive.studio/",
+      "creator": "Studio 305",
+      "medium": "web",
+      "tags": [
+        "typography",
+        "kinetic",
+        "generative",
+        "weather",
+        "london"
+      ],
+      "technique_ids": [
+        "type-as-protagonist",
+        "edge-instability"
+      ],
+      "notes": "A Hackney Wick creative space website whose hatched, extruded uppercase directory leans and ripples in response to a live local wind-speed dial on a pale ice-blue canvas.",
+      "what_it_is": "A Hackney Wick creative space website whose hatched, extruded uppercase directory leans and ripples in response to a live local wind-speed dial on a pale ice-blue canvas.",
+      "why_it_works": "Turning live environmental wind data into directional hatching gives every letterform an unstable, vibrating edge—making the studio roster feel physically present in its location.",
+      "when_to_use": "Reference for expressive creative studios, event microsites, or generative brand systems where live ambient input shapes typography. Avoid for body copy or accessibility-sensitive reading surfaces.",
+      "provenance": "curated entry · Antigravity (agent)",
+      "saved_context": "Saved 2026-12-29",
+      "added_by": "Antigravity (agent)",
+      "date_saved": "2026-12-29"
     },
     {
       "id": "save-studio-atao-educational-resources",
