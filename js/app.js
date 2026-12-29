@@ -240,7 +240,6 @@ function resetView() {
   appState.engine.clearCategorySelection();
   appState.query = "";
   $("searchInput").value = "";
-  $("clearSearch").hidden = true;
   clearBriefState();
   appState.engine.exitImmersion(false);
   appState.engine.setHovered(null);
@@ -958,7 +957,7 @@ function clearBriefState() {
 function renderFilters(brief = appState.appliedBrief) {
   const filters = $("briefFilters");
   filters.replaceChildren();
-  function add(label, remove, visual = false) {
+  function add(label, remove, source = "brief") {
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("aria-label", "Remove " + label);
@@ -969,12 +968,16 @@ function renderFilters(brief = appState.appliedBrief) {
     button.addEventListener("click", () => {
       const index = [...filters.children].indexOf(button);
       remove();
-      if (visual) {
-        renderFilters();
-        applyFilterHighlight();
-      } else {
+      if (source === "brief") {
         syncBriefForm(brief);
         applyBrief(brief);
+      } else {
+        renderFilters();
+        applyFilterHighlight();
+      }
+      if (source === "search") {
+        $("searchInput").focus();
+        return;
       }
       (filters.children[index] || filters.lastElementChild || $("briefToggle")).focus();
     });
@@ -988,6 +991,11 @@ function renderFilters(brief = appState.appliedBrief) {
     if (brief.briefText) add(brief.briefText, () => { brief.briefText = ""; });
   }
   const hasBrief = Boolean(filters.childElementCount);
+  if (appState.query) {
+    add(`Search · ${appState.query}`, () => {
+      appState.query = $("searchInput").value = "";
+    }, "search");
+  }
   $("briefToggle").classList.toggle("has-filters", hasBrief);
   $("paletteToggle").classList.toggle("has-filters", hasVisualFilters());
   for (const button of $("palettePopover").querySelectorAll("[data-dimension]")) {
@@ -996,7 +1004,7 @@ function renderFilters(brief = appState.appliedBrief) {
     const values = appState.filters[key];
     const active = values.has(i);
     button.setAttribute("aria-pressed", String(active));
-    if (active) add(paletteOptions[key][i], () => values.delete(i), true);
+    if (active) add(paletteOptions[key][i], () => values.delete(i), "visual");
   }
   syncFilterRow();
   return hasBrief;
@@ -1063,7 +1071,6 @@ function setupBriefTranslator() {
     appState.engine.clearCategorySelection();
     appState.filters = createVisualFilters();
     appState.query = $("searchInput").value = "";
-    $("clearSearch").hidden = true;
     clearBriefState();
     $("briefToggle").focus();
   });
@@ -1353,6 +1360,7 @@ async function init() {
       bgCanvas: $("bg-canvas"),
       edgeCanvas: $("edge-canvas"),
       lensCanvas: $("lens-canvas"),
+      dismissPin: $("dismissPin"),
       reticle: $("reticle"),
       nodeLayer: $("node-layer"),
     },
@@ -1422,13 +1430,7 @@ async function init() {
   // Search
   $("searchInput").addEventListener("input", (e) => {
     appState.query = e.target.value.trim();
-    $("clearSearch").hidden = !appState.query;
-    applyFilterHighlight();
-  });
-  $("clearSearch").addEventListener("click", () => {
-    $("searchInput").value = "";
-    appState.query = "";
-    $("clearSearch").hidden = true;
+    renderFilters();
     applyFilterHighlight();
   });
 

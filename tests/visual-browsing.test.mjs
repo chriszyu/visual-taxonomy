@@ -100,6 +100,49 @@ test("Orbit keeps the closest palette near the selected image", () => {
   assert.ok(radius("2") < radius("3") && radius("3") < radius("1"));
 });
 
+test("a selection stays clickable after its tile pans offscreen, and releases its hit area in detail", async () => {
+  const h = await mountGraphHarness({ index, saves: fixture, view: "radial" });
+  try {
+    const { engine } = h;
+    const [a] = h.pickDistinctSaves();
+    engine.thumbCache.set(a.data.image_url, { complete: true, naturalWidth: 320, naturalHeight: 240 });
+    engine.setPinned(a.key);
+    h.settle();
+    const box = engine.pinBox;
+    assert.equal(box.key, a.key);
+    assert.equal(engine.dismissPin.hidden, false);
+    engine.cam.tx += engine.vw * 2 / engine.cam.zoom;
+    engine.markDirty();
+    h.settle();
+    assert.ok(a.sx < 0);
+    assert.deepEqual(engine.pinBox, box);
+    h.pointerDown(box.x + 12, box.y + 12);
+    h.pointerUp(box.x + 12, box.y + 12);
+    h.settle();
+    assert.equal(engine.immersionKey, a.key);
+    assert.equal(engine.pinBox, null);
+    assert.equal(engine.dismissPin.hidden, true);
+    engine.exitImmersion(true);
+    h.settle();
+    assert.deepEqual(engine.pinBox, box);
+    assert.equal(engine.dismissPin.hidden, false);
+    const camera = { ...engine.cam };
+    h.stage.dispatchEvent({ type: "pointerdown", button: 0, target: engine.dismissPin,
+      clientX: box.x + box.w - 15, clientY: box.y + 15 });
+    assert.equal(engine.pressedNode, null);
+    engine.dismissPin.dispatchEvent({ type: "click" });
+    h.settle();
+    assert.equal(engine.pinnedKey, null);
+    assert.equal(engine.pinBox, null);
+    assert.equal(engine.dismissPin.hidden, true);
+    assert.equal(h.callbacks.pins.at(-1), null);
+    assert.equal(document.activeElement, h.stage);
+    assert.deepEqual(engine.cam, camera);
+  } finally {
+    h.destroy();
+  }
+});
+
 test("regrouping Orbit centers the new pin above the toolbar at the current zoom", async () => {
   const h = await mountGraphHarness({ index, saves: fixture, view: "orbit" });
   try {
@@ -119,15 +162,30 @@ test("regrouping Orbit centers the new pin above the toolbar at the current zoom
     assert.ok(zoom > engine.cam.baseScale);
     regroup(next, zoom);
     assert.equal(engine.cam.zoom, zoom);
-    assert.equal(engine.previewNode()?.key, next.key);
+    assert.equal(engine.meta.focusKey, next.key);
+    assert.equal(engine.selectedPreview(), next);
+    assert.equal(engine.hoverPreview(), null);
+    assert.ok(next.curW <= (152 + engine.slotGutter) * zoom, "the center keeps a thumbnail footprint");
     assert.equal(next.sx, engine.vw / 2);
     assert.ok(Math.abs(next.sy - (engine.vh - engine.toolbarInset + 16) / 2) < 1);
-    assert.ok(Math.hypot(first.x, first.y) > 0);
+    const positions = () => engine.nodes.map(n => [n.sx, n.sy]);
+    const before = positions();
+    h.pointerMove(first.sx, first.sy);
+    h.stage.classList.add("has-mouse");
+    h.settle();
+    assert.equal(engine.hoverPreview(), first);
+    assert.deepEqual(positions(), before, "hover leaves the rings stationary");
+    assert.equal(engine.meta.focusKey, next.key);
+    assert.equal(engine.selectedPreview(), next);
+    h.pointerMove(next.sx, next.sy);
+    h.stage.classList.add("has-mouse");
+    h.settle();
+    assert.equal(engine.hoverPreview(), null);
     h.pointerDown(next.sx, next.sy);
     h.pointerUp(next.sx, next.sy);
     h.settle();
     assert.ok(engine.isDetailLocked());
-    assert.equal(engine.previewNode(), null);
+    assert.equal(engine.hoverPreview(), null);
   } finally {
     h.destroy();
   }
@@ -219,7 +277,7 @@ test("continued inward gestures stop at preview until the selected image is acti
     h.wheel(a.sx, a.sy, -800);
     h.settle();
     assert.equal(h.engine.isDetailLocked(), false);
-    assert.ok(a.curH >= 260, "preview leaves room for the image above the caption");
+    assert.ok(a.curH <= (a.h + h.engine.slotGutter) * h.engine.cam.zoom, "hover stays within the slot");
     h.wheel(a.sx, a.sy, -230);
     h.settle();
     assert.equal(h.engine.isDetailLocked(), false);
@@ -332,17 +390,19 @@ for (const view of ["flow", "orbit", "matrix"]) {
       assert.equal(engine.pinnedKey, a.key);
       h.pointerLeave();
       h.settle();
-      assert.equal(engine.previewNode()?.key, a.key, "leaving the field preserves the preview");
+      assert.equal(engine.selectedPreview()?.key, a.key, "leaving the field preserves the preview");
       h.pointerMove(x, y);
       h.settle();
       assert.equal(engine.hoveredKey, b.key);
-      assert.equal(engine.previewNode()?.key, a.key, "hover cannot replace the pinned preview");
+      h.stage.classList.add("has-mouse");
+      assert.equal(engine.hoverPreview(), b);
+      assert.equal(engine.selectedPreview()?.key, a.key, "hover cannot replace the pinned preview");
       assert.deepEqual([b.sx, b.sy], [x, y]);
       assert.ok(Math.abs(a.sx - x) >= (a.curW + b.curW) / 2 ||
         Math.abs(a.sy - y) >= (a.curH + b.curH) / 2, "selection leaves the neighbor uncovered");
       click(x, y);
       assert.equal(engine.pinnedKey, b.key);
-      assert.equal(engine.previewNode()?.key, b.key, "a new selection switches the preview");
+      assert.equal(engine.selectedPreview()?.key, b.key, "a new selection switches the preview");
       assert.equal(engine.isDetailLocked(), false);
 
       h.wheel(x, y, -2500);

@@ -163,6 +163,7 @@ class FakeElement {
     }
   }
 
+  focus() { document.activeElement = this; }
   setPointerCapture() {}
   releasePointerCapture() {}
 
@@ -216,6 +217,7 @@ function makeRecordingContext2D() {
     clip() {},
     drawImage() {},
     fillText() {},
+    strokeText() {},
     setLineDash() {},
     measureText(text) {
       return { width: String(text || "").length * 6 };
@@ -409,7 +411,7 @@ export async function mountGraphHarness({
   };
 
   const engine = new GraphEngine(
-    { stage, toolbar, bgCanvas, edgeCanvas, lensCanvas, nodeLayer },
+    { stage, toolbar, bgCanvas, edgeCanvas, lensCanvas, nodeLayer, dismissPin: new FakeElement("button") },
     {
       buildFullHtml: (n) => `<div class="node-full-scroll"><h2>${n.label}</h2></div>`,
       onPin: (n) => callbacks.pins.push(n ? n.key : null),

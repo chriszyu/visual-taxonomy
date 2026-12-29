@@ -11,7 +11,8 @@ import {
   clamp01,
   drawBackground,
   drawEdgesAndCanvasNodes,
-  drawHoverPreview,
+  drawPreview,
+  previewLayout,
   drawSelectionBrackets,
   smoothstep,
 } from "./canvas-renderer.js";
@@ -23,7 +24,6 @@ import {
   resolveHighlightOverlay,
   sanitizeCategoryHighlight,
   setCategoryHover,
-  shouldCategoryYieldProximity,
   toggleCategoryHighlight,
 } from "./category-highlight.js";
 import { OP_COLORS, STORY_AXES, domainFromUrl, isKeyEligible, opColor } from "./data.js";
@@ -49,13 +49,6 @@ const WHEEL_RELEASE_DIST = 28;
 const CONTENDER_MARGIN = 0.14;
 const HIT_PAD = 3;
 const RESPONSE_SPEED = 16;
-
-const MID_CARD_SIZE = {
-  technique: { w: 268, h: 196 },
-  save: { w: 292, h: 268 },
-  operation: { w: 242, h: 156 },
-  domain: { w: 238, h: 152 },
-};
 
 function basisPanelHtml(storyVec) {
   if (!storyVec || !Array.isArray(storyVec.values)) return "";
@@ -90,6 +83,7 @@ export class GraphEngine {
     this.edgeCanvas = els.edgeCanvas;
     this.lensCanvas = els.lensCanvas;
     this.reticle = els.reticle;
+    this.dismissPin = els.dismissPin;
     this.nodeLayer = els.nodeLayer;
     this.bgCtx = this.bgCanvas.getContext("2d");
     this.edgeCtx = this.edgeCanvas.getContext("2d");
@@ -810,6 +804,12 @@ export class GraphEngine {
     this.dirtyLens = true;
   }
 
+  overPin(sx, sy) {
+    const box = this.pinBox;
+    return Boolean(box && box.key === this.pinnedKey && sx >= box.x && sx <= box.x + box.w &&
+      sy >= box.y && sy <= box.y + box.h);
+  }
+
   hitTest(sx, sy, selecting = false) {
     if (this.isDetailLocked()) {
       const n = this.nodeMap.get(this.immersionKey);
@@ -818,14 +818,8 @@ export class GraphEngine {
       }
       return null;
     }
-    // The enlarged selection is drawn over the grid. Clicks on it take
-    // precedence over thumbnail centers underneath, while hover stays free.
-    if (selecting) {
-      const pinned = this.nodeMap.get(this.pinnedKey);
-      if (pinned?.kind === "save" && this.isTargetEligible(pinned) &&
-          Math.abs(sx - pinned.sx) <= pinned.curW / 2 &&
-          Math.abs(sy - pinned.sy) <= pinned.curH / 2) return pinned;
-    }
+    // Only the fixed selection is clickable. The moving preview never takes focus.
+    if (this.overPin(sx, sy)) return this.selectedPreview();
     const currentKey = this.isWheelHoldActive() ? this.wheelTargetKey : this.hoveredKey;
     let best = null;
     let bestDist = Infinity;
@@ -1069,6 +1063,13 @@ export class GraphEngine {
       }
     });
 
+    this.dismissPin?.addEventListener("click", () => {
+      this.clearTransientTargets();
+      this.setPinned(null);
+      this.cb.onPin?.(null);
+      this.stage.focus({ preventScroll: true });
+    });
+
     // Delegated clicks inside expanded full-page cards
     this.nodeLayer.addEventListener("click", (e) => {
       const target = e.target instanceof Element ? e.target : null;
@@ -1135,7 +1136,7 @@ export class GraphEngine {
     });
     this.stage.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "mouse") hideReticle();
-      if (e.button !== 0) return;
+      if (e.button !== 0 || (this.dismissPin && e.target === this.dismissPin)) return;
       const target = e.target instanceof Element ? e.target : null;
       if (this.immersionKey && this.fullBlend > 0.35 && target?.closest(".node-full a, .node-full button, .node-full-scroll")) {
         return;
@@ -1393,19 +1394,25 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
-  previewNode() {
-    if (!this.fixedSlots || this.isDetailLocked()) return null;
-    // A visible pin owns the preview even as hover highlights other tiles.
+  selectedPreview() {
     const pin = this.nodeMap.get(this.pinnedKey);
-    if (pin?.kind === "save" && this.isTargetEligible(pin) &&
-        pin.sx >= 0 && pin.sx <= this.vw && pin.sy >= 0 && pin.sy <= this.vh - this.toolbarInset) return pin;
+    return !this.isDetailLocked() && pin?.kind === "save" && this.isTargetEligible(pin) ? pin : null;
+  }
 
+  hoverPreview() {
+    if (this.isDetailLocked() || this.hoveredKey === this.pinnedKey) return null;
     const hover = this.nodeMap.get(this.hoveredKey);
     if (this.draggingCam || !this.stage.classList.contains("has-mouse") ||
         hover?.kind !== "save" || !this.isTargetEligible(hover)) return null;
     // The field can move out from under a stationary pointer on zoom-out.
     return Math.abs(hover.sx - this.lens.tx) <= hover.curW / 2 + HIT_PAD &&
       Math.abs(hover.sy - this.lens.ty) <= hover.curH / 2 + HIT_PAD ? hover : null;
+  }
+
+  previewImage(node) {
+    if (!node) return null;
+    const thumb = this.domCards.get(node.key)?.thumb;
+    return thumb?.complete && thumb.naturalWidth ? thumb : this.thumbCache.get(previewUrl(node.data, "small"));
   }
 
   startLoop() {
@@ -1471,16 +1478,23 @@ export class GraphEngine {
           pinnedNode: this.nodeMap.get(this.pinnedKey),
           immersionKey: this.isDetailLocked() ? this.immersionKey : null,
         });
-        const preview = this.previewNode();
-        const thumb = this.domCards.get(preview?.key)?.thumb;
-        if (thumb) {
-          const image = thumb.complete ? thumb : this.thumbCache.get(previewUrl(preview.data, "small"));
-          drawHoverPreview(this.lensCtx, preview, image, {
-            vw: this.vw, bottom: this.vh - this.toolbarInset, radius: this.lens.radius, attention: preview.att,
-            relativeZoom: this.cam.zoom / this.cam.baseScale, palette: this.palette,
-            pointer: preview.key === this.pinnedKey && this.lens.active ? this.lens : null,
-          });
+        const pin = this.selectedPreview();
+        const hover = this.hoverPreview();
+        const pinImage = this.previewImage(pin);
+        const boxes = previewLayout(this.vw, this.vh - this.toolbarInset, this.lens,
+          Boolean(pinImage?.naturalWidth), this.hoverBox);
+        this.pinBox = boxes.pin && { ...boxes.pin, key: pin.key };
+        this.hoverBox = boxes.hover;
+        if (this.dismissPin) {
+          this.dismissPin.hidden = !this.pinBox;
+          if (this.pinBox) {
+            this.dismissPin.style.left = (this.pinBox.x + this.pinBox.w) + "px";
+            this.dismissPin.style.top = this.pinBox.y + "px";
+          }
         }
+        this.stage.classList.toggle("over-pin", this.overPin(this.lens.tx, this.lens.ty));
+        if (this.pinBox) drawPreview(this.lensCtx, pin, pinImage, this.pinBox, true);
+        if (hover) drawPreview(this.lensCtx, hover, this.previewImage(hover), this.hoverBox);
         this.dirtyLens = false;
       }
 
@@ -1531,10 +1545,6 @@ export class GraphEngine {
       this.lens.strength = this.lens.targetStrength;
     }
 
-    const relZoom = this.cam.zoom / Math.max(0.01, this.cam.baseScale);
-    const fixedSlots = this.fixedSlots;
-    const useLens = !fixedSlots && this.lens.strength > 0.02 && this.lens.radius > 10 && !this.draggingCam && !this.pressedNode;
-
     for (let i = 0; i < this.renderNodes.length; i++) {
       const n = this.renderNodes[i];
       const dx = n.tx - n.x;
@@ -1563,15 +1573,6 @@ export class GraphEngine {
 
       n.bsx = (n.x - this.cam.x) * this.cam.zoom + this.vw * 0.5;
       n.bsy = (n.y - this.cam.y) * this.cam.zoom + this.vh * 0.5;
-
-      let prox = 0;
-      if (useLens && this.isTargetEligible(n) && !shouldCategoryYieldProximity(n)) {
-        const dist = Math.hypot(n.bsx - this.lens.sx, n.bsy - this.lens.sy);
-        if (dist < this.lens.radius) {
-          prox = smoothstep(1 - dist / this.lens.radius) * this.lens.strength;
-        }
-      }
-      n._prox = prox;
     }
 
     if (this.wheelTargetKey && !this.isWheelHoldActive()) {
@@ -1584,8 +1585,6 @@ export class GraphEngine {
       this.lens.targetStrength = this.isDetailLocked() ? 0 : this.lens.active ? 1 : 0;
     }
 
-    // Keep the lens local through comparison. Only committed detail takes the stage.
-    const preview = smoothstep((relZoom - 1.18) / (PREVIEW_ZOOM - 1.18));
     if (this.isDetailLocked()) {
       if (reducedMotion) {
         if (this.detailEase !== 1) {
@@ -1636,7 +1635,7 @@ export class GraphEngine {
       const isImm = !n.copy && n.key === this.immersionKey && growProgress > 0.001;
       const isFocal = !n.copy && n.key === focusKey;
       const pinnedPreview = !n.copy && n.kind === "save" && n.key === this.pinnedKey;
-      const tAtt = isImm || isFocal || pinnedPreview ? 1 : n._prox * 0.72;
+      const tAtt = isImm || isFocal || pinnedPreview ? 1 : 0;
       const attDiff = tAtt - n.att;
       if (Math.abs(attDiff) > 0.003) {
         n.att += attDiff * attK;
@@ -1647,38 +1646,11 @@ export class GraphEngine {
 
       let curW = n.w * this.cam.zoom;
       let curH = n.h * this.cam.zoom;
-      if (fixedSlots) {
-        // Use only the gutter for emphasis. Moving nearby cards makes
-        // the next target disappear as the pointer approaches it.
-        if (n.kind === "save" && (isFocal || pinnedPreview)) {
-          const extra = this.slotGutter * this.cam.zoom * n.att;
-          curW += extra;
-          curH += extra;
-        }
-      } else if (isFocal || pinnedPreview || isImm) {
-        // Ticket B graduated sizing: cap incidental hover jump below 292x268 while staying ahead of boosted peers.
-        const mid = MID_CARD_SIZE[n.kind] || MID_CARD_SIZE.technique;
-        const growT = Math.pow(n.att, 0.9);
-        const capW = n.kind === "save"
-          ? Math.min(this.vw - 32, Math.max(curW, clamp(curW * 1.95, 112, 204), curW * 1.5))
-          : Math.max(curW, mid.w);
-        const capH = n.kind === "save" ? Math.max(curH, capW * Math.max(n.h / Math.max(1, n.w), 0.82)) : Math.max(curH, mid.h);
-        curW = curW + (capW - curW) * growT;
-        curH = curH + (capH - curH) * growT;
-        if (n.kind === "save" && (preview > 0 || pinnedPreview)) {
-          const image = this.thumbCache.get(previewUrl(n.data, "small"));
-          const aspect = image?.naturalWidth / image?.naturalHeight || 1.4;
-          const width = Math.min(this.vw - 32, 440, 350 * Math.max(aspect, 0.8));
-          const height = Math.min(Math.max(100, this.vh - this.toolbarInset - 20), clamp(width / aspect + 64, 270, 410));
-          const blend = (pinnedPreview ? 1 : preview) * growT;
-          curW += (width - curW) * blend;
-          curH += (height - curH) * blend;
-        }
-      } else {
-        const hasImage = n.kind === "save" && previewUrl(n.data, "small");
-        const boost = 1 + n.att * (hasImage ? 0.42 : n.micro ? 0.24 : 0.14);
-        curW *= boost;
-        curH *= boost;
+      // Limit emphasis to the gutter. Comparison happens on the overlay.
+      if (n.kind === "save" && (isFocal || pinnedPreview)) {
+        const extra = this.slotGutter * this.cam.zoom * n.att;
+        curW += extra;
+        curH += extra;
       }
       if (isImm) {
         curW += (fullW - curW) * sizeBlend;
@@ -1687,55 +1659,13 @@ export class GraphEngine {
       n.curW = curW;
       n.curH = curH;
 
-      let txS = n.bsx;
-      let tyS = n.bsy;
-      if (!fixedSlots && (isFocal || pinnedPreview) && !this.isDetailLocked() && n.att > 0.32) {
-        const minX = 16 + curW * 0.5;
-        const maxX = this.vw - 16 - curW * 0.5;
-        const minY = 16 + curH * 0.5;
-        const maxY = this.vh - this.toolbarInset - curH * 0.5;
-        const cx = maxX >= minX ? clamp(txS, minX, maxX) : this.vw * 0.5;
-        const cy = maxY >= minY ? clamp(tyS, minY, maxY) : this.vh * 0.5;
-        const pull = smoothstep((n.att - 0.32) / 0.36);
-        txS = txS * (1 - pull) + cx * pull;
-        tyS = tyS * (1 - pull) + cy * pull;
-      }
-      n._txS = isImm ? txS * (1 - centerBlend) + fullCX * centerBlend : txS;
-      n._tyS = isImm ? tyS * (1 - centerBlend) + fullCY * centerBlend : tyS;
-    }
-
-    const sepFade = 1 - smoothstep((this.fullBlend - 0.05) / 0.65);
-    const focalNode = focusKey ? this.nodeMap.get(focusKey) : null;
-    if (!fixedSlots && !reducedMotion && focalNode && sepFade > 0.01 && focalNode.att > 0.18 && !this.draggingCam) {
-      const fx = focalNode._txS;
-      const fy = focalNode._tyS;
-      const strength = smoothstep((focalNode.att - 0.18) / 0.55) * sepFade;
-      for (let i = 0; i < this.nodes.length; i++) {
-        const n = this.nodes[i];
-        if (n === focalNode) continue;
-        let dx = n._txS - fx;
-        let dy = n._tyS - fy;
-        if (Math.hypot(dx, dy) < 1) {
-          const ang = i * 2.39996;
-          dx = Math.cos(ang);
-          dy = Math.sin(ang);
-        }
-        const reqX = (focalNode.curW + n.curW) * 0.5 + 12;
-        const reqY = (focalNode.curH + n.curH) * 0.5 + 12;
-        const u = Math.max(Math.abs(dx) / reqX, Math.abs(dy) / reqY);
-        if (u < 1.32) {
-          const rayLen = Math.max(1, Math.hypot(dx, dy));
-          const pushPx = u < 1.0 ? Math.min(280, rayLen / Math.max(0.05, u) - rayLen + 4) : 6 * smoothstep(1 - (u - 1.0) / 0.32);
-          const scale = (pushPx / rayLen) * strength;
-          n._txS += dx * scale;
-          n._tyS += dy * scale;
-        }
-      }
+      n._txS = isImm ? n.bsx * (1 - centerBlend) + fullCX * centerBlend : n.bsx;
+      n._tyS = isImm ? n.bsy * (1 - centerBlend) + fullCY * centerBlend : n.bsy;
     }
 
     for (let i = 0; i < this.renderNodes.length; i++) {
       const n = this.renderNodes[i];
-      if (!n.inited || this.draggingCam || (fixedSlots && !this.isDetailLocked())) {
+      if (!n.inited || this.draggingCam || !this.isDetailLocked()) {
         n.sx = n._txS;
         n.sy = n._tyS;
         n.inited = true;
@@ -1822,7 +1752,7 @@ export class GraphEngine {
       }
     }
 
-    const preview = this.previewNode();
+    const preview = this.hoverPreview();
     for (const key of promoted) {
       const n = this.nodeMap.get(key);
       if (!n) continue;
@@ -1833,8 +1763,8 @@ export class GraphEngine {
 
       const { el } = card;
       const isImm = key === this.immersionKey;
-      const w = Math.max(this.fixedSlots ? 1 : 24, Math.round(n.curW));
-      const h = Math.max(this.fixedSlots ? 1 : 18, Math.round(n.curH));
+      const w = Math.max(1, Math.round(n.curW));
+      const h = Math.max(1, Math.round(n.curH));
       const x = Math.round(n.sx - w * 0.5);
       const y = Math.round(n.sy - h * 0.5);
 
@@ -1864,7 +1794,7 @@ export class GraphEngine {
       const isDimmed = hasFilter && !isMatch;
       const isFull = isImm && this.isDetailLocked() && isMatch && this.fullBlend > 0.35;
       // Start with the thumbnail during a sweep. Upgrade only after hover settles.
-      const settledPreview = n === preview && (isPinned || n.att > 0.98);
+      const settledPreview = isPinned || (n === preview && n.att > 0.98);
       const largeCard = (isImm || isPinned) && w >= 210;
       if (card.thumb && !isFull && !card.previewRequested && (settledPreview || largeCard)) {
         card.previewRequested = true;

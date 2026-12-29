@@ -513,7 +513,7 @@ function computeFlow(index, saves) {
 // A save is a reference point for both storytelling and appearance.
 // Category-centered orbits still use the taxonomy graph below.
 function referenceOrbit(center, nodes, profiles, narrow) {
-  const targets = new Map([[center.key, { x: 0, y: 0, w: 250, h: 176, tier: 0, alpha: 1 }]]);
+  const targets = new Map([[center.key, { x: 0, y: 0, w: 152, h: 102, tier: 0, alpha: 1 }]]);
   const buckets = [[], [], [], [], []];
   for (const node of nodes) {
     if (node === center) continue;

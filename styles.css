@@ -101,7 +101,29 @@ code {
   user-select: none;
 }
 
-.stage.has-target { cursor: pointer; }
+.stage.has-target, .stage.over-pin { cursor: pointer; }
+
+#dismissPin {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 61;
+  transform: translateX(-100%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(closest-side, rgb(5 7 10 / 80%), transparent);
+  color: var(--hud);
+  font: 22px/1 var(--sans);
+  text-shadow: 0 0 2px #000, 0 0 4px #000, 0 0 8px #000;
+  cursor: pointer;
+}
+
+#dismissPin:hover, #dismissPin:focus-visible {
+  background: rgb(16 12 9 / 85%);
+  outline: 1px solid var(--hud);
+  outline-offset: -2px;
+}
 
 #reticle {
   display: none;
@@ -110,7 +132,8 @@ code {
   left: 0;
   width: calc(304px * var(--cursor-scale, 1));
   height: calc(304px * var(--cursor-scale, 1));
-  z-index: 61;
+  /* Let the preview cards mask the moving rings. */
+  z-index: 59;
   pointer-events: none;
   fill: none;
   stroke: #ff983e;
@@ -133,10 +156,10 @@ code {
 @keyframes reticle-turn { to { transform: rotate(1turn); } }
 
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  .stage.has-mouse:hover:not(.is-panning, :has(.is-fullscreen-panel)) {
+  .stage.has-mouse:hover:not(.over-pin, .is-panning, :has(.is-fullscreen-panel)) {
     cursor: none;
   }
-  .stage.has-mouse:hover:not(.is-panning, :has(.is-fullscreen-panel)) #reticle {
+  .stage.has-mouse:hover:not(.over-pin, .is-panning, :has(.is-fullscreen-panel)) #reticle {
     display: block;
   }
 }
@@ -1172,16 +1195,12 @@ code {
   padding: 0;
 }
 
-#searchInput, .cmd-count { text-shadow: 0 1px 3px rgb(0 0 0 / 85%); }
+#searchInput { text-shadow: 0 1px 3px rgb(0 0 0 / 85%); }
 #searchInput::placeholder { color: var(--hud-prompt); opacity: 1; }
 #searchInput::-webkit-search-cancel-button { display: none; }
-.search-group:focus-within, .cmd-count { color: var(--hud); }
+.search-group:focus-within { color: var(--hud); }
 .command-bar:has(#searchInput:focus) { --frame: var(--hud); }
 #searchInput { caret-color: var(--hud); }
-.cmd-count {
-  font: 10px var(--mono);
-  white-space: nowrap;
-}
 
 .command-bar button, .action-list button {
   position: relative;
@@ -1200,12 +1219,6 @@ code {
   padding: 0;
   white-space: nowrap;
   transition: background-color 120ms ease, color 120ms ease;
-}
-
-.command-bar .cmd-clear {
-  font-size: 18px;
-  min-width: 20px;
-  height: 24px;
 }
 
 .command-bar button:enabled:hover, .action-list button:enabled:hover {
@@ -1506,8 +1519,14 @@ code {
 }
 #briefFilters button::after { content: "×"; color: var(--ink-dim); }
 #briefFilters button { max-width: 100%; }
-#activeBrief #clearFilters {
+#searchCount {
   margin-left: auto;
+  padding-left: 5px;
+  font: 11px var(--mono);
+  white-space: nowrap;
+  color: var(--hud);
+}
+#searchCount, #activeBrief #clearFilters {
   text-shadow: 0 1px 3px #000, 0 0 6px #000;
 }
 #activeBrief button:hover { background-color: rgb(98 49 12 / 90%); }
@@ -2128,7 +2147,6 @@ code {
 
 @media (max-width: 420px) {
   .search-group { gap: 4px; }
-  .search-group:has(.cmd-count:not(:empty)) > svg { display: none; }
 }
 
 @media (max-width: 375px) {

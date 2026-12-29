@@ -6,6 +6,7 @@
  *   - corner lock-on brackets for the pinned selection
  */
 
+import { UNCLASSIFIED_COLOR } from "./data.js";
 import { fitImage, previewUrl } from "./previews.js";
 
 const GRID_BASE = 24;
@@ -20,7 +21,7 @@ export const smoothstep = (x) => {
 };
 
 const opRgbFor = (pal, opId) => opId === "unclassified" ? "119,123,131" : (pal.opRgb[opId] || pal.defaultRgb);
-const opHexFor = (pal, opId) => opId === "unclassified" ? "#777b83" : (pal.opHex[opId] || pal.defaultHex);
+const opHexFor = (pal, opId) => opId === "unclassified" ? UNCLASSIFIED_COLOR : (pal.opHex[opId] || pal.defaultHex);
 
 function parseHexRgb(hex) {
   const h = hex.replace("#", "");
@@ -472,48 +473,84 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
   ctx.restore();
 }
 
-// Draw on the pointer-transparent overlay. Keep the original thumbnail
-// and its hit area intact, even when the preview spans other cells.
-export function drawHoverPreview(ctx, node, image, { vw, bottom, radius, attention, relativeZoom, palette, pointer }) {
-  if (!image?.complete || !image.naturalWidth || !image.naturalHeight || attention < 0.45) return;
-  const pad = 12;
-  const size = Math.min(240 * clamp(Math.sqrt(relativeZoom), 0.55, 1.15), vw * 0.4, bottom * 0.38);
-  const { w, h } = fitImage(image.naturalWidth, image.naturalHeight, size, size);
-  const tile = fitImage(image.naturalWidth, image.naturalHeight, node.curW, node.curH);
-  if (w < tile.w * 1.2) return;
+// Keep the frame independent of image dimensions, loading and graph zoom.
+// Reserve a strip for the pin so the two previews can never cover one another.
+export function previewLayout(vw, bottom, { tx, ty, radius }, pinned, previous) {
+  if (bottom < 100 || vw < 100) return { pin: null, hover: null };
+  const side = Math.floor(Math.min(240, vw * 0.4, bottom * 0.34));
+  const pinHeight = side + 35; // One title line aligned with the 34px dismiss button.
+  const pin = pinned ? {
+    x: vw - side - Math.round(Math.min(64, vw * 0.055)), y: bottom - pinHeight,
+    w: side, h: pinHeight,
+  } : null;
+  const right = pin && vw >= bottom ? pin.x - 14 : vw - 10;
+  const floor = pin && vw < bottom ? pin.y - 14 : bottom;
+  const w = Math.floor(Math.min(210, right * 0.38, (floor - 50) * 0.4));
+  const h = w + 26;
+  const gap = Math.round(Math.min(radius * 0.5, w * 0.45));
+  // Cross the seam by a few pixels before switching back.
+  const direction = (pos, seam, last) => Math.abs(pos - seam) < 10 && last ? last : pos < seam ? 1 : -1;
+  const dx = direction(tx, right / 2, previous?.dx);
+  const dy = direction(ty, Math.min(floor * 0.6, floor - h - 30), previous?.dy);
+  const x = clamp(tx + (dx > 0 ? gap : -gap - w), 10, right - w);
+  const y = clamp(ty + (dy > 0 ? gap : -gap - h), 10, floor - h);
+  return { pin, hover: { x: Math.round(x), y: Math.round(y), w, h, dx, dy } };
+}
 
-  const { sx: x, sy: y } = node;
-  const gap = Math.max(radius + 10, node.curW / 2 + pad);
-  const right = Math.min(Math.round(x + gap), vw - pad - w);
-  const leftSide = Math.max(Math.round(x - gap - w), pad);
-  const fitsRight = right >= x + node.curW / 2 + pad;
-  const fitsLeft = leftSide + w <= x - node.curW / 2 - pad;
-  let left = fitsRight && (right >= x + gap - 1 || !fitsLeft) ? right : leftSide;
-  let top = clamp(Math.round(y - h / 2), pad, bottom - h - pad);
-
-  // Keep a pinned image visible without covering the next click target.
-  const inWay = pointer && pointer.tx >= left - pad && pointer.tx <= left + w + pad &&
-    pointer.ty >= top - pad && pointer.ty <= top + h + pad;
-  if (inWay && fitsLeft && fitsRight) {
-    left = left === right ? leftSide : right;
-  } else if (inWay || (!fitsLeft && !fitsRight)) {
-    const above = y - node.curH / 2 - pad - h;
-    const below = y + node.curH / 2 + pad;
-    if (above < pad && below + h > bottom - pad) return;
-    top = above >= pad && (below + h > bottom - pad || pointer?.ty >= y) ? above : below;
-    left = clamp(Math.round(x - w / 2), pad, vw - w - pad);
-  }
-
+export function drawPreview(ctx, node, image, box, pinned = false) {
+  if (!box || !image?.naturalWidth || !image.naturalHeight) return;
+  const { x, y, w, h } = box;
+  const top = y + h - w;
+  const fit = fitImage(image.naturalWidth, image.naturalHeight, w, w);
   ctx.save();
-  ctx.globalAlpha = smoothstep((attention - 0.45) / 0.45);
-  ctx.shadowColor = "rgba(0,0,0,0.8)";
-  ctx.shadowBlur = 16;
-  ctx.fillStyle = opHexFor(palette, node.opId);
-  ctx.fillRect(left - 1, top - 1, w + 2, h + 2);
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = palette.nodeBg;
-  ctx.fillRect(left, top, w, h);
-  ctx.drawImage(image, left, top, w, h);
+  ctx.strokeStyle = "#ff9d42";
+  ctx.lineWidth = 1;
+  if (pinned) {
+    // Approach from outside the frame, even after panning the source
+    // to the right or below it. The line never crosses the photograph.
+    const bends = [];
+    if (node.sx > x && node.sy > top) {
+      if (node.sy > top + w) {
+        bends.push([x - 10, top + w + 10], [x - 10, top]);
+      } else if (node.sx > x + w) {
+        bends.push([x + w + 10, top - 6], [x, top - 6]);
+      }
+    }
+    const dx = (bends[0]?.[0] ?? x) - node.sx;
+    const dy = (bends[0]?.[1] ?? top) - node.sy;
+    const start = Math.min(1, node.curW / (2 * Math.abs(dx)), node.curH / (2 * Math.abs(dy)));
+    ctx.beginPath();
+    ctx.moveTo(node.sx + dx * start, node.sy + dy * start);
+    for (const [bx, by] of bends) ctx.lineTo(bx, by);
+    ctx.lineTo(x, top);
+    ctx.stroke();
+    drawCornerBrackets(ctx, x - 4, top - 4, w + 8, w + 8, 10);
+  }
+  ctx.fillStyle = node.opId === "unclassified" ? UNCLASSIFIED_COLOR : pinned ? "#ff9d42" : "#ad743e";
+  ctx.fillRect(x - 1, top - 1, w + 2, w + 2);
+  ctx.fillStyle = "#0b0e13";
+  ctx.fillRect(x, top, w, w);
+  ctx.drawImage(image, x + (w - fit.w) / 2, top + (w - fit.h) / 2, fit.w, fit.h);
+
+  // Float the label over the field with a dark halo for bright thumbnails.
+  ctx.font = '500 12px "Space Grotesk", sans-serif';
+  const text = fitText(ctx, node.label, pinned ? w - 38 : w);
+  if (text) {
+    const cy = y + (pinned ? 17 : 11);
+    ctx.save();
+    ctx.filter = "blur(5px)";
+    ctx.fillStyle = "rgba(5, 7, 10, 0.92)";
+    ctx.fillRect(x - 5, cy - 9, ctx.measureText(text).width + 10, 18);
+    ctx.restore();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(5, 7, 10, 0.94)";
+    ctx.lineWidth = 2.5;
+    ctx.fillStyle = "#ffb56b";
+    ctx.strokeText(text, x, cy);
+    ctx.fillText(text, x, cy);
+  }
   ctx.restore();
 }
 

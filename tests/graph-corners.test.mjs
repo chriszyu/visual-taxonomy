@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import {
   buildPalette,
   drawEdgesAndCanvasNodes,
-  drawHoverPreview,
+  drawPreview,
+  previewLayout,
   drawSelectionBrackets,
 } from "../js/canvas-renderer.js";
 
@@ -133,6 +134,7 @@ function createRecordingCtx() {
     fillRect: record("fillRect"),
     drawImage: record("drawImage"),
     fillText: record("fillText"),
+    strokeText: record("strokeText"),
     measureText: (txt) => ({ width: txt.length * 6 }),
     setLineDash: record("setLineDash"),
   };
@@ -195,31 +197,58 @@ test("canvas renderer draws square node containers while preserving circular gly
   assert.equal(overlayCtx.calls.filter(c => c.name === "lineTo").length, 8);
 });
 
-test("hover previews preserve aspect ratio, leave the tile clear and fit above the toolbar", () => {
-  const palette = buildPalette({}, { ink: "#ffffff", nodeBg: "#000000", label: "#666" });
-  const image = { complete: true, naturalWidth: 480, naturalHeight: 800 };
+test("cursor quadrants stay stable near seams and clear the fixed selection", () => {
+  for (const [vw, bottom] of [[1082, 860], [390, 680], [810, 280]]) {
+    const layout = (tx, ty, previous) => previewLayout(vw, bottom, { tx, ty, radius: 148 }, true, previous);
+    const { pin } = layout(0, 0);
+    for (const tx of [20, vw - 20]) {
+      for (const ty of [20, bottom - 20]) {
+        const { pin: fixed, hover: { x, y, w, h } } = layout(tx, ty);
+        assert.deepEqual(fixed, pin);
+        assert.ok(tx === 20 ? x > tx : x + w < tx);
+        assert.ok(ty === 20 ? y > ty : y + h < ty);
+        assert.ok(x >= 0 && y >= 0 && x + w <= vw && y + h <= bottom);
+        assert.ok(x + w < pin.x || y + h < pin.y);
+      }
+    }
+    const seam = ((vw >= bottom ? pin.x - 14 : vw - 10) / 2);
+    const before = layout(seam - 12, 50).hover;
+    assert.equal(layout(seam + 2, 50, before).hover.dx, 1);
+    assert.equal(layout(seam + 12, 50, before).hover.dx, -1);
+  }
+});
+
+test("comparison previews preserve the whole image, label both, and connect only the pin", () => {
   const ctx = createRecordingCtx();
-  for (const [sx, sy] of [[30, 24], [770, 566]]) {
-    const node = Object.freeze({ sx, sy, curW: 46, curH: 32 });
-    const view = { vw: 800, bottom: 590, radius: 148, attention: 1, palette, relativeZoom: 1 };
-    drawHoverPreview(ctx, node, image, view);
-    const [, left, top, w, h] = ctx.calls.find(c => c.name === "drawImage").args;
-    assert.ok(h > 180 && Math.abs(w / h - 0.6) < 0.001);
-    assert.ok(left >= 12 && left + w <= view.vw - 12);
-    assert.ok(top >= 12 && top + h <= view.bottom - 12);
-    assert.ok(left > sx + node.curW || left + w < sx - node.curW);
+  const node = { label: "Reference", sx: 30, sy: 30, curW: 32, curH: 22, tx: 23.8, ty: -55.1 };
+  const { hover, pin } = previewLayout(1082, 860, { tx: 210, ty: 330, radius: 148 }, true);
+  drawPreview(ctx, node, null, hover);
+  assert.equal(ctx.calls.length, 0);
+  for (const [box, pinned] of [[hover, false], [pin, true]]) {
     ctx.calls.length = 0;
-    const pointer = { tx: left + w / 2, ty: top + h / 2 };
-    drawHoverPreview(ctx, node, image, { ...view, pointer });
-    const [, px, py] = ctx.calls.find(c => c.name === "drawImage").args;
-    assert.ok(pointer.tx < px || pointer.tx > px + w || pointer.ty < py || pointer.ty > py + h,
-      "the pinned preview moves clear of the pointer");
-    ctx.calls.length = 0;
-    drawHoverPreview(ctx, node, image, { ...view, relativeZoom: 0.25 });
-    assert.ok(ctx.calls.find(c => c.name === "drawImage").args[4] < h);
-    ctx.calls.length = 0;
-    drawHoverPreview(ctx, { ...node, curW: 340, curH: 260 }, image, view);
-    drawHoverPreview(ctx, node, null, view);
-    assert.equal(ctx.calls.length, 0, "skip redundant or unavailable previews");
+    drawPreview(ctx, node, { naturalWidth: 240, naturalHeight: 480 }, box, pinned);
+    const [, x, y, w, h] = ctx.calls.find(c => c.name === "drawImage").args;
+    assert.equal(w / h, 0.5);
+    assert.ok(x >= box.x && y >= box.y && x + w <= box.x + box.w && y + h <= box.y + box.h);
+    const frameTop = box.y + box.h - box.w;
+    const captions = ctx.calls.filter(c => c.name === "fillText");
+    assert.ok(captions.every(c => c.args[2] < frameTop - 6));
+    const frame = ctx.calls.find(c => c.name === "fillRect");
+    assert.deepEqual(frame.args, [box.x - 1, frameTop - 1, box.w + 2, box.w + 2]);
+    const titles = captions.map(c => c.args[0]);
+    assert.deepEqual(titles, ["Reference"], "each preview shows only its title");
+    assert.equal(ctx.calls.some(c => c.name === "lineTo"), pinned);
+  }
+});
+
+test("the pinned connector lands on the top-left frame corner from every direction", () => {
+  const { pin } = previewLayout(1075, 867, { tx: 100, ty: 100, radius: 148 }, true);
+  const top = pin.y + pin.h - pin.w;
+  for (const [sx, sy] of [[60, 90], [1060, 360], [70, 770], [1060, 770], [860, 920]]) {
+    const ctx = createRecordingCtx();
+    const node = { sx, sy, curW: 32, curH: 22, tx: 0, ty: 0, label: "Test" };
+    drawPreview(ctx, node, { naturalWidth: 100, naturalHeight: 150 }, pin, true);
+    const connector = ctx.calls.slice(0, ctx.calls.findIndex(c => c.name === "stroke"));
+    assert.deepEqual(connector.at(-1).args, [pin.x, top]);
   }
 });

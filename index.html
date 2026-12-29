@@ -28,6 +28,7 @@
       <canvas id="edge-canvas" class="stage-canvas" aria-hidden="true"></canvas>
       <div id="node-layer" class="node-layer"></div>
       <canvas id="lens-canvas" class="stage-canvas stage-canvas-top" aria-hidden="true"></canvas>
+      <button id="dismissPin" type="button" aria-label="Dismiss pinned preview" hidden>×</button>
       <svg id="reticle" viewBox="-152 -152 304 304" aria-hidden="true" focusable="false">
         <circle r="148" pathLength="360" stroke-dasharray="58 32" stroke-dashoffset="-16" opacity=".32"/>
         <circle r="146.5" pathLength="360" stroke-dasharray=".4 14.6" stroke-dashoffset=".2" stroke-width="3" opacity=".52"/>
@@ -46,14 +47,13 @@
           <button id="categoryClear" type="button" aria-label="Clear highlight">×</button>
         </div>
         <div id="briefFilters"></div>
+        <span id="searchCount" aria-live="polite"></span>
         <button type="button" id="clearFilters" aria-label="Clear all filters">Clear all</button>
       </div>
       <div id="commandBar" class="command-bar">
         <div class="search-group" role="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.75"/><path d="m16 16 5 5"/></svg>
           <input id="searchInput" type="search" placeholder="Search subject, tone, technique…" autocomplete="off" aria-label="Search subject, tone, or technique">
-          <span id="searchCount" class="cmd-count" aria-live="polite"></span>
-          <button id="clearSearch" class="cmd-clear" type="button" hidden aria-label="Clear search">×</button>
           <button id="briefToggle" type="button" aria-label="Filter by brief" data-tip="Filter by brief" aria-expanded="false" aria-controls="briefPopover">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M7.5 12h9M10.5 17.5h3"/></svg>
           </button>
