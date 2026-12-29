@@ -553,6 +553,12 @@ test("GraphEngine stops scheduling animation frames when idle and restarts on ma
   const harness = await mountGraphHarness({ index, saves: fixture.slice(0, 8), view: "radial" });
   try {
     const { engine } = harness;
+    // Simulated requests stay pending until the test resolves them.
+    for (const image of engine.thumbCache.values()) {
+      image.complete = true;
+      image.naturalWidth = image.naturalHeight = 80;
+      image.onload();
+    }
     // Allow transitions to settle completely.
     harness.settle(120);
     assert.equal(engine.needsStep, false);
@@ -563,5 +569,43 @@ test("GraphEngine stops scheduling animation frames when idle and restarts on ma
     assert.equal(engine.rafId, 0);
   } finally {
     harness.destroy();
+  }
+});
+
+test("loading shimmer stops for reduced motion, finished images and failures", async () => {
+  const h = await mountGraphHarness({ index, saves: fixture, view: "flow", width: 1082, height: 955 });
+  try {
+    const { engine } = h;
+    let paints = 0;
+    engine.edgeCtx.clearRect = () => { paints++; };
+    engine.prefersReducedMotion = () => false;
+    h.settle(20);
+    assert.ok(paints > 1 && paints < 20, "pending thumbnails share a throttled scan");
+    engine.prefersReducedMotion = () => true;
+    h.settle();
+    paints = 0;
+    h.settle();
+    assert.equal(paints, 0);
+    assert.equal(engine.rafId, 0);
+    engine.prefersReducedMotion = () => false;
+    engine.markDirty(false);
+    let i = 0;
+    for (const image of engine.thumbCache.values()) {
+      image.complete = true;
+      if (++i % 2) image.onerror();
+      else {
+        image.naturalWidth = image.naturalHeight = 80;
+        image.onload();
+      }
+    }
+    assert.ok(i >= 2);
+    h.settle();
+    assert.equal(engine.rafId, 0);
+    h.settle();
+    paints = 0;
+    h.settle();
+    assert.equal(paints, 0);
+  } finally {
+    h.destroy();
   }
 });

@@ -315,7 +315,7 @@ function buildDossierParts(node, ctx) {
   } else if (safeLarge || safeSmall) {
     const src = safeLarge || safeSmall;
     media = `<div class="node-full-stage-media">
-      <img class="node-full-media is-loaded" src="${esc(src)}" alt="${esc(ref.title)}" decoding="async">
+      <img class="node-full-media node-full-media-large" src="${esc(src)}" alt="${esc(ref.title)}" decoding="async">
       ${placeholderHtml}
     </div>`;
   }

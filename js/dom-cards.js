@@ -133,9 +133,11 @@ export function ensureDomCard(engine, n) {
     card.thumb = el.querySelector(".save-thumb");
     if (card.thumb) {
       card.thumb.onload = () => {
+        card.thumb.classList.add("is-loaded");
         engine.dirtyLens = true;
         engine.scheduleFrame?.();
       };
+      if (card.thumb.complete && card.thumb.naturalWidth) card.thumb.onload();
     }
   }
   engine.domCards.set(n.key, card);
@@ -147,6 +149,11 @@ export function ensureFullContent(engine, card) {
   if (card.fullBuiltFor === token || !engine.cb.buildFullHtml) return;
   card.fullEl.innerHTML = engine.cb.buildFullHtml(card.node);
   card.fullBuiltFor = token;
+  const smallImg = card.fullEl.querySelector?.(".node-full-media-small");
+  if (smallImg) {
+    smallImg.onload = () => smallImg.classList.add("is-loaded");
+    if (smallImg.complete && smallImg.naturalWidth) smallImg.onload();
+  }
   const largeImg = card.fullEl.querySelector?.(".node-full-media-large");
   if (largeImg && typeof largeImg.addEventListener === "function") {
     const markLoaded = () => largeImg.classList.add("is-loaded");

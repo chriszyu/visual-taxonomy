@@ -216,6 +216,7 @@ function makeRecordingContext2D() {
     fill() {},
     clip() {},
     drawImage() {},
+    createPattern() { return {}; },
     fillText() {},
     strokeText() {},
     setLineDash() {},
@@ -278,6 +279,7 @@ export function installDomStubs() {
   globalThis.document = {
     documentElement: rootEl,
     createElement(tag) {
+      if (tag === "canvas") return new FakeCanvas(0, 0);
       return new FakeElement(tag, { left: 0, top: 0, width: 0, height: 0 });
     },
   };
