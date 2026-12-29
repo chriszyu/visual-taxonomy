@@ -157,12 +157,6 @@ function refreshGraph(immediate = false, refit = true) {
   const saves = appState.dataset === "images" ? images : all;
   appState.visibleRefs = saves;
   if (appState.appliedBrief) appState.briefResult = scoreBrief(appState.index, saves, appState.appliedBrief);
-  for (const button of document.querySelectorAll("[data-dataset]")) {
-    const onlyImages = button.dataset.dataset === "images";
-    button.dataset.tip = `${onlyImages ? images.length : all.length + (appState.archiveLoaded ? "" : "+")} saves · D`;
-    button.disabled = onlyImages && !images.length;
-    button.setAttribute("aria-pressed", String(button.dataset.dataset === appState.dataset));
-  }
   const nodes = buildGraphNodes(appState.index, saves);
   appState.engine.setGraph(nodes, buildEdges(appState.index, saves), saveCountsMap(saves));
   if (!appState.engine.nodeMap.has(appState.focusKey)) appState.focusKey = null;
@@ -1452,9 +1446,6 @@ async function init() {
   }
   document.querySelectorAll("[data-view]").forEach((button) =>
     button.addEventListener("click", () => setView(button.dataset.view))
-  );
-  document.querySelectorAll("[data-dataset]").forEach((button) =>
-    button.addEventListener("click", () => setDataset(button.dataset.dataset))
   );
   $("soundToggle").addEventListener("click", toggleSound);
   $("addDrawerBtn").addEventListener("click", () => openDrawer("add"));
