@@ -192,11 +192,12 @@
         <label class="field-label" for="briefText">Brief line <span class="muted">(optional)</span></label>
         <textarea id="briefText" class="field-input" rows="2" placeholder="e.g. calm product launch that feels unmistakably crafted"></textarea>
         <div class="brief-actions">
-          <button id="briefRun" type="button" class="rail-btn is-accent">Highlight matches</button>
           <button id="briefOrbit" type="button" class="rail-btn" hidden>Orbit top match</button>
+          <button id="briefMatches" type="button" class="rail-btn" aria-expanded="false" aria-controls="briefResults" hidden>View matching moves</button>
           <button id="briefClear" type="button" class="rail-btn" hidden>Clear</button>
+          <button id="briefDone" type="button" class="rail-btn is-accent">Done</button>
         </div>
-        <div id="briefResults" class="brief-results"></div>
+        <div id="briefResults" class="brief-results" hidden></div>
       </section>
     </div>
 

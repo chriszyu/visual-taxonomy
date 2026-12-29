@@ -1577,6 +1577,12 @@ code {
   margin-top: 10px;
 }
 
+#briefDone { margin-left: auto; }
+@media (max-width: 420px) {
+  #briefPopover .brief-actions { gap: 4px; }
+  #briefPopover .brief-actions .rail-btn { padding-inline: 5px; }
+}
+
 .brief-results:not(:empty) {
   margin-top: 10px;
   display: grid;
@@ -2021,7 +2027,7 @@ code {
 .matrix-tools button:focus-visible { outline-offset: -3px; }
 #matrixPopover { right: 24%; }
 /* Reserve a row for chips so the first selection doesn't move the swatches. */
-.command-wrap:has(#activeBrief[hidden]) #palettePopover {
+.command-wrap:has(#activeBrief[hidden]) :is(#palettePopover, #briefPopover) {
   bottom: calc(100% + 10px + 44px);
   max-height: calc(100dvh - var(--toolbar-bottom) - 100% - 24px - 44px);
 }
