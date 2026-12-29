@@ -74,6 +74,8 @@ The public app needs no build step, bundler, or backend. See [Private visual pre
 
 ## For AI agents
 
+Before contributing, follow [AGENTS.md](AGENTS.md) and the [checkout protocol](docs/project-coordination.md#claim-and-handoff). Verify your claim comment and the `agent:checked-out` label on GitHub before editing.
+
 Use the [editorial rubric](docs/editorial-review.md) and [media review](docs/media-review.md) for evidence and permission decisions. The [proposed Analyzer workflow](docs/proposals/library-v1/#analyzer-operations) covers source skills, the CLI and later API and MCP integrations. The commands below work with the current repository.
 
 Start with the machine-readable [taxonomy](data/taxonomy.json), its [JSON Schema](data/taxonomy.schema.json), the [data contract](docs/taxonomy-data.md), and [`llms.txt`](llms.txt). The generated [static text index](taxonomy/index.html) exposes the full Intent → Decision Route → Move hierarchy without JavaScript.

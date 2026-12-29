@@ -42,7 +42,14 @@ The recommendations are proposed operational alternatives, not measured cross-pr
 
 ## Claim and handoff
 
-Use the workflow in [AGENTS.md](../AGENTS.md). A claim is a coordination signal, not an atomic lock. Independent agents should only work on non-overlapping scopes; agree on shared schema before parallel implementation. Do not assume Projects fields are accessible to every connector: issue descriptions, comments, PRs and repo docs remain authoritative for agent context.
+All agents follow [AGENTS.md](../AGENTS.md). Search [checked-out issues](https://github.com/chriszyu/visual-taxonomy/issues?q=is%3Aissue+is%3Aopen+label%3Aagent%3Achecked-out) for active work. The label signals activity. Issue comments identify who owns each scope.
+
+1. Check the roadmap, board, dependencies, recent comments, branches and open PRs. Pick one available issue. An active claim or implementation takes precedence over a missing label. On issues that explicitly allow parallel batches, check the snapshot and range for overlap.
+2. Post a checkout comment with the actual agent and model, scope, files, isolated branch and dependencies. For private work, identify the batch by a non-sensitive snapshot identifier and range. Add the shared label with `gh issue edit NUMBER --add-label agent:checked-out` or the GitHub equivalent. Update the project claim and status when available.
+3. Reread the issue with `gh issue view NUMBER --json state,labels,comments`. Confirm the issue is open, the label is present and your claim is visible. Check for competing claims since your first read. A label cannot prevent simultaneous writes. Pause conflicting work and ask the owner to resolve it.
+4. Post the handoff below, including the PR or blocker, and explicitly release your scope. Update the board to reflect the handoff. Check the other claims before running `gh issue edit NUMBER --remove-label agent:checked-out`. Leave the label in place while another agent is working. An open PR still reserves its implementation scope during review.
+
+If a claim appears abandoned, ask the owner to confirm release before taking over. A missing label or elapsed time alone cannot establish availability.
 
 Handoff template:
 
