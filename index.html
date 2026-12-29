@@ -36,6 +36,14 @@
       <canvas id="edge-canvas" class="stage-canvas" aria-hidden="true"></canvas>
       <div id="node-layer" class="node-layer"></div>
       <canvas id="lens-canvas" class="stage-canvas stage-canvas-top" aria-hidden="true"></canvas>
+      <svg id="reticle" viewBox="-152 -152 304 304" aria-hidden="true" focusable="false">
+        <circle r="148" pathLength="360" stroke-dasharray="58 32" stroke-dashoffset="-16" opacity=".32"/>
+        <circle r="146.5" pathLength="360" stroke-dasharray=".4 14.6" stroke-dashoffset=".2" stroke-width="3" opacity=".52"/>
+        <path d="M-150 0h8 M150 0h-8 M0-150v8 M0 150v-8" opacity=".76"/>
+        <circle r="127" opacity=".18"/>
+        <circle class="reticle-sweep" r="127" pathLength="360" stroke-dasharray="54 126"/>
+        <path class="reticle-center" d="M-5 0h10 M0-5v10"/>
+      </svg>
     </main>
 
     <div id="commandWrap" class="command-wrap" role="group" aria-label="Graph toolbar">
@@ -90,18 +98,19 @@
               <circle cx="12" cy="12" r="2"/><path d="M15 4a8.5 8.5 0 1 0 5 5"/><circle cx="18.5" cy="5.5" r="2.25"/>
             </svg>
           </button>
-          <button type="button" data-view="matrix" aria-label="Matrix" data-tip="Matrix · 4">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/>
-              <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><rect x="14" y="14" width="6.5" height="6.5" rx="1"/>
-            </svg>
-          </button>
+          <div class="matrix-tools">
+            <button type="button" data-view="matrix" aria-label="Matrix" data-tip="Matrix · 4">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/>
+                <rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><rect x="14" y="14" width="6.5" height="6.5" rx="1"/>
+              </svg>
+            </button>
+            <button id="matrixGroup" type="button" aria-controls="matrixPopover" aria-expanded="false" hidden>
+              <span class="sr-only">Group Matrix by </span><span id="matrixLabel">Story</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
         </div>
-
-        <button id="matrixGroup" type="button" aria-label="Group Matrix by" aria-controls="matrixPopover" aria-expanded="false" hidden>
-          <span id="matrixLabel">Story</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
 
         <div class="tool-group" id="actions">
           <button type="button" id="themeToggle" aria-label="Switch to light mode" data-tip="Light mode">

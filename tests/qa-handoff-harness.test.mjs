@@ -113,9 +113,13 @@ contractTest(
       const probeB = h.probeNextZoomRecipient(bNow.sx, bNow.sy, b.key, prevImm, -120);
       assertTargetAgreement(h.getSnapshot(), b.key, probeB, "stop 2 (2x -> B)");
 
-      // Stop 3: continue inward to full B
+      // Stop 3: more scrolling stays at preview, then deliberately open B.
       h.wheel(bNow.sx, bNow.sy, -330);
       h.settle();
+      assert.equal(h.engine.isDetailLocked(), false);
+      h.engine.expandNode(b.key);
+      h.settle();
+      assert.ok(h.engine.isDetailLocked());
       const snapFull = h.getSnapshot();
       assert.equal(snapFull.immersionKey, b.key, "stop 3: immersionKey should be B");
       assert.ok(snapFull.fullBlend > 0.5, `stop 3: expected fullBlend > 0.5, got ${snapFull.fullBlend.toFixed(2)}`);
@@ -124,6 +128,7 @@ contractTest(
       // Stop 4: reverse outward to ~2x and move to C
       h.wheel(bNow.sx, bNow.sy, 330);
       h.settle();
+      assert.equal(h.engine.pinnedKey, b.key, "leaving details retains the selected preview");
       const cNow = h.engine.nodeMap.get(c.key);
       const prevImm4 = h.getSnapshot().immersionKey;
       h.pointerMove(cNow.sx, cNow.sy);
@@ -158,10 +163,15 @@ contractTest(
 
       h.wheel(bNow.sx, bNow.sy, -330);
       h.settle();
+      assert.equal(h.engine.isDetailLocked(), false);
+      h.engine.expandNode(b.key);
+      h.settle();
+      assert.ok(h.engine.isDetailLocked());
       assert.equal(h.getSnapshot().immersionKey, b.key, "matrix stop 3: full target should be B");
 
       h.wheel(bNow.sx, bNow.sy, 330);
       h.settle();
+      assert.equal(h.engine.pinnedKey, b.key, "leaving details retains the selected preview");
       const cNow = h.engine.nodeMap.get(c.key);
       const prevImm4 = h.getSnapshot().immersionKey;
       h.pointerMove(cNow.sx, cNow.sy);

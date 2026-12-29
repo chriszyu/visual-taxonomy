@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   buildPalette,
   drawEdgesAndCanvasNodes,
-  drawReticleAndBrackets,
+  drawSelectionBrackets,
 } from "../js/canvas-renderer.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -179,21 +179,17 @@ test("canvas renderer draws square node containers while preserving circular gly
   assert.equal(ctx.calls.filter((c) => c.name === "arc").length, 2);
 
   const overlayCtx = createRecordingCtx();
-  drawReticleAndBrackets(overlayCtx, {
+  drawSelectionBrackets(overlayCtx, {
     vw: 800,
     vh: 600,
     dpr: 1,
-    lens: { sx: 150, sy: 220, radius: 60, strength: 1 },
     fullBlend: 0,
     palette,
-    focusNode: nodes[3],
     pinnedNode: nodes[3],
     immersionKey: null,
-    draggingCam: false,
-    draggingNode: false,
   });
 
-  // Reticle quadrants (4 arcs) + corner brackets (12 moveTo/lineTo pairs across reticle ticks + brackets).
-  assert.equal(overlayCtx.calls.filter((c) => c.name === "arc").length, 4);
-  assert.ok(overlayCtx.calls.filter((c) => c.name === "lineTo").length >= 8);
+  // The animated cursor is separate from the stationary selection brackets.
+  assert.equal(overlayCtx.calls.filter(c => c.name === "arc").length, 0);
+  assert.equal(overlayCtx.calls.filter(c => c.name === "lineTo").length, 8);
 });

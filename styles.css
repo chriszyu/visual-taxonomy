@@ -3,6 +3,18 @@
 :root {
   color-scheme: dark;
   --bg: #080a0e;
+  --hud: #ffb466;
+  --hud-line: rgb(255 166 89 / 26%);
+  --hud-edge: rgb(255 160 70 / 76%);
+  --hud-active: rgb(255 141 40 / 12%);
+  --hud-selection: rgb(75 39 12 / 68%);
+  --hud-glow: rgb(255 132 37 / 17%);
+  --hud-hover: rgb(255 160 70 / 9%);
+  --hud-glass: rgb(17 11 9 / 72%);
+  --hud-rim: rgb(255 135 46 / 24%);
+  --hud-ink: #c8bfb6;
+  --hud-prompt: #ffc18a;
+  --hud-scan: rgb(255 209 161 / 2.5%);
   --toolbar-bg: rgba(18, 21, 28, 0.94);
   --toolbar-line: rgba(236, 234, 228, 0.18);
   --selected: rgba(236, 234, 228, 0.14);
@@ -35,6 +47,18 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #dedede;
+  --hud: #883500;
+  --hud-line: rgb(156 61 0 / 25%);
+  --hud-edge: rgb(165 64 0 / 68%);
+  --hud-glow: rgb(164 71 0 / 9%);
+  --hud-active: rgb(255 128 24 / 15%);
+  --hud-selection: rgb(255 220 186 / 64%);
+  --hud-hover: rgb(165 64 0 / 9%);
+  --hud-glass: rgb(250 249 248 / 81%);
+  --hud-rim: rgb(214 94 15 / 18%);
+  --hud-ink: #453d37;
+  --hud-prompt: #803a0b;
+  --hud-scan: rgb(75 37 0 / 2.5%);
   --toolbar-bg: rgba(247, 248, 249, 0.96);
   --toolbar-line: rgba(27, 32, 39, 0.2);
   --selected: rgba(27, 32, 39, 0.15);
@@ -115,6 +139,52 @@ code {
   cursor: grab;
   touch-action: none;
   user-select: none;
+}
+
+.stage.has-target { cursor: pointer; }
+
+#reticle {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(304px * var(--cursor-scale, 1));
+  height: calc(304px * var(--cursor-scale, 1));
+  z-index: 61;
+  pointer-events: none;
+  fill: none;
+  stroke: #ff983e;
+}
+
+:root[data-theme="light"] #reticle { stroke: #b64b00; }
+
+.reticle-center {
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 1px var(--bg));
+}
+
+.reticle-sweep {
+  /* The SVG viewBox starts at -152. Rotate about the circle's own center. */
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke-width: 1.25;
+  opacity: .78;
+  animation: reticle-turn 12s linear infinite;
+}
+
+@keyframes reticle-turn { to { transform: rotate(1turn); } }
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  .stage.has-mouse:hover:not(.is-panning, :has(.is-fullscreen-panel)) {
+    cursor: none;
+  }
+  .stage.has-mouse:hover:not(.is-panning, :has(.is-fullscreen-panel)) #reticle {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reticle-sweep { animation: none; }
 }
 
 .stage.is-panning {
@@ -999,10 +1069,13 @@ code {
   inset-inline: 0;
   margin-inline: auto;
   z-index: 85;
-  width: min(640px, 100% - 28px);
+  width: min(768px, 100% - 28px);
+  transform-origin: bottom center;
+  --focus-ring: var(--hud);
+  --active-frame: inset 0 0 0 1px var(--hud-edge), inset 0 0 10px var(--hud-glow), 0 0 9px var(--hud-glow);
 }
 
-.command-bar, .tool-popover, #loadError {
+.tool-popover, #loadError {
   background: var(--toolbar-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -1011,11 +1084,81 @@ code {
 }
 
 .command-bar {
+  position: relative;
+  z-index: 0;
+  --ink-dim: var(--hud-ink);
+  --hud-active: var(--hud-selection);
+  --frame: var(--hud-edge);
   display: flex;
   align-items: center;
   gap: 12px;
+  border: 1px solid transparent;
   border-radius: 2px;
   padding: 8px 12px 8px 18px;
+}
+
+/* Clip only the glass and brackets so tooltips and focus rings can extend outside. */
+.command-bar::before,
+.command-bar::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  --end: calc(100% - var(--cut));
+  clip-path: polygon(var(--cut) 0, var(--end) 0, 100% var(--cut), 100% var(--end),
+                     var(--end) 100%, var(--cut) 100%, 0 var(--end), 0 var(--cut));
+  /* Each diagonal extends one stroke width inside the 45-degree cut. */
+  --stroke-end: calc(var(--cut) * .7071 + var(--stroke));
+  --corners:
+    linear-gradient(135deg, currentColor var(--stroke-end), transparent var(--stroke-end)),
+    linear-gradient(225deg, currentColor var(--stroke-end), transparent var(--stroke-end)),
+    linear-gradient(315deg, currentColor var(--stroke-end), transparent var(--stroke-end)),
+    linear-gradient(45deg, currentColor var(--stroke-end), transparent var(--stroke-end));
+  border: var(--stroke) solid currentColor;
+  background-origin: border-box;
+}
+
+.command-bar::before {
+  inset: -1px;
+  --cut: 8px;
+  --stroke: 1px;
+  color: var(--frame);
+  background-color: var(--toolbar-bg);
+  background-image:
+    var(--corners),
+    repeating-linear-gradient(var(--hud-scan) 0 1px, transparent 1px 3px),
+    linear-gradient(to right, var(--hud-rim), transparent 48px, transparent calc(100% - 48px), var(--hud-rim)),
+    linear-gradient(var(--hud-rim), transparent 16px, transparent calc(100% - 16px), var(--hud-rim));
+}
+
+.command-bar::after {
+  inset: -6px;
+  --cut: 11px;
+  --stroke: 2px;
+  color: var(--hud);
+  background-image: var(--corners);
+  --mark: linear-gradient(black 0 0);
+  mask: var(--mark) top left, var(--mark) top right, var(--mark) bottom left, var(--mark) bottom right;
+  mask-size: 21px 21px;
+  mask-repeat: no-repeat;
+}
+
+/* Let the images tint the glass only when their details can be blurred. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .command-bar::before {
+    background-color: var(--hud-glass);
+    -webkit-backdrop-filter: blur(12px) saturate(75%);
+    backdrop-filter: blur(12px) saturate(75%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .command-bar::before {
+    background-color: var(--surface-solid);
+    background-image: var(--corners);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .search-group, .tool-group {
@@ -1028,7 +1171,7 @@ code {
   flex: 1;
   gap: 8px;
   min-width: 0;
-  color: var(--ink-dim);
+  color: var(--hud-prompt);
 }
 
 .tool-group::before {
@@ -1036,7 +1179,7 @@ code {
   width: 1px;
   height: 21px;
   margin-right: 9px;
-  background: var(--toolbar-line);
+  background: var(--hud-line);
 }
 
 .command-wrap svg {
@@ -1062,10 +1205,11 @@ code {
   padding: 0;
 }
 
-#searchInput::placeholder { color: var(--ink-dim); }
+#searchInput::placeholder { color: var(--hud-prompt); opacity: 1; }
 #searchInput::-webkit-search-cancel-button { display: none; }
-.search-group:focus-within { color: var(--ink); }
-.command-bar:has(#searchInput:focus) { border-color: var(--line-strong); }
+.search-group:focus-within, .cmd-count { color: var(--hud); }
+.command-bar:has(#searchInput:focus) { --frame: var(--hud); }
+#searchInput { caret-color: var(--hud); }
 .cmd-count {
   font: 10px var(--mono);
   white-space: nowrap;
@@ -1096,16 +1240,27 @@ code {
   height: 24px;
 }
 
-.command-bar button:hover, .action-list button:hover, .command-bar [aria-expanded="true"] {
-  color: var(--ink);
-  background: var(--line);
+.command-bar button:enabled:hover, .action-list button:enabled:hover {
+  color: var(--hud);
+  background: var(--hud-hover);
+}
+
+.command-bar button:disabled, .action-list button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
 
 .command-bar [aria-pressed="true"],
 .command-bar [aria-expanded="true"],
-.command-bar .has-filters {
-  background: var(--selected);
-  color: var(--ink);
+.command-bar .has-filters,
+#matrixPopover [aria-pressed="true"] {
+  background: var(--hud-active);
+  box-shadow: var(--active-frame);
+  color: var(--hud);
+}
+
+.command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) svg {
+  filter: drop-shadow(0 0 3px var(--hud-glow));
 }
 
 .command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) svg,
@@ -1826,10 +1981,50 @@ code {
 #activeBrief #clearFilters { margin-left: auto; }
 #activeBrief #categoryClear { color: var(--ink-dim); }
 
-#paletteToggle[aria-busy="true"] { opacity: .55; cursor: progress; }
-#matrixGroup { gap: 4px; padding: 0 9px; height: 32px; background: var(--surface-2); color: var(--ink); }
+#paletteToggle[aria-busy="true"] { cursor: progress; }
+@media (forced-colors: active) {
+  .command-bar { background: Canvas; border-color: CanvasText; }
+  .command-bar::before, .command-bar::after { display: none; }
+  #searchInput:focus-visible { outline: 2px solid Highlight; }
+  .command-bar [aria-pressed="true"], .command-bar [aria-expanded="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+.matrix-tools {
+  display: flex;
+  border-radius: 2px;
+}
+
+.matrix-tools:has([aria-pressed="true"]) {
+  background: var(--hud-active);
+  box-shadow: var(--active-frame);
+}
+
+.matrix-tools button[aria-pressed="true"],
+#matrixGroup {
+  background: transparent;
+  box-shadow: none;
+  color: var(--hud);
+}
+
+#matrixGroup {
+  min-width: 70px;
+  gap: 4px;
+  padding-inline: 10px 8px;
+}
+#matrixGroup::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 18px;
+  border-left: 1px solid var(--hud-edge);
+}
 #matrixGroup svg { width: 14px; }
-#matrixGroup:hover, #matrixGroup[aria-expanded="true"] { background: var(--selected); }
+.matrix-tools button:enabled:hover, #matrixGroup:is(:hover, [aria-expanded="true"]) {
+  background: var(--hud-hover);
+}
+.matrix-tools button:focus-visible { outline-offset: -3px; }
 #matrixPopover { right: 24%; }
 /* Reserve a row for chips so the first selection doesn't move the swatches. */
 .command-wrap:has(#activeBrief[hidden]) #palettePopover {
@@ -1921,9 +2116,8 @@ code {
     padding: 7px 10px;
   }
   .search-group { grid-column: 1 / 3; padding-left: 5px; }
-  #viewButtons { grid-area: 2 / 1; justify-content: space-between; }
+  #viewButtons { grid-area: 2 / 1 / 3 / -1; justify-content: space-between; }
   #viewButtons::before { display: none; }
-  #matrixGroup { grid-area: 2 / 2 / 3 / 4; justify-self: end; }
   #matrixPopover { right: 0; }
   #actions { grid-area: 1 / 3; justify-content: flex-end; }
   #actions::before { display: none; }
@@ -1942,18 +2136,23 @@ code {
   .command-bar { grid-template-columns: minmax(0, 1fr) auto; }
   .search-group { grid-area: 1 / 1 / 2 / 3; }
   #paletteToggle::after { right: 0; }
-  #viewButtons { grid-area: 2 / 1; }
-  #matrixGroup { grid-area: 2 / 2; }
-  #matrixPopover { right: 0; }
   #datasetButtons { grid-area: 3 / 1; }
-  #actions { grid-area: 3 / 2; justify-content: space-between; }
+  #actions { grid-area: 3 / 1 / 4 / -1; }
+  #actions button { flex: 1; }
   #datasetButtons::before { display: none; }
   #datasetButtons button { padding-inline: 8px; flex: 1; }
-  .command-bar:has(#matrixGroup[hidden]) #viewButtons { grid-column: 1 / 3; }
-  .command-bar:has(#matrixGroup[hidden]) #viewButtons button { flex: 1; }
+  #viewButtons > button, .matrix-tools:has([hidden]) { flex: 1; }
+  .matrix-tools [data-view] { flex: 1; }
   #palettePopover { padding: 12px; }
   #colorOptions { display: grid; grid-template-columns: repeat(6, 1fr); }
   #palettePopover .palette-options button { font-size: 11px; }
+}
+
+/* Share the second row when there is room for all seven 36px targets. */
+@media (min-width: 380px) and (max-width: 495px) {
+  #viewButtons { grid-area: 2 / 1; }
+  #actions { grid-area: 2 / 2; }
+  #actions::before { display: block; margin-inline: 4px; }
 }
 
 @media (max-width: 420px) {

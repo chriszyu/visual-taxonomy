@@ -360,7 +360,7 @@ test("A -> 1.6x/2x -> B -> C -> B -> A stays unified at every stop without reset
     assert.equal(engine.wheelTargetKey, "save:c");
     assert.equal(engine.getEffectiveTargetKey(), "save:c");
 
-    // Back C -> B -> A at >2x (still below detail lock 2.4x)
+    // Back C -> B -> A at the preview limit
     dom.advance(300);
     const bBack = screenPos(engine, "save:b");
     moveTo(stage, bBack.x, bBack.y);
@@ -459,7 +459,7 @@ test("committed detail locks exclusively and releases promptly on rapid wheel re
     const { engine, stage } = makeEngine();
     const a = screenPos(engine, "save:a");
     moveTo(stage, a.x, a.y);
-    engine.setZoom(2.6, a.x, a.y);
+    engine.expandNode("save:a");
     settle(engine);
     assert.equal(engine.isDetailLocked(), true);
     assert.equal(engine.immersionKey, "save:a");
@@ -471,7 +471,7 @@ test("committed detail locks exclusively and releases promptly on rapid wheel re
     assertUnifiedTarget(engine, "save:a", "locked in detail");
 
     // Rapid wheel reversal below DETAIL_RELEASE_ZOOM (2.22x) unlocks promptly even before cam.zoom settles
-    wheelAt(stage, b.x, b.y, Math.log(2.6 / 1.99) / 0.0017);
+    wheelAt(stage, b.x, b.y, Math.log(engine.cam.tz / 1.99) / 0.0017);
     assert.ok(engine.cam.tz < 2.22);
     assert.ok(engine.cam.zoom > 2.22, "camera lerp has not finished yet");
     assert.equal(engine.isDetailLocked(), false, "detail lock released immediately on target reversal");

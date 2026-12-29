@@ -246,9 +246,8 @@ function installDomStubs({ reducedMotion = false } = {}) {
 
 const {
   GraphEngine,
-  DETAIL_LOCK_ZOOM,
+  PREVIEW_ZOOM,
   DETAIL_RELEASE_ZOOM,
-  DETAIL_REENTER_COOLDOWN_MS,
   IMM_OFF_ZOOM,
 } = await import("../js/graph-engine.js");
 
@@ -304,6 +303,7 @@ function makeEngine(callbacks = {}) {
       bgCanvas: makeCanvas(),
       edgeCanvas: makeCanvas(),
       lensCanvas: makeCanvas(),
+      reticle: makeElement("svg"),
       nodeLayer,
     },
     callbacks
@@ -332,7 +332,27 @@ function makeEngine(callbacks = {}) {
   return { engine, stage, nodeLayer };
 }
 
-test("pausing below DETAIL_LOCK_ZOOM keeps field interactive; crossing eases smoothly to full view", () => {
+test("the mouse reticle tracks stage coordinates and releases on touch, cancel and leave", () => {
+  const dom = installDomStubs();
+  try {
+    const { stage, engine } = makeEngine();
+    engine.rect = { ...engine.rect, left: 10, top: 12 };
+    const event = { pointerType: "mouse", clientX: 120, clientY: 142 };
+    for (const exit of ["pointerleave", "pointercancel", "pointermove"]) {
+      stage.dispatch("pointermove", event);
+      assert(stage.classList.contains("has-mouse"));
+      assert.match(engine.reticle.style.transform, /110px, 130px/);
+      stage.dispatch(exit, { ...event, pointerType: "touch" });
+      assert(!stage.classList.contains("has-mouse"));
+    }
+    stage.dispatch("pointermove", { ...event, pointerType: "pen" });
+    assert(!stage.classList.contains("has-mouse"));
+  } finally {
+    dom.restore();
+  }
+});
+
+test("preview stays interactive at any zoom input and explicit expansion eases into details", () => {
   const dom = installDomStubs();
   try {
     const completed = [];
@@ -342,11 +362,12 @@ test("pausing below DETAIL_LOCK_ZOOM keeps field interactive; crossing eases smo
     const a = engine.nodeMap.get("save:portrait-save");
     const b = engine.nodeMap.get("save:landscape-save");
 
-    // Hover A and pause at 2.3x (below DETAIL_LOCK_ZOOM 2.4x)
+    // Overshooting the preview still leaves the canvas browsable.
     stage.dispatch("pointermove", { clientX: a.sx, clientY: a.sy });
-    engine.setZoom(DETAIL_LOCK_ZOOM - 0.1, a.sx, a.sy);
+    engine.setZoom(4, a.sx, a.sy);
     settle(engine, 40);
-    assert.equal(engine.isDetailLocked(), false, "below threshold must not lock detail");
+    assert.equal(engine.cam.tz, PREVIEW_ZOOM);
+    assert.equal(engine.isDetailLocked(), false);
     assert.ok(engine.fullBlend < 0.35, `below threshold must stay browsable, got fullBlend=${engine.fullBlend}`);
 
     // Field remains interactive: switching to B succeeds without reset
@@ -354,8 +375,11 @@ test("pausing below DETAIL_LOCK_ZOOM keeps field interactive; crossing eases smo
     settle(engine, 20);
     assert.equal(engine.getEffectiveTargetKey(), "save:landscape-save");
 
-    // Cross DETAIL_LOCK_ZOOM with no further wheel input: eases smoothly to completion
-    engine.setZoom(DETAIL_LOCK_ZOOM + 0.05, b.sx, b.sy);
+    engine.setZoom(5, b.sx, b.sy);
+    settle(engine);
+    assert.equal(engine.isDetailLocked(), false);
+    assert.equal(engine.savedBrowseView, null);
+    engine.expandNode(b.key);
     settle(engine, 60);
     assert.equal(engine.isDetailLocked(), true);
     assert.equal(engine.immersionKey, "save:landscape-save");
@@ -398,20 +422,19 @@ test("expanded reference stays inside the viewport and above the toolbar during 
   }
 });
 
-test("hysteresis holds between release/lock thresholds, reverses immediately outward, and guards residual wheel", () => {
+test("outward scrolling cancels explicit expansion and further scrolling cannot reopen details", () => {
   const dom = installDomStubs();
   try {
     const { engine, stage } = makeEngine();
     const a = engine.nodeMap.get("save:portrait-save");
 
     stage.dispatch("pointermove", { clientX: a.sx, clientY: a.sy });
-    engine.setZoom(DETAIL_LOCK_ZOOM + 0.08, a.sx, a.sy);
-    // Advance until camera lerp crosses DETAIL_LOCK_ZOOM while detailEase is still mid-flight
-    for (let i = 0; i < 40 && !engine.isDetailLocked(); i++) engine.step(0.016);
+    engine.expandNode(a.key);
+    engine.step(0.016);
     assert.equal(engine.isDetailLocked(), true);
     assert.ok(engine.detailEase > 0 && engine.detailEase < 1, `expected mid-flight ease, got ${engine.detailEase}`);
 
-    // Dip slightly between DETAIL_RELEASE_ZOOM and DETAIL_LOCK_ZOOM via setZoom (no oscillation)
+    // Small outward movement above the release threshold keeps details open.
     engine.setZoom(DETAIL_RELEASE_ZOOM + 0.04, a.sx, a.sy);
     assert.equal(engine.isDetailLocked(), true, "hysteresis prevents flicker above release zoom");
 
@@ -419,16 +442,14 @@ test("hysteresis holds between release/lock thresholds, reverses immediately out
     stage.dispatch("wheel", { clientX: a.sx, clientY: a.sy, deltaY: 40, ctrlKey: false });
     assert.equal(engine.isDetailLocked(), false, "outward scroll mid-ease cancels lock immediately");
 
-    // Residual inward wheel ticks within exit cooldown must NOT re-enter detail
-    dom.advance(DETAIL_REENTER_COOLDOWN_MS - 100);
-    stage.dispatch("wheel", { clientX: a.sx, clientY: a.sy, deltaY: -320, ctrlKey: false });
-    settle(engine, 20);
-    assert.equal(engine.isDetailLocked(), false, "residual inward wheel blocked during cooldown");
-    assert.ok(engine.cam.tz < DETAIL_RELEASE_ZOOM, "residual inward wheel clamped below release zoom");
-
-    // After cooldown expires, fresh inward scroll re-enters detail cleanly
-    dom.advance(200);
-    engine.setZoom(DETAIL_LOCK_ZOOM + 0.1, a.sx, a.sy);
+    for (const delay of [100, 1000]) {
+      dom.advance(delay);
+      stage.dispatch("wheel", { clientX: a.sx, clientY: a.sy, deltaY: -600, ctrlKey: true });
+      settle(engine, 20);
+      assert.equal(engine.isDetailLocked(), false);
+      assert.equal(engine.cam.tz, PREVIEW_ZOOM);
+    }
+    engine.expandNode(a.key);
     settle(engine, 40);
     assert.equal(engine.isDetailLocked(), true);
 

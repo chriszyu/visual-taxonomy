@@ -170,7 +170,7 @@ test("a large radial library opens on legible intents and can still zoom out to 
   }
 });
 
-test("a fast inward gesture stops on the image before full details and can reverse immediately", async () => {
+test("continued inward gestures stop at preview until the selected image is activated again", async () => {
   const h = await mountGraphHarness({ index, saves: fixture, view: "radial", imagesOnly: true });
   try {
     const [a] = h.pickDistinctSaves();
@@ -189,7 +189,15 @@ test("a fast inward gesture stops on the image before full details and can rever
     assert.ok(a.curH >= 260, "preview leaves room for the image above the caption");
     h.wheel(a.sx, a.sy, -230);
     h.settle();
-    assert.equal(h.engine.isDetailLocked(), true);
+    assert.equal(h.engine.isDetailLocked(), false);
+    assert.equal(h.engine.cam.tz, 2 * h.engine.cam.baseScale);
+    for (const locked of [false, true]) {
+      h.pointerDown(a.sx, a.sy);
+      h.pointerUp(a.sx, a.sy);
+      h.settle();
+      assert.equal(h.engine.pinnedKey, a.key);
+      assert.equal(h.engine.isDetailLocked(), locked);
+    }
   } finally {
     h.destroy();
   }
@@ -203,7 +211,7 @@ test("overscroll in full view cannot trap the next outward gesture", async () =>
     h.wheel(a.sx, a.sy, -405);
     h.settle();
     const before = { x: a.sx, y: a.sy };
-    h.wheel(a.sx, a.sy, -650);
+    h.engine.expandNode(a.key);
     h.settle();
     assert.ok(h.engine.isDetailLocked());
     h.wheel(a.sx, a.sy, -900);
@@ -228,10 +236,13 @@ test("a two-finger pinch zooms about the midpoint without selecting or dragging 
     touch("pointerdown", 2, 650);
     touch("pointermove", 1, 510);
     touch("pointermove", 2, 690);
+    assert.ok(Math.abs(h.engine.cam.tz / h.engine.cam.baseScale - 1.8) < 0.01);
+    touch("pointermove", 2, 980);
     touch("pointerup", 1, 510);
-    touch("pointerup", 2, 690);
+    touch("pointerup", 2, 980);
     h.settle();
-    assert.ok(Math.abs(h.engine.cam.zoom / h.engine.cam.baseScale - 1.8) < 0.01);
+    assert.equal(h.engine.cam.tz, 2 * h.engine.cam.baseScale);
+    assert.equal(h.engine.isDetailLocked(), false);
     assert.equal(h.engine.pinnedKey, null);
     assert.equal(h.engine.pressedNode, null);
     assert.equal(h.engine.draggingCam, false);
