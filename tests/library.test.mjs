@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  buildExportPayload, buildTaxonomyIndex, createEligibilityPolicy, loadArchiveSaves,
-  loadCoreData, normalizeExcludedIds, normalizeRef, parseCsv, parseImportedJson,
-  libraryReferences, prepareImport, readLocalLibrary, scoreBrief, STORAGE_KEY, updateLocalLibrary,
+  buildExportPayload, buildTaxonomyIndex, computeStoryVector, createEligibilityPolicy,
+  loadArchiveSaves, loadCoreData, normalizeExcludedIds, normalizeRef, parseCsv,
+  parseImportedJson, libraryReferences, prepareImport, readLocalLibrary, scoreBrief,
+  STORAGE_KEY, updateLocalLibrary,
 } from "../js/data.js";
+import { buildGraphNodes, computeLayout } from "../js/layouts.js";
 import { previewUrl, withImages } from "../js/previews.js";
 
 const index = buildTaxonomyIndex(JSON.parse(readFileSync(new URL("../data/taxonomy.json", import.meta.url))));
@@ -212,4 +214,91 @@ test("private excludedIds hide curated and archive records across datasets, sear
   assert.deepEqual(restoredAll.map(r => r.id), ["save-hidden-curated", "save-kept-curated", "ux-resource-901", "ux-resource-903"]);
   assert.deepEqual(withImages(restoredAll).map(r => r.id), ["save-hidden-curated", "save-kept-curated", "ux-resource-901", "ux-resource-903"]);
   assert.deepEqual(buildExportPayload(restored.index, restoredAll).references.map(r => r.id), ["save-hidden-curated", "save-kept-curated", "ux-resource-901", "ux-resource-903"]);
+});
+
+test("unclassified imports and archive entries keep empty techniques, stay reorder-stable, and remain reachable in every view", async t => {
+  // 1. prepareImport keeps confirmed tags separate from suggestions and leaves empty selections empty.
+  const prepared = prepareImport(index, [
+    { id: "imp-explicit", title: "Explicit", technique_ids: ["match-cut"] },
+    { id: "imp-empty", title: "Spatial map directory archive", notes: "grid layout index" },
+    { id: "imp-plain", title: "Plain mystery bookmark", notes: "zzz" },
+  ], []);
+  assert.deepEqual([...prepared.items[0].tags], ["match-cut"]);
+  assert.deepEqual(prepared.items[0].suggestions, []);
+  assert.deepEqual([...prepared.items[1].tags], []);
+  assert.ok(prepared.items[1].suggestions.length > 0);
+  assert.deepEqual([...prepared.items[2].tags], []);
+  assert.equal(prepared.items[2].ref.technique_ids.length, 0);
+
+  // 2. Round-trip export -> import preserves empty technique_ids and explicit ones without leaking suggestions.
+  const unclassifiedArchive = normalizeRef(index, {
+    id: "ux-unclassified", title: "Unclassified Archive", notes: "grid layout index",
+    technique_ids: [], suggested_technique_ids: ["spatial-index"], matched_keywords: ["grid"],
+  }, "archive");
+  const classifiedSave = normalizeRef(index, {
+    id: "save-classified", title: "Classified Save", technique_ids: ["match-cut"],
+  }, "seed");
+  const exported = buildExportPayload(index, [unclassifiedArchive, classifiedSave]);
+  assert.deepEqual(exported.references[0].technique_ids, []);
+  assert.equal("suggested_technique_ids" in exported.references[0], false);
+  assert.equal("matched_keywords" in exported.references[0], false);
+  assert.equal("auto_tagged" in exported.references[0], false);
+  const reimported = prepareImport(index, parseImportedJson(exported), []);
+  assert.deepEqual([...reimported.items[0].tags], []);
+  assert.deepEqual(reimported.items[0].ref.technique_ids, []);
+  assert.deepEqual([...reimported.items[1].tags], ["match-cut"]);
+
+  // 3. Reorder stability + no invented techniques in loadArchiveSaves (fresh dynamic import resets archiveCache).
+  const originalFetch = globalThis.fetch;
+  const rowsA = [
+    { id: "ux-r1", title: "Mystery One", external_url: "https://one.example", notes: "zzz" },
+    { id: "ux-r2", title: "Mystery Two", external_url: "https://two.example", notes: "qqq" },
+    { id: "ux-r3", title: "Font Gallery", external_url: "https://three.example", notes: "typography poster" },
+    { id: "ux-r4", title: "Explicit Archive", external_url: "https://four.example", technique_ids: ["match-cut"] },
+  ];
+  const loadWithOrder = async (resources, tag) => {
+    globalThis.fetch = async (url) => {
+      if (url === "data/ux-resources.json") return new Response(JSON.stringify({ resources }));
+      throw new Error("Unexpected fetch: " + url);
+    };
+    const mod = await import(`../js/data.js?reorder=${tag}`);
+    return (await mod.loadArchiveSaves(index, [])).saves;
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+  const orderA = await loadWithOrder(rowsA, "a");
+  const orderB = await loadWithOrder([...rowsA].reverse(), "b");
+  const mapA = new Map(orderA.map(r => [r.id, r]));
+  const mapB = new Map(orderB.map(r => [r.id, r]));
+  for (const id of ["ux-r1", "ux-r2", "ux-r3"]) {
+    assert.deepEqual(mapA.get(id).technique_ids, [], id);
+    assert.deepEqual(mapB.get(id).technique_ids, [], id);
+    assert.deepEqual(mapA.get(id).suggested_technique_ids, mapB.get(id).suggested_technique_ids, id);
+  }
+  assert.deepEqual(mapA.get("ux-r4").technique_ids, ["match-cut"]);
+  assert.deepEqual(mapB.get("ux-r4").technique_ids, ["match-cut"]);
+
+  // 4. Unclassified saves stay neutral (no Orient assignment), excluded from unrelated Briefs,
+  // searchable by "unclassified", and reachable with finite targets in all 4 views.
+  assert.equal(computeStoryVector(index, "save", unclassifiedArchive).domIdx, -1);
+  const saves = [classifiedSave, unclassifiedArchive];
+  const nodes = buildGraphNodes(index, saves);
+  assert.equal(nodes.find(n => n.key === "save:ux-unclassified").opId, "unclassified");
+  const orientBrief = scoreBrief(index, saves, { goalId: "orient", briefText: "landmark" });
+  assert.ok(!orientBrief.matchedSaves.some(m => m.ref.id === "ux-unclassified"));
+  const searchPolicy = createEligibilityPolicy(index, saves, "unclassified");
+  assert.ok(searchPolicy.isEligible("save:ux-unclassified"));
+  assert.ok(!searchPolicy.isEligible("save:save-classified"));
+  for (const [view, opts] of [
+    ["radial", {}],
+    ["radial", { imagesOnly: true }],
+    ["flow", {}],
+    ["orbit", { focusKey: "save:save-classified" }],
+    ["orbit", { focusKey: "tech:match-cut" }],
+    ["matrix", {}],
+    ["matrix", { byColor: true, profiles: new Map() }],
+  ]) {
+    const res = computeLayout(view, index, saves, nodes, opts);
+    const tUn = res.targets.get("save:ux-unclassified");
+    assert.ok(tUn && Number.isFinite(tUn.x) && Number.isFinite(tUn.y) && tUn.w > 0 && tUn.h > 0, `${view} target`);
+  }
 });

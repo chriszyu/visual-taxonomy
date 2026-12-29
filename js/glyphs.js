@@ -81,6 +81,6 @@ export function glyphSvg(kind, id, className = "glyph") {
   let inner = "";
   if (kind === "operation") inner = OP_GLYPHS[id] || OP_GLYPHS.orient;
   else if (kind === "domain") inner = ROUTE_GLYPHS[id] || ROUTE_GLYPHS.spatial;
-  else inner = MOVE_GLYPHS[id] || OP_GLYPHS.orient;
+  else inner = id ? (MOVE_GLYPHS[id] || OP_GLYPHS.orient) : '<circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>';
   return `<svg class="${className}" viewBox="0 0 16 16" fill="none" aria-hidden="true">${inner}</svg>`;
 }

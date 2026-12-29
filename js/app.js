@@ -441,7 +441,7 @@ function categoryJumpPillHtml(key, label, color) {
 
 function buildRadarSvg(storyVec, color, compact = false) {
   const values = storyVec?.values || [0.2, 0.2, 0.2, 0.2, 0.2, 0.2];
-  const domIdx = storyVec?.domIdx ?? 0;
+  const domIdx = storyVec?.domIdx ?? -1;
   const cx = 72;
   const cy = 72;
   const R = 48;
@@ -483,7 +483,7 @@ function buildRadarSvg(storyVec, color, compact = false) {
 
 function buildStoryProfileHtml(storyVec, color) {
   if (!storyVec?.values) return "";
-  const domIdx = storyVec.domIdx ?? 0;
+  const domIdx = storyVec.domIdx ?? -1;
   const rows = storyVec.values
     .map((val, i) => {
       const axis = STORY_AXES[i];
@@ -668,7 +668,17 @@ function buildDossierParts(node) {
   const safeSmall = rawSmall && !appState.unavailable.has(rawSmall) ? rawSmall : "";
   const safeLarge = rawLarge && !appState.unavailable.has(rawLarge) ? rawLarge : "";
   const dom = domainFromUrl(safeUrl || safeSource);
-  const techs = ref.technique_ids.map((id) => movePillHtml(id)).join("");
+  const hasMoves = ref.technique_ids.length > 0;
+  const techs = hasMoves
+    ? ref.technique_ids.map((id) => movePillHtml(id)).join("")
+    : `<span class="tag-pill muted">Unclassified</span>`;
+  const suggestedHtml = ref.suggested_technique_ids?.length
+    ? `<div class="inspect-section">
+        <h3>Suggested moves (unconfirmed)</h3>
+        <div class="inspect-tags">${ref.suggested_technique_ids.map((id) => movePillHtml(id)).join("")}</div>
+        ${ref.matched_keywords?.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
+      </div>`
+    : "";
   const profile = appState.profiles.get(ref.id);
   const shadows = profile && Math.round(100 * (profile.tones[0] + profile.tones[1]));
   const highlights = profile && 100 - Math.round(100 * (profile.tones[0] + profile.tones[1] + profile.tones[2]));
@@ -712,12 +722,12 @@ function buildDossierParts(node) {
   }
 
   return {
-    eyebrow: `04 Execution · ${esc(ref.origin === "seed" ? "Curated" : ref.origin === "archive" ? "Archive (auto-tagged)" : "Local")}`,
+    eyebrow: `04 Execution · ${esc(ref.origin === "seed" ? "Curated" : ref.origin === "archive" ? (hasMoves ? "Archive" : "Archive (unclassified)") : "Local")}`,
     title: ref.title,
     sub: [ref.creator, dom, ref.medium, qualSub].filter(Boolean).join(" · "),
     media,
     details: `
-      ${profileHtml}
+      ${hasMoves ? profileHtml : ""}
       ${qualHtml}
       ${toneSummary}
       ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}
@@ -726,8 +736,9 @@ function buildDossierParts(node) {
       <div class="inspect-section">
         <h3>Storytelling moves</h3>
         <div class="inspect-tags">${techs}</div>
-        ${ref.auto_tagged && ref.matched_keywords.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
+        ${hasMoves && ref.auto_tagged && ref.matched_keywords.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
       </div>
+      ${suggestedHtml}
       ${ref.tags?.length ? `<div class="inspect-section"><h3>Tags</h3><div class="inspect-tags">${ref.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join("")}</div></div>` : ""}
       ${ref.entry_path ? `<div class="inspect-section"><h3>Repository entry</h3><p><code>${esc(ref.entry_path)}</code></p></div>` : ""}
       <div class="inspect-links">
@@ -1186,15 +1197,22 @@ function setupImport() {
           <button type="button" class="rail-btn" id="nextPage" ${page + 1 === pages ? "disabled" : ""}>Next</button>
         </div>` : ""}
       </div>
-      ${items.slice(start, start + pageSize).map((item, i) => `
+      ${items.slice(start, start + pageSize).map((item, i) => {
+        const confirmed = item.ref.technique_ids;
+        const suggested = item.suggestions.filter(({ id }) => !confirmed.includes(id));
+        const pill = (id) => `
+          <label class="tag-pill"><input type="checkbox" data-tid="${esc(id)}" ${item.tags.has(id) ? "checked" : ""}>
+          ${esc(appState.index.techMap.get(id)?.technique.name || id)}</label>`;
+        return `
         <div class="import-card" data-idx="${start + i}">
           <h4><label><input type="checkbox" data-inc ${item.include ? "checked" : ""}> ${esc(item.ref.title)}</label></h4>
           <div class="inspect-tags">
-            ${item.suggestions.map(({ id }) => `
-              <label class="tag-pill"><input type="checkbox" data-tid="${esc(id)}" ${item.tags.has(id) ? "checked" : ""}>
-              ${esc(appState.index.techMap.get(id)?.technique.name || id)}</label>`).join("")}
+            ${confirmed.map(pill).join("")}
+            ${suggested.length ? `<span class="muted">Suggested:</span>${suggested.map(({ id }) => pill(id)).join("")}` : ""}
+            ${!confirmed.length && !suggested.length ? `<span class="tag-pill muted">Unclassified</span>` : ""}
           </div>
-        </div>`).join("")}`;
+        </div>`;
+      }).join("")}`;
     const save = $("acceptImport");
     function updateCount() {
       const count = items.filter(item => item.include).length;
@@ -1223,7 +1241,7 @@ function setupImport() {
     };
     save.onclick = async () => {
       const add = items.filter(item => item.include).map(({ ref, tags }) =>
-        normalizeRef(appState.index, { ...ref, technique_ids: tags.size ? [...tags] : ["spatial-index"] })
+        normalizeRef(appState.index, { ...ref, technique_ids: [...tags] })
       );
       input.disabled = true;
       box.inert = true;
