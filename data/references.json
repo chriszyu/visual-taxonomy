@@ -3263,40 +3263,6 @@
       "date_saved": "2023-11-22"
     },
     {
-      "id": "save-arian-adeli",
-      "slug": "arian-adeli",
-      "entry_path": "entries/arian-adeli/index.md",
-      "title": "Arian Adeli",
-      "url": "https://arianadeli.com/",
-      "source_post": "",
-      "image_url": "assets/thumbs/arian-adeli.jpg",
-      "image_link_url": "https://arianadeli.com/",
-      "creator": "Arian Adeli",
-      "medium": "web",
-      "tags": [
-        "portrait",
-        "photography",
-        "dark",
-        "minimal",
-        "dramatic",
-        "chiaroscuro",
-        "monochrome"
-      ],
-      "technique_ids": [
-        "chiaroscuro-pool",
-        "consistent-eyeline",
-        "negative-space-isolation"
-      ],
-      "notes": "Personal site anchored by a direct, unhurried studio portrait floating against pure black with zero surrounding text or chrome. Discovered via Dead Simple Sites.",
-      "what_it_is": "Personal site anchored by a direct, unhurried studio portrait floating against pure black with zero surrounding text or chrome. Discovered via Dead Simple Sites.",
-      "why_it_works": "Pure black ground removes every contextual distraction so direct eye contact and soft directional skin lighting carry 100% of the emotional weight.",
-      "when_to_use": "Reference for author, filmmaker, or founder profiles leaning on intimacy and presence. Avoid when the image needs to explain a technical product, multi-part system, or team context.",
-      "provenance": "curated entry · Antigravity (Issue #37 pilot)",
-      "saved_context": "Saved 2026-12-27",
-      "added_by": "Antigravity (Issue #37 pilot)",
-      "date_saved": "2026-12-27"
-    },
-    {
       "id": "save-armor-concept-drawing-photoshop-photoshop-drawing",
       "slug": "armor-concept-drawing-photoshop-photoshop-drawing",
       "entry_path": "entries/armor-concept-drawing-photoshop-photoshop-drawing/index.md",
@@ -3540,36 +3506,6 @@
       "saved_context": "Saved 2015-03-13",
       "added_by": "Antigravity (agent)",
       "date_saved": "2015-03-13"
-    },
-    {
-      "id": "save-artist-alley-tutorial-ultra-simplified",
-      "slug": "artist-alley-tutorial-ultra-simplified",
-      "entry_path": "entries/artist-alley-tutorial-ultra-simplified/index.md",
-      "title": "Artist Alley Tutorial, Ultra Simplified",
-      "url": "https://www.ohmyhues.com/#",
-      "source_post": "https://www.instagram.com/reel/DVnBoc5l2rm/",
-      "image_url": "assets/thumbs/artist-alley-tutorial-ultra-simplified.jpg",
-      "image_link_url": "https://www.ohmyhues.com/#",
-      "creator": "@caeruscafe",
-      "medium": "graphic",
-      "tags": [
-        "artist-alley",
-        "tutorial",
-        "convention",
-        "print-goods"
-      ],
-      "technique_ids": [
-        "process-as-proof",
-        "layer-peel"
-      ],
-      "notes": "An ultra-simplified tutorial from @caeruscafe on preparing for artist alley — the convention-table side of selling prints and merch as an illustrator. It condenses setup and selling know-how into a short, practical format.",
-      "what_it_is": "An ultra-simplified tutorial from @caeruscafe on preparing for artist alley — the convention-table side of selling prints and merch as an illustrator. It condenses setup and selling know-how into a short, practical format.",
-      "why_it_works": "The simplification is the technique: process is shown as proof, with each step peeled back to the minimum a first-time seller needs. Stripping the intimidating convention apparatus down to a checklist lowers the barrier more than exhaustive detail would.",
-      "when_to_use": "Reference when designing onboarding or how-to content for creative sellers. Avoid over-simplifying where costs, licensing, or logistics genuinely need the long version.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2026-03-07",
-      "added_by": "Muse (agent)",
-      "date_saved": "2026-03-07"
     },
     {
       "id": "save-artist-shanhai-artstation-com-shanhai77-reflects",
@@ -4106,7 +4042,7 @@
       "title": "AVGN: Birdsong as a Map",
       "url": "https://github.com/timsainb/avgn_paper",
       "source_post": "https://www.instagram.com/reel/DeiWuurB8RB/",
-      "image_url": "assets/thumbs/avgn-birdsong-map.jpg",
+      "image_url": "",
       "image_link_url": "https://github.com/timsainb/avgn_paper",
       "creator": "Tim Sainburg, via @index.opensource",
       "medium": "data-visualization",
@@ -11300,37 +11236,6 @@
       "date_saved": "2016-12-26"
     },
     {
-      "id": "save-dice-and-robert-lightbox-expo",
-      "slug": "dice-and-robert-lightbox-expo",
-      "entry_path": "entries/dice-and-robert-lightbox-expo/index.md",
-      "title": "Meet Dice and Robert at LightBox Expo",
-      "url": "https://www.lightboxexpo.com/",
-      "source_post": "https://www.instagram.com/p/B2FxxSkno-1/",
-      "image_url": "assets/thumbs/dice-and-robert-lightbox-expo.jpg",
-      "image_link_url": "https://www.lightboxexpo.com/",
-      "creator": "@tonkohouse",
-      "medium": "event",
-      "tags": [
-        "lightbox-expo",
-        "portfolio-review",
-        "characters",
-        "event"
-      ],
-      "technique_ids": [
-        "ceremonial-elevation",
-        "process-as-proof",
-        "era-and-code-echo"
-      ],
-      "notes": "A @tonkohouse post inviting people to meet Dice and Robert the next day at LightBox Expo, with the expo site linked and a portfolio-review signal. Named figures front the announcement.",
-      "what_it_is": "A @tonkohouse post inviting people to meet Dice and Robert the next day at LightBox Expo, with the expo site linked and a portfolio-review signal. Named figures front the announcement.",
-      "why_it_works": "Putting named characters on an event invite makes an expo appearance feel like meeting someone, not visiting a booth. The portfolio-review context signals insider access: the draw is professional feedback, not just attendance.",
-      "when_to_use": "Reference for convention announcements and portfolio-review promotion. Avoid character-fronted invites when the audience does not yet know who the characters are.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2019-09-06",
-      "added_by": "Muse (agent)",
-      "date_saved": "2019-09-06"
-    },
-    {
       "id": "save-digital-ink-water-fight",
       "slug": "digital-ink-water-fight",
       "entry_path": "entries/digital-ink-water-fight/index.md",
@@ -14261,7 +14166,7 @@
       "title": "Figma Plugin Highlight via the.design",
       "url": "https://the.design",
       "source_post": "https://www.instagram.com/reel/C5ne_CXNTMI/",
-      "image_url": "assets/thumbs/figma-plugin-blow-mind-author.jpg",
+      "image_url": "",
       "image_link_url": "https://the.design",
       "creator": "@ui_gradient",
       "medium": "web",
@@ -18722,7 +18627,7 @@
       "title": "Watercolor Process, Shared by Kim Jung Gi US",
       "url": "https://www.kimjunggius.com",
       "source_post": "https://www.instagram.com/p/BjWElEJH0kH/",
-      "image_url": "assets/thumbs/hyunjin-watercolor-process.jpg",
+      "image_url": "",
       "image_link_url": "https://www.kimjunggius.com",
       "creator": "@kimjunggius",
       "medium": "watercolor",
@@ -20006,36 +19911,6 @@
       "saved_context": "Saved 2023-06-15",
       "added_by": "Antigravity (agent)",
       "date_saved": "2023-06-15"
-    },
-    {
-      "id": "save-james-baldwin-social-terror-clip",
-      "slug": "james-baldwin-social-terror-clip",
-      "entry_path": "entries/james-baldwin-social-terror-clip/index.md",
-      "title": "James Baldwin on Fleeing Social Terror",
-      "url": "https://www.openculture.com/2020/08/james-baldwin-talks-about-racism-in-america-civil-rights-activism-on-the-dick-cavett-show-1969.html#google_vignette",
-      "source_post": "https://www.instagram.com/reel/DE6X8_bCxss/",
-      "image_url": "assets/thumbs/james-baldwin-social-terror-clip.jpg",
-      "image_link_url": "https://www.openculture.com/2020/08/james-baldwin-talks-about-racism-in-america-civil-rights-activism-on-the-dick-cavett-show-1969.html#google_vignette",
-      "creator": "@a.kaballo",
-      "medium": "video",
-      "tags": [
-        "archive",
-        "interview",
-        "editorial"
-      ],
-      "technique_ids": [
-        "spatial-index",
-        "contrast-sparkline",
-        "ceremonial-elevation"
-      ],
-      "notes": "@a.kaballo posts a clip headlined “James Baldwin on fleeing 'social terror' in U.S.”, linking to an Open Culture piece about Baldwin discussing racism and civil rights activism on The Dick Cavett Show in 1969. The headline reframes archival interview material around one quoted phrase.",
-      "what_it_is": "@a.kaballo posts a clip headlined “James Baldwin on fleeing 'social terror' in U.S.”, linking to an Open Culture piece about Baldwin discussing racism and civil rights activism on The Dick Cavett Show in 1969. The headline reframes archival interview material around one quoted phrase.",
-      "why_it_works": "Archive-unearthed is the mechanism: decades-old broadcast footage is re-presented as current commentary by selecting the phrase that still lands. The quotation marks around 'social terror' keep Baldwin's own wording as the hook rather than paraphrasing it away.",
-      "when_to_use": "Reference for editorial and social formats that resurface archival interviews through a single sharp quote. Avoid using the clip as visual-design evidence; its power is verbal and historical, and the source link should travel with it.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2025-01-16",
-      "added_by": "Muse (agent)",
-      "date_saved": "2025-01-16"
     },
     {
       "id": "save-james-jean-pans-labyrinth-poster",
@@ -23793,7 +23668,7 @@
       "title": "ln + vpype: 3D Scenes as Pen-Plotter Lines",
       "url": "https://github.com/fogleman/ln",
       "source_post": "https://www.instagram.com/reel/Dd9Uvy9ByCE/",
-      "image_url": "assets/thumbs/ln-vpype-pen-plotting.jpg",
+      "image_url": "",
       "image_link_url": "https://github.com/fogleman/ln",
       "creator": "Michael Fogleman (ln) + vpype, via @index.opensource",
       "medium": "tool",
@@ -29152,7 +29027,7 @@
       "title": "No Switch, No Emulator, No ROM Hacks",
       "url": "https://itch.io",
       "source_post": "https://www.instagram.com/reel/Dewd2bpBcic/",
-      "image_url": "assets/thumbs/no-switch-no-emulator.jpg",
+      "image_url": "",
       "image_link_url": "https://itch.io",
       "creator": "@pulselockgaming",
       "medium": "web",
@@ -31765,37 +31640,6 @@
       "date_saved": "2020-07-20"
     },
     {
-      "id": "save-ponytail-ai-coding-skills",
-      "slug": "ponytail-ai-coding-skills",
-      "entry_path": "entries/ponytail-ai-coding-skills/index.md",
-      "title": "Ponytail and AI Coding Quality Skills",
-      "url": "ponytail.dev",
-      "source_post": "https://www.instagram.com/reel/DePGBFXtswr/",
-      "image_url": "assets/thumbs/ponytail-ai-coding-skills.jpg",
-      "image_link_url": "ponytail.dev",
-      "creator": "Thomas Kim (@youraveragetechbro)",
-      "medium": "tool",
-      "tags": [
-        "ai-coding",
-        "code-quality",
-        "agent-skills",
-        "simplification"
-      ],
-      "technique_ids": [
-        "contrast-sparkline",
-        "process-as-proof",
-        "rhythm-with-break"
-      ],
-      "notes": "Thomas Kim's setup for keeping AI-written, auto-merged code from bloating: the Cursor team's thermo-nuclear code quality review, a React best-practices skill, and the Ponytail skill (ponytail.dev) run before a PR is made. He sometimes runs the simplification skills multiple times in a row.",
-      "what_it_is": "Thomas Kim's setup for keeping AI-written, auto-merged code from bloating: the Cursor team's thermo-nuclear code quality review, a React best-practices skill, and the Ponytail skill (ponytail.dev) run before a PR is made. He sometimes runs the simplification skills multiple times in a row.",
-      "why_it_works": "Because LLM output is non-deterministic, repeated simplification passes surface over-complications the previous pass missed — review becomes a loop, not a gate. Pairing a generic quality review with framework-specific rules keeps the critique concrete instead of stylistic.",
-      "when_to_use": "Reference when agents merge code with little human review and verbosity is creeping in. Avoid expecting one pass to finish the job, and note the caption gives no benchmarks — it is a workflow claim, not measured evidence.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2026-10-08",
-      "added_by": "Muse (agent)",
-      "date_saved": "2026-10-08"
-    },
-    {
       "id": "save-portfolio-beyond-pretty-layout",
       "slug": "portfolio-beyond-pretty-layout",
       "entry_path": "entries/portfolio-beyond-pretty-layout/index.md",
@@ -33144,37 +32988,6 @@
       "date_saved": "2019-07-04"
     },
     {
-      "id": "save-realtime-llm-vector-steering",
-      "slug": "realtime-llm-vector-steering",
-      "entry_path": "entries/realtime-llm-vector-steering/index.md",
-      "title": "Realtime LLM Vector Steering",
-      "url": "https://tinyurl.com/spaceship-repo",
-      "source_post": "https://www.instagram.com/reel/DfyQPhFtW-z/",
-      "image_url": "assets/thumbs/realtime-llm-vector-steering.jpg",
-      "image_link_url": "https://tinyurl.com/spaceship-repo",
-      "creator": "Chuanqi Sun (@far___behind)",
-      "medium": "web",
-      "tags": [
-        "llm",
-        "interaction",
-        "attention",
-        "realtime"
-      ],
-      "technique_ids": [
-        "spatial-index",
-        "layer-peel",
-        "martini-glass-arc"
-      ],
-      "notes": "An interaction experiment for a near future where LLM and decision models run at 60 FPS: a focus monitor visualising what the model attends to, attention lock to bias it toward phrases, and future vector steering that decomposes a task into eigenvectors you can tune and re-compose. Repo link stated in the post.",
-      "what_it_is": "An interaction experiment for a near future where LLM and decision models run at 60 FPS: a focus monitor visualising what the model attends to, attention lock to bias it toward phrases, and future vector steering that decomposes a task into eigenvectors you can tune and re-compose. Repo link stated in the post.",
-      "why_it_works": "It treats the model's internals as a control surface rather than a black box: attention becomes visible (data-made-visible), then manipulable, so cause-and-effect between a slider and the generated text is felt in realtime. Same author as Continuous UI — the through-line is making abstraction navigable by hand.",
-      "when_to_use": "Reference for AI tool interfaces, steering/control UX, and explainability that invites play. Avoid presenting attention visualisations as faithful explanations; they are handles, not proof.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2026-11-15",
-      "added_by": "Muse (agent)",
-      "date_saved": "2026-11-15"
-    },
-    {
       "id": "save-reanimate-claude-code-animation-skill",
       "slug": "reanimate-claude-code-animation-skill",
       "entry_path": "entries/reanimate-claude-code-animation-skill/index.md",
@@ -34371,37 +34184,6 @@
       "date_saved": "2019-09-04"
     },
     {
-      "id": "save-routingkit-contraction-hierarchies",
-      "slug": "routingkit-contraction-hierarchies",
-      "entry_path": "entries/routingkit-contraction-hierarchies/index.md",
-      "title": "RoutingKit — Contraction Hierarchies Visualised",
-      "url": "https://github.com/RoutingKit/RoutingKit",
-      "source_post": "https://www.instagram.com/reel/DeN8186O-ae/",
-      "image_url": "assets/thumbs/routingkit-contraction-hierarchies.jpg",
-      "image_link_url": "https://github.com/RoutingKit/RoutingKit",
-      "creator": "RoutingKit, via @index.opensource",
-      "medium": "data-visualization",
-      "tags": [
-        "routing",
-        "graph",
-        "algorithm",
-        "explainer"
-      ],
-      "technique_ids": [
-        "spatial-index",
-        "zoom-as-navigation",
-        "visual-metaphor"
-      ],
-      "notes": "RoutingKit finds lowest-travel-time routes on a road graph using Contraction Hierarchies: in the Seoul Station to Gangnam demonstration it settled 148 nodes total where Dijkstra settled 40,871, returning the same route. The explainer renders node rank as a 3D mountain. Repo link stated in the caption.",
-      "what_it_is": "RoutingKit finds lowest-travel-time routes on a road graph using Contraction Hierarchies: in the Seoul Station to Gangnam demonstration it settled 148 nodes total where Dijkstra settled 40,871, returning the same route. The explainer renders node rank as a 3D mountain. Repo link stated in the caption.",
-      "why_it_works": "Turning rank into height is analogy-diagram at its best: an invisible preprocessing step becomes terrain, and the 148-vs-40,871 contrast makes algorithmic efficiency felt rather than asserted. The drawing, colours, and camera are admitted explainer craft, not the library itself.",
-      "when_to_use": "Reference for algorithm explainers and performance storytelling with one honest comparison number. Avoid implying the visualisation is the product; separate explainer from tool.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2026-10-07",
-      "added_by": "Muse (agent)",
-      "date_saved": "2026-10-07"
-    },
-    {
       "id": "save-rpg-ghost-colored-random-pokemons-todays",
       "slug": "rpg-ghost-colored-random-pokemons-todays",
       "entry_path": "entries/rpg-ghost-colored-random-pokemons-todays/index.md",
@@ -35486,7 +35268,7 @@
       "title": "scikit-fem — Steel Plate Vibration Patterns",
       "url": "https://github.com/kinnala/scikit-fem",
       "source_post": "https://www.instagram.com/reel/De3662nPxdx/",
-      "image_url": "assets/thumbs/scikit-fem-chladni-patterns.jpg",
+      "image_url": "",
       "image_link_url": "https://github.com/kinnala/scikit-fem",
       "creator": "Tom Gustafsson, via @index.opensource",
       "medium": "data-visualization",
@@ -35640,7 +35422,7 @@
       "title": "Sea Doctor — Chinese Student Short Film",
       "url": "https://t.co/pqzFmZfsQD",
       "source_post": "https://www.instagram.com/reel/DP6N3TNidlO/",
-      "image_url": "assets/thumbs/sea-doctor-14-min-chinese-student.jpg",
+      "image_url": "",
       "image_link_url": "https://t.co/pqzFmZfsQD",
       "creator": "@catsuka",
       "medium": "motion",
@@ -36198,7 +35980,7 @@
       "title": "ShaderGradient",
       "url": "https://github.com/ruucm/shadergradient",
       "source_post": "",
-      "image_url": "assets/thumbs/shadergradient.jpg",
+      "image_url": "",
       "image_link_url": "https://github.com/ruucm/shadergradient",
       "creator": "ruucm",
       "medium": "web",
@@ -36876,7 +36658,7 @@
       "title": "Eight Site-Analysis Tools (ShadeMap to Cadmapper)",
       "url": "https://3dcove.com",
       "source_post": "https://www.instagram.com/reel/Deequ7zuHBE/",
-      "image_url": "assets/thumbs/site-analysis-tools-3dcove.jpg",
+      "image_url": "",
       "image_link_url": "https://3dcove.com",
       "creator": "@3dcovecom",
       "medium": "tool",
@@ -38686,37 +38468,6 @@
       "saved_context": "Saved 2026-12-29",
       "added_by": "Antigravity (agent)",
       "date_saved": "2026-12-29"
-    },
-    {
-      "id": "save-studio-atao-diversity-statements-toolkit",
-      "slug": "studio-atao-diversity-statements-toolkit",
-      "entry_path": "entries/studio-atao-diversity-statements-toolkit/index.md",
-      "title": "Studio Atao — Beyond Diversity Statements",
-      "url": "https://www.studioatao.org/resources",
-      "source_post": "https://www.instagram.com/p/CRANAMBs_WG/",
-      "image_url": "assets/thumbs/studio-atao-diversity-statements-toolkit.jpg",
-      "image_link_url": "https://www.studioatao.org/resources",
-      "creator": "@studioatao",
-      "medium": "post",
-      "tags": [
-        "toolkit",
-        "diversity",
-        "resources",
-        "organisations"
-      ],
-      "technique_ids": [
-        "silhouette-clue",
-        "contrast-sparkline",
-        "ceremonial-elevation"
-      ],
-      "notes": "A saved post from @studioatao beginning with the diversity statements published last year, with toolkit and link in bio signals and a stated external link to studioatao.org/resources. The caption is truncated after that opening. The resource page is the destination rather than the post alone.",
-      "what_it_is": "A saved post from @studioatao beginning with the diversity statements published last year, with toolkit and link in bio signals and a stated external link to studioatao.org/resources. The caption is truncated after that opening. The resource page is the destination rather than the post alone.",
-      "why_it_works": "Semantic contrast is set up between published statements and the practical toolkit behind the link, implying words need operational follow-through. Pointing to a resources page moves the audience from commentary to usable material. That shift from statement to tool is the mechanism worth borrowing.",
-      "when_to_use": "Reference for organisational resources, equity toolkits and turning public statements into working documents. Avoid leading with critique of statements unless the linked material genuinely supplies the next step.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2021-07-06",
-      "added_by": "Muse (agent)",
-      "date_saved": "2021-07-06"
     },
     {
       "id": "save-studio-atao-educational-resources",
@@ -40631,37 +40382,6 @@
       "saved_context": "Saved 2024-06-23",
       "added_by": "Muse (agent)",
       "date_saved": "2024-06-23"
-    },
-    {
-      "id": "save-these-little-home-servers-everywhere-right",
-      "slug": "these-little-home-servers-everywhere-right",
-      "entry_path": "entries/these-little-home-servers-everywhere-right/index.md",
-      "title": "Little Home Servers",
-      "url": "https://steadrig.com",
-      "source_post": "https://www.instagram.com/reel/Df91ZIkgeln/",
-      "image_url": "assets/thumbs/these-little-home-servers-everywhere-right.jpg",
-      "image_link_url": "https://steadrig.com",
-      "creator": "@masonamccall",
-      "medium": "object",
-      "tags": [
-        "home-server",
-        "hardware",
-        "product",
-        "steadrig"
-      ],
-      "technique_ids": [
-        "scale-dominance",
-        "category-subversion",
-        "tactile-friction"
-      ],
-      "notes": "A post about the wave of small home servers, linking to steadrig.com. It treats compact home-server hardware as a design object worth noticing.",
-      "what_it_is": "A post about the wave of small home servers, linking to steadrig.com. It treats compact home-server hardware as a design object worth noticing.",
-      "why_it_works": "The appeal is scale: server capability shrunk to a domestic object changes where computing is imagined to live. A small, tidy enclosure makes infrastructure feel like furniture rather than a rack in a closet.",
-      "when_to_use": "Reference for product design that domesticates technical hardware. Avoid aestheticizing the enclosure while ignoring heat, noise, and maintenance access.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2026-11-20",
-      "added_by": "Muse (agent)",
-      "date_saved": "2026-11-20"
     },
     {
       "id": "save-these-paintings-mean",
@@ -46149,37 +45869,6 @@
       "date_saved": "2020-07-15"
     },
     {
-      "id": "save-zeet-zelda-life-drawing",
-      "slug": "zeet-zelda-life-drawing",
-      "entry_path": "entries/zeet-zelda-life-drawing/index.md",
-      "title": "Zeet Life Drawing Vol. 260: Twilight Princess",
-      "url": "https://nbdt8.xetslk.com/s/1MgFOU",
-      "source_post": "https://www.instagram.com/p/DgSJjl6mfMq/",
-      "image_url": "assets/thumbs/zeet-zelda-life-drawing.jpg",
-      "image_link_url": "https://nbdt8.xetslk.com/s/1MgFOU",
-      "creator": "狮鱼 (@zeet_studio_sketch)",
-      "medium": "illustration",
-      "tags": [
-        "life-drawing",
-        "gesture-drawing",
-        "zelda",
-        "online-session"
-      ],
-      "technique_ids": [
-        "motif-echo",
-        "category-subversion",
-        "process-as-proof"
-      ],
-      "notes": "Vol. 260 of Beijing studio Zeet's online life-drawing sessions, themed on The Legend of Zelda: Twilight Princess, with demo artist Hikari Toriumi — storyboard artist at Walt Disney Animation Studios, previously Pixar and Tonko House — and models @curly.natsu and @souls_bleeding. Sign-up is via Gumroad (link in bio) or WeChat, and sessions include a Zoom link and recording.",
-      "what_it_is": "Vol. 260 of Beijing studio Zeet's online life-drawing sessions, themed on The Legend of Zelda: Twilight Princess, with demo artist Hikari Toriumi — storyboard artist at Walt Disney Animation Studios, previously Pixar and Tonko House — and models @curly.natsu and @souls_bleeding. Sign-up is via Gumroad (link in bio) or WeChat, and sessions include a Zoom link and recording.",
-      "why_it_works": "The format borrows a beloved game's world as the costume-and-pose brief, so gesture practice comes with built-in narrative stakes, while a working storyboard artist demos alongside the models. Running it across China, France and Los Angeles time zones turns a local class into a recurring global ritual.",
-      "when_to_use": "Reference for structuring themed drawing sessions or community practice events with a demo artist. Avoid assuming the theme alone teaches anatomy — the value is the live demo plus recording for review afterwards.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2026-11-28",
-      "added_by": "Muse (agent)",
-      "date_saved": "2026-11-28"
-    },
-    {
       "id": "save-zelda-klimt-urbosa-judith",
       "slug": "zelda-klimt-urbosa-judith",
       "entry_path": "entries/zelda-klimt-urbosa-judith/index.md",
@@ -46269,36 +45958,6 @@
       "saved_context": "Saved 2023-05-09",
       "added_by": "Muse (agent)",
       "date_saved": "2023-05-09"
-    },
-    {
-      "id": "save-zelda-tears-kingdom-now-runs-natively",
-      "slug": "zelda-tears-kingdom-now-runs-natively",
-      "entry_path": "entries/zelda-tears-kingdom-now-runs-natively/index.md",
-      "title": "Zelda: Tears of the Kingdom Running Natively on Mac and iPhone",
-      "url": "https://github.com/ly05010419/MacNativeGames",
-      "source_post": "https://www.instagram.com/reel/DesEZmxJRt_/",
-      "image_url": "assets/thumbs/zelda-tears-kingdom-now-runs-natively.jpg",
-      "image_link_url": "https://github.com/ly05010419/MacNativeGames",
-      "creator": "@quickfinesse",
-      "medium": "web",
-      "tags": [
-        "emulation",
-        "open-source",
-        "github",
-        "game-porting"
-      ],
-      "technique_ids": [
-        "category-subversion",
-        "process-as-proof"
-      ],
-      "notes": "A reel by @quickfinesse showing Zelda: Tears of the Kingdom running natively on Mac and iPhone, linking two GitHub projects, MacNativeGames and SkyRecomp; source points to the first repo.",
-      "what_it_is": "A reel by @quickfinesse showing Zelda: Tears of the Kingdom running natively on Mac and iPhone, linking two GitHub projects, MacNativeGames and SkyRecomp; source points to the first repo.",
-      "why_it_works": "The charge is category subversion: a flagship console game on hardware it was never sold for. The repos are the proof, turning a claim that sounds like a trick into inspectable code.",
-      "when_to_use": "Reference for native-port and recompilation projects as a design-engineering genre. Avoid presenting it as an official release; it is community tooling, with the fragility that implies.",
-      "provenance": "curated entry · Muse (agent)",
-      "saved_context": "Saved 2026-10-19",
-      "added_by": "Muse (agent)",
-      "date_saved": "2026-10-19"
     },
     {
       "id": "save-zgmf-x23s-ex-gundam-ex-saviour",
@@ -46431,7 +46090,7 @@
       "title": "Hong Bao Animation for Ronny Chieng",
       "url": "https://ronnychieng.com",
       "source_post": "https://www.instagram.com/p/CZR9FDyLg9A/",
-      "image_url": "assets/thumbs/zzdesign-hong-bao-animation.jpg",
+      "image_url": "",
       "image_link_url": "https://ronnychieng.com",
       "creator": "@zzdesign",
       "medium": "animation",
