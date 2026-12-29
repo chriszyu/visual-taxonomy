@@ -454,19 +454,20 @@ function setupBriefField(id, placeholder, choices) {
     option.setAttribute("role", "option");
     option.textContent = item.label;
     option.addEventListener("click", () => {
-      select(index);
+      select(index, true);
       field.focus({ preventScroll: true });
     });
     list.append(option);
     return option;
   });
 
-  function select(index) {
+  function select(index, commit = false) {
     const item = items[index];
     field.value = item.id;
     field.textContent = item.short || item.label;
     options.forEach((option, i) => option.setAttribute("aria-selected", String(index === i)));
     closeBriefMenu();
+    if (commit) updateBrief();
   }
 
   function highlight(index) {
@@ -493,7 +494,7 @@ function setupBriefField(id, placeholder, choices) {
     if (key === "Escape" && list.hidden) return;
     event.stopPropagation();
     if (key === "Escape") closeBriefMenu();
-    else if (key === "Enter" || key === " ") list.hidden ? open() : select(cursor);
+    else if (key === "Enter" || key === " ") list.hidden ? open() : select(cursor, true);
     else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
       if (list.hidden) open();
       if (key === "Home") highlight(0);
@@ -564,11 +565,20 @@ function setupPalette() {
   $("paletteDone").addEventListener("click", () => closePopover(true));
 }
 
-function clearBriefState() {
+function showBriefMatches(expanded) {
+  const button = $("briefMatches");
+  button.setAttribute("aria-expanded", String(expanded));
+  button.textContent = expanded ? "Hide matching moves" : "View matching moves";
+  $("briefResults").hidden = !expanded;
+}
+
+function clearBriefState(resetForm = true) {
   appState.appliedBrief = null;
   appState.briefResult = null;
-  syncBriefForm(null);
+  if (resetForm) syncBriefForm(null);
   renderFilters();
+  $("briefMatches").hidden = true;
+  showBriefMatches(false);
   $("briefResults").replaceChildren();
   $("briefOrbit").hidden = true;
   $("briefClear").hidden = true;
@@ -633,14 +643,13 @@ function renderFilters(brief = appState.appliedBrief) {
 
 function applyBrief(brief) {
   if (!renderFilters(brief)) {
-    clearBriefState();
-    if (!$("briefPopover").hidden) $("briefResults").textContent = "Choose a filter or enter a brief to highlight matches.";
+    clearBriefState(false);
     return;
   }
   appState.appliedBrief = brief;
   const result = scoreBrief(appState.index, currentSaves(), brief);
   appState.briefResult = result;
-  $("briefOrbit").hidden = !result.top.length;
+  $("briefMatches").hidden = false;
   $("briefClear").hidden = false;
   $("briefResults").innerHTML = result.top.length
     ? result.top
@@ -659,6 +668,17 @@ function applyBrief(brief) {
   applyFilterHighlight();
 }
 
+function updateBrief() {
+  applyBrief({
+    goalId: $("briefGoal").value,
+    beat: $("briefBeat").value,
+    intensity: $("briefIntensity").value,
+    labels: { goalId: $("briefGoal").textContent, beat: $("briefBeat").textContent, intensity: $("briefIntensity").textContent },
+    moods: new Set([...$("briefMoods").querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.mood)),
+    briefText: $("briefText").value.trim(),
+  });
+}
+
 function setupBriefTranslator() {
   new ResizeObserver(() => {
     $("commandWrap").style.setProperty("--filter-height", ($("activeBrief").offsetHeight + 7) + "px");
@@ -675,19 +695,12 @@ function setupBriefTranslator() {
   for (const button of $("briefMoods").children) {
     button.addEventListener("click", () => {
       button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+      updateBrief();
     });
   }
-  $("briefRun").addEventListener("click", () => {
-    applyBrief({
-      goalId: $("briefGoal").value,
-      beat: $("briefBeat").value,
-      intensity: $("briefIntensity").value,
-      labels: { goalId: $("briefGoal").textContent, beat: $("briefBeat").textContent, intensity: $("briefIntensity").textContent },
-      moods: new Set([...$("briefMoods").querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.mood)),
-      briefText: $("briefText").value.trim(),
-    });
-    if (appState.briefResult?.top.length) closePopover(true);
-  });
+  $("briefText").addEventListener("input", updateBrief);
+  $("briefDone").addEventListener("click", () => closePopover(true));
+  $("briefMatches").addEventListener("click", () => showBriefMatches($("briefResults").hidden));
   $("clearFilters").addEventListener("click", () => {
     appState.engine.clearCategorySelection();
     appState.filters = createVisualFilters();
