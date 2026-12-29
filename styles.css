@@ -12,7 +12,9 @@
   --hud-hover: rgb(255 160 70 / 9%);
   --hud-glass: rgb(17 11 9 / 72%);
   --hud-rim: rgb(255 135 46 / 24%);
-  --hud-ink: rgb(250 244 238 / 80%);
+  --hud-ink: #c8bfb6;
+  --hud-prompt: #ffc18a;
+  --hud-scan: rgb(255 209 161 / 2.5%);
   --toolbar-bg: rgba(18, 21, 28, 0.94);
   --toolbar-line: rgba(236, 234, 228, 0.18);
   --selected: rgba(236, 234, 228, 0.14);
@@ -54,7 +56,9 @@
   --hud-hover: rgb(165 64 0 / 9%);
   --hud-glass: rgb(250 249 248 / 81%);
   --hud-rim: rgb(214 94 15 / 18%);
-  --hud-ink: rgb(27 32 39 / 82%);
+  --hud-ink: #453d37;
+  --hud-prompt: #803a0b;
+  --hud-scan: rgb(75 37 0 / 2.5%);
   --toolbar-bg: rgba(247, 248, 249, 0.96);
   --toolbar-line: rgba(27, 32, 39, 0.2);
   --selected: rgba(27, 32, 39, 0.15);
@@ -1071,7 +1075,7 @@ code {
   --active-frame: inset 0 0 0 1px var(--hud-edge), inset 0 0 10px var(--hud-glow), 0 0 9px var(--hud-glow);
 }
 
-.command-bar, .tool-popover, #loadError {
+.tool-popover, #loadError {
   background: var(--toolbar-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -1081,54 +1085,80 @@ code {
 
 .command-bar {
   position: relative;
+  z-index: 0;
   --ink-dim: var(--hud-ink);
   --hud-active: var(--hud-selection);
-  background-image:
-    linear-gradient(to right, var(--hud-rim), transparent 48px, transparent calc(100% - 48px), var(--hud-rim)),
-    linear-gradient(var(--hud-rim), transparent 16px, transparent calc(100% - 16px), var(--hud-rim));
-  border-color: var(--hud-edge);
-  box-shadow: 0 0 12px var(--hud-glow), var(--shadow-sm);
+  --frame: var(--hud-edge);
   display: flex;
   align-items: center;
   gap: 12px;
+  border: 1px solid transparent;
   border-radius: 2px;
   padding: 8px 12px 8px 18px;
 }
 
+/* Clip only the glass and brackets so tooltips and focus rings can extend outside. */
+.command-bar::before,
+.command-bar::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  --end: calc(100% - var(--cut));
+  clip-path: polygon(var(--cut) 0, var(--end) 0, 100% var(--cut), 100% var(--end),
+                     var(--end) 100%, var(--cut) 100%, 0 var(--end), 0 var(--cut));
+  /* Each diagonal extends one stroke width inside the 45-degree cut. */
+  --stroke-end: calc(var(--cut) * .7071 + var(--stroke));
+  --corners:
+    linear-gradient(135deg, currentColor var(--stroke-end), transparent var(--stroke-end)),
+    linear-gradient(225deg, currentColor var(--stroke-end), transparent var(--stroke-end)),
+    linear-gradient(315deg, currentColor var(--stroke-end), transparent var(--stroke-end)),
+    linear-gradient(45deg, currentColor var(--stroke-end), transparent var(--stroke-end));
+  border: var(--stroke) solid currentColor;
+  background-origin: border-box;
+}
+
+.command-bar::before {
+  inset: -1px;
+  --cut: 8px;
+  --stroke: 1px;
+  color: var(--frame);
+  background-color: var(--toolbar-bg);
+  background-image:
+    var(--corners),
+    repeating-linear-gradient(var(--hud-scan) 0 1px, transparent 1px 3px),
+    linear-gradient(to right, var(--hud-rim), transparent 48px, transparent calc(100% - 48px), var(--hud-rim)),
+    linear-gradient(var(--hud-rim), transparent 16px, transparent calc(100% - 16px), var(--hud-rim));
+}
+
+.command-bar::after {
+  inset: -6px;
+  --cut: 11px;
+  --stroke: 2px;
+  color: var(--hud);
+  background-image: var(--corners);
+  --mark: linear-gradient(black 0 0);
+  mask: var(--mark) top left, var(--mark) top right, var(--mark) bottom left, var(--mark) bottom right;
+  mask-size: 21px 21px;
+  mask-repeat: no-repeat;
+}
+
 /* Let the images tint the glass only when their details can be blurred. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .command-bar {
+  .command-bar::before {
     background-color: var(--hud-glass);
     -webkit-backdrop-filter: blur(12px) saturate(75%);
     backdrop-filter: blur(12px) saturate(75%);
   }
 }
 
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .command-bar {
-    background: var(--surface-solid);
+@media (prefers-reduced-transparency: reduce) {
+  .command-bar::before {
+    background-color: var(--surface-solid);
+    background-image: var(--corners);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-}
-
-/* Short corner marks echo the selection brackets without covering controls. */
-.command-bar::before,
-.command-bar::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  inset: -1px;
-  border-inline: 1px solid var(--hud);
-  opacity: .62;
-  height: 7px;
-  background: linear-gradient(var(--hud) 0 0) left top / 7px 1px no-repeat,
-              linear-gradient(var(--hud) 0 0) right top / 7px 1px no-repeat;
-}
-
-.command-bar::after {
-  top: auto;
-  transform: scaleY(-1);
 }
 
 .search-group, .tool-group {
@@ -1141,7 +1171,7 @@ code {
   flex: 1;
   gap: 8px;
   min-width: 0;
-  color: var(--ink-dim);
+  color: var(--hud-prompt);
 }
 
 .tool-group::before {
@@ -1175,10 +1205,10 @@ code {
   padding: 0;
 }
 
-#searchInput::placeholder { color: var(--ink-dim); }
+#searchInput::placeholder { color: var(--hud-prompt); opacity: 1; }
 #searchInput::-webkit-search-cancel-button { display: none; }
 .search-group:focus-within, .cmd-count { color: var(--hud); }
-.command-bar:has(#searchInput:focus) { border-color: var(--hud); }
+.command-bar:has(#searchInput:focus) { --frame: var(--hud); }
 #searchInput { caret-color: var(--hud); }
 .cmd-count {
   font: 10px var(--mono);
@@ -1953,6 +1983,9 @@ code {
 
 #paletteToggle[aria-busy="true"] { cursor: progress; }
 @media (forced-colors: active) {
+  .command-bar { background: Canvas; border-color: CanvasText; }
+  .command-bar::before, .command-bar::after { display: none; }
+  #searchInput:focus-visible { outline: 2px solid Highlight; }
   .command-bar [aria-pressed="true"], .command-bar [aria-expanded="true"] {
     outline: 1px solid Highlight;
     outline-offset: -2px;
