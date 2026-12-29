@@ -478,6 +478,10 @@ let archiveCache = null;
 export async function loadArchiveSaves(index, existingRefs, archiveSlugs = []) {
   if (!archiveCache) {
     const res = await fetch("data/ux-resources.json");
+    if (res.status === 404) {
+      archiveCache = { resources: [] };
+      return { totalRaw: 0, saves: [] };
+    }
     if (!res.ok) throw new Error(`Failed to load data/ux-resources.json (${res.status})`);
     archiveCache = await res.json();
   }

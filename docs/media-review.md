@@ -2,6 +2,13 @@
 
 Owner direction for #37: private personal reference capture may proceed under the boundaries below. Discovery, live visual review, media retention and distribution are independent decisions; public distribution remains separate.
 
+## Public demo sign-off (2026-12-29)
+
+The owner explicitly authorized separating personal Instagram saves from the public GitHub Pages demo:
+
+- **Removed from public Git (`entries/`, `assets/thumbs/`, `data/ux-resources.json`):** all 1,467 Instagram-linked entries, 34 Instagram-linked thumbnails, and `data/ux-resources.json` (moved reversibly to local `private-library/` outside Git and mounted automatically by `scripts/preview.mjs`).
+- **Authorized public demo thumbnails:** clean `640×400` WebP website screenshots in `assets/thumbs/` strictly for the curated non-Instagram public demo set, with gallery provenance recorded in each entry's `source_post`. No Instagram screenshots or personal archive rows are redistributed publicly.
+
 ## Public inventory at 5873634
 
 | Cohort | Tracked thumbnails | Public use documented per asset | Proposed disposition |
