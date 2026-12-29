@@ -474,9 +474,10 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
 export function previewLayout(vw, bottom, { tx, ty, radius }, pinned, previous) {
   if (bottom < 100 || vw < 100) return { pin: null, hover: null };
   const side = Math.floor(Math.min(240, vw * 0.4, bottom * 0.34));
+  const pinHeight = side + 35; // One title line aligned with the 34px dismiss button.
   const pin = pinned ? {
-    x: vw - side - Math.round(Math.min(64, vw * 0.055)), y: bottom - side - 46,
-    w: side, h: side + 46,
+    x: vw - side - Math.round(Math.min(64, vw * 0.055)), y: bottom - pinHeight,
+    w: side, h: pinHeight,
   } : null;
   const right = pin && vw >= bottom ? pin.x - 14 : vw - 10;
   const floor = pin && vw < bottom ? pin.y - 14 : bottom;
@@ -528,31 +529,23 @@ export function drawPreview(ctx, node, image, box, pinned = false) {
   ctx.drawImage(image, x + (w - fit.w) / 2, top + (w - fit.h) / 2, fit.w, fit.h);
 
   // Float the label over the field with a dark halo for bright thumbnails.
-  const textWidth = pinned ? w - 38 : w;
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = "rgba(5, 7, 10, 0.94)";
-  ctx.lineWidth = 2.5;
-  function caption(value, cy) {
-    const text = fitText(ctx, value, textWidth);
-    if (!text) return;
+  ctx.font = '500 12px "Space Grotesk", sans-serif';
+  const text = fitText(ctx, node.label, pinned ? w - 38 : w);
+  if (text) {
+    const cy = y + (pinned ? 17 : 11);
     ctx.save();
     ctx.filter = "blur(5px)";
     ctx.fillStyle = "rgba(5, 7, 10, 0.92)";
     ctx.fillRect(x - 5, cy - 9, ctx.measureText(text).width + 10, 18);
     ctx.restore();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(5, 7, 10, 0.94)";
+    ctx.lineWidth = 2.5;
+    ctx.fillStyle = "#ffb56b";
     ctx.strokeText(text, x, cy);
     ctx.fillText(text, x, cy);
-  }
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffb56b";
-  ctx.font = '500 12px "Space Grotesk", sans-serif';
-  caption(node.label, y + 11);
-  if (pinned) {
-    ctx.fillStyle = "#e5b688";
-    ctx.font = '11px "IBM Plex Mono", monospace';
-    const coords = `X ${Math.round(node.tx)}   Y ${Math.round(node.ty)}`;
-    caption(coords, y + 28);
   }
   ctx.restore();
 }

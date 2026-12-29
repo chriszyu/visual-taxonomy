@@ -236,7 +236,7 @@ test("comparison previews preserve the whole image, label both, and connect only
     const frame = ctx.calls.find(c => c.name === "fillRect");
     assert.deepEqual(frame.args, [box.x - 1, frameTop - 1, box.w + 2, box.w + 2]);
     const titles = captions.map(c => c.args[0]);
-    assert.deepEqual(titles, pinned ? ["Reference", "X 24   Y -55"] : ["Reference"]);
+    assert.deepEqual(titles, ["Reference"], "each preview shows only its title");
     assert.equal(ctx.calls.some(c => c.name === "lineTo"), pinned);
   }
 });
