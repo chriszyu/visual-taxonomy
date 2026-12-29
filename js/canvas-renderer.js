@@ -469,6 +469,35 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
   ctx.restore();
 }
 
+// Draw on the pointer-transparent overlay. Keep the original thumbnail
+// and its hit area intact, even when the preview spans other cells.
+export function drawHoverPreview(ctx, node, image, { vw, bottom, radius, attention, relativeZoom, palette }) {
+  if (!image?.complete || !image.naturalWidth || !image.naturalHeight || attention < 0.45) return;
+  const pad = 12;
+  const size = Math.min(240 * clamp(Math.sqrt(relativeZoom), 0.55, 1.15), vw * 0.4, bottom * 0.38);
+  const { w, h } = fitImage(image.naturalWidth, image.naturalHeight, size, size);
+  const tile = fitImage(image.naturalWidth, image.naturalHeight, node.curW, node.curH);
+  if (w < tile.w * 1.2) return;
+
+  const { sx: x, sy: y } = node;
+  const gap = Math.min(radius + 10, Math.max(x, vw - x) - w - pad);
+  if (gap < node.curW / 2 + pad) return;
+  const left = x + gap + w <= vw - pad ? Math.floor(x + gap) : Math.ceil(x - gap - w);
+  const top = clamp(Math.round(y - h / 2), pad, bottom - h - pad);
+
+  ctx.save();
+  ctx.globalAlpha = smoothstep((attention - 0.45) / 0.45);
+  ctx.shadowColor = "rgba(0,0,0,0.8)";
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = palette.opHex[node.opId] || palette.defaultHex;
+  ctx.fillRect(left - 1, top - 1, w + 2, h + 2);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = palette.nodeBg;
+  ctx.fillRect(left, top, w, h);
+  ctx.drawImage(image, left, top, w, h);
+  ctx.restore();
+}
+
 export function drawSelectionBrackets(ctx, s) {
   const { vw, vh, dpr, fullBlend, palette: pal, immersionKey, pinnedNode } = s;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

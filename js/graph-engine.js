@@ -11,6 +11,7 @@ import {
   clamp01,
   drawBackground,
   drawEdgesAndCanvasNodes,
+  drawHoverPreview,
   drawSelectionBrackets,
   smoothstep,
 } from "./canvas-renderer.js";
@@ -991,6 +992,10 @@ export class GraphEngine {
       att: "",
       clsMask: 0,
     };
+    if (n.kind === "save") {
+      card.thumb = el.querySelector(".save-thumb");
+      if (card.thumb) card.thumb.onload = () => { this.dirtyLens = true; };
+    }
     this.domCards.set(n.key, card);
     return card;
   }
@@ -1116,7 +1121,10 @@ export class GraphEngine {
       this.dragMoved = true;
       this.stage.classList.remove("is-panning");
     };
-    const hideReticle = () => this.stage.classList.remove("has-mouse");
+    const hideReticle = () => {
+      this.stage.classList.remove("has-mouse");
+      this.dirtyLens = true;
+    };
     window.addEventListener("blur", hideReticle);
     this.stage.addEventListener("pointercancel", (e) => {
       hideReticle();
@@ -1384,6 +1392,20 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
+  hoverPreviewSlot(node) {
+    if (!this.fixedSlots || this.draggingCam || this.isDetailLocked() ||
+        !this.stage.classList.contains("has-mouse") || !this.isTargetEligible(node)) return null;
+    // The field can move out from under a stationary pointer on zoom-out.
+    const underPointer = n => Math.abs(n.sx - this.lens.tx) <= n.curW / 2 + HIT_PAD &&
+      Math.abs(n.sy - this.lens.ty) <= n.curH / 2 + HIT_PAD;
+    if (underPointer(node)) return node;
+    // A repeated Matrix cell can be hovered without moving the original pin.
+    if (this.meta.storyRows && node.key === this.pinnedKey) {
+      return this.renderNodes.find(n => n.copy && n.key === node.key && underPointer(n));
+    }
+    return null;
+  }
+
   startLoop() {
     const tick = (nowMs) => {
       const dt = Math.min(0.04, Math.max(0.001, (nowMs - (this.lastMs || nowMs)) / 1000));
@@ -1447,6 +1469,15 @@ export class GraphEngine {
           pinnedNode: this.nodeMap.get(this.pinnedKey),
           immersionKey: this.isDetailLocked() ? this.immersionKey : null,
         });
+        const hover = this.domCards.get(this.hoveredKey);
+        const slot = hover?.thumb && this.hoverPreviewSlot(hover.node);
+        if (slot) {
+          const image = hover.thumb.complete ? hover.thumb : this.thumbCache.get(previewUrl(hover.node.data, "small"));
+          drawHoverPreview(this.lensCtx, slot, image, {
+            vw: this.vw, bottom: this.vh - this.toolbarInset, radius: this.lens.radius, attention: hover.node.att,
+            relativeZoom: this.cam.zoom / this.cam.baseScale, palette: this.palette,
+          });
+        }
         this.dirtyLens = false;
       }
 
@@ -1828,11 +1859,14 @@ export class GraphEngine {
       const isHovered = isMatch && key === effKey && key === this.hoveredKey;
       const isDimmed = hasFilter && !isMatch;
       const isFull = isImm && this.isDetailLocked() && isMatch && this.fullBlend > 0.35;
-      if (n.kind === "save" && (isImm || isPinned) && !isFull && w >= 210 && !card.previewRequested) {
+      // Start with the thumbnail during a sweep. Upgrade only after hover settles.
+      const settledHover = isHovered && !card.previewRequested && n.att > 0.98 && this.hoverPreviewSlot(n);
+      const largeCard = (isImm || isPinned) && w >= 210;
+      if (card.thumb && !isFull && !card.previewRequested && (settledHover || largeCard)) {
         card.previewRequested = true;
-        const thumb = el.querySelector(".save-thumb");
+        const thumb = card.thumb;
         const large = previewUrl(n.data, "large");
-        if (thumb && large && thumb.getAttribute("src") !== large && !this.cb.isPreviewUnavailable?.(large)) {
+        if (large && thumb.getAttribute("src") !== large && !this.cb.isPreviewUnavailable?.(large)) {
           // Keep the thumbnail visible if the higher-resolution file is slow or absent.
           const preload = new Image();
           preload.onload = () => { thumb.src = large; };

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   buildPalette,
   drawEdgesAndCanvasNodes,
+  drawHoverPreview,
   drawSelectionBrackets,
 } from "../js/canvas-renderer.js";
 
@@ -192,4 +193,27 @@ test("canvas renderer draws square node containers while preserving circular gly
   // The animated cursor is separate from the stationary selection brackets.
   assert.equal(overlayCtx.calls.filter(c => c.name === "arc").length, 0);
   assert.equal(overlayCtx.calls.filter(c => c.name === "lineTo").length, 8);
+});
+
+test("hover previews preserve aspect ratio, leave the tile clear and fit above the toolbar", () => {
+  const palette = buildPalette({}, { ink: "#ffffff", nodeBg: "#000000", label: "#666" });
+  const image = { complete: true, naturalWidth: 480, naturalHeight: 800 };
+  const ctx = createRecordingCtx();
+  for (const [sx, sy] of [[30, 24], [770, 566]]) {
+    const node = Object.freeze({ sx, sy, curW: 46, curH: 32 });
+    const view = { vw: 800, bottom: 590, radius: 148, attention: 1, palette, relativeZoom: 1 };
+    drawHoverPreview(ctx, node, image, view);
+    const [, left, top, w, h] = ctx.calls.find(c => c.name === "drawImage").args;
+    assert.ok(h > 180 && Math.abs(w / h - 0.6) < 0.001);
+    assert.ok(left >= 12 && left + w <= view.vw - 12);
+    assert.ok(top >= 12 && top + h <= view.bottom - 12);
+    assert.ok(left > sx + node.curW || left + w < sx - node.curW);
+    ctx.calls.length = 0;
+    drawHoverPreview(ctx, node, image, { ...view, relativeZoom: 0.25 });
+    assert.ok(ctx.calls.find(c => c.name === "drawImage").args[4] < h);
+    ctx.calls.length = 0;
+    drawHoverPreview(ctx, { ...node, curW: 340, curH: 260 }, image, view);
+    drawHoverPreview(ctx, node, null, view);
+    assert.equal(ctx.calls.length, 0, "skip redundant or unavailable previews");
+  }
 });
