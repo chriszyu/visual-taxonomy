@@ -7,9 +7,12 @@
   --hud-line: rgb(255 166 89 / 26%);
   --hud-edge: rgb(255 160 70 / 76%);
   --hud-active: rgb(255 141 40 / 12%);
+  --hud-selection: rgb(75 39 12 / 68%);
   --hud-glow: rgb(255 132 37 / 17%);
   --hud-hover: rgb(255 160 70 / 9%);
-  --hud-glass: rgb(15 18 24 / 88%);
+  --hud-glass: rgb(17 11 9 / 72%);
+  --hud-rim: rgb(255 135 46 / 24%);
+  --hud-ink: rgb(250 244 238 / 80%);
   --toolbar-bg: rgba(18, 21, 28, 0.94);
   --toolbar-line: rgba(236, 234, 228, 0.18);
   --selected: rgba(236, 234, 228, 0.14);
@@ -47,8 +50,11 @@
   --hud-edge: rgb(165 64 0 / 68%);
   --hud-glow: rgb(164 71 0 / 9%);
   --hud-active: rgb(255 128 24 / 15%);
+  --hud-selection: rgb(255 220 186 / 64%);
   --hud-hover: rgb(165 64 0 / 9%);
-  --hud-glass: rgb(250 249 248 / 91%);
+  --hud-glass: rgb(250 249 248 / 81%);
+  --hud-rim: rgb(214 94 15 / 18%);
+  --hud-ink: rgb(27 32 39 / 82%);
   --toolbar-bg: rgba(247, 248, 249, 0.96);
   --toolbar-line: rgba(27, 32, 39, 0.2);
   --selected: rgba(27, 32, 39, 0.15);
@@ -1075,14 +1081,35 @@ code {
 
 .command-bar {
   position: relative;
-  background: linear-gradient(var(--hud-hover), transparent 35%) var(--hud-glass);
-  border-color: var(--hud-line);
-  box-shadow: var(--shadow-sm);
+  --ink-dim: var(--hud-ink);
+  --hud-active: var(--hud-selection);
+  background-image:
+    linear-gradient(to right, var(--hud-rim), transparent 48px, transparent calc(100% - 48px), var(--hud-rim)),
+    linear-gradient(var(--hud-rim), transparent 16px, transparent calc(100% - 16px), var(--hud-rim));
+  border-color: var(--hud-edge);
+  box-shadow: 0 0 12px var(--hud-glow), var(--shadow-sm);
   display: flex;
   align-items: center;
   gap: 12px;
   border-radius: 2px;
   padding: 8px 12px 8px 18px;
+}
+
+/* Let the images tint the glass only when their details can be blurred. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .command-bar {
+    background-color: var(--hud-glass);
+    -webkit-backdrop-filter: blur(12px) saturate(75%);
+    backdrop-filter: blur(12px) saturate(75%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .command-bar {
+    background: var(--surface-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* Short corner marks echo the selection brackets without covering controls. */
