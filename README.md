@@ -27,6 +27,53 @@ Visual Taxonomy maps every reference along a single decision path:
 
 Six storytelling verbs (**Orient · Focus · Contrast · Progress · Reveal · Connect**) branch into **12 decision routes** and **36 concrete moves**. Each move carries **triggers**, **avoid-when redirects**, **story beats**, **visual intensity** (*Minimal / Balanced / Loud*), **complementary pairings**, and **Before → Move → After sequences**. The public library includes **131 curated live-site references** covering all 36 moves.
 
+## Get started with your Instagram saves
+
+No coding required — everything stays private in your browser.
+
+1. **Download your saves from Instagram:**
+   Open Instagram → **Settings** → **Accounts Center** → **Your information and permissions** → **Download your information** → select **Saved** and choose **JSON** format. When the download arrives, unzip it and find `saved_posts.json`.
+2. **Import them into Visual Taxonomy:**
+   Open the [live interactive library](https://chriszyu.github.io/visual-taxonomy/), click the **Share** button on the bottom toolbar → **Import saves**, and pick `saved_posts.json`. Review the suggested moves, then click **Save selected**. Your saves stay in your browser (`localStorage`) — nothing is uploaded.
+   *(Tip: If you add saves with no images, press **`D`** to switch from **Images only** to **All** so they appear right away.)*
+3. **Or let AI sort them for you first:**
+   Paste this starter prompt into ChatGPT, Claude, or Gemini and attach your `saved_posts.json` (or a handful of screenshots/links):
+
+   ```text
+   Help me turn my Instagram saves into a personal Visual Taxonomy library.
+
+   1. Read the 36 storytelling moves here:
+      https://chriszyu.github.io/visual-taxonomy/data/taxonomy.json
+   2. Look through my attached saved_posts.json (or screenshots/links).
+   3. Skip memes, recipes, errands, and "watch later" posts that aren't visual
+      storytelling references.
+   4. For each real visual reference, write:
+      - title: short, clear name
+      - creator: handle or studio name
+      - url: the post or project link
+      - technique_ids: 1–2 matching IDs from taxonomy.json (leave [] if you
+        can't actually see the visual — never guess)
+      - notes: 1 plain-English sentence on why it works
+   5. Return a downloadable JSON array I can drop straight into
+      Share -> Import saves on https://chriszyu.github.io/visual-taxonomy/
+   ```
+
+4. **Design using your own taste:**
+   Once your library is loaded, click **Share → Export library JSON** and paste this into any AI chat:
+
+   ```text
+   I'm making: [DESCRIBE YOUR PROJECT — e.g. a calm portfolio landing page,
+   a launch teaser reel, a poster for a coffee shop].
+
+   Using the taxonomy (https://chriszyu.github.io/visual-taxonomy/data/taxonomy.json)
+   and my attached visual-taxonomy-references.json:
+   1. Pick 2–3 storytelling moves whose trigger fits my goal (and note what to
+      avoid from avoid_when).
+   2. Pull the closest matching saves from my own collection and explain what
+      mechanism to borrow — without copying their look.
+   3. Turn that into a short visual direction I can start from.
+   ```
+
 ## What you can do
 
 - **Switch across 4 morphing views (`V` / `1–4`):** Move between **Radial** (compact elliptical rings), **Flow** (top-down `01 → 04` waterfall), **Orbit** (focus rings around any pinned item), and **Matrix** (contact sheet grouped by **Story** or **Color**).
