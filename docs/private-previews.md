@@ -55,7 +55,7 @@ Example index
 }
 ```
 
-The slugs list names private image pairs. Images only includes every available public and private preview, ignoring any legacy `sample` list. Radial adds staggered rings as the collection grows. In Matrix each save appears under its first assigned move while its links to other moves remain intact. An unavailable index falls back to the public dataset. Saves with failed previews drop out of Images only and remain available in All. Private paths live outside exported records.
+The slugs list names private image pairs. An optional `excludedIds` list holds reversible do-not-use decisions keyed by stable record ID (matching the portable ID syntax `^[a-z0-9][a-z0-9_-]{0,127}$`, for example `["save-example", "ux-resource-001"]`). Keep it outside Git. Excluded records are omitted from Explorer datasets, search results, Brief matches, counts, and normal JSON exports while keeping underlying source records recoverable (removing an ID and reloading restores both the record and its private preview). Images only includes every available public and private preview, ignoring any legacy `sample` list. Radial adds staggered rings as the collection grows. In Matrix each save appears under its first assigned move while its links to other moves remain intact. An unavailable index falls back to the public dataset. Saves with failed previews drop out of Images only and remain available in All. Private paths live outside exported records.
 
 The image view adapts spatial-index and zoom-as-navigation from [Saved Index](../entries/saved-index/index.md), visual-metaphor from [Taxonomy of Visuals](../entries/taxonomy-of-visuals/index.md) and object-constancy-morph from [Continuous UI](../entries/continuous-ui/index.md).
 

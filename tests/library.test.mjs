@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  buildTaxonomyIndex, createEligibilityPolicy, normalizeRef, parseCsv, parseImportedJson,
-  libraryReferences, prepareImport, readLocalLibrary, STORAGE_KEY, updateLocalLibrary,
+  buildExportPayload, buildTaxonomyIndex, createEligibilityPolicy, loadArchiveSaves,
+  loadCoreData, normalizeExcludedIds, normalizeRef, parseCsv, parseImportedJson,
+  libraryReferences, prepareImport, readLocalLibrary, scoreBrief, STORAGE_KEY, updateLocalLibrary,
 } from "../js/data.js";
+import { previewUrl, withImages } from "../js/previews.js";
 
 const index = buildTaxonomyIndex(JSON.parse(readFileSync(new URL("../data/taxonomy.json", import.meta.url))));
 const record = id => ({ id, title: "Example " + id, technique_ids: ["match-cut"] });
@@ -141,4 +143,73 @@ test("search follows secondary moves, routes and intents while respecting all fi
   }
   assert.equal(createEligibilityPolicy(index, saves, "Spatial Index", brief).eligibleSaveCount, 0);
   assert.equal(createEligibilityPolicy(index, saves, "Match Cut", null, null, "op:reveal").eligibleSaveCount, 0);
+});
+
+test("private excludedIds hide curated and archive records across datasets, search, brief, counts, and exports until restored", async t => {
+  const taxonomyRaw = JSON.parse(readFileSync(new URL("../data/taxonomy.json", import.meta.url)));
+  const curatedHidden = {
+    id: "save-hidden-curated", slug: "hidden-curated", title: "Hidden Curated Poster",
+    url: "https://hidden.example/curated", technique_ids: ["match-cut"],
+  };
+  const curatedKept = {
+    id: "save-kept-curated", slug: "kept-curated", title: "Kept Curated Poster",
+    url: "https://kept.example/curated", technique_ids: ["match-cut"],
+  };
+  const archivePayload = {
+    resources: [
+      { id: "ux-resource-901", title: "Hidden Archive Card", external_url: "https://hidden.example/archive", resource_type: "pattern" },
+      { id: "ux-resource-902", title: "Duplicate Of Hidden Curated", external_url: "https://www.hidden.example/curated/", resource_type: "pattern" },
+      { id: "ux-resource-903", title: "Kept Archive Card", external_url: "https://kept.example/archive", resource_type: "pattern" },
+    ],
+  };
+
+  let manifest = {
+    slugs: ["hidden-curated", "kept-curated"],
+    archiveSlugs: ["ux-resource-901", "ux-resource-903"],
+    excludedIds: ["save-hidden-curated", "ux-resource-901", "../invalid"],
+  };
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (url === "data/taxonomy.json") return new Response(JSON.stringify(taxonomyRaw));
+    if (url === "data/references.json") {
+      return new Response(JSON.stringify({ references: [curatedHidden, curatedKept] }), {
+        headers: { "X-Preview-Media": "1" },
+      });
+    }
+    if (url === "media/index.json") return new Response(JSON.stringify(manifest));
+    if (url === "data/ux-resources.json") return new Response(JSON.stringify(archivePayload));
+    throw new Error("Unexpected fetch: " + url);
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  assert.deepEqual([...normalizeExcludedIds(manifest.excludedIds)], ["save-hidden-curated", "ux-resource-901"]);
+
+  // Hidden pass: both curated and archive records omitted everywhere, duplicate does not leak back in.
+  const first = await loadCoreData();
+  const firstArchive = await loadArchiveSaves(first.index, first.seedRefs, first.archiveSlugs);
+  const firstAll = libraryReferences({
+    localRefs: [], seedRefs: first.seedRefs, archiveRefs: firstArchive.saves, excludedIds: first.excludedIds,
+  });
+  assert.deepEqual(firstAll.map(r => r.id), ["save-kept-curated", "ux-resource-903"]);
+  assert.deepEqual(withImages(firstAll).map(r => r.id), ["save-kept-curated", "ux-resource-903"]);
+  assert.equal(createEligibilityPolicy(first.index, firstAll, "Hidden").eligibleSaveCount, 0);
+  const hiddenBrief = scoreBrief(first.index, firstAll, { goalId: "progress", briefText: "match cut" });
+  assert.deepEqual(hiddenBrief.matchedSaves.map(m => m.ref.id), ["save-kept-curated"]);
+  assert.deepEqual(buildExportPayload(first.index, firstAll).references.map(r => r.id), ["save-kept-curated", "ux-resource-903"]);
+  assert.equal(previewUrl(first.seedRefs.find(r => r.id === "save-hidden-curated"), "small"), "");
+  assert.equal(previewUrl(firstArchive.saves.find(r => r.id === "ux-resource-901"), "small"), "");
+  // Underlying source records remain intact for restoration.
+  assert.equal(first.seedRefs.length, 2);
+
+  // Restore pass: clearing excludedIds brings back both records and their private previews.
+  manifest = { ...manifest, excludedIds: [] };
+  const restored = await loadCoreData();
+  const restoredArchive = await loadArchiveSaves(restored.index, restored.seedRefs, restored.archiveSlugs);
+  const restoredAll = libraryReferences({
+    localRefs: [], seedRefs: restored.seedRefs, archiveRefs: restoredArchive.saves, excludedIds: restored.excludedIds,
+  });
+  assert.deepEqual(restoredAll.map(r => r.id), ["save-hidden-curated", "save-kept-curated", "ux-resource-901", "ux-resource-903"]);
+  assert.deepEqual(withImages(restoredAll).map(r => r.id), ["save-hidden-curated", "save-kept-curated", "ux-resource-901", "ux-resource-903"]);
+  assert.deepEqual(buildExportPayload(restored.index, restoredAll).references.map(r => r.id), ["save-hidden-curated", "save-kept-curated", "ux-resource-901", "ux-resource-903"]);
 });

@@ -51,6 +51,7 @@ const appState = {
   localRefs: [],
   archiveRefs: [],
   archiveSlugs: [],
+  excludedIds: new Set(),
   archiveLoaded: false,
   dataset: "images",
   matrixGroup: "story",
@@ -1286,12 +1287,13 @@ function trackVisualViewport() {
 /* ---------- Boot ---------- */
 async function init() {
   trackVisualViewport();
-  const { index, seedRefs, archiveSlugs } = await loadCoreData();
+  const { index, seedRefs, archiveSlugs, excludedIds } = await loadCoreData();
   const params = new URLSearchParams(location.search);
   if (params.has("all")) appState.dataset = "all";
   if (VIEW_ORDER.includes(params.get("view"))) appState.view = params.get("view");
   appState.index = index;
   appState.seedRefs = seedRefs;
+  appState.excludedIds = new Set(excludedIds);
   const { refs: localRefs } = syncLocalLibrary();
   window.addEventListener("storage", event => {
     if (event.key !== STORAGE_KEY && event.key !== null) return;
@@ -1299,7 +1301,10 @@ async function init() {
     if (appState.engine) refreshGraph(false, false);
   });
   appState.archiveSlugs = archiveSlugs;
-  if (archiveSlugs.length || appState.dataset === "all" || !withImages([...localRefs, ...seedRefs]).length) {
+  const startupRefs = libraryReferences({
+    localRefs, seedRefs, archiveRefs: [], excludedIds: appState.excludedIds,
+  });
+  if (archiveSlugs.length || appState.dataset === "all" || !withImages(startupRefs).length) {
     await ensureArchiveLoaded();
   }
 

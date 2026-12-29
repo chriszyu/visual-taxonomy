@@ -458,6 +458,16 @@ export function normalizeRef(index, raw, origin = "local") {
   };
 }
 
+const RECORD_ID_RE = /^[a-z0-9][a-z0-9_-]{0,127}$/i;
+
+export function normalizeExcludedIds(ids) {
+  const out = new Set();
+  for (const id of ids || []) {
+    if (typeof id === "string" && RECORD_ID_RE.test(id)) out.add(id);
+  }
+  return out;
+}
+
 export async function loadCoreData() {
   const [taxRes, refsRes] = await Promise.all([
     fetch("data/taxonomy.json"),
@@ -470,19 +480,24 @@ export async function loadCoreData() {
   const index = buildTaxonomyIndex(taxonomy);
   const seedRefs = (refsData.references || []).map((r) => normalizeRef(index, r, "seed"));
   let archiveSlugs = [];
+  let excludedIds = [];
   // Only the private host advertises a preview index. Pages stays entirely static.
   if (refsRes.headers?.get("X-Preview-Media") === "1") {
     try {
       const res = await fetch("media/index.json", { cache: "no-store" });
       if (!res.ok) throw Error(String(res.status));
       const manifest = await res.json();
-      registerPreviews(seedRefs, manifest);
-      if (Array.isArray(manifest.archiveSlugs)) archiveSlugs = manifest.archiveSlugs;
+      const excludedSet = normalizeExcludedIds(manifest.excludedIds);
+      excludedIds = [...excludedSet];
+      registerPreviews(seedRefs.filter((r) => !excludedSet.has(r.id)), manifest);
+      if (Array.isArray(manifest.archiveSlugs)) {
+        archiveSlugs = manifest.archiveSlugs.filter((id) => !excludedSet.has(id));
+      }
     } catch {
       console.warn("Private previews unavailable. Showing public images only.");
     }
   }
-  return { index, seedRefs, archiveSlugs };
+  return { index, seedRefs, archiveSlugs, excludedIds };
 }
 
 let archiveCache = null;
@@ -533,14 +548,16 @@ export async function loadArchiveSaves(index, existingRefs, archiveSlugs = []) {
 
 // Keep the archive cache independent of tab-local edits. Removing a local
 // duplicate makes its archive counterpart available again without a reload.
-export function libraryReferences({ localRefs, seedRefs, archiveRefs }) {
-  if (!localRefs.length) return [...seedRefs, ...archiveRefs];
+export function libraryReferences({ localRefs, seedRefs, archiveRefs, excludedIds }) {
+  const excluded = excludedIds instanceof Set ? excludedIds : normalizeExcludedIds(excludedIds);
+  const keep = (r) => !excluded.has(r.id);
+  if (!localRefs.length) return [...seedRefs, ...archiveRefs].filter(keep);
   const ids = new Set(localRefs.map(r => r.id));
   const urls = new Set(localRefs.map(r => normalizeUrl(r.url)).filter(Boolean));
   const titles = new Set(localRefs.map(r => r.title.toLowerCase().trim()));
   return [...localRefs, ...seedRefs, ...archiveRefs.filter(r =>
     !ids.has(r.id) && !urls.has(normalizeUrl(r.url)) && !titles.has(r.title.toLowerCase().trim())
-  )];
+  )].filter(keep);
 }
 
 // Read damaged libraries without turning a partial read into a writable snapshot.
@@ -1106,8 +1123,8 @@ export function prepareImport(index, rows, existingRefs) {
   return { items, skipped };
 }
 
-export function exportReferencesJson(index, refs, filename = "visual-taxonomy-references.json") {
-  const payload = {
+export function buildExportPayload(index, refs) {
+  return {
     title: "Visual Taxonomy — exported references",
     version: "1.0.0",
     exportedAt: new Date().toISOString(),
@@ -1120,7 +1137,10 @@ export function exportReferencesJson(index, refs, filename = "visual-taxonomy-re
       }),
     })),
   };
-  downloadJson(JSON.stringify(payload, null, 2), filename);
+}
+
+export function exportReferencesJson(index, refs, filename = "visual-taxonomy-references.json") {
+  downloadJson(JSON.stringify(buildExportPayload(index, refs), null, 2), filename);
 }
 
 export function downloadJson(text, filename) {
