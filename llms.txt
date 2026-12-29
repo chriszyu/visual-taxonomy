@@ -12,6 +12,7 @@ Choose a storytelling intent, then a decision route, then a move based on trigge
 ## Machine-readable contract
 - [Canonical taxonomy JSON](https://chriszyu.github.io/visual-taxonomy/data/taxonomy.json): versioned decision-first data.
 - [Taxonomy JSON Schema](https://chriszyu.github.io/visual-taxonomy/data/taxonomy.schema.json): structural contract.
+- [Curated public references JSON](https://chriszyu.github.io/visual-taxonomy/data/references.json): 131 curated live-site examples mapped to canonical technique IDs.
 - [Data contract and validation](https://github.com/chriszyu/visual-taxonomy/blob/main/docs/taxonomy-data.md): fields, stable identifiers, validation and citation.
 
 ## Optional
