@@ -12,6 +12,7 @@ import {
   drawBackground,
   drawEdgesAndCanvasNodes,
   drawPreview,
+  loadingPattern,
   previewLayout,
   drawSelectionBrackets,
   smoothstep,
@@ -450,6 +451,7 @@ export class GraphEngine {
     };
     img.onerror = () => {
       this.thumbCache.set(url, null);
+      this.markDirty(false);
       this.cb.onPreviewError?.(url);
     };
     img.src = url;
@@ -1270,12 +1272,28 @@ export class GraphEngine {
   previewImage(node) {
     if (!node) return null;
     const thumb = this.domCards.get(node.key)?.thumb;
-    return thumb?.complete && thumb.naturalWidth ? thumb : this.thumbCache.get(previewUrl(node.data, "small"));
+    if (thumb?.complete && thumb.naturalWidth) return thumb;
+    const cached = this.thumbCache.get(previewUrl(node.data, "small"));
+    return cached ?? (thumb?.complete === false ? thumb : null);
   }
 
   startLoop() {
+    // Only redraw layers with visible pending images, at most 12 times/sec
+    // for the shimmer itself. Normal navigation keeps its own frame rate.
+    let fieldPending = false, lensPending = false;
+    let frame = 0;
+    const patterns = [];
+    const getPattern = () => patterns[frame] ??= loadingPattern(this.edgeCtx, frame);
     const tick = (nowMs) => {
       this.rafId = 0;
+      if (fieldPending || lensPending || this.dirtyEdges || this.dirtyLens) {
+        const next = this.prefersReducedMotion() ? 0 : Math.floor(nowMs * 0.012) % 20;
+        if (frame !== next) {
+          frame = next;
+          this.dirtyEdges ||= fieldPending;
+          this.dirtyLens ||= lensPending;
+        }
+      }
       const dt = Math.min(0.04, Math.max(0.001, (nowMs - (this.lastMs || nowMs)) / 1000));
       this.lastMs = nowMs;
 
@@ -1300,7 +1318,12 @@ export class GraphEngine {
       }
       if (this.dirtyEdges) {
         this.promotedSet = this.getPromotedSet();
+        fieldPending = false;
         drawEdgesAndCanvasNodes(this.edgeCtx, {
+          getLoadingPattern: () => {
+            fieldPending = true;
+            return getPattern();
+          },
           vw: this.vw,
           vh: this.vh,
           dpr: this.dpr,
@@ -1341,7 +1364,7 @@ export class GraphEngine {
         const hover = this.hoverPreview();
         const pinImage = this.previewImage(pin);
         const boxes = previewLayout(this.vw, this.vh - this.toolbarInset, this.lens,
-          Boolean(pinImage?.naturalWidth), this.hoverBox);
+          Boolean(pinImage), this.hoverBox);
         this.pinBox = boxes.pin && { ...boxes.pin, key: pin.key };
         this.hoverBox = boxes.hover;
         if (this.dismissPin) {
@@ -1352,12 +1375,18 @@ export class GraphEngine {
           }
         }
         this.stage.classList.toggle("over-pin", this.overPin(this.lens.tx, this.lens.ty));
-        if (this.pinBox) drawPreview(this.lensCtx, pin, pinImage, this.pinBox, true);
-        if (hover) drawPreview(this.lensCtx, hover, this.previewImage(hover), this.hoverBox);
+        lensPending = false;
+        const lensPattern = () => {
+          lensPending = true;
+          return getPattern();
+        };
+        if (this.pinBox) drawPreview(this.lensCtx, pin, pinImage, this.pinBox, true, lensPattern);
+        if (hover) drawPreview(this.lensCtx, hover, this.previewImage(hover), this.hoverBox, false, lensPattern);
         this.dirtyLens = false;
       }
 
-      if (this.needsStep || this.dirtyBg || this.dirtyEdges || this.dirtyNodes || this.dirtyLens) {
+      const scanning = (fieldPending || lensPending) && !this.prefersReducedMotion();
+      if (scanning || this.needsStep || this.dirtyBg || this.dirtyEdges || this.dirtyNodes || this.dirtyLens) {
         this.scheduleFrame();
       }
     };

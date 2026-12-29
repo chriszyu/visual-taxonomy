@@ -373,6 +373,26 @@ code {
   border-radius: 0;
 }
 
+/* Stop the scan as soon as either image is usable, including a low-res preview. */
+.save-media:has(> .save-thumb:not(.is-loaded))::before,
+.node-full-stage-media:has(> img):not(:has(> .is-loaded))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, #ff913821 35%, #ffd091c9 50%, #ff913821 65%) 50% / 320px 100%;
+  mask: radial-gradient(circle at 1px 1px, black 1px, transparent 1.3px) 0 0 / 4px 4px;
+  animation: image-scan 1.7s linear infinite;
+}
+
+@keyframes image-scan {
+  to { background-position-x: calc(50% + 320px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-media::before, .node-full-stage-media::before { animation: none !important; }
+}
+
 .node-full-media-small {
   z-index: 1;
   border-radius: 0;

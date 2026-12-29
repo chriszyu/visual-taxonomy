@@ -256,6 +256,24 @@ export function drawBackground(ctx, s) {
   ctx.restore();
 }
 
+// One seamless screen-space tile for the whole field, independent of graph zoom.
+export function loadingPattern(ctx, frame) {
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = 160;
+  const dots = tile.getContext("2d");
+  for (let y = 0; y < 40; y++) {
+    for (let x = 0; x < 40; x++) {
+      const grain = ((x * 31 + y * 17 + x * y * 7) % 101) / 101;
+      const phase = (x + y - frame * 2 + grain * 4) * Math.PI / 20;
+      const pulse = ((1 + Math.cos(phase)) / 2) ** 7;
+      dots.fillStyle = pulse > 0.8 ? "#ffdb99" : "#ff9138";
+      dots.globalAlpha = (0.16 + pulse * 0.76) * (0.32 + grain * 0.68);
+      dots.fillRect(4 * x, 4 * y, 2, 2);
+    }
+  }
+  return ctx.createPattern(tile, "repeat");
+}
+
 export function drawEdgesAndCanvasNodes(ctx, s) {
   const {
     vw,
@@ -400,8 +418,9 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     const url = n.kind === "save" && previewUrl(n.data, "small");
     if (url && !thumbCache.has(url)) requestThumb(url);
     const img = url && thumbCache.get(url);
+    const pending = img && !img.complete;
     const loaded = img && img.complete && img.naturalWidth > 0;
-    if (n.kind === "save" && !loaded && w < 46 && !isActive && !(hasFilter && isMatch)) {
+    if (n.kind === "save" && !loaded && !pending && w < 46 && !isActive && !(hasFilter && isMatch)) {
       ctx.fillStyle = `rgba(${opRgb},0.52)`;
       ctx.beginPath();
       ctx.arc(n.sx, n.sy, clamp(h * 0.16, 1, 3), 0, Math.PI * 2);
@@ -420,6 +439,9 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
         ctx.clip();
         ctx.drawImage(img, n.sx - box.w / 2, n.sy - box.h / 2, box.w, box.h);
         ctx.restore();
+      } else if (pending) {
+        ctx.fillStyle = s.getLoadingPattern();
+        ctx.fillRect(x, y, w, h);
       } else {
         ctx.save();
         ctx.clip();
@@ -453,7 +475,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       ctx.font = `${n.kind === "operation" ? 600 : 500} ${fontSize.toFixed(1)}px ${n.kind === "domain" ? '"IBM Plex Mono", monospace' : '"Space Grotesk", sans-serif'}`;
       ctx.fillStyle = n.kind === "domain" ? pal.inkDim : pal.ink;
       if (n.kind === "save") {
-        if (!loaded && h >= 34 && w >= 66) {
+        if (!loaded && !pending && h >= 34 && w >= 66) {
           ctx.fillStyle = pal.captionBg;
           ctx.fillRect(x + 1, y + h - 16, w - 2, 15);
           ctx.fillStyle = pal.ink;
@@ -497,11 +519,12 @@ export function previewLayout(vw, bottom, { tx, ty, radius }, pinned, previous) 
   return { pin, hover: { x: Math.round(x), y: Math.round(y), w, h, dx, dy } };
 }
 
-export function drawPreview(ctx, node, image, box, pinned = false) {
-  if (!box || !image?.naturalWidth || !image.naturalHeight) return;
+export function drawPreview(ctx, node, image, box, pinned = false, getLoadingPattern) {
+  if (!box || !image) return;
+  const pending = image.complete === false;
+  if (!pending && (!image.naturalWidth || !image.naturalHeight)) return;
   const { x, y, w, h } = box;
   const top = y + h - w;
-  const fit = fitImage(image.naturalWidth, image.naturalHeight, w, w);
   ctx.save();
   ctx.strokeStyle = "#ff9d42";
   ctx.lineWidth = 1;
@@ -530,7 +553,13 @@ export function drawPreview(ctx, node, image, box, pinned = false) {
   ctx.fillRect(x - 1, top - 1, w + 2, w + 2);
   ctx.fillStyle = "#0b0e13";
   ctx.fillRect(x, top, w, w);
-  ctx.drawImage(image, x + (w - fit.w) / 2, top + (w - fit.h) / 2, fit.w, fit.h);
+  if (pending) {
+    ctx.fillStyle = getLoadingPattern();
+    ctx.fillRect(x, top, w, w);
+  } else {
+    const fit = fitImage(image.naturalWidth, image.naturalHeight, w, w);
+    ctx.drawImage(image, x + (w - fit.w) / 2, top + (w - fit.h) / 2, fit.w, fit.h);
+  }
 
   // Float the label over the field with a dark halo for bright thumbnails.
   ctx.font = '500 12px "Space Grotesk", sans-serif';
