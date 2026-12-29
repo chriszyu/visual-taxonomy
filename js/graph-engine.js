@@ -632,7 +632,7 @@ export class GraphEngine {
     return this.meta.view === "flow" ? 10 : 4;
   }
 
-  fitToView(padding = 64, immediate = false) {
+  fitToView(padding = 64, immediate = false, orbitZoom = null) {
     if (!this.nodes.length) return;
     let widestSave = 0;
     let minX = Infinity,
@@ -685,6 +685,7 @@ export class GraphEngine {
     this.cam.overview = { x: cx, y: cy - offsetScreenY / this.cam.minZoom };
     // The largest slot (including its hover gutter) should fit on a phone.
     this.cam.slotLimit = Math.min(orbit ? 2.5 : 5.6, (this.vw - 32) / (widestSave + this.slotGutter));
+    if (orbit && orbitZoom != null) z = clamp(orbitZoom, this.cam.minZoom, this.cam.slotLimit);
     this.cam.tx = orbit ? 0 : cx;
     this.cam.ty = (orbit ? 0 : cy) - offsetScreenY / z;
     if (table || flow) {
@@ -1392,18 +1393,19 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
-  hoverPreviewSlot(node) {
-    if (!this.fixedSlots || this.draggingCam || this.isDetailLocked() ||
-        !this.stage.classList.contains("has-mouse") || !this.isTargetEligible(node)) return null;
+  previewNode() {
+    if (!this.fixedSlots || this.isDetailLocked()) return null;
+    // A visible pin owns the preview even as hover highlights other tiles.
+    const pin = this.nodeMap.get(this.pinnedKey);
+    if (pin?.kind === "save" && this.isTargetEligible(pin) &&
+        pin.sx >= 0 && pin.sx <= this.vw && pin.sy >= 0 && pin.sy <= this.vh - this.toolbarInset) return pin;
+
+    const hover = this.nodeMap.get(this.hoveredKey);
+    if (this.draggingCam || !this.stage.classList.contains("has-mouse") ||
+        hover?.kind !== "save" || !this.isTargetEligible(hover)) return null;
     // The field can move out from under a stationary pointer on zoom-out.
-    const underPointer = n => Math.abs(n.sx - this.lens.tx) <= n.curW / 2 + HIT_PAD &&
-      Math.abs(n.sy - this.lens.ty) <= n.curH / 2 + HIT_PAD;
-    if (underPointer(node)) return node;
-    // A repeated Matrix cell can be hovered without moving the original pin.
-    if (this.meta.storyRows && node.key === this.pinnedKey) {
-      return this.renderNodes.find(n => n.copy && n.key === node.key && underPointer(n));
-    }
-    return null;
+    return Math.abs(hover.sx - this.lens.tx) <= hover.curW / 2 + HIT_PAD &&
+      Math.abs(hover.sy - this.lens.ty) <= hover.curH / 2 + HIT_PAD ? hover : null;
   }
 
   startLoop() {
@@ -1469,13 +1471,14 @@ export class GraphEngine {
           pinnedNode: this.nodeMap.get(this.pinnedKey),
           immersionKey: this.isDetailLocked() ? this.immersionKey : null,
         });
-        const hover = this.domCards.get(this.hoveredKey);
-        const slot = hover?.thumb && this.hoverPreviewSlot(hover.node);
-        if (slot) {
-          const image = hover.thumb.complete ? hover.thumb : this.thumbCache.get(previewUrl(hover.node.data, "small"));
-          drawHoverPreview(this.lensCtx, slot, image, {
-            vw: this.vw, bottom: this.vh - this.toolbarInset, radius: this.lens.radius, attention: hover.node.att,
+        const preview = this.previewNode();
+        const thumb = this.domCards.get(preview?.key)?.thumb;
+        if (thumb) {
+          const image = thumb.complete ? thumb : this.thumbCache.get(previewUrl(preview.data, "small"));
+          drawHoverPreview(this.lensCtx, preview, image, {
+            vw: this.vw, bottom: this.vh - this.toolbarInset, radius: this.lens.radius, attention: preview.att,
             relativeZoom: this.cam.zoom / this.cam.baseScale, palette: this.palette,
+            pointer: preview.key === this.pinnedKey && this.lens.active ? this.lens : null,
           });
         }
         this.dirtyLens = false;
@@ -1819,6 +1822,7 @@ export class GraphEngine {
       }
     }
 
+    const preview = this.previewNode();
     for (const key of promoted) {
       const n = this.nodeMap.get(key);
       if (!n) continue;
@@ -1860,9 +1864,9 @@ export class GraphEngine {
       const isDimmed = hasFilter && !isMatch;
       const isFull = isImm && this.isDetailLocked() && isMatch && this.fullBlend > 0.35;
       // Start with the thumbnail during a sweep. Upgrade only after hover settles.
-      const settledHover = isHovered && !card.previewRequested && n.att > 0.98 && this.hoverPreviewSlot(n);
+      const settledPreview = n === preview && (isPinned || n.att > 0.98);
       const largeCard = (isImm || isPinned) && w >= 210;
-      if (card.thumb && !isFull && !card.previewRequested && (settledHover || largeCard)) {
+      if (card.thumb && !isFull && !card.previewRequested && (settledPreview || largeCard)) {
         card.previewRequested = true;
         const thumb = card.thumb;
         const large = previewUrl(n.data, "large");

@@ -209,6 +209,12 @@ test("hover previews preserve aspect ratio, leave the tile clear and fit above t
     assert.ok(top >= 12 && top + h <= view.bottom - 12);
     assert.ok(left > sx + node.curW || left + w < sx - node.curW);
     ctx.calls.length = 0;
+    const pointer = { tx: left + w / 2, ty: top + h / 2 };
+    drawHoverPreview(ctx, node, image, { ...view, pointer });
+    const [, px, py] = ctx.calls.find(c => c.name === "drawImage").args;
+    assert.ok(pointer.tx < px || pointer.tx > px + w || pointer.ty < py || pointer.ty > py + h,
+      "the pinned preview moves clear of the pointer");
+    ctx.calls.length = 0;
     drawHoverPreview(ctx, node, image, { ...view, relativeZoom: 0.25 });
     assert.ok(ctx.calls.find(c => c.name === "drawImage").args[4] < h);
     ctx.calls.length = 0;

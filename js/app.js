@@ -408,7 +408,7 @@ function jumpToNode(key, orbit = false) {
     if (orbit) setView("orbit");
     return true;
   }
-  if (orbit) {
+  if (orbit || appState.view === "orbit") {
     appState.engine.exitImmersion(false);
     appState.engine.setPinned(key);
     setView("orbit");
@@ -1352,9 +1352,13 @@ async function init() {
           updateStatus();
           return;
         }
-        // Keep the current rings stable for comparison and second clicks.
-        // Choosing Orbit again explicitly rebuilds them around the new pin.
         appState.focusKey = n?.key ?? null;
+        const { engine, view } = appState;
+        if (view === "orbit" && n?.kind === "save" && !engine.isDetailLocked() && engine.meta.focusKey !== n.key) {
+          applyCurrentLayout(false, false);
+          engine.fitToView(56, false, engine.cam.tz);
+          return;
+        }
         updateStatus();
       },
       onImmersionChange: (n) => {

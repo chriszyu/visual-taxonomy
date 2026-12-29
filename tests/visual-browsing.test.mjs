@@ -100,6 +100,39 @@ test("Orbit keeps the closest palette near the selected image", () => {
   assert.ok(radius("2") < radius("3") && radius("3") < radius("1"));
 });
 
+test("regrouping Orbit centers the new pin above the toolbar at the current zoom", async () => {
+  const h = await mountGraphHarness({ index, saves: fixture, view: "orbit" });
+  try {
+    const { engine } = h;
+    const [first, next] = h.pickDistinctSaves();
+    const profiles = new Map();
+    const regroup = (node, zoom = null) => {
+      engine.setPinned(node.key);
+      engine.applyLayout(computeLayout("orbit", index, fixture, engine.nodes, { focusKey: node.key, profiles }));
+      engine.fitToView(56, false, zoom);
+      h.settle();
+    };
+    regroup(first);
+    h.wheel(next.sx, next.sy, -180);
+    h.settle();
+    const zoom = engine.cam.zoom;
+    assert.ok(zoom > engine.cam.baseScale);
+    regroup(next, zoom);
+    assert.equal(engine.cam.zoom, zoom);
+    assert.equal(engine.previewNode()?.key, next.key);
+    assert.equal(next.sx, engine.vw / 2);
+    assert.ok(Math.abs(next.sy - (engine.vh - engine.toolbarInset + 16) / 2) < 1);
+    assert.ok(Math.hypot(first.x, first.y) > 0);
+    h.pointerDown(next.sx, next.sy);
+    h.pointerUp(next.sx, next.sy);
+    h.settle();
+    assert.ok(engine.isDetailLocked());
+    assert.equal(engine.previewNode(), null);
+  } finally {
+    h.destroy();
+  }
+});
+
 test("visual facets combine alternatives within each dimension and intersect with search and Brief", () => {
   const filters = createVisualFilters();
   assert.equal(matchesVisual(null, filters), true);
@@ -297,14 +330,19 @@ for (const view of ["flow", "orbit", "matrix"]) {
       assert.deepEqual([b.sx, b.sy], [x, y]);
       click(a.sx, a.sy);
       assert.equal(engine.pinnedKey, a.key);
+      h.pointerLeave();
+      h.settle();
+      assert.equal(engine.previewNode()?.key, a.key, "leaving the field preserves the preview");
       h.pointerMove(x, y);
       h.settle();
       assert.equal(engine.hoveredKey, b.key);
+      assert.equal(engine.previewNode()?.key, a.key, "hover cannot replace the pinned preview");
       assert.deepEqual([b.sx, b.sy], [x, y]);
       assert.ok(Math.abs(a.sx - x) >= (a.curW + b.curW) / 2 ||
         Math.abs(a.sy - y) >= (a.curH + b.curH) / 2, "selection leaves the neighbor uncovered");
       click(x, y);
       assert.equal(engine.pinnedKey, b.key);
+      assert.equal(engine.previewNode()?.key, b.key, "a new selection switches the preview");
       assert.equal(engine.isDetailLocked(), false);
 
       h.wheel(x, y, -2500);
