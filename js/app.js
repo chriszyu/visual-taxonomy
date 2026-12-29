@@ -56,6 +56,7 @@ const appState = {
   dataset: "images",
   matrixGroup: "story",
   profiles: new Map(),
+  sampleRun: 0,
   filters: createVisualFilters(),
   unavailable: new Set(),
   visibleRefs: [],
@@ -168,12 +169,13 @@ function refreshGraph(immediate = false, refit = true) {
   applyFilterHighlight(false);
   applyCurrentLayout(immediate, refit);
   // Resolve new samples together so the field only has to settle once.
+  const run = ++appState.sampleRun;
   const missing = images.filter(ref => !appState.profiles.has(ref.id));
   if (missing.length) {
     $("paletteToggle").setAttribute("aria-busy", "true");
     sampleThumbnails(missing, appState.engine).then(samples => {
-      if (appState.visibleRefs !== saves) return;
-      for (const ref of missing) appState.profiles.set(ref.id, samples.get(ref.id) || null);
+      for (const [id, profile] of samples) appState.profiles.set(id, profile);
+      if (run !== appState.sampleRun) return;
       $("paletteToggle").removeAttribute("aria-busy");
       applyFilterHighlight(false);
       if (!appState.engine.isDetailLocked()) applyCurrentLayout(false, appState.view === "orbit" || isColorMatrix());
@@ -1326,19 +1328,21 @@ async function init() {
     await ensureArchiveLoaded();
   }
 
-  // Batch missing thumbnail reports before rebuilding the filtered graph.
-  let pending;
+  // Batch staggered missing thumbnail reports before rebuilding the filtered graph.
+  const FAILURE_BATCH_MS = 80;
+  let pendingFailureTimer = null;
   function previewFailed(url) {
     if (!url || appState.unavailable.has(url)) return;
     appState.unavailable.add(url);
-    if (!pending) pending = requestAnimationFrame(() => {
-      pending = null;
+    clearTimeout(pendingFailureTimer);
+    pendingFailureTimer = setTimeout(() => {
+      pendingFailureTimer = null;
       const wasImmersed = Boolean(appState.engine.immersionKey);
       refreshGraph(false, !wasImmersed);
       if (wasImmersed && !appState.engine.immersionKey) {
         appState.engine.fitToView(56, false);
       }
-    });
+    }, FAILURE_BATCH_MS);
   }
   // Hide a failed preview without displacing the card or its text.
   document.addEventListener("error", event => {

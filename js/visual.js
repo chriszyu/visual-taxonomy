@@ -56,13 +56,46 @@ function distance(a, b) {
 }
 
 const samples = new WeakMap();
+const pending = new WeakMap();
+const SAMPLE_SIZE = 64;
+
+function analyzeImage(image, getCtx) {
+  if (samples.has(image)) return Promise.resolve({ ok: true, profile: samples.get(image) });
+  if (pending.has(image)) return pending.get(image);
+  const work = (async () => {
+    await image.decode();
+    const { canvas, ctx } = getCtx();
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+    ctx.drawImage(image, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+    const profile = describePixels(ctx.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data);
+    samples.set(image, profile);
+    return { ok: true, profile };
+  })().catch(() => {
+    // Release failed work without caching null so a later retry can succeed.
+    const { canvas } = getCtx();
+    if (canvas) canvas.width = SAMPLE_SIZE;
+    return { ok: false, profile: null };
+  }).finally(() => {
+    pending.delete(image);
+  });
+  pending.set(image, work);
+  return work;
+}
+
 export async function sampleThumbnails(saves, engine) {
-  const canvas = document.createElement("canvas");
   // Sample individual pixels so browser scaling kernels don't blend shadows
   // and highlights into false midtones along edges.
-  const size = 64;
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  let canvas = null;
+  let ctx = null;
+  const getCtx = () => {
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.width = canvas.height = SAMPLE_SIZE;
+      ctx = canvas.getContext("2d", { willReadFrequently: true });
+    }
+    return { canvas, ctx };
+  };
   const profiles = new Map();
   await Promise.all(saves.map(async save => {
     const url = previewUrl(save, "small");
@@ -72,17 +105,10 @@ export async function sampleThumbnails(saves, engine) {
       engine.preloadThumb(url);
       const image = engine.thumbCache.get(url);
       if (!image) return;
-      if (!samples.has(image)) {
-        await image.decode();
-        ctx.imageSmoothingEnabled = false;
-        ctx.clearRect(0, 0, size, size);
-        ctx.drawImage(image, 0, 0, size, size);
-        samples.set(image, describePixels(ctx.getImageData(0, 0, size, size).data));
-      }
-      profiles.set(save.id, samples.get(image));
+      const result = await analyzeImage(image, getCtx);
+      if (result.ok) profiles.set(save.id, result.profile);
     } catch {
-      // A missing image or inaccessible canvas leaves just this save unclassified.
-      canvas.width = size;
+      // Invalid URL or inaccessible preview leaves just this save unclassified.
     }
   }));
   return profiles;
