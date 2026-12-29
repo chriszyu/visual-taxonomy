@@ -11,7 +11,7 @@ const read = (file) => readFile(join(root, file), "utf8");
 const { references } = JSON.parse(await read("data/references.json"));
 const files = new Set([
   "index.html", "styles.css", "favicon.svg", "data/taxonomy.json", "data/references.json",
-  "data/ux-resources.json", "js/app.js", "js/graph-engine.js", "js/layouts.js", "js/data.js",
+  "js/app.js", "js/graph-engine.js", "js/layouts.js", "js/data.js",
   "js/glyphs.js", "js/canvas-renderer.js", "js/sound.js", "js/previews.js", "js/category-highlight.js", "js/visual.js",
   ...references.map(r => r.image_url).filter(p => /^(assets\/thumbs|entries\/[\w-]+)\/[\w-]+\.(webp|jpe?g|avif|png)$/.test(p)),
 ]);
@@ -28,6 +28,14 @@ if (process.argv[2] === "--build") {
 
 const media = await realpath(resolve(process.argv[2] || join(root, "../private-media")));
 if ((media + sep).startsWith(root)) throw Error("Keep the private media directory outside the repository.");
+let privateLib = null;
+try {
+  const candidate = await realpath(resolve(process.argv[3] || join(dirname(media), "private-library")));
+  if ((candidate + sep).startsWith(root)) throw Error("Keep the private library directory outside the repository.");
+  privateLib = candidate;
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 const types = {
   ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json",
   ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
@@ -84,8 +92,31 @@ const env = {
   ASSETS: {
     async fetch(request) {
       const file = new URL(request.url).pathname.slice(1) || "index.html";
-      if (!files.has(file)) return new Response(null, { status: 404 });
-      return new Response(request.method === "HEAD" ? null : await readFile(join(root, file)),
+      const head = request.method === "HEAD";
+      if (file === "data/references.json" && privateLib) {
+        const pubData = JSON.parse(await read("data/references.json"));
+        const privFile = await readMedia(privateLib, "references.json");
+        if (privFile) {
+          const privRefs = JSON.parse(privFile.body).references || [];
+          const seen = new Set((pubData.references || []).map(r => r.id));
+          const merged = [...(pubData.references || []), ...privRefs.filter(r => !seen.has(r.id))];
+          const body = JSON.stringify({ ...pubData, references: merged });
+          return new Response(head ? null : body, { headers: { "Content-Type": "application/json" } });
+        }
+      }
+      if (file === "data/ux-resources.json" && privateLib) {
+        const ux = await readMedia(privateLib, "ux-resources.json");
+        if (!ux) return new Response(null, { status: 404 });
+        return new Response(head ? null : ux.body, { headers: { "Content-Type": "application/json" } });
+      }
+      if (!files.has(file)) {
+        if (privateLib && /^assets\/thumbs\/[a-z0-9_-]+\.(webp|jpe?g|avif|png)$/i.test(file)) {
+          const thumb = await readMedia(join(privateLib, "thumbs"), file.slice(14));
+          if (thumb) return new Response(head ? null : thumb.body, { headers: { "Content-Type": types[extname(file).toLowerCase()] } });
+        }
+        return new Response(null, { status: 404 });
+      }
+      return new Response(head ? null : await readFile(join(root, file)),
         { headers: { "Content-Type": types[extname(file)] } });
     },
   },
