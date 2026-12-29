@@ -229,25 +229,6 @@ function setView(view) {
   applyCurrentLayout(false, true);
 }
 
-function setupThemeToggle() {
-  const root = document.documentElement;
-  const button = $("themeToggle");
-  function updateLabel() {
-    const light = root.dataset.theme === "light";
-    button.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
-    button.dataset.tip = light ? "Dark mode" : "Light mode";
-  }
-  updateLabel();
-  button.addEventListener("click", () => {
-    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-    updateLabel();
-    appState.engine?.refreshPalette();
-    try {
-      localStorage.setItem("visual-taxonomy-theme", root.dataset.theme);
-    } catch { /* Keep the current theme for this page when storage is blocked. */ }
-  });
-}
-
 function toggleSound() {
   const muted = isSoundEnabled();
   setSoundEnabled(!muted);
@@ -1305,7 +1286,6 @@ function trackVisualViewport() {
 
 /* ---------- Boot ---------- */
 async function init() {
-  setupThemeToggle();
   trackVisualViewport();
   const { index, seedRefs, archiveSlugs } = await loadCoreData();
   const params = new URLSearchParams(location.search);

@@ -25,7 +25,7 @@ import {
   shouldCategoryYieldProximity,
   toggleCategoryHighlight,
 } from "./category-highlight.js";
-import { LIGHT_OP_COLORS, OP_COLORS, STORY_AXES, domainFromUrl, isKeyEligible, opColor } from "./data.js";
+import { OP_COLORS, STORY_AXES, domainFromUrl, isKeyEligible, opColor } from "./data.js";
 import { previewUrl } from "./previews.js";
 import { glyphSvg } from "./glyphs.js";
 import { playHover, playPin } from "./sound.js";
@@ -155,14 +155,13 @@ export class GraphEngine {
 
   refreshPalette() {
     const root = document.documentElement;
-    const colors = root.dataset.theme === "light" ? LIGHT_OP_COLORS : OP_COLORS;
     const styles = getComputedStyle(root);
-    this.palette = buildPalette(colors, {
+    this.palette = buildPalette(OP_COLORS, {
       ink: styles.getPropertyValue("--ink").trim(),
       nodeBg: styles.getPropertyValue("--node-bg").trim(),
       label: styles.getPropertyValue("--graph-label").trim(),
     });
-    for (const [id, hex] of Object.entries(colors)) root.style.setProperty(`--op-${id}`, hex);
+    for (const [id, hex] of Object.entries(OP_COLORS)) root.style.setProperty(`--op-${id}`, hex);
     this.markDirty(true);
   }
 

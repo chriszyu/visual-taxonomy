@@ -70,7 +70,7 @@ The public app needs no build step, bundler, or backend. See [Private visual pre
 - **Compare in Orbit:** Pin an image and switch to **Orbit** (`3`). From the center out, rings group saves with shared storytelling moves and similar palettes, shared moves, and similar palettes across different stories.
 - **Group Matrix by Story or Color:** In Matrix (`4`), use the menu beside the Matrix icon to switch between **Story** (fixed taxonomy order) and **Color** (color families in rows, from **Muted** to **Balanced** to **Vivid**, with unsampled saves in **Unclassified**).
 - **Images-only default (`D`):** The toolbar opens on entries with visual previews (`Images only`). Press `D` (or add `?all` to the URL) to view the full collection of curated entries, browser saves, and the deduplicated archive.
-- **Appearance, sound & share:** Toggle dark or light mode with the sun/moon icon, mute or unmute subtle sound with `M`, and open **Share** for **Add save**, **Import saves** (JSON/CSV), and both export options. Import review shows up to 60 records per page. **Save selected** applies to every page. Expand **Import report** to check which rows were saved or skipped, including duplicate IDs.
+- **Sound & share:** Mute or unmute subtle sound with `M`, and open **Share** for **Add save**, **Import saves** (JSON/CSV), and both export options. Import review shows up to 60 records per page. **Save selected** applies to every page. Expand **Import report** to check which rows were saved or skipped, including duplicate IDs.
 
 ## For AI agents
 

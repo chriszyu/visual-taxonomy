@@ -161,7 +161,7 @@ function installDomStubs({ reducedMotion = false } = {}) {
   class FakeElement {}
   const bodyEl = makeElement("body");
   const docEl = {
-    dataset: { theme: "dark" },
+    dataset: {},
     style: { setProperty() {} },
   };
   globalThis.Element = FakeElement;
