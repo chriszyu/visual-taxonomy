@@ -77,9 +77,7 @@ export async function sampleThumbnails(saves, engine) {
         ctx.imageSmoothingEnabled = false;
         ctx.clearRect(0, 0, size, size);
         ctx.drawImage(image, 0, 0, size, size);
-        const profile = describePixels(ctx.getImageData(0, 0, size, size).data);
-        if (profile) profile.aspect = image.naturalWidth / image.naturalHeight;
-        samples.set(image, profile);
+        samples.set(image, describePixels(ctx.getImageData(0, 0, size, size).data));
       }
       profiles.set(save.id, samples.get(image));
     } catch {

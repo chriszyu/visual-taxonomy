@@ -101,7 +101,7 @@ code {
   user-select: none;
 }
 
-.stage.has-target { cursor: pointer; }
+.stage.has-target, .stage.over-pin { cursor: pointer; }
 
 #reticle {
   display: none;
@@ -110,7 +110,8 @@ code {
   left: 0;
   width: calc(304px * var(--cursor-scale, 1));
   height: calc(304px * var(--cursor-scale, 1));
-  z-index: 61;
+  /* Let the preview cards mask the moving rings. */
+  z-index: 59;
   pointer-events: none;
   fill: none;
   stroke: #ff983e;
@@ -133,10 +134,10 @@ code {
 @keyframes reticle-turn { to { transform: rotate(1turn); } }
 
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  .stage.has-mouse:hover:not(.is-panning, :has(.is-fullscreen-panel)) {
+  .stage.has-mouse:hover:not(.over-pin, .is-panning, :has(.is-fullscreen-panel)) {
     cursor: none;
   }
-  .stage.has-mouse:hover:not(.is-panning, :has(.is-fullscreen-panel)) #reticle {
+  .stage.has-mouse:hover:not(.over-pin, .is-panning, :has(.is-fullscreen-panel)) #reticle {
     display: block;
   }
 }
@@ -968,10 +969,6 @@ code {
   padding-inline: 12px;
   box-shadow: inset 0 1px var(--line);
   background: var(--node-bg);
-}
-
-.is-orbit-center .save-meta {
-  display: none;
 }
 
 .save-title {

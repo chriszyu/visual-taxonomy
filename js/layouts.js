@@ -6,7 +6,6 @@
  *   - matrix: structured Operation x Domain contact sheet
  */
 
-import { fitImage } from "./previews.js";
 import { computeStoryVector } from "./data.js";
 import { compareProfiles, orbitRelation, colorMatrix } from "./visual.js";
 
@@ -463,13 +462,7 @@ function computeFlow(index, saves) {
 // A save is a reference point for both storytelling and appearance.
 // Category-centered orbits still use the taxonomy graph below.
 function referenceOrbit(center, nodes, profiles, narrow) {
-  // The center is the preview. Reserve its footprint before packing the rings.
-  const size = narrow ? 336 : 480;
-  const aspect = profiles.get(center.id)?.aspect || 1;
-  const box = fitImage(aspect, 1, size, size);
-  const focal = { x: 0, y: 0, ...box, tier: 0, alpha: 1 };
-  const targets = new Map([[center.key, focal]]);
-  const clearance = [{ x: 0, y: 0, w: box.w + 48, h: box.h + 48 }];
+  const targets = new Map([[center.key, { x: 0, y: 0, w: 152, h: 102, tier: 0, alpha: 1 }]]);
   const buckets = [[], [], [], [], []];
   for (const node of nodes) {
     if (node === center) continue;
@@ -480,13 +473,13 @@ function referenceOrbit(center, nodes, profiles, narrow) {
   }
   const rings = [];
   const names = ["", "Story + palette", "Shared move", "Similar palette", "Other"];
-  let rx = box.w / 2 + 174, ry = box.h / 2 + 136;
+  let rx = narrow ? 242 : 292, ry = narrow ? 252 : 213;
   for (let tier = 1; tier <= 4; tier++) {
     const group = buckets[tier];
     if (!group.length) continue;
     group.sort((a, b) => a.score - b.score || a.node.key.localeCompare(b.node.key));
     const w = [0, 152, 126, 126, 88][tier], h = Math.round(w * 0.67);
-    const packed = packRings(group.length, w, h, rx, ry, clearance, narrow ? 1.85 : 1);
+    const packed = packRings(group.length, w, h, rx, ry, [], narrow ? 1.85 : 1);
     group.forEach(({ node }, i) => {
       const { x, y } = packed.chosenSlots[i];
       targets.set(node.key, {

@@ -231,7 +231,7 @@ contractTest(
 );
 
 contractTest(
-  "edge-clamped target stays selectable at visible clamped center and releases on miss",
+  "edge target stays selectable in its slot and releases on miss",
   "Baseline 4f0af55: empty-space miss after leaving edge-clamped card retains stale hover",
   async () => {
     const saves = buildSyntheticSaves(index);
@@ -240,14 +240,13 @@ contractTest(
       const edgeNode = h.engine.nodes
         .filter((n) => n.kind === "save")
         .sort((x, y) => x.sx - y.sx)[0];
-      // Force the node near the left viewport edge so hover pull clamps it inward.
+      // Force the node near the left viewport edge to check that hover leaves it in place.
       edgeNode.tx = edgeNode.x = h.engine.cam.x - (h.engine.vw * 0.5 - 12) / h.engine.cam.zoom;
       h.settle();
 
       h.pointerMove(edgeNode.sx, edgeNode.sy);
       h.settle();
-      const clamped = h.engine.nodeMap.get(edgeNode.key);
-      assert.ok(clamped.sx >= 16 + clamped.curW * 0.5 - 2, "clamped node should stay inside left margin");
+      assert.ok(Math.abs(edgeNode.sx - 12) < 1, "the edge tile stays under the cursor");
       assert.equal(h.getSnapshot().hoveredKey, edgeNode.key);
 
       const empty = h.findEmptyPoint();

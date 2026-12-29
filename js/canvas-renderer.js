@@ -469,75 +469,63 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
   ctx.restore();
 }
 
-// Draw on the pointer-transparent overlay. Keep the original thumbnail
-// and its hit area intact, even when the preview spans other cells.
-export function drawHoverPreview(ctx, node, image, { vw, bottom, radius, attention, relativeZoom, palette, pointer, center }) {
-  if (!image?.complete || !image.naturalWidth || !image.naturalHeight || attention < 0.45) return;
-  const pad = 12;
-  const size = Math.min(240 * clamp(Math.sqrt(relativeZoom), 0.55, 1.15), vw * 0.4, bottom * 0.38);
-  const { w, h } = fitImage(image.naturalWidth, image.naturalHeight, size, size);
-  const tile = fitImage(image.naturalWidth, image.naturalHeight, node.curW, node.curH);
-  if (w < tile.w * 1.2) return;
+// Keep the frame independent of image dimensions, loading and graph zoom.
+// Reserve a strip for the pin so the two previews can never cover one another.
+export function previewLayout(vw, bottom, { tx, ty, radius }, pinned, previous) {
+  if (bottom < 100 || vw < 100) return { pin: null, hover: null };
+  const side = Math.floor(Math.min(240, vw * 0.4, bottom * 0.34));
+  const pin = pinned ? {
+    x: vw - side - Math.round(Math.min(64, vw * 0.055)), y: bottom - side - 40,
+    w: side, h: side + 40,
+  } : null;
+  const right = pin && vw >= bottom ? pin.x - 14 : vw - 10;
+  const floor = pin && vw < bottom ? pin.y - 14 : bottom;
+  const w = Math.floor(Math.min(210, right * 0.38, (floor - 50) * 0.4));
+  const h = w + 26;
+  const gap = Math.round(Math.min(radius * 0.5, w * 0.45));
+  // Cross the seam by a few pixels before switching back.
+  const direction = (pos, seam, last) => Math.abs(pos - seam) < 10 && last ? last : pos < seam ? 1 : -1;
+  const dx = direction(tx, right / 2, previous?.dx);
+  const dy = direction(ty, Math.min(floor * 0.6, floor - h - 30), previous?.dy);
+  const x = clamp(tx + (dx > 0 ? gap : -gap - w), 10, right - w);
+  const y = clamp(ty + (dy > 0 ? gap : -gap - h), 10, floor - h);
+  return { pin, hover: { x: Math.round(x), y: Math.round(y), w, h, dx, dy } };
+}
 
-  const { sx: x, sy: y } = node;
-  const gap = Math.max(radius + 10, node.curW / 2 + pad);
-  const right = Math.min(Math.round(x + gap), vw - pad - w);
-  const leftSide = Math.max(Math.round(x - gap - w), pad);
-  const fitsRight = right >= x + node.curW / 2 + pad;
-  const fitsLeft = leftSide + w <= x - node.curW / 2 - pad;
-  let left = fitsRight && (right >= x + gap - 1 || !fitsLeft) ? right : leftSide;
-  let top = clamp(Math.round(y - h / 2), pad, bottom - h - pad);
-
-  // Keep a pinned image visible without covering the next click target.
-  const inWay = pointer && pointer.tx >= left - pad && pointer.tx <= left + w + pad &&
-    pointer.ty >= top - pad && pointer.ty <= top + h + pad;
-  if (inWay && fitsLeft && fitsRight) {
-    left = left === right ? leftSide : right;
-  } else if (inWay || (!fitsLeft && !fitsRight)) {
-    const above = y - node.curH / 2 - pad - h;
-    const below = y + node.curH / 2 + pad;
-    if (above < pad && below + h > bottom - pad) return;
-    top = above >= pad && (below + h > bottom - pad || pointer?.ty >= y) ? above : below;
-    left = clamp(Math.round(x - w / 2), pad, vw - w - pad);
-  }
-
-  if (center) {
-    // Keep both images visible for comparison. Prefer the usual hover position,
-    // then the closest clear spot alongside the center or the hovered tile.
-    const clear = (px, py, n) => Math.abs(px + w / 2 - n.sx) >= (w + n.curW) / 2 + pad ||
-      Math.abs(py + h / 2 - n.sy) >= (h + n.curH) / 2 + pad;
-    if (!clear(left, top, center)) {
-      const cx = center.sx, cy = center.sy;
-      const candidates = [
-        [leftSide, top], [right, top],
-        [cx - center.curW / 2 - pad - w, top], [cx + center.curW / 2 + pad, top],
-        [x - w / 2, cy - center.curH / 2 - pad - h], [x - w / 2, cy + center.curH / 2 + pad],
-        [x - w / 2, y - node.curH / 2 - pad - h], [x - w / 2, y + node.curH / 2 + pad],
-      ];
-      let nearest = Infinity;
-      for (const [px, py] of candidates) {
-        const a = clamp(px, pad, vw - pad - w);
-        const b = clamp(py, pad, bottom - pad - h);
-        const distance = Math.hypot(a + w / 2 - x, b + h / 2 - y);
-        if (distance < nearest && clear(a, b, center) && clear(a, b, node)) {
-          nearest = distance;
-          left = a;
-          top = b;
-        }
-      }
-    }
-  }
-
+export function drawPreview(ctx, node, image, box, pinned = false) {
+  if (!box || !image?.naturalWidth || !image.naturalHeight) return;
+  const { x, y, w, h } = box;
+  const titleH = h - w;
+  const fit = fitImage(image.naturalWidth, image.naturalHeight, w, w);
   ctx.save();
-  ctx.globalAlpha = smoothstep((attention - 0.45) / 0.45);
-  ctx.shadowColor = "rgba(0,0,0,0.8)";
-  ctx.shadowBlur = 16;
-  ctx.fillStyle = palette.opHex[node.opId] || palette.defaultHex;
-  ctx.fillRect(left - 1, top - 1, w + 2, h + 2);
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = palette.nodeBg;
-  ctx.fillRect(left, top, w, h);
-  ctx.drawImage(image, left, top, w, h);
+  ctx.strokeStyle = "#ff9d42";
+  ctx.lineWidth = 1;
+  if (pinned) {
+    const dx = x + w / 2 - node.sx;
+    const dy = y + h / 2 - node.sy;
+    const start = Math.min(1, node.curW / (2 * Math.abs(dx)), node.curH / (2 * Math.abs(dy)));
+    ctx.beginPath();
+    ctx.moveTo(node.sx + dx * start, node.sy + dy * start);
+    ctx.lineTo(x + w / 2, y + h / 2);
+    ctx.stroke();
+    drawCornerBrackets(ctx, x - 4, y - 4, w + 8, h + 8, 10);
+  }
+  ctx.fillStyle = pinned ? "#ff9d42" : "#ad743e";
+  ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+  ctx.fillStyle = "#0b0e13";
+  ctx.fillRect(x, y, w, h);
+  ctx.drawImage(image, x + (w - fit.w) / 2, y + titleH + (w - fit.h) / 2, fit.w, fit.h);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffb56b";
+  ctx.font = '500 12px "Space Grotesk", sans-serif';
+  ctx.fillText(fitText(ctx, node.label, w - 16), x + 8, y + 13);
+  if (pinned) {
+    ctx.fillStyle = "#e5b688";
+    ctx.font = '10px "IBM Plex Mono", monospace';
+    const coords = `X ${Math.round(node.tx)}   Y ${Math.round(node.ty)}`;
+    ctx.fillText(fitText(ctx, coords, w - 16), x + 8, y + 29);
+  }
   ctx.restore();
 }
 
