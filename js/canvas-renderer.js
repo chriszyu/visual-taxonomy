@@ -3,7 +3,7 @@
  * Draws:
  *   - background crosshair grid with optical lens refraction + view guides
  *   - batched bezier edges (<=6 dim strokes per frame) + non-promoted nodes
- *   - segmented optical reticle + corner lock-on brackets
+ *   - corner lock-on brackets for the pinned selection
  */
 
 import { fitImage, previewUrl } from "./previews.js";
@@ -469,45 +469,14 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
   ctx.restore();
 }
 
-export function drawReticleAndBrackets(ctx, s) {
-  const { vw, vh, dpr, lens, fullBlend, palette: pal, focusNode, immersionKey, draggingCam } = s;
+export function drawSelectionBrackets(ctx, s) {
+  const { vw, vh, dpr, fullBlend, palette: pal, immersionKey, pinnedNode } = s;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, vw, vh);
 
   const fade = 1 - smoothstep((fullBlend - 0.05) / 0.45);
   if (fade < 0.02) return;
 
-  const activeRgb = focusNode ? (pal.opRgb[focusNode.opId] || pal.defaultRgb) : pal.accentRgb;
-
-  // 1. Segmented optical reticle ring
-  const ringOp = lens.strength * fade;
-  if (ringOp > 0.02 && lens.radius >= 20 && !draggingCam) {
-    const { sx, sy, radius: r } = lens;
-    ctx.save();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = `rgba(${activeRgb},${(0.22 * ringOp).toFixed(3)})`;
-    for (let q = 0; q < 4; q++) {
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, q * (Math.PI / 2) + 0.26, (q + 1) * (Math.PI / 2) - 0.26);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = `rgba(${activeRgb},${(0.36 * ringOp).toFixed(3)})`;
-    ctx.beginPath();
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2;
-      ctx.moveTo(sx + Math.cos(a) * (r - 6), sy + Math.sin(a) * (r - 6));
-      ctx.lineTo(sx + Math.cos(a) * (r + 3), sy + Math.sin(a) * (r + 3));
-    }
-    ctx.moveTo(sx - 4, sy);
-    ctx.lineTo(sx + 4, sy);
-    ctx.moveTo(sx, sy - 4);
-    ctx.lineTo(sx, sy + 4);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // 2. Corner lock-on brackets mark the selection independently of hover
-  const { pinnedNode } = s;
   if (pinnedNode && pinnedNode.key !== immersionKey) {
     const gap = 5;
     const leg = Math.min(10, Math.max(5, Math.round(Math.min(pinnedNode.curW, pinnedNode.curH) * 0.26)));

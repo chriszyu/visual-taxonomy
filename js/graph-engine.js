@@ -11,7 +11,7 @@ import {
   clamp01,
   drawBackground,
   drawEdgesAndCanvasNodes,
-  drawReticleAndBrackets,
+  drawSelectionBrackets,
   smoothstep,
 } from "./canvas-renderer.js";
 import {
@@ -91,6 +91,7 @@ export class GraphEngine {
     this.bgCanvas = els.bgCanvas;
     this.edgeCanvas = els.edgeCanvas;
     this.lensCanvas = els.lensCanvas;
+    this.reticle = els.reticle;
     this.nodeLayer = els.nodeLayer;
     this.bgCtx = this.bgCanvas.getContext("2d");
     this.edgeCtx = this.edgeCanvas.getContext("2d");
@@ -1132,12 +1133,16 @@ export class GraphEngine {
       this.dragMoved = true;
       this.stage.classList.remove("is-panning");
     };
+    const hideReticle = () => this.stage.classList.remove("has-mouse");
+    window.addEventListener("blur", hideReticle);
     this.stage.addEventListener("pointercancel", (e) => {
+      hideReticle();
       touches.delete(e.pointerId);
       if (!touches.size) pinch = null;
       cancelDrag();
     });
     this.stage.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse") hideReticle();
       if (e.button !== 0) return;
       const target = e.target instanceof Element ? e.target : null;
       if (this.immersionKey && this.fullBlend > 0.35 && target?.closest(".node-full a, .node-full button, .node-full-scroll")) {
@@ -1172,6 +1177,12 @@ export class GraphEngine {
     this.stage.addEventListener("pointermove", (e) => {
       const sx = e.clientX - this.rect.left;
       const sy = e.clientY - this.rect.top;
+      if (this.reticle && e.pointerType === "mouse") {
+        this.reticle.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
+        this.stage.classList.add("has-mouse");
+      } else {
+        hideReticle();
+      }
       if (touches.has(e.pointerId)) {
         touches.set(e.pointerId, { x: sx, y: sy });
         if (pinch) {
@@ -1213,7 +1224,7 @@ export class GraphEngine {
       }
 
       if (this.isDetailLocked()) {
-        this.stage.style.cursor = this.hitTest(sx, sy) ? "pointer" : "default";
+        this.stage.classList.remove("has-target");
         this.markDirty(false);
         return;
       }
@@ -1223,7 +1234,7 @@ export class GraphEngine {
         if (traveled >= WHEEL_RELEASE_DIST || !this.isWheelHoldActive()) {
           this.clearWheelHold();
         } else {
-          this.stage.style.cursor = "pointer";
+          this.stage.classList.add("has-target");
           this.markDirty(true);
           return;
         }
@@ -1244,7 +1255,7 @@ export class GraphEngine {
         }
         this.setHovered(hit);
       }
-      this.stage.style.cursor = hit ? "pointer" : "grab";
+      this.stage.classList.toggle("has-target", Boolean(hit));
       this.markDirty(true);
     });
 
@@ -1305,6 +1316,8 @@ export class GraphEngine {
     });
 
     this.stage.addEventListener("pointerleave", () => {
+      hideReticle();
+      this.stage.classList.remove("has-target");
       this.lens.active = false;
       this.lens.targetStrength = 0;
       this.clearWheelHold();
@@ -1441,18 +1454,14 @@ export class GraphEngine {
         this.dirtyNodes = false;
       }
       if (this.dirtyLens) {
-        const focusNode = this.getEffectiveTarget();
-        drawReticleAndBrackets(this.lensCtx, {
+        drawSelectionBrackets(this.lensCtx, {
           vw: this.vw,
           vh: this.vh,
           dpr: this.dpr,
-          lens: this.lens,
           fullBlend: this.fullBlend,
           palette: this.palette,
-          focusNode,
           pinnedNode: this.nodeMap.get(this.pinnedKey),
           immersionKey: this.isDetailLocked() ? this.immersionKey : null,
-          draggingCam: this.draggingCam,
         });
         this.dirtyLens = false;
       }

@@ -173,7 +173,7 @@ class FakeElement {
 
 /**
  * Records Canvas 2D draw operations so QA assertions can read the actual
- * rendered corner-bracket bounds emitted by drawReticleAndBrackets().
+ * rendered corner-bracket bounds emitted by drawSelectionBrackets().
  */
 function makeRecordingContext2D() {
   let subpaths = [];
@@ -348,7 +348,7 @@ export function installDomStubs() {
 }
 
 /**
- * Resolves the node currently framed by drawReticleAndBrackets corner brackets
+ * Resolves the node currently framed by drawSelectionBrackets corner brackets
  * by matching the emitted 4-corner polyline bounds against engine.nodes.
  */
 function detectBracketsKey(lensCanvas, engine) {

@@ -1332,6 +1332,7 @@ async function init() {
       bgCanvas: $("bg-canvas"),
       edgeCanvas: $("edge-canvas"),
       lensCanvas: $("lens-canvas"),
+      reticle: $("reticle"),
       nodeLayer: $("node-layer"),
     },
     {

@@ -304,6 +304,7 @@ function makeEngine(callbacks = {}) {
       bgCanvas: makeCanvas(),
       edgeCanvas: makeCanvas(),
       lensCanvas: makeCanvas(),
+      reticle: makeElement("svg"),
       nodeLayer,
     },
     callbacks
@@ -331,6 +332,26 @@ function makeEngine(callbacks = {}) {
   settle(engine, 20);
   return { engine, stage, nodeLayer };
 }
+
+test("the mouse reticle tracks stage coordinates and releases on touch, cancel and leave", () => {
+  const dom = installDomStubs();
+  try {
+    const { stage, engine } = makeEngine();
+    engine.rect = { ...engine.rect, left: 10, top: 12 };
+    const event = { pointerType: "mouse", clientX: 120, clientY: 142 };
+    for (const exit of ["pointerleave", "pointercancel", "pointermove"]) {
+      stage.dispatch("pointermove", event);
+      assert(stage.classList.contains("has-mouse"));
+      assert.match(engine.reticle.style.transform, /110px, 130px/);
+      stage.dispatch(exit, { ...event, pointerType: "touch" });
+      assert(!stage.classList.contains("has-mouse"));
+    }
+    stage.dispatch("pointermove", { ...event, pointerType: "pen" });
+    assert(!stage.classList.contains("has-mouse"));
+  } finally {
+    dom.restore();
+  }
+});
 
 test("pausing below DETAIL_LOCK_ZOOM keeps field interactive; crossing eases smoothly to full view", () => {
   const dom = installDomStubs();
