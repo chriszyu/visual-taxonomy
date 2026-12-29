@@ -12,7 +12,7 @@ import { isSoundEnabled, setSoundEnabled } from "../js/sound.js";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const taxonomy = JSON.parse(fs.readFileSync(path.join(ROOT, "data/taxonomy.json"), "utf8"));
 const index = buildTaxonomyIndex(taxonomy);
-const appSource = fs.readFileSync(path.join(ROOT, "js/app.js"), "utf8");
+const appSource = fs.readFileSync(path.join(ROOT, "js/dossier.js"), "utf8");
 const cssSource = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
 
 function makeClassList() {
