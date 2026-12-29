@@ -1283,9 +1283,30 @@ function showImportReport(rows) {
   }));
 }
 
+// Browser pinch can magnify and pan the page independently of graph zoom.
+// Keep the lens and toolbar in screen coordinates while the content magnifies.
+function trackVisualViewport() {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const toolbar = $("commandWrap");
+  const reticle = $("reticle");
+  function sync() {
+    const ratio = 1 / viewport.scale;
+    const x = viewport.offsetLeft + (viewport.width - window.innerWidth) / 2;
+    const y = viewport.offsetTop + viewport.height - window.innerHeight;
+    toolbar.style.transform = ratio === 1 && !x && !y ? "" :
+      `translate(${x}px, calc(${y}px + var(--toolbar-bottom) * ${1 - ratio})) scale(${ratio})`;
+    reticle.style.setProperty("--cursor-scale", ratio);
+  }
+  viewport.addEventListener("resize", sync);
+  viewport.addEventListener("scroll", sync);
+  sync();
+}
+
 /* ---------- Boot ---------- */
 async function init() {
   setupThemeToggle();
+  trackVisualViewport();
   const { index, seedRefs, archiveSlugs } = await loadCoreData();
   const params = new URLSearchParams(location.search);
   if (params.has("all")) appState.dataset = "all";

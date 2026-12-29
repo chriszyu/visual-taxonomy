@@ -515,6 +515,8 @@ export async function mountGraphHarness({
     let enlargedSaveKey = null;
     let maxW = -1;
     for (const n of saveNodes) {
+      // A pinned preview stays enlarged while the pointer explores other saves.
+      if (engine.hoveredKey && engine.hoveredKey !== engine.pinnedKey && n.key === engine.pinnedKey) continue;
       if (n.curW > maxW) {
         maxW = n.curW;
         enlargedSaveKey = n.key;
