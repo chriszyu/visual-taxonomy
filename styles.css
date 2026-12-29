@@ -1039,7 +1039,11 @@ code {
   --active-frame: inset 0 0 0 1px var(--hud-edge), inset 0 0 10px var(--hud-glow), 0 0 9px var(--hud-glow);
 }
 
-.command-bar::before, .tool-popover, #activeBrief {
+#briefFilters button, #graphContext {
+  background-color: rgb(40 23 12 / 90%);
+}
+
+.command-bar::before, .tool-popover {
   background-color: var(--toolbar-bg);
   background-image: var(--glass-layers);
   border: 1px solid var(--hud-edge);
@@ -1103,10 +1107,10 @@ code {
   .command-bar::before {
     background-color: var(--hud-glass);
   }
-  .tool-popover, #activeBrief {
+  .tool-popover {
     background-color: rgb(20 14 11 / 86%);
   }
-  .command-bar::before, .tool-popover, #activeBrief {
+  .command-bar::before, .tool-popover, #briefFilters button, #graphContext {
     -webkit-backdrop-filter: blur(12px) saturate(75%);
     backdrop-filter: blur(12px) saturate(75%);
   }
@@ -1116,7 +1120,7 @@ code {
   .command-bar::before {
     background-image: var(--corners);
   }
-  .command-bar::before, .tool-popover, #activeBrief {
+  .command-bar::before, .tool-popover, #briefFilters button, #graphContext {
     background-color: var(--surface-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -1230,7 +1234,7 @@ code {
 
 .command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) :is(rect, circle, .icon-fill):not(mask rect, mask circle) { fill: currentColor; }
 
-.command-bar :is(#briefToggle, #paletteToggle, #soundToggle, #shareToggle) { color: var(--hud); }
+.command-bar :is(#briefToggle, #paletteToggle, #shareToggle) { color: var(--hud); }
 
 #briefToggle:is([aria-expanded="true"], .has-filters) svg { stroke-width: 2.5; }
 
@@ -1244,8 +1248,8 @@ code {
 #shareToggle .icon-active-fill { fill: currentColor; stroke: none; opacity: 0; }
 #shareToggle[aria-expanded="true"] .icon-active-fill { opacity: 1; }
 
-#soundToggle[aria-pressed="true"] .waves,
-#soundToggle[aria-pressed="false"] .cross { display: none; }
+#soundToggle[aria-pressed="false"] .waves,
+#soundToggle[aria-pressed="true"] .cross { display: none; }
 
 .command-wrap button:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -1466,8 +1470,7 @@ code {
   margin-bottom: 7px;
   width: fit-content;
   max-width: 100%;
-  padding: 4px;
-  border-radius: 2px;
+  padding-block: 5px;
 }
 
 #briefFilters {
@@ -1502,8 +1505,11 @@ code {
 }
 #briefFilters button::after { content: "×"; color: var(--ink-dim); }
 #briefFilters button { max-width: 100%; }
-#activeBrief #clearFilters { margin-left: auto; color: var(--ink-dim); }
-#activeBrief button:hover, #activeBrief #clearFilters:hover { background: var(--hud-hover); color: var(--hud); }
+#activeBrief #clearFilters {
+  margin-left: auto;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+}
+#activeBrief button:hover { background-color: rgb(98 49 12 / 90%); }
 .command-wrap:has(#activeBrief:not([hidden])) [data-tip]::after {
   bottom: calc(100% + var(--filter-height) + 18px);
 }
@@ -1951,7 +1957,7 @@ code {
 
 #paletteToggle[aria-busy="true"] { cursor: progress; }
 @media (forced-colors: active) {
-  .command-bar, .tool-popover, #activeBrief { background: Canvas; border-color: CanvasText; backdrop-filter: none; }
+  .command-bar, .tool-popover, #briefFilters button, #graphContext { background: Canvas; border-color: CanvasText; backdrop-filter: none; }
   .command-bar::before, .command-bar::after { display: none; }
   #searchInput:focus-visible { outline: 2px solid Highlight; }
   .command-wrap :is([aria-pressed="true"], [aria-expanded="true"], .has-filters), #briefFilters button, #graphContext {

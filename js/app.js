@@ -230,12 +230,11 @@ function setView(view) {
 }
 
 function toggleSound() {
-  const muted = isSoundEnabled();
-  setSoundEnabled(!muted);
+  const enabled = !isSoundEnabled();
+  setSoundEnabled(enabled);
   const button = $("soundToggle");
-  button.setAttribute("aria-pressed", String(muted));
-  button.setAttribute("aria-label", muted ? "Unmute" : "Mute");
-  button.dataset.tip = muted ? "Unmute · M" : "Mute · M";
+  button.setAttribute("aria-pressed", String(enabled));
+  button.dataset.tip = enabled ? "Mute · M" : "Unmute · M";
 }
 
 function resetView() {
