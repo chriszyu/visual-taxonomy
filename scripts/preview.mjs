@@ -43,17 +43,38 @@ const readMedia = async (directory, key) => {
     return null;
   }
 };
+const RECORD_ID_RE = /^[a-z0-9][a-z0-9_-]{0,127}$/i;
+const validIds = (list) => (Array.isArray(list) ? list.filter(id => typeof id === "string" && RECORD_ID_RE.test(id)) : []);
 const archiveFolder = join(media, "muse-archive-previews");
 async function get(key) {
   const file = await readMedia(media, key);
   if (key !== "index.json" && (file || !/^ux-resource-\d+-(small|large)\.webp$/.test(key))) return file;
   const archive = await readMedia(archiveFolder, "index.json");
-  if (!archive) return file;
-  const archiveSlugs = JSON.parse(archive.body).slugs.filter(id => /^ux-resource-\d+$/.test(id));
+  const mainIndex = key === "index.json" && file ? JSON.parse(file.body) : null;
+  const archiveIndex = archive ? JSON.parse(archive.body) : null;
   if (key === "index.json") {
-    const index = file ? JSON.parse(file.body) : { slugs: [] };
-    return { body: JSON.stringify({ ...index, archiveSlugs }) };
+    const excludedIds = [...new Set([
+      ...validIds(mainIndex?.excludedIds),
+      ...validIds(archiveIndex?.excludedIds),
+    ])];
+    const excluded = new Set(excludedIds);
+    const archiveSlugs = archiveIndex
+      ? (archiveIndex.slugs || []).filter(id => /^ux-resource-\d+$/.test(id) && !excluded.has(id))
+      : [];
+    if (!file && !archiveIndex) return null;
+    return {
+      body: JSON.stringify({
+        ...(mainIndex || { slugs: [] }),
+        ...(archiveIndex ? { archiveSlugs } : {}),
+        ...(excludedIds.length ? { excludedIds } : {}),
+      }),
+    };
   }
+  if (!archiveIndex) return file;
+  const mainFile = await readMedia(media, "index.json");
+  const mainExcluded = mainFile ? validIds(JSON.parse(mainFile.body).excludedIds) : [];
+  const excluded = new Set([...mainExcluded, ...validIds(archiveIndex.excludedIds)]);
+  const archiveSlugs = (archiveIndex.slugs || []).filter(id => /^ux-resource-\d+$/.test(id) && !excluded.has(id));
   const id = key.replace(/-(small|large)\.webp$/, "");
   return archiveSlugs.includes(id) ? readMedia(archiveFolder, key) : null;
 }

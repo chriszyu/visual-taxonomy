@@ -76,7 +76,7 @@ export function buildGraphNodes(index, saves) {
       key: `save:${ref.id}`,
       kind: "save",
       id: ref.id,
-      opId: primaryTech?.operation.id || index.taxonomy.operations[0].id,
+      opId: primaryTech?.operation.id || "unclassified",
       domKey: primaryTech?.domainKey || "",
       label: ref.title,
       sub: ref.creator || ref.medium,
@@ -260,9 +260,14 @@ function computeRadial(index, saves, nodes, imagesOnly, narrow) {
     const cardH = narrow ? 110 : cardW * 0.625;
     const { rings, chosenSlots } = packRings(saves.length, cardW, cardH, 626, narrow ? 725 : 566, coreBoxes, narrow ? 1.7 : 1);
     chosenSlots.sort((a, b) => slotOffset(a.a) - slotOffset(b.a));
-    const ordered = [...saves].sort((a, b) =>
-      slotOffset(techAngle.get(a.technique_ids[0]) ?? -Math.PI / 2) -
-      slotOffset(techAngle.get(b.technique_ids[0]) ?? -Math.PI / 2));
+    const ordered = [...saves].sort((a, b) => {
+      const aa = techAngle.get(a.technique_ids[0]);
+      const ab = techAngle.get(b.technique_ids[0]);
+      if (aa === undefined && ab === undefined) return a.id.localeCompare(b.id);
+      if (aa === undefined) return 1;
+      if (ab === undefined) return -1;
+      return slotOffset(aa) - slotOffset(ab);
+    });
     ordered.forEach((ref, i) => {
       const slot = chosenSlots[i];
       targets.set(`save:${ref.id}`, {
@@ -281,11 +286,15 @@ function computeRadial(index, saves, nodes, imagesOnly, narrow) {
     };
   }
   if (!isDense) {
-    // Curated saves placed around the angular centroid of their tagged techniques
-    const saveItems = saves.map((ref) => {
+    // Curated saves placed around the angular centroid of their tagged techniques;
+    // unclassified saves sit on a dedicated outer ring without leaning toward Orient.
+    const saveItems = [];
+    const unclassified = [];
+    for (const ref of saves) {
       const angles = ref.technique_ids.map((id) => techAngle.get(id)).filter((a) => a !== undefined);
-      return { ref, angle: circularMean(angles) };
-    });
+      if (angles.length) saveItems.push({ ref, angle: circularMean(angles) });
+      else unclassified.push(ref);
+    }
     saveItems.sort((a, b) => normAngle(a.angle) - normAngle(b.angle));
 
     const n = saveItems.length;
@@ -316,14 +325,30 @@ function computeRadial(index, saves, nodes, imagesOnly, narrow) {
         angle: a,
       });
     });
+    if (unclassified.length) {
+      unclassified.sort((a, b) => a.id.localeCompare(b.id));
+      const { chosenSlots } = packRings(unclassified.length, 138, 92, 995, 995);
+      unclassified.forEach((ref, i) => {
+        const slot = chosenSlots[i];
+        targets.set(`save:${ref.id}`, {
+          x: slot.x, y: slot.y, w: 138, h: 92, alpha: 1, tier: 3, angle: slot.a,
+        });
+      });
+    }
   } else {
-    // Dense archive saves grouped inside their primary operation's angular sector
+    // Dense archive saves grouped inside their primary operation's angular sector;
+    // unclassified saves sit on a dedicated outer halo outside all intent sectors.
     const halfSpan = opSector * 0.44;
     const byOp = new Map(ops.map((op) => [op.id, []]));
+    const unclassified = [];
     for (const ref of saves) {
       const primary = index.techMap.get(ref.technique_ids[0]);
-      const opId = primary?.operation.id || ops[0].id;
-      const baseAngle = primary ? (techAngle.get(primary.technique.id) ?? opAngle.get(opId)) : opAngle.get(opId);
+      if (!primary) {
+        unclassified.push(ref);
+        continue;
+      }
+      const opId = primary.operation.id;
+      const baseAngle = techAngle.get(primary.technique.id) ?? opAngle.get(opId);
       byOp.get(opId).push({ ref, techA: baseAngle });
     }
 
@@ -346,11 +371,22 @@ function computeRadial(index, saves, nodes, imagesOnly, narrow) {
         targets.set(`save:${ref.id}`, { x, y, w: 72, h: 44, alpha: 0.96, tier: 3, angle: a, micro: true });
       });
     }
+    const radii = [rOp, rDom, 580, 785, maxRadius + 30];
+    if (unclassified.length) {
+      unclassified.sort((a, b) => a.id.localeCompare(b.id));
+      const { chosenSlots, rings } = packRings(unclassified.length, 72, 44, maxRadius + 96, maxRadius + 96, [], 80 / 52);
+      maxRadius = Math.max(maxRadius, rings.at(-1).rx);
+      unclassified.forEach((ref, i) => {
+        const { x, y, a } = chosenSlots[i];
+        targets.set(`save:${ref.id}`, { x, y, w: 72, h: 44, alpha: 0.96, tier: 3, angle: a, micro: true });
+      });
+      radii.push(maxRadius + 30);
+    }
     return {
       targets,
       meta: {
         view: "radial",
-        radii: [rOp, rDom, 580, 785, maxRadius + 30],
+        radii,
         opAngles: ops.map((op, i) => ({
           opId: op.id,
           name: op.name,
@@ -390,29 +426,14 @@ function computeFlow(index, saves) {
   const isDense = saves.length > 35;
 
   const opColSaves = new Map(ops.map((o) => [o.id, []]));
+  const unclassified = [];
   for (const ref of saves) {
     const f = index.techMap.get(ref.technique_ids[0]);
-    const oid = f ? f.operation.id : ops[0].id;
-    opColSaves.get(oid).push(ref);
+    if (f) opColSaves.get(f.operation.id).push(ref);
+    else unclassified.push(ref);
   }
 
-  ops.forEach((op, oi) => {
-    const ox = startX + oi * opStep;
-    targets.set(`op:${op.id}`, { x: ox, y: -360, w: 186, h: 48, alpha: 1, tier: 0 });
-
-    const domCenterIdx = (op.domains.length - 1) / 2;
-    op.domains.forEach((dom, di) => {
-      const dx = ox + (di - domCenterIdx) * domStep;
-      const domKey = `${op.id}::${dom.id}`;
-      targets.set(`dom:${domKey}`, { x: dx, y: -230, w: 124, h: 32, alpha: 1, tier: 1 });
-
-      dom.techniques.forEach((tech, ti) => {
-        const ty = -96 + ti * 58;
-        targets.set(`tech:${tech.id}`, { x: dx, y: ty, w: 136, h: 36, alpha: 1, tier: 2 });
-      });
-    });
-
-    const colSaves = opColSaves.get(op.id);
+  const placeCol = (ox, colSaves) => {
     if (!isDense) {
       const cols = 2;
       const cardW = 148;
@@ -442,7 +463,36 @@ function computeFlow(index, saves) {
         targets.set(`save:${ref.id}`, { x: sx, y: sy, w: cardW, h: cardH, alpha: 0.96, tier: 3, micro: true });
       });
     }
+  };
+
+  ops.forEach((op, oi) => {
+    const ox = startX + oi * opStep;
+    targets.set(`op:${op.id}`, { x: ox, y: -360, w: 186, h: 48, alpha: 1, tier: 0 });
+
+    const domCenterIdx = (op.domains.length - 1) / 2;
+    op.domains.forEach((dom, di) => {
+      const dx = ox + (di - domCenterIdx) * domStep;
+      const domKey = `${op.id}::${dom.id}`;
+      targets.set(`dom:${domKey}`, { x: dx, y: -230, w: 124, h: 32, alpha: 1, tier: 1 });
+
+      dom.techniques.forEach((tech, ti) => {
+        const ty = -96 + ti * 58;
+        targets.set(`tech:${tech.id}`, { x: dx, y: ty, w: 136, h: 36, alpha: 1, tier: 2 });
+      });
+    });
+
+    placeCol(ox, opColSaves.get(op.id));
   });
+
+  const labels = [];
+  let spanX = totalW / 2 + 200;
+  if (unclassified.length) {
+    unclassified.sort((a, b) => a.id.localeCompare(b.id));
+    const ux = startX + ops.length * opStep;
+    placeCol(ux, unclassified);
+    labels.push({ text: "Unclassified", x: ux, y: -360, header: true });
+    spanX = Math.max(spanX, ux + 200);
+  }
 
   return {
     targets,
@@ -454,7 +504,8 @@ function computeFlow(index, saves) {
         { label: "03  MOVE", y: -136 },
         { label: "04  EXECUTION", y: 126 },
       ],
-      spanX: totalW / 2 + 200,
+      ...(labels.length ? { labels } : {}),
+      spanX,
     },
   };
 }
@@ -651,8 +702,13 @@ function computeMatrix(index, saves, { imagesOnly, compact, expandedKey, matches
     technique.id, ops.map(() => []),
   ]));
   // The row requires the exact technique. The column requires any move in that intent.
+  const unclassified = [];
   for (const ref of saves) {
     const techniques = new Set(ref.technique_ids.filter(id => rows.has(id)));
+    if (!techniques.size) {
+      unclassified.push(ref);
+      continue;
+    }
     const intents = new Set([...techniques].map(id => index.techMap.get(id).operation.id));
     for (const id of techniques) {
       ops.forEach((op, column) => {
@@ -706,6 +762,21 @@ function computeMatrix(index, saves, { imagesOnly, compact, expandedKey, matches
     top += lines * line + 16;
   }
   const labels = [{ text: "Technique", x: 0, y: 0, header: true }];
+  if (unclassified.length) {
+    unclassified.sort((a, b) => ((matches || pinnedKey) ? priority(b) - priority(a) : 0) || a.id.localeCompare(b.id));
+    const y = top + line / 2;
+    labels.push({ text: "Unclassified", color: "#777b83", x: 0, y });
+    const startX = centers[0] - ((columns - 1) / 2) * pitch;
+    const endX = centers.at(-1) + ((columns - 1) / 2) * pitch;
+    const perRow = Math.max(1, Math.floor((endX - startX) / pitch) + 1);
+    unclassified.forEach((ref, i) => {
+      targets.set(`save:${ref.id}`, {
+        x: startX + (i % perRow) * pitch,
+        y: y + Math.floor(i / perRow) * line,
+        w: pitch - 5, h: line - 5, tier: 3, micro: !imagesOnly,
+      });
+    });
+  }
   return { targets, meta: { view: "matrix", imagesOnly, labels, storyRows: true, copies, expandable, expandedKey } };
 }
 
@@ -718,7 +789,8 @@ export function computeLayout(view, index, saves, nodes, options = {}) {
     const order = new Map(index.flat.map((f, i) => [f.technique.id, i]));
     saves = [...saves].sort((a, b) =>
       (order.get(a.technique_ids[0]) ?? Infinity) - (order.get(b.technique_ids[0]) ?? Infinity)
-      || compareProfiles(profiles.get(a.id), profiles.get(b.id)));
+      || compareProfiles(profiles.get(a.id), profiles.get(b.id))
+      || a.id.localeCompare(b.id));
   }
   if (view === "flow") return computeFlow(index, saves);
   if (view === "matrix") return computeMatrix(index, saves, options);

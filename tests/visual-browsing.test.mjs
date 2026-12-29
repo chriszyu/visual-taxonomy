@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { createEligibilityPolicy } from "../js/data.js";
-import { describePixels, familyName, colorMatrix, matchesVisual, createVisualFilters } from "../js/visual.js";
+import { describePixels, familyName, colorMatrix, matchesVisual, createVisualFilters, sampleThumbnails } from "../js/visual.js";
 import { buildGraphNodes, computeLayout } from "../js/layouts.js";
 import { buildSyntheticSaves, loadPublicDataset, mountGraphHarness } from "./fixtures/synthetic-graph.mjs";
 
@@ -428,3 +428,123 @@ for (const view of ["flow", "orbit", "matrix"]) {
     }
   });
 }
+
+test("sampleThumbnails reuses in-flight decode across staggered failures, allows retry, and keeps counts/filters accurate on dataset change", async t => {
+  const red = [240, 24, 24, 255];
+  const makePixels = (rgba) => {
+    const data = new Uint8ClampedArray(64 * 64 * 4);
+    for (let i = 0; i < data.length; i += 4) data.set(rgba, i);
+    return data;
+  };
+  let activeRgba = blue;
+  const originals = {
+    document: Object.getOwnPropertyDescriptor(globalThis, "document"),
+    location: Object.getOwnPropertyDescriptor(globalThis, "location"),
+  };
+  Object.defineProperty(globalThis, "location", {
+    configurable: true,
+    value: { origin: "https://example.test" },
+  });
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: {
+      baseURI: "https://example.test/",
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({
+          imageSmoothingEnabled: true,
+          clearRect() {},
+          drawImage(img) { activeRgba = img.rgba; },
+          getImageData: () => ({ data: makePixels(activeRgba) }),
+        }),
+      }),
+    },
+  });
+  t.after(() => {
+    for (const [key, desc] of Object.entries(originals)) {
+      if (desc) Object.defineProperty(globalThis, key, desc);
+      else delete globalThis[key];
+    }
+  });
+
+  const deferred = () => {
+    let resolve, reject;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    return { promise, resolve, reject };
+  };
+
+  let decodeCalls = 0;
+  const unavailable = new Set();
+  const thumbCache = new Map();
+  const controls = new Map();
+  const makeSave = (i, rgba) => {
+    const url = `https://example.test/thumb-${i}.webp`;
+    const d = deferred();
+    const img = {
+      rgba,
+      decode() {
+        decodeCalls++;
+        return img.nextDecode ? img.nextDecode() : d.promise;
+      },
+    };
+    thumbCache.set(url, img);
+    controls.set(i, { url, d, img });
+    return { id: `s-${i}`, image_url: url, technique_ids: ["match-cut"] };
+  };
+
+  const saves = Array.from({ length: 120 }, (_, i) => makeSave(i, i % 2 === 0 ? red : blue));
+  const extraSave = makeSave(120, red);
+  const engine = {
+    thumbCache,
+    preloadThumb() {},
+    cb: { isPreviewUnavailable: (url) => unavailable.has(url) },
+  };
+
+  // Start initial pass across all 120 saves.
+  const runs = [sampleThumbnails(saves, engine)];
+  // Simulate 4 staggered failures triggering graph rebuilds while the other 116 are still in flight,
+  // plus a dataset switch adding extraSave mid-flight.
+  const failedIndices = [5, 31, 74, 109];
+  for (const idx of failedIndices) {
+    const { url, d } = controls.get(idx);
+    d.reject(new Error("decode failed"));
+    unavailable.add(url);
+    await Promise.resolve();
+    const remaining = idx === 74 ? [...saves, extraSave] : saves;
+    runs.push(sampleThumbnails(remaining, engine));
+  }
+
+  // Resolve all remaining decodes (116 original + 1 extra).
+  for (let i = 0; i <= 120; i++) {
+    if (!failedIndices.includes(i)) controls.get(i).d.resolve();
+  }
+  const results = await Promise.all(runs);
+  const merged = new Map();
+  for (const m of results) for (const [id, profile] of m) merged.set(id, profile);
+
+  // Strictly 1 decode call per unique image (zero duplicate decodes from staggered rebuilds).
+  assert.equal(decodeCalls, 121);
+  assert.equal(merged.size, 117);
+  for (const idx of failedIndices) assert.equal(merged.has(`s-${idx}`), false);
+
+  const redFilter = createVisualFilters();
+  redFilter.color.add(0);
+  const blueFilter = createVisualFilters();
+  blueFilter.color.add(5);
+  const all = [...saves, extraSave];
+  const redMatches = all.filter(s => matchesVisual(merged.get(s.id), redFilter));
+  const blueMatches = all.filter(s => matchesVisual(merged.get(s.id), blueFilter));
+  // 120 originals = 60 even (red) + 60 odd (blue); failed [5, 31, 74, 109] = 1 even (74) + 3 odd (5,31,109); +1 extra (120, red).
+  assert.equal(redMatches.length, 60);
+  assert.equal(blueMatches.length, 57);
+  assert.equal(createEligibilityPolicy(index, all, "", null, new Set(redMatches.map(s => s.id))).eligibleSaveCount, 60);
+
+  // Retry succeeds after failure was released from pending.
+  const retryCtrl = controls.get(5);
+  unavailable.delete(retryCtrl.url);
+  retryCtrl.img.nextDecode = () => Promise.resolve();
+  const retried = await sampleThumbnails([saves[5]], engine);
+  assert.equal(decodeCalls, 122);
+  assert.equal(familyName(retried.get("s-5")), "Blue");
+});

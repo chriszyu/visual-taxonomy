@@ -6,6 +6,7 @@
  *   - corner lock-on brackets for the pinned selection
  */
 
+import { UNCLASSIFIED_COLOR } from "./data.js";
 import { fitImage, previewUrl } from "./previews.js";
 
 const GRID_BASE = 24;
@@ -18,6 +19,9 @@ export const smoothstep = (x) => {
   const c = clamp01(x);
   return c * c * (3 - 2 * c);
 };
+
+const opRgbFor = (pal, opId) => opId === "unclassified" ? "119,123,131" : (pal.opRgb[opId] || pal.defaultRgb);
+const opHexFor = (pal, opId) => opId === "unclassified" ? UNCLASSIFIED_COLOR : (pal.opHex[opId] || pal.defaultHex);
 
 function parseHexRgb(hex) {
   const h = hex.replace("#", "");
@@ -319,7 +323,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     ctx.globalAlpha = bgNodeOpacity;
     ctx.lineWidth = hasFilter ? 0.7 : edges.length > 1000 ? 0.65 : edges.length > 140 ? 0.8 : 0.9;
     for (const [opId, list] of edgesByOp.entries()) {
-      ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.defaultRgb},${dimAlpha})`;
+      ctx.strokeStyle = `rgba(${opRgbFor(pal, opId)},${dimAlpha})`;
       ctx.beginPath();
       for (let i = 0; i < list.length; i++) {
         const e = list[i];
@@ -351,7 +355,7 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
       }
       ctx.lineWidth = dense ? 0.9 : isCue ? 1.35 : hasFocus ? 1.85 : 1.5;
       for (const [opId, list] of byOpHi.entries()) {
-        ctx.strokeStyle = `rgba(${pal.opRgb[opId] || pal.defaultRgb},${hiAlpha})`;
+        ctx.strokeStyle = `rgba(${opRgbFor(pal, opId)},${hiAlpha})`;
         ctx.beginPath();
         for (let i = 0; i < list.length; i++) traceEdge(list[i]);
         ctx.stroke();
@@ -379,8 +383,8 @@ export function drawEdgesAndCanvasNodes(ctx, s) {
     if (alpha < 0.03) continue;
 
     ctx.globalAlpha = alpha;
-    const opRgb = pal.opRgb[n.opId] || pal.defaultRgb;
-    const opHex = pal.opHex[n.opId] || pal.defaultHex;
+    const opRgb = opRgbFor(pal, n.opId);
+    const opHex = opHexFor(pal, n.opId);
     if (meta.storyRows && n.kind !== "save") {
       const heading = n.kind === "operation";
       ctx.fillStyle = heading || isActive ? opHex : pal.ink;
@@ -522,7 +526,7 @@ export function drawPreview(ctx, node, image, box, pinned = false) {
     ctx.stroke();
     drawCornerBrackets(ctx, x - 4, top - 4, w + 8, w + 8, 10);
   }
-  ctx.fillStyle = pinned ? "#ff9d42" : "#ad743e";
+  ctx.fillStyle = node.opId === "unclassified" ? UNCLASSIFIED_COLOR : pinned ? "#ff9d42" : "#ad743e";
   ctx.fillRect(x - 1, top - 1, w + 2, w + 2);
   ctx.fillStyle = "#0b0e13";
   ctx.fillRect(x, top, w, w);
@@ -563,7 +567,7 @@ export function drawSelectionBrackets(ctx, s) {
     const leg = Math.min(10, Math.max(5, Math.round(Math.min(pinnedNode.curW, pinnedNode.curH) * 0.26)));
     ctx.save();
     ctx.lineWidth = 1.35;
-    ctx.strokeStyle = `rgba(${pal.opRgb[pinnedNode.opId] || pal.defaultRgb},${(0.88 * fade).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${opRgbFor(pal, pinnedNode.opId)},${(0.88 * fade).toFixed(3)})`;
     drawCornerBrackets(
       ctx,
       Math.round(pinnedNode.sx - pinnedNode.curW * 0.5) - gap,

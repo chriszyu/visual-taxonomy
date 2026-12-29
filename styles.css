@@ -2093,7 +2093,6 @@ code {
 
 @media (min-width: 861px) and (max-width: 990px) {
   .command-bar { gap: 7px; }
-  #datasetButtons button { padding-inline: 7px; }
   .tool-group { gap: 1px; }
   .tool-group::before { margin-right: 4px; }
 }
@@ -2130,11 +2129,8 @@ code {
   .command-bar { grid-template-columns: minmax(0, 1fr) auto; }
   .search-group { grid-area: 1 / 1 / 2 / 3; }
   #paletteToggle::after { right: 0; }
-  #datasetButtons { grid-area: 3 / 1; }
   #actions { grid-area: 3 / 1 / 4 / -1; }
   #actions button { flex: 1; }
-  #datasetButtons::before { display: none; }
-  #datasetButtons button { padding-inline: 8px; flex: 1; }
   #viewButtons > button, .matrix-tools:has([hidden]) { flex: 1; }
   .matrix-tools [data-view] { flex: 1; }
   #palettePopover { padding: 12px; }
