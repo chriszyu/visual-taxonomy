@@ -229,32 +229,12 @@ function setView(view) {
   applyCurrentLayout(false, true);
 }
 
-function setupThemeToggle() {
-  const root = document.documentElement;
-  const button = $("themeToggle");
-  function updateLabel() {
-    const light = root.dataset.theme === "light";
-    button.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
-    button.dataset.tip = light ? "Dark mode" : "Light mode";
-  }
-  updateLabel();
-  button.addEventListener("click", () => {
-    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-    updateLabel();
-    appState.engine?.refreshPalette();
-    try {
-      localStorage.setItem("visual-taxonomy-theme", root.dataset.theme);
-    } catch { /* Keep the current theme for this page when storage is blocked. */ }
-  });
-}
-
 function toggleSound() {
-  const muted = isSoundEnabled();
-  setSoundEnabled(!muted);
+  const enabled = !isSoundEnabled();
+  setSoundEnabled(enabled);
   const button = $("soundToggle");
-  button.setAttribute("aria-pressed", String(muted));
-  button.setAttribute("aria-label", muted ? "Unmute" : "Mute");
-  button.dataset.tip = muted ? "Unmute · M" : "Mute · M";
+  button.setAttribute("aria-pressed", String(enabled));
+  button.dataset.tip = enabled ? "Mute · M" : "Unmute · M";
 }
 
 function resetView() {
@@ -428,7 +408,7 @@ function jumpToNode(key, orbit = false) {
     if (orbit) setView("orbit");
     return true;
   }
-  if (orbit) {
+  if (orbit || appState.view === "orbit") {
     appState.engine.exitImmersion(false);
     appState.engine.setPinned(key);
     setView("orbit");
@@ -1305,7 +1285,6 @@ function trackVisualViewport() {
 
 /* ---------- Boot ---------- */
 async function init() {
-  setupThemeToggle();
   trackVisualViewport();
   const { index, seedRefs, archiveSlugs } = await loadCoreData();
   const params = new URLSearchParams(location.search);
@@ -1373,13 +1352,12 @@ async function init() {
           updateStatus();
           return;
         }
-        if (n) {
-          appState.focusKey = n.key;
-          if (appState.view === "orbit" && !appState.engine.isDetailLocked()) {
-            applyCurrentLayout(false, true);
-          }
-        } else {
-          appState.focusKey = null;
+        appState.focusKey = n?.key ?? null;
+        const { engine, view } = appState;
+        if (view === "orbit" && n?.kind === "save" && !engine.isDetailLocked() && engine.meta.focusKey !== n.key) {
+          applyCurrentLayout(false, false);
+          engine.fitToView(56, false, engine.cam.tz);
+          return;
         }
         updateStatus();
       },

@@ -259,7 +259,6 @@ export function installDomStubs() {
   const rafQueue = new Map();
 
   const rootEl = new FakeElement("html", { left: 0, top: 0, width: 1204, height: 954 });
-  rootEl.dataset.theme = "dark";
 
   const winListeners = new Map();
   globalThis.Element = FakeElement;

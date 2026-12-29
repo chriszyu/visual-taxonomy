@@ -136,7 +136,7 @@ function installDomStubs() {
 
   class FakeElement {}
   const docEl = {
-    dataset: { theme: "dark" },
+    dataset: {},
     style: { setProperty() {} },
   };
   globalThis.Element = FakeElement;

@@ -6,17 +6,15 @@
   --hud: #ffb466;
   --hud-line: rgb(255 166 89 / 26%);
   --hud-edge: rgb(255 160 70 / 76%);
-  --hud-active: rgb(255 141 40 / 12%);
-  --hud-selection: rgb(75 39 12 / 68%);
+  --hud-active: rgb(75 39 12 / 68%);
   --hud-glow: rgb(255 132 37 / 17%);
   --hud-hover: rgb(255 160 70 / 9%);
-  --hud-glass: rgb(17 11 9 / 72%);
+  --hud-glass: rgb(17 11 9 / 64%);
   --hud-rim: rgb(255 135 46 / 24%);
-  --hud-ink: #c8bfb6;
+  --hud-ink: #d6cdc5;
   --hud-prompt: #ffc18a;
   --hud-scan: rgb(255 209 161 / 2.5%);
   --toolbar-bg: rgba(18, 21, 28, 0.94);
-  --toolbar-line: rgba(236, 234, 228, 0.18);
   --selected: rgba(236, 234, 228, 0.14);
   --focus-ring: #75adff;
   --graph-label: rgba(236, 234, 228, 0.34);
@@ -42,44 +40,6 @@
   --radius: 8px;
   --radius-sm: 5px;
   --toolbar-bottom: max(20px, env(safe-area-inset-bottom));
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #dedede;
-  --hud: #883500;
-  --hud-line: rgb(156 61 0 / 25%);
-  --hud-edge: rgb(165 64 0 / 68%);
-  --hud-glow: rgb(164 71 0 / 9%);
-  --hud-active: rgb(255 128 24 / 15%);
-  --hud-selection: rgb(255 220 186 / 64%);
-  --hud-hover: rgb(165 64 0 / 9%);
-  --hud-glass: rgb(250 249 248 / 81%);
-  --hud-rim: rgb(214 94 15 / 18%);
-  --hud-ink: #453d37;
-  --hud-prompt: #803a0b;
-  --hud-scan: rgb(75 37 0 / 2.5%);
-  --toolbar-bg: rgba(247, 248, 249, 0.96);
-  --toolbar-line: rgba(27, 32, 39, 0.2);
-  --selected: rgba(27, 32, 39, 0.15);
-  --focus-ring: #225ec2;
-  --graph-label: rgba(27, 32, 39, 0.62);
-  --surface: rgba(247, 248, 249, 0.94);
-  --surface-solid: #f7f8f9;
-  --surface-2: #e9ebed;
-  --node-bg: #f5f6f7;
-  --node-hover-bg: #ffffff;
-  --ink: #1b2027;
-  --ink-dim: rgba(27, 32, 39, 0.76);
-  --ink-muted: rgba(27, 32, 39, 0.67);
-  --line: rgba(27, 32, 39, 0.16);
-  --line-strong: rgba(27, 32, 39, 0.34);
-  --accent: var(--ink);
-  --accent-ink: #ffffff;
-  --danger: #a4242b;
-  --shadow: 0 8px 30px rgba(15, 21, 28, 0.12);
-  --shadow-sm: 0 2px 10px rgba(15, 21, 28, 0.1);
-  --backdrop: rgba(15, 21, 28, 0.28);
 }
 
 *,
@@ -155,8 +115,6 @@ code {
   fill: none;
   stroke: #ff983e;
 }
-
-:root[data-theme="light"] #reticle { stroke: #b64b00; }
 
 .reticle-center {
   stroke-width: 1.5;
@@ -1072,23 +1030,30 @@ code {
   width: min(768px, 100% - 28px);
   transform-origin: bottom center;
   --focus-ring: var(--hud);
+  --ink-dim: var(--hud-ink);
+  --ink-muted: #bca999;
+  --glass-layers:
+    repeating-linear-gradient(var(--hud-scan) 0 1px, transparent 1px 3px),
+    linear-gradient(to right, var(--hud-rim), transparent 48px, transparent calc(100% - 48px), var(--hud-rim)),
+    linear-gradient(var(--hud-rim), transparent 16px, transparent calc(100% - 16px), var(--hud-rim));
   --active-frame: inset 0 0 0 1px var(--hud-edge), inset 0 0 10px var(--hud-glow), 0 0 9px var(--hud-glow);
 }
 
-.tool-popover, #loadError {
-  background: var(--toolbar-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--toolbar-line);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), var(--shadow);
+#briefFilters button, #graphContext {
+  background-color: rgb(40 23 12 / 90%);
+}
+
+.command-bar::before, .tool-popover {
+  background-color: var(--toolbar-bg);
+  background-image: var(--glass-layers);
+  border: 1px solid var(--hud-edge);
 }
 
 .command-bar {
   position: relative;
   z-index: 0;
-  --ink-dim: var(--hud-ink);
-  --hud-active: var(--hud-selection);
   --frame: var(--hud-edge);
+  --cut: 8px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1097,13 +1062,18 @@ code {
   padding: 8px 12px 8px 18px;
 }
 
-/* Clip only the glass and brackets so tooltips and focus rings can extend outside. */
+/* Keep the decoration separate from tooltips and focus rings. */
 .command-bar::before,
 .command-bar::after {
   content: "";
   position: absolute;
   pointer-events: none;
   z-index: -1;
+}
+
+.command-bar::before {
+  inset: -1px;
+  --stroke: 1px;
   --end: calc(100% - var(--cut));
   clip-path: polygon(var(--cut) 0, var(--end) 0, 100% var(--cut), 100% var(--end),
                      var(--end) 100%, var(--cut) 100%, 0 var(--end), 0 var(--cut));
@@ -1114,39 +1084,34 @@ code {
     linear-gradient(225deg, currentColor var(--stroke-end), transparent var(--stroke-end)),
     linear-gradient(315deg, currentColor var(--stroke-end), transparent var(--stroke-end)),
     linear-gradient(45deg, currentColor var(--stroke-end), transparent var(--stroke-end));
-  border: var(--stroke) solid currentColor;
   background-origin: border-box;
-}
-
-.command-bar::before {
-  inset: -1px;
-  --cut: 8px;
-  --stroke: 1px;
   color: var(--frame);
-  background-color: var(--toolbar-bg);
-  background-image:
-    var(--corners),
-    repeating-linear-gradient(var(--hud-scan) 0 1px, transparent 1px 3px),
-    linear-gradient(to right, var(--hud-rim), transparent 48px, transparent calc(100% - 48px), var(--hud-rim)),
-    linear-gradient(var(--hud-rim), transparent 16px, transparent calc(100% - 16px), var(--hud-rim));
+  border-color: currentColor;
+  background-image: var(--corners), var(--glass-layers);
 }
 
 .command-bar::after {
-  inset: -6px;
-  --cut: 11px;
-  --stroke: 2px;
-  color: var(--hud);
-  background-image: var(--corners);
-  --mark: linear-gradient(black 0 0);
-  mask: var(--mark) top left, var(--mark) top right, var(--mark) bottom left, var(--mark) bottom right;
-  mask-size: 21px 21px;
-  mask-repeat: no-repeat;
+  /* Complete the square corners with a fine gap along each chamfer. */
+  inset: -1px;
+  background:
+    linear-gradient(135deg, var(--hud) 49%, transparent 51%) top left,
+    linear-gradient(225deg, var(--hud) 49%, transparent 51%) top right,
+    linear-gradient(315deg, var(--hud) 49%, transparent 51%) bottom right,
+    linear-gradient(45deg, var(--hud) 49%, transparent 51%) bottom left;
+  background-size: calc(var(--cut) - 2px) calc(var(--cut) - 2px);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 2px #000);
 }
 
 /* Let the images tint the glass only when their details can be blurred. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .command-bar::before {
     background-color: var(--hud-glass);
+  }
+  .tool-popover {
+    background-color: rgb(20 14 11 / 86%);
+  }
+  .command-bar::before, .tool-popover, #briefFilters button, #graphContext {
     -webkit-backdrop-filter: blur(12px) saturate(75%);
     backdrop-filter: blur(12px) saturate(75%);
   }
@@ -1154,8 +1119,10 @@ code {
 
 @media (prefers-reduced-transparency: reduce) {
   .command-bar::before {
-    background-color: var(--surface-solid);
     background-image: var(--corners);
+  }
+  .command-bar::before, .tool-popover, #briefFilters button, #graphContext {
+    background-color: var(--surface-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -1205,6 +1172,7 @@ code {
   padding: 0;
 }
 
+#searchInput, .cmd-count { text-shadow: 0 1px 3px rgb(0 0 0 / 85%); }
 #searchInput::placeholder { color: var(--hud-prompt); opacity: 1; }
 #searchInput::-webkit-search-cancel-button { display: none; }
 .search-group:focus-within, .cmd-count { color: var(--hud); }
@@ -1250,24 +1218,24 @@ code {
   cursor: not-allowed;
 }
 
-.command-bar [aria-pressed="true"],
-.command-bar [aria-expanded="true"],
-.command-bar .has-filters,
-#matrixPopover [aria-pressed="true"] {
+.command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters),
+.tool-popover :is([aria-pressed="true"], [aria-expanded="true"]),
+#briefFilters button, #graphContext {
   background: var(--hud-active);
   box-shadow: var(--active-frame);
   color: var(--hud);
 }
 
+.command-bar button svg, .search-group > svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 75%)); }
 .command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) svg {
   filter: drop-shadow(0 0 3px var(--hud-glow));
 }
 
-.command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) svg,
-#themeToggle:active svg { stroke-width: 2; }
+.command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) svg { stroke-width: 2; }
 
-.command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) :is(rect, circle, .icon-fill):not(mask rect, mask circle),
-#themeToggle:active :is(.sun circle, .moon) { fill: currentColor; }
+.command-bar :is([aria-pressed="true"], [aria-expanded="true"], .has-filters) :is(rect, circle, .icon-fill):not(mask rect, mask circle) { fill: currentColor; }
+
+.command-bar :is(#briefToggle, #paletteToggle, #shareToggle) { color: var(--hud); }
 
 #briefToggle:is([aria-expanded="true"], .has-filters) svg { stroke-width: 2.5; }
 
@@ -1281,10 +1249,8 @@ code {
 #shareToggle .icon-active-fill { fill: currentColor; stroke: none; opacity: 0; }
 #shareToggle[aria-expanded="true"] .icon-active-fill { opacity: 1; }
 
-:root[data-theme="light"] #themeToggle .sun,
-:root:not([data-theme="light"]) #themeToggle .moon,
-#soundToggle[aria-pressed="true"] .waves,
-#soundToggle[aria-pressed="false"] .cross { display: none; }
+#soundToggle[aria-pressed="false"] .waves,
+#soundToggle[aria-pressed="true"] .cross { display: none; }
 
 .command-wrap button:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -1307,6 +1273,9 @@ code {
 }
 
 .tool-popover {
+  --surface-2: rgb(19 14 12 / 76%);
+  --line: var(--hud-line);
+  --line-strong: var(--hud-edge);
   position: absolute;
   bottom: calc(100% + 10px);
   border-radius: 2px;
@@ -1332,7 +1301,7 @@ code {
 
 .action-list > span {
   padding: 8px 10px;
-  color: var(--ink-dim);
+  color: var(--hud-prompt);
   font: 10px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1364,6 +1333,9 @@ code {
 
 #loadError {
   position: fixed;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
@@ -1461,7 +1433,7 @@ code {
   max-height: min(225px, 36dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--surface-solid);
+  background: #201912;
   border: 1px solid var(--line-strong);
   border-radius: 2px;
   padding: 4px;
@@ -1482,10 +1454,10 @@ code {
 
 .brief-field [role="option"]::before { content: ""; flex: 0 0 12px; }
 .brief-field [aria-selected="true"]::before { content: "✓"; }
-.brief-field [aria-selected="true"] { color: var(--ink); }
+.brief-field [aria-selected="true"] { color: var(--hud); }
 .brief-field [role="option"]:is(.is-active, :hover) {
-  color: var(--ink);
-  background: var(--line);
+  color: var(--hud);
+  background: var(--hud-active);
 }
 
 #activeBrief, #briefFilters {
@@ -1499,10 +1471,7 @@ code {
   margin-bottom: 7px;
   width: fit-content;
   max-width: 100%;
-  background: var(--surface-solid);
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
+  padding-block: 5px;
 }
 
 #briefFilters {
@@ -1523,8 +1492,8 @@ code {
   font: 12px/15px var(--sans);
   border: 0;
   border-radius: 2px;
-  background: var(--surface-2);
-  color: var(--ink);
+  background: transparent;
+  color: var(--hud);
   cursor: pointer;
   outline-offset: -2px;
 }
@@ -1537,8 +1506,11 @@ code {
 }
 #briefFilters button::after { content: "×"; color: var(--ink-dim); }
 #briefFilters button { max-width: 100%; }
-#activeBrief #clearFilters { background: transparent; color: var(--ink-dim); }
-#activeBrief button:hover, #activeBrief #clearFilters:hover { background: var(--line); color: var(--ink); }
+#activeBrief #clearFilters {
+  margin-left: auto;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+}
+#activeBrief button:hover { background-color: rgb(98 49 12 / 90%); }
 .command-wrap:has(#activeBrief:not([hidden])) [data-tip]::after {
   bottom: calc(100% + var(--filter-height) + 18px);
 }
@@ -1567,10 +1539,17 @@ code {
   cursor: pointer;
 }
 
-.mood-chip[aria-pressed="true"] {
-  background: var(--selected);
-  color: var(--ink);
-  border-color: var(--line-strong);
+.tool-popover :is(.brief-head h2, .field-label, #paletteCount) { color: var(--hud-prompt); }
+.tool-popover :is(.field-input, .mood-chip, .rail-btn):hover { border-color: var(--hud-edge); }
+.tool-popover .field-input:focus-visible { outline: 2px solid var(--hud); outline-offset: 1px; }
+.tool-popover .rail-btn.is-accent, #palettePopover #paletteDone {
+  color: var(--hud);
+  background: var(--hud-active);
+  border-color: var(--hud-edge);
+}
+.tool-popover .rail-btn.is-accent:hover, #palettePopover #paletteDone:hover {
+  color: var(--accent-ink);
+  background: var(--hud);
 }
 
 .brief-actions {
@@ -1964,9 +1943,7 @@ code {
   align-items: center;
   flex: none;
   max-width: 100%;
-  background: var(--surface-2);
   border-radius: 2px;
-  color: var(--ink);
   font: 12px/15px var(--sans);
 }
 
@@ -1978,15 +1955,13 @@ code {
 }
 
 #briefFilters:empty { display: none; }
-#activeBrief #clearFilters { margin-left: auto; }
-#activeBrief #categoryClear { color: var(--ink-dim); }
 
 #paletteToggle[aria-busy="true"] { cursor: progress; }
 @media (forced-colors: active) {
-  .command-bar { background: Canvas; border-color: CanvasText; }
+  .command-bar, .tool-popover, #briefFilters button, #graphContext { background: Canvas; border-color: CanvasText; backdrop-filter: none; }
   .command-bar::before, .command-bar::after { display: none; }
   #searchInput:focus-visible { outline: 2px solid Highlight; }
-  .command-bar [aria-pressed="true"], .command-bar [aria-expanded="true"] {
+  .command-wrap :is([aria-pressed="true"], [aria-expanded="true"], .has-filters), #briefFilters button, #graphContext {
     outline: 1px solid Highlight;
     outline-offset: -2px;
   }
@@ -2045,7 +2020,7 @@ code {
   padding: 6px;
   border-radius: 2px;
 }
-#palettePopover .field-label { margin: 14px 0 6px; color: var(--ink-dim); }
+#palettePopover .field-label { margin: 14px 0 6px; }
 .palette-options { display: flex; gap: 3px; }
 #palettePopover .palette-options button {
   flex: 1;
@@ -2054,11 +2029,11 @@ code {
   background: var(--surface-2);
   border-color: var(--line);
 }
-#palettePopover button:hover { color: var(--ink); background: var(--line); }
+#palettePopover button:hover { color: var(--hud); background: var(--hud-hover); }
 #palettePopover button[aria-pressed="true"] {
-  color: var(--ink);
-  background: var(--selected);
-  border-color: var(--ink);
+  color: var(--hud);
+  background: var(--hud-active);
+  border-color: var(--hud-edge);
 }
 #palettePopover #colorOptions button { position: relative; padding: 3px; }
 #colorOptions button::before, #lightOptions button::before {
@@ -2088,7 +2063,7 @@ code {
   color: var(--ink-dim);
   font: 11px var(--mono);
 }
-#palettePopover #paletteDone { color: var(--accent-ink); background: var(--accent); padding-inline: 16px; }
+#palettePopover #paletteDone { padding-inline: 16px; }
 .tone-strip { display: flex; height: 10px; margin: 8px 0; outline: 1px solid var(--line); }
 .tone-strip span:nth-child(1) { background: #242628; }
 .tone-strip span:nth-child(2) { background: #595b5e; }
@@ -2148,8 +2123,8 @@ code {
   #palettePopover .palette-options button { font-size: 11px; }
 }
 
-/* Share the second row when there is room for all seven 36px targets. */
-@media (min-width: 380px) and (max-width: 495px) {
+/* Share the second row when there is room for the views and both actions. */
+@media (min-width: 320px) and (max-width: 495px) {
   #viewButtons { grid-area: 2 / 1; }
   #actions { grid-area: 2 / 2; }
   #actions::before { display: block; margin-inline: 4px; }

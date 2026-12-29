@@ -42,16 +42,6 @@ export const OP_COLORS = {
   connect: "#35a89a",
 };
 
-export const LIGHT_OP_COLORS = {
-  orient: "#225ec2",
-  focus: "#885800",
-  contrast: "#b42f38",
-  progress: "#a7401e",
-  reveal: "#356b3a",
-  connect: "#116e65",
-};
-
-// Keep cached cards and inline SVGs in sync when the active palette changes.
 export function opColor(opId) {
   return `var(--op-${Object.hasOwn(OP_COLORS, opId) ? opId : "orient"})`;
 }
