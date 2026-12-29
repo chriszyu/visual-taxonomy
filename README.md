@@ -97,6 +97,8 @@ Open `http://localhost:8000`. No bundler, framework, or backend is required.
 
 ## For AI agents
 
+Before contributing, follow [AGENTS.md](AGENTS.md) and the [checkout protocol](docs/project-coordination.md#claim-and-handoff). Verify your claim comment and the `agent:checked-out` label on GitHub before editing.
+
 Start with the machine-readable [taxonomy](data/taxonomy.json), its [JSON Schema](data/taxonomy.schema.json), the curated [references catalog](data/references.json), the [data contract](docs/taxonomy-data.md), and [`llms.txt`](llms.txt). The generated [static text index](taxonomy/index.html) exposes the full Intent → Decision Route → Move hierarchy without JavaScript.
 
 Use the [editorial rubric](docs/editorial-review.md) and [media review](docs/media-review.md) for evidence and permission decisions.
