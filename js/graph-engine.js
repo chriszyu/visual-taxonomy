@@ -83,6 +83,7 @@ export class GraphEngine {
     this.edgeCanvas = els.edgeCanvas;
     this.lensCanvas = els.lensCanvas;
     this.reticle = els.reticle;
+    this.dismissPin = els.dismissPin;
     this.nodeLayer = els.nodeLayer;
     this.bgCtx = this.bgCanvas.getContext("2d");
     this.edgeCtx = this.edgeCanvas.getContext("2d");
@@ -1062,6 +1063,13 @@ export class GraphEngine {
       }
     });
 
+    this.dismissPin?.addEventListener("click", () => {
+      this.clearTransientTargets();
+      this.setPinned(null);
+      this.cb.onPin?.(null);
+      this.stage.focus({ preventScroll: true });
+    });
+
     // Delegated clicks inside expanded full-page cards
     this.nodeLayer.addEventListener("click", (e) => {
       const target = e.target instanceof Element ? e.target : null;
@@ -1128,7 +1136,7 @@ export class GraphEngine {
     });
     this.stage.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "mouse") hideReticle();
-      if (e.button !== 0) return;
+      if (e.button !== 0 || (this.dismissPin && e.target === this.dismissPin)) return;
       const target = e.target instanceof Element ? e.target : null;
       if (this.immersionKey && this.fullBlend > 0.35 && target?.closest(".node-full a, .node-full button, .node-full-scroll")) {
         return;
@@ -1477,6 +1485,13 @@ export class GraphEngine {
           Boolean(pinImage?.naturalWidth), this.hoverBox);
         this.pinBox = boxes.pin && { ...boxes.pin, key: pin.key };
         this.hoverBox = boxes.hover;
+        if (this.dismissPin) {
+          this.dismissPin.hidden = !this.pinBox;
+          if (this.pinBox) {
+            this.dismissPin.style.left = (this.pinBox.x + this.pinBox.w) + "px";
+            this.dismissPin.style.top = this.pinBox.y + "px";
+          }
+        }
         this.stage.classList.toggle("over-pin", this.overPin(this.lens.tx, this.lens.ty));
         if (this.pinBox) drawPreview(this.lensCtx, pin, pinImage, this.pinBox, true);
         if (hover) drawPreview(this.lensCtx, hover, this.previewImage(hover), this.hoverBox);

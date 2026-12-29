@@ -475,8 +475,8 @@ export function previewLayout(vw, bottom, { tx, ty, radius }, pinned, previous) 
   if (bottom < 100 || vw < 100) return { pin: null, hover: null };
   const side = Math.floor(Math.min(240, vw * 0.4, bottom * 0.34));
   const pin = pinned ? {
-    x: vw - side - Math.round(Math.min(64, vw * 0.055)), y: bottom - side - 40,
-    w: side, h: side + 40,
+    x: vw - side - Math.round(Math.min(64, vw * 0.055)), y: bottom - side - 46,
+    w: side, h: side + 46,
   } : null;
   const right = pin && vw >= bottom ? pin.x - 14 : vw - 10;
   const floor = pin && vw < bottom ? pin.y - 14 : bottom;
@@ -495,36 +495,64 @@ export function previewLayout(vw, bottom, { tx, ty, radius }, pinned, previous) 
 export function drawPreview(ctx, node, image, box, pinned = false) {
   if (!box || !image?.naturalWidth || !image.naturalHeight) return;
   const { x, y, w, h } = box;
-  const titleH = h - w;
+  const top = y + h - w;
   const fit = fitImage(image.naturalWidth, image.naturalHeight, w, w);
   ctx.save();
   ctx.strokeStyle = "#ff9d42";
   ctx.lineWidth = 1;
   if (pinned) {
-    const dx = x + w / 2 - node.sx;
-    const dy = y + h / 2 - node.sy;
+    // Approach from outside the frame, even after panning the source
+    // to the right or below it. The line never crosses the photograph.
+    const bends = [];
+    if (node.sx > x && node.sy > top) {
+      if (node.sy > top + w) {
+        bends.push([x - 10, top + w + 10], [x - 10, top]);
+      } else if (node.sx > x + w) {
+        bends.push([x + w + 10, top - 6], [x, top - 6]);
+      }
+    }
+    const dx = (bends[0]?.[0] ?? x) - node.sx;
+    const dy = (bends[0]?.[1] ?? top) - node.sy;
     const start = Math.min(1, node.curW / (2 * Math.abs(dx)), node.curH / (2 * Math.abs(dy)));
     ctx.beginPath();
     ctx.moveTo(node.sx + dx * start, node.sy + dy * start);
-    ctx.lineTo(x + w / 2, y + h / 2);
+    for (const [bx, by] of bends) ctx.lineTo(bx, by);
+    ctx.lineTo(x, top);
     ctx.stroke();
-    drawCornerBrackets(ctx, x - 4, y - 4, w + 8, h + 8, 10);
+    drawCornerBrackets(ctx, x - 4, top - 4, w + 8, w + 8, 10);
   }
   ctx.fillStyle = pinned ? "#ff9d42" : "#ad743e";
-  ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+  ctx.fillRect(x - 1, top - 1, w + 2, w + 2);
   ctx.fillStyle = "#0b0e13";
-  ctx.fillRect(x, y, w, h);
-  ctx.drawImage(image, x + (w - fit.w) / 2, y + titleH + (w - fit.h) / 2, fit.w, fit.h);
+  ctx.fillRect(x, top, w, w);
+  ctx.drawImage(image, x + (w - fit.w) / 2, top + (w - fit.h) / 2, fit.w, fit.h);
+
+  // Float the label over the field with a dark halo for bright thumbnails.
+  const textWidth = pinned ? w - 38 : w;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "rgba(5, 7, 10, 0.94)";
+  ctx.lineWidth = 2.5;
+  function caption(value, cy) {
+    const text = fitText(ctx, value, textWidth);
+    if (!text) return;
+    ctx.save();
+    ctx.filter = "blur(5px)";
+    ctx.fillStyle = "rgba(5, 7, 10, 0.92)";
+    ctx.fillRect(x - 5, cy - 9, ctx.measureText(text).width + 10, 18);
+    ctx.restore();
+    ctx.strokeText(text, x, cy);
+    ctx.fillText(text, x, cy);
+  }
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffb56b";
   ctx.font = '500 12px "Space Grotesk", sans-serif';
-  ctx.fillText(fitText(ctx, node.label, w - 16), x + 8, y + 13);
+  caption(node.label, y + 11);
   if (pinned) {
     ctx.fillStyle = "#e5b688";
-    ctx.font = '10px "IBM Plex Mono", monospace';
+    ctx.font = '11px "IBM Plex Mono", monospace';
     const coords = `X ${Math.round(node.tx)}   Y ${Math.round(node.ty)}`;
-    ctx.fillText(fitText(ctx, coords, w - 16), x + 8, y + 29);
+    caption(coords, y + 28);
   }
   ctx.restore();
 }

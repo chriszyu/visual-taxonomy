@@ -134,6 +134,7 @@ function createRecordingCtx() {
     fillRect: record("fillRect"),
     drawImage: record("drawImage"),
     fillText: record("fillText"),
+    strokeText: record("strokeText"),
     measureText: (txt) => ({ width: txt.length * 6 }),
     setLineDash: record("setLineDash"),
   };
@@ -229,8 +230,25 @@ test("comparison previews preserve the whole image, label both, and connect only
     const [, x, y, w, h] = ctx.calls.find(c => c.name === "drawImage").args;
     assert.equal(w / h, 0.5);
     assert.ok(x >= box.x && y >= box.y && x + w <= box.x + box.w && y + h <= box.y + box.h);
-    const titles = ctx.calls.filter(c => c.name === "fillText").map(c => c.args[0]);
+    const frameTop = box.y + box.h - box.w;
+    const captions = ctx.calls.filter(c => c.name === "fillText");
+    assert.ok(captions.every(c => c.args[2] < frameTop - 6));
+    const frame = ctx.calls.find(c => c.name === "fillRect");
+    assert.deepEqual(frame.args, [box.x - 1, frameTop - 1, box.w + 2, box.w + 2]);
+    const titles = captions.map(c => c.args[0]);
     assert.deepEqual(titles, pinned ? ["Reference", "X 24   Y -55"] : ["Reference"]);
     assert.equal(ctx.calls.some(c => c.name === "lineTo"), pinned);
+  }
+});
+
+test("the pinned connector lands on the top-left frame corner from every direction", () => {
+  const { pin } = previewLayout(1075, 867, { tx: 100, ty: 100, radius: 148 }, true);
+  const top = pin.y + pin.h - pin.w;
+  for (const [sx, sy] of [[60, 90], [1060, 360], [70, 770], [1060, 770], [860, 920]]) {
+    const ctx = createRecordingCtx();
+    const node = { sx, sy, curW: 32, curH: 22, tx: 0, ty: 0, label: "Test" };
+    drawPreview(ctx, node, { naturalWidth: 100, naturalHeight: 150 }, pin, true);
+    const connector = ctx.calls.slice(0, ctx.calls.findIndex(c => c.name === "stroke"));
+    assert.deepEqual(connector.at(-1).args, [pin.x, top]);
   }
 });

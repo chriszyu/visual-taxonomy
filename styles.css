@@ -103,6 +103,28 @@ code {
 
 .stage.has-target, .stage.over-pin { cursor: pointer; }
 
+#dismissPin {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 61;
+  transform: translateX(-100%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(closest-side, rgb(5 7 10 / 80%), transparent);
+  color: var(--hud);
+  font: 22px/1 var(--sans);
+  text-shadow: 0 0 2px #000, 0 0 4px #000, 0 0 8px #000;
+  cursor: pointer;
+}
+
+#dismissPin:hover, #dismissPin:focus-visible {
+  background: rgb(16 12 9 / 85%);
+  outline: 1px solid var(--hud);
+  outline-offset: -2px;
+}
+
 #reticle {
   display: none;
   position: absolute;

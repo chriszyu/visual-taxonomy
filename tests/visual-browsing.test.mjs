@@ -110,6 +110,7 @@ test("a selection stays clickable after its tile pans offscreen, and releases it
     h.settle();
     const box = engine.pinBox;
     assert.equal(box.key, a.key);
+    assert.equal(engine.dismissPin.hidden, false);
     engine.cam.tx += engine.vw * 2 / engine.cam.zoom;
     engine.markDirty();
     h.settle();
@@ -120,12 +121,23 @@ test("a selection stays clickable after its tile pans offscreen, and releases it
     h.settle();
     assert.equal(engine.immersionKey, a.key);
     assert.equal(engine.pinBox, null);
+    assert.equal(engine.dismissPin.hidden, true);
     engine.exitImmersion(true);
     h.settle();
     assert.deepEqual(engine.pinBox, box);
-    engine.setPinned(null);
+    assert.equal(engine.dismissPin.hidden, false);
+    const camera = { ...engine.cam };
+    h.stage.dispatchEvent({ type: "pointerdown", button: 0, target: engine.dismissPin,
+      clientX: box.x + box.w - 15, clientY: box.y + 15 });
+    assert.equal(engine.pressedNode, null);
+    engine.dismissPin.dispatchEvent({ type: "click" });
     h.settle();
+    assert.equal(engine.pinnedKey, null);
     assert.equal(engine.pinBox, null);
+    assert.equal(engine.dismissPin.hidden, true);
+    assert.equal(h.callbacks.pins.at(-1), null);
+    assert.equal(document.activeElement, h.stage);
+    assert.deepEqual(engine.cam, camera);
   } finally {
     h.destroy();
   }
