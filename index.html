@@ -12,7 +12,13 @@
   <meta property="og:description" content="An interactive, machine-readable design reference organized by visual storytelling intent, decision route and technique.">
   <meta property="og:url" content="https://chriszyu.github.io/visual-taxonomy/">
   <meta property="og:image" content="https://chriszyu.github.io/visual-taxonomy/assets/preview.png">
+  <meta property="og:image:width" content="1440">
+  <meta property="og:image:height" content="900">
+  <meta property="og:image:alt" content="Visual Taxonomy interactive Radial graph showing 131 curated design references with optical reticle, pinned preview, hover comparison, and filter toolbar">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Visual Taxonomy — Interactive Visual Storytelling Graph">
+  <meta name="twitter:description" content="Explore 131 curated web design references organized by storytelling intent, decision route, and move across Radial, Flow, Orbit, and Matrix views.">
+  <meta name="twitter:image" content="https://chriszyu.github.io/visual-taxonomy/assets/preview.png">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,11 +192,12 @@
         <label class="field-label" for="briefText">Brief line <span class="muted">(optional)</span></label>
         <textarea id="briefText" class="field-input" rows="2" placeholder="e.g. calm product launch that feels unmistakably crafted"></textarea>
         <div class="brief-actions">
-          <button id="briefRun" type="button" class="rail-btn is-accent">Highlight matches</button>
           <button id="briefOrbit" type="button" class="rail-btn" hidden>Orbit top match</button>
+          <button id="briefMatches" type="button" class="rail-btn" aria-expanded="false" aria-controls="briefResults" hidden>View matching moves</button>
           <button id="briefClear" type="button" class="rail-btn" hidden>Clear</button>
+          <button id="briefDone" type="button" class="rail-btn is-accent">Done</button>
         </div>
-        <div id="briefResults" class="brief-results"></div>
+        <div id="briefResults" class="brief-results" hidden></div>
       </section>
     </div>
 
@@ -231,7 +238,7 @@
 
       <div id="dpanel-import" class="drawer-panel" hidden>
         <h2 class="drawer-title">Import saves</h2>
-        <p class="drawer-sub">Supports Instagram saved-posts JSON, <code>data/ux-resources.json</code>, CSV with title/url columns, or this app's exported JSON. Keyword suggestions are shown transparently for review before saving.</p>
+        <p class="drawer-sub">Supports Instagram saved-posts JSON, CSV with title/url columns, or this app's exported JSON. Keyword suggestions are shown transparently for review before saving.</p>
         <label class="field-label" for="importFile">Select file (.json or .csv)</label>
         <input id="importFile" class="field-file" type="file" accept=".json,.csv,application/json,text/csv">
         <p id="importStatus" class="drawer-sub" aria-live="polite"></p>
