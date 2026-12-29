@@ -160,8 +160,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 8 5 5 5-5M4 16v5h16v-5"/></svg>Import saves
         </button>
         <button type="button" id="exportBtn">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 16v5h16v-5"/></svg>Export JSON
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 16v5h16v-5"/></svg>Export library JSON
         </button>
+        <button type="button" id="exportViewBtn">Export current results</button>
+        <button type="button" id="recoveryBtn" hidden>Download recovery copy</button>
       </div>
 
       <!-- Brief Translator Popover -->
@@ -216,7 +218,7 @@
 
       <div id="dpanel-add" class="drawer-panel">
         <h2 class="drawer-title">Classify a reference</h2>
-        <p class="drawer-sub">Saved locally in this browser (<code>localStorage</code>) and added live to the graph. Export JSON or <a href="https://github.com/chriszyu/visual-taxonomy#for-ai-agents" target="_blank" rel="noopener noreferrer">open a PR</a> with <code>entries/&lt;slug&gt;/index.md</code> to share it.</p>
+        <p class="drawer-sub">Saved locally in this browser (<code>localStorage</code>) and added live to the graph. Use Share → Export library JSON or <a href="https://github.com/chriszyu/visual-taxonomy#for-ai-agents" target="_blank" rel="noopener noreferrer">open a PR</a> with <code>entries/&lt;slug&gt;/index.md</code> to share it.</p>
         <form id="classifyForm" class="drawer-form">
           <label class="field-label" for="refTitle">Title *</label>
           <input id="refTitle" class="field-input" type="text" required placeholder="e.g. Linear issue list typography">
@@ -241,6 +243,10 @@
         <label class="field-label" for="importFile">Select file (.json or .csv)</label>
         <input id="importFile" class="field-file" type="file" accept=".json,.csv,application/json,text/csv">
         <p id="importStatus" class="drawer-sub" aria-live="polite"></p>
+        <details id="importReport" class="drawer-sub" hidden>
+          <summary>Import report</summary>
+          <ol></ol>
+        </details>
         <div id="importReview" class="import-review"></div>
       </div>
     </aside>

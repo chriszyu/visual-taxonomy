@@ -19,9 +19,13 @@ import {
   parseCsv,
   parseImportedJson,
   safeHttpUrl,
-  saveLocalReferences,
+  readLocalLibrary,
+  updateLocalLibrary,
+  STORAGE_KEY,
+  downloadJson,
+  prepareImport,
+  libraryReferences,
   scoreBrief,
-  suggestTechniques,
 } from "./data.js";
 import { glyphSvg } from "./glyphs.js";
 import { previewUrl, withImages } from "./previews.js";
@@ -59,13 +63,12 @@ const appState = {
   appliedBrief: null,
   briefResult: null,
   eligibility: null,
-  pendingImport: [],
   focusKey: null,
   engine: null,
 };
 
 function allSaves() {
-  return [...appState.localRefs, ...appState.seedRefs, ...appState.archiveRefs];
+  return libraryReferences(appState);
 }
 
 function currentSaves() {
@@ -269,22 +272,42 @@ function resetView() {
   setView("radial");
 }
 
+function showWarning(message) {
+  $("loadError").textContent = message;
+  $("loadError").hidden = !message;
+}
+
+function syncLocalLibrary() {
+  const library = readLocalLibrary(appState.index, appState.seedRefs);
+  appState.localRefs = library.refs;
+  $("recoveryBtn").hidden = library.raw === undefined;
+  showWarning(library.error || "");
+  return library;
+}
+
+async function editLibrary(change) {
+  const result = await updateLocalLibrary(appState.index, appState.seedRefs, change);
+  appState.localRefs = result.refs;
+  showWarning("");
+  return result.added;
+}
+
 async function ensureArchiveLoaded() {
-  if (appState.archiveLoaded) return;
+  if (appState.archiveLoaded) return true;
   try {
-    const archive = await loadArchiveSaves(appState.index,
-      [...appState.localRefs, ...appState.seedRefs], appState.archiveSlugs);
+    const archive = await loadArchiveSaves(appState.index, appState.seedRefs, appState.archiveSlugs);
     appState.archiveRefs = archive.saves;
     appState.archiveLoaded = true;
+    return true;
   } catch {
-    $("loadError").textContent = "Archive unavailable. Showing curated and local saves.";
-    $("loadError").hidden = false;
+    showWarning("Archive unavailable. Showing curated and local saves.");
+    return false;
   }
 }
 
 async function setDataset(mode) {
   closePopover();
-  if (mode === appState.dataset) return;
+  if (mode === appState.dataset && (mode !== "all" || appState.archiveLoaded)) return;
   if (mode === "all") await ensureArchiveLoaded();
   appState.engine.exitImmersion(false);
   appState.engine.setHovered(null);
@@ -784,9 +807,13 @@ function buildFullHtml(node) {
     </div>`;
 }
 
-function deleteLocalSave(id) {
-  appState.localRefs = appState.localRefs.filter((r) => r.id !== id);
-  saveLocalReferences(appState.localRefs);
+async function deleteLocalSave(id) {
+  try {
+    await editLibrary({ removeId: id });
+  } catch (error) {
+    showWarning(error.message);
+    return;
+  }
   appState.engine.exitImmersion(true);
   appState.engine.setPinned(null);
   appState.focusKey = null;
@@ -1080,7 +1107,7 @@ function setupAddAndImport() {
     )
     .join("");
 
-  $("classifyForm").addEventListener("submit", (e) => {
+  $("classifyForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const title = $("refTitle").value.trim();
     const techniqueIds = [...$("refTechniques").selectedOptions].map((o) => o.value);
@@ -1094,7 +1121,6 @@ function setupAddAndImport() {
     const ref = normalizeRef(
       appState.index,
       {
-        id: "ref-" + Date.now().toString(36),
         title,
         url: $("refUrl").value.trim(),
         source_post: $("refSource").value.trim(),
@@ -1105,10 +1131,20 @@ function setupAddAndImport() {
       },
       "local"
     );
-    appState.localRefs = [ref, ...appState.localRefs];
-    saveLocalReferences(appState.localRefs);
+    const submit = e.target.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      const added = await editLibrary({ add: [ref] });
+      if (!added.length) throw new Error("That ID already exists. Please retry.");
+    } catch (error) {
+      err.textContent = error.message;
+      err.hidden = false;
+      return;
+    } finally {
+      submit.disabled = false;
+    }
     e.target.reset();
-    if (appState.dataset === "images") setDataset("all");
+    if (appState.dataset === "images") await setDataset("all");
     else refreshGraph(false, false);
     closeDrawer();
     if (!jumpToNode(`save:${ref.id}`, false) && appState.eligibility?.restricted) {
@@ -1116,104 +1152,152 @@ function setupAddAndImport() {
     }
   });
 
-  $("importFile").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    const status = $("importStatus");
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const rawRefs = /\.csv$/i.test(file.name) ? parseCsv(text) : parseImportedJson(JSON.parse(text));
-      const valid = rawRefs.filter((r) => r && (r.title || r.url));
-      if (!valid.length) {
-        status.textContent = "No references found in that file.";
-        return;
-      }
-      appState.pendingImport = valid.slice(0, 60).map((raw) => {
-        const ref = normalizeRef(appState.index, raw, "local");
-        const suggestions = ref.technique_ids.length
-          ? ref.technique_ids.map((id) => ({ id, matched: ["from file"] }))
-          : suggestTechniques(appState.index, [ref.title, ref.notes, ref.url].join(" "), 3);
-        return { ref, suggestions };
-      });
-      status.textContent = `Parsed ${appState.pendingImport.length} reference(s)${valid.length > 60 ? " (showing first 60)" : ""}. Review tags below.`;
-      renderImportReview();
-    } catch (err) {
-      status.textContent = `Could not parse ${file.name}: ${err.message}`;
-    } finally {
-      e.target.value = "";
-    }
-  });
+  setupImport();
 }
 
-function renderImportReview() {
+function setupImport() {
+  const input = $("importFile");
+  const status = $("importStatus");
   const box = $("importReview");
-  if (!appState.pendingImport.length) {
-    box.innerHTML = "";
-    return;
-  }
-  box.innerHTML =
-    `<div class="brief-actions">
-       <button type="button" class="rail-btn is-accent" id="acceptImport">Save ticked</button>
-       <button type="button" class="rail-btn" id="discardImport">Discard</button>
-     </div>` +
-    appState.pendingImport
-      .map(
-        (item, i) => `
-      <div class="import-card" data-idx="${i}">
-        <h4><label><input type="checkbox" data-inc checked> ${esc(item.ref.title)}</label></h4>
-        <div class="inspect-tags">
-          ${item.suggestions
-            .map(
-              (s) =>
-                `<label class="tag-pill"><input type="checkbox" data-tid="${s.id}" checked> ${esc(appState.index.techMap.get(s.id)?.technique.name || s.id)}</label>`
-            )
-            .join("")}
-        </div>
-      </div>`
-      )
-      .join("");
-
-  $("discardImport").addEventListener("click", () => {
-    appState.pendingImport = [];
-    renderImportReview();
-  });
-  $("acceptImport").addEventListener("click", () => {
-    const existing = new Set(allSaves().map((r) => r.id));
-    const added = [];
-    box.querySelectorAll("[data-idx]").forEach((card) => {
-      if (!card.querySelector("[data-inc]").checked) return;
-      const item = appState.pendingImport[Number(card.dataset.idx)];
-      const tids = [...card.querySelectorAll("[data-tid]:checked")].map((c) => c.dataset.tid);
-      if (!tids.length) tids.push("spatial-index");
-      const ref = normalizeRef(appState.index, { ...item.ref, technique_ids: tids }, "local");
-      if (!existing.has(ref.id)) {
-        added.push(ref);
-        existing.add(ref.id);
+  const pageSize = 60;
+  let request = 0;
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    if (!file) return;
+    const ticket = ++request;
+    input.value = "";
+    $("dpanel-import").scrollTop = 0;
+    box.replaceChildren();
+    showImportReport([]);
+    status.textContent = "Reading file…";
+    try {
+      const text = await file.text();
+      if (ticket !== request) return;
+      const rows = /\.csv$/i.test(file.name) ? parseCsv(text) : parseImportedJson(JSON.parse(text));
+      // A library backup can include archive IDs even in Images only.
+      if (rows.some(row => row?.id) && !await ensureArchiveLoaded()) {
+        throw new Error("Could not check archive IDs. Retry when the archive is available.");
       }
-    });
-    appState.localRefs = [...added, ...appState.localRefs];
-    saveLocalReferences(appState.localRefs);
-    appState.pendingImport = [];
-    renderImportReview();
-    $("importStatus").textContent = `Saved ${added.length} reference(s) locally.`;
-    if (added.length) {
-      if (appState.dataset === "images" && added.some(ref => !previewUrl(ref))) setDataset("all");
-      else refreshGraph();
-      closeDrawer();
+      if (ticket !== request) return;
+      const { items, skipped } = prepareImport(appState.index, rows, allSaves());
+      status.textContent = rows.length
+        ? `${file.name} · ${items.length} ready for review · ${skipped.length} skipped`
+        : "No references found in that file.";
+      showImportReport(skipped);
+      if (items.length) renderPage(items, skipped, 0);
+    } catch (error) {
+      if (ticket === request) status.textContent = `Could not import ${file.name}. ${error.message}`;
     }
   });
+
+  function renderPage(items, skipped, page) {
+    const start = page * pageSize;
+    const pages = Math.ceil(items.length / pageSize);
+    box.innerHTML = `
+      <div class="import-controls">
+        <div class="brief-actions">
+          <button type="button" class="rail-btn is-accent" id="acceptImport"></button>
+          <button type="button" class="rail-btn" id="discardImport">Discard</button>
+        </div>
+        ${pages > 1 ? `<div class="brief-actions">
+          <button type="button" class="rail-btn" id="prevPage" ${page ? "" : "disabled"}>Previous</button>
+          Page ${page + 1} of ${pages}
+          <button type="button" class="rail-btn" id="nextPage" ${page + 1 === pages ? "disabled" : ""}>Next</button>
+        </div>` : ""}
+      </div>
+      ${items.slice(start, start + pageSize).map((item, i) => `
+        <div class="import-card" data-idx="${start + i}">
+          <h4><label><input type="checkbox" data-inc ${item.include ? "checked" : ""}> ${esc(item.ref.title)}</label></h4>
+          <div class="inspect-tags">
+            ${item.suggestions.map(({ id }) => `
+              <label class="tag-pill"><input type="checkbox" data-tid="${esc(id)}" ${item.tags.has(id) ? "checked" : ""}>
+              ${esc(appState.index.techMap.get(id)?.technique.name || id)}</label>`).join("")}
+          </div>
+        </div>`).join("")}`;
+    const save = $("acceptImport");
+    function updateCount() {
+      const count = items.filter(item => item.include).length;
+      save.textContent = `Save selected (${count})`;
+      save.disabled = !count;
+    }
+    updateCount();
+    for (const card of box.querySelectorAll("[data-idx]")) {
+      const item = items[card.dataset.idx];
+      card.onchange = ({ target }) => {
+        const id = target.dataset.tid;
+        if (!id) item.include = target.checked;
+        else if (target.checked) item.tags.add(id);
+        else item.tags.delete(id);
+        updateCount();
+      };
+    }
+    if (pages > 1) {
+      $("prevPage").onclick = () => renderPage(items, skipped, page - 1);
+      $("nextPage").onclick = () => renderPage(items, skipped, page + 1);
+    }
+    $("discardImport").onclick = () => {
+      box.replaceChildren();
+      showImportReport([]);
+      status.textContent = "Import discarded.";
+    };
+    save.onclick = async () => {
+      const add = items.filter(item => item.include).map(({ ref, tags }) =>
+        normalizeRef(appState.index, { ...ref, technique_ids: tags.size ? [...tags] : ["spatial-index"] })
+      );
+      input.disabled = true;
+      box.inert = true;
+      let added;
+      try {
+        added = await editLibrary({ add });
+      } catch (error) {
+        $("dpanel-import").scrollTop = 0;
+        status.textContent = error.message;
+        return;
+      } finally {
+        input.disabled = false;
+        box.inert = false;
+      }
+      const saved = new Set(added.map(ref => ref.id));
+      showImportReport(skipped.concat(items.map(({ row, ref, include }) => ({
+        row, title: ref.title, reason: !include ? "Deselected" : saved.has(ref.id) ? "Saved" : "Duplicate ID",
+      }))));
+      box.replaceChildren();
+      status.textContent = `Saved ${added.length} locally · ${items.length + skipped.length - added.length} skipped`;
+      $("dpanel-import").scrollTop = 0;
+      if (appState.dataset === "images" && added.some(ref => !previewUrl(ref))) await setDataset("all");
+      else refreshGraph(false, false);
+    };
+    $("dpanel-import").scrollTop = 0;
+  }
+}
+
+function showImportReport(rows) {
+  const report = $("importReport");
+  report.hidden = !rows.length;
+  report.open = false;
+  report.querySelector("ol").replaceChildren(...rows.sort((a, b) => a.row - b.row).map(row => {
+    const li = document.createElement("li");
+    li.value = row.row;
+    li.textContent = [row.reason, row.title].filter(Boolean).join(" — ");
+    return li;
+  }));
 }
 
 /* ---------- Boot ---------- */
 async function init() {
   setupThemeToggle();
-  const { index, seedRefs, localRefs, archiveSlugs } = await loadCoreData();
+  const { index, seedRefs, archiveSlugs } = await loadCoreData();
   const params = new URLSearchParams(location.search);
   if (params.has("all")) appState.dataset = "all";
   if (VIEW_ORDER.includes(params.get("view"))) appState.view = params.get("view");
   appState.index = index;
   appState.seedRefs = seedRefs;
-  appState.localRefs = localRefs;
+  const { refs: localRefs } = syncLocalLibrary();
+  window.addEventListener("storage", event => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    syncLocalLibrary();
+    if (appState.engine) refreshGraph(false, false);
+  });
   appState.archiveSlugs = archiveSlugs;
   if (archiveSlugs.length || appState.dataset === "all" || !withImages([...localRefs, ...seedRefs]).length) {
     await ensureArchiveLoaded();
@@ -1348,9 +1432,23 @@ async function init() {
   $("soundToggle").addEventListener("click", toggleSound);
   $("addDrawerBtn").addEventListener("click", () => openDrawer("add"));
   $("importDrawerBtn").addEventListener("click", () => openDrawer("import"));
-  $("exportBtn").addEventListener("click", () => {
+  $("exportBtn").addEventListener("click", async () => {
     closePopover(true);
-    exportReferencesJson(appState.index, currentSaves());
+    if (!await ensureArchiveLoaded()) {
+      showWarning("Library export stopped. The archive could not load. Retry when available.");
+      return;
+    }
+    if (!syncLocalLibrary().error) exportReferencesJson(appState.index, allSaves());
+  });
+  $("exportViewBtn").addEventListener("click", () => {
+    closePopover(true);
+    const results = currentSaves().filter(ref => isEligibleKey(`save:${ref.id}`));
+    exportReferencesJson(appState.index, results, "visual-taxonomy-results.json");
+  });
+  $("recoveryBtn").addEventListener("click", () => {
+    closePopover(true);
+    const { raw } = syncLocalLibrary();
+    if (raw !== undefined) downloadJson(raw, "visual-taxonomy-recovery.json");
   });
   $("drawerClose").addEventListener("click", closeDrawer);
   $("drawerBackdrop").addEventListener("click", closeDrawer);

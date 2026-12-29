@@ -244,7 +244,7 @@ export const V1_TO_V2_TECH_MAP = {
   "process-as-proof": "process-as-proof",
 };
 
-const STORAGE_KEY = "visual-taxonomy-references-v2";
+export const STORAGE_KEY = "visual-taxonomy-references-v2";
 const OLD_STORAGE_KEY = "visual-taxonomy-references-v1";
 
 const SYNONYMS = {
@@ -443,7 +443,7 @@ export function normalizeRef(index, raw, origin = "local") {
   const creator = raw.creator || (raw.creator_username ? `@${raw.creator_username.replace(/^@/, "")}` : "");
 
   return {
-    id: raw.id || "ref-" + Math.random().toString(36).slice(2, 10),
+    id: raw.id != null && raw.id !== "" ? String(raw.id) : "ref-" + Math.random().toString(36).slice(2, 10),
     slug: raw.slug || "",
     entry_path: raw.entry_path || "",
     title: raw.title || raw.name || raw.resource_name || url || "Untitled reference",
@@ -479,7 +479,6 @@ export async function loadCoreData() {
   const refsData = await refsRes.json();
   const index = buildTaxonomyIndex(taxonomy);
   const seedRefs = (refsData.references || []).map((r) => normalizeRef(index, r, "seed"));
-  const localRefs = loadLocalReferences(index, seedRefs);
   let archiveSlugs = [];
   // Only the private host advertises a preview index. Pages stays entirely static.
   if (refsRes.headers?.get("X-Preview-Media") === "1") {
@@ -493,7 +492,7 @@ export async function loadCoreData() {
       console.warn("Private previews unavailable. Showing public images only.");
     }
   }
-  return { index, seedRefs, localRefs, archiveSlugs };
+  return { index, seedRefs, archiveSlugs };
 }
 
 let archiveCache = null;
@@ -542,33 +541,83 @@ export async function loadArchiveSaves(index, existingRefs, archiveSlugs = []) {
   return { totalRaw: (archiveCache.resources || []).length, saves: out };
 }
 
-export function loadLocalReferences(index, seedRefs = []) {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      return JSON.parse(raw).map((r) => normalizeRef(index, r, "local"));
-    }
-    const old = localStorage.getItem(OLD_STORAGE_KEY);
-    if (old) {
-      const seedIds = new Set(seedRefs.map((r) => r.id));
-      const migrated = JSON.parse(old)
-        .filter((r) => !r.example && !seedIds.has(r.id) && !String(r.id).startsWith("seed-"))
-        .map((r) => normalizeRef(index, r, "local"));
-      saveLocalReferences(migrated);
-      return migrated;
-    }
-  } catch {
-    // storage disabled
-  }
-  return [];
+// Keep the archive cache independent of tab-local edits. Removing a local
+// duplicate makes its archive counterpart available again without a reload.
+export function libraryReferences({ localRefs, seedRefs, archiveRefs }) {
+  if (!localRefs.length) return [...seedRefs, ...archiveRefs];
+  const ids = new Set(localRefs.map(r => r.id));
+  const urls = new Set(localRefs.map(r => normalizeUrl(r.url)).filter(Boolean));
+  const titles = new Set(localRefs.map(r => r.title.toLowerCase().trim()));
+  return [...localRefs, ...seedRefs, ...archiveRefs.filter(r =>
+    !ids.has(r.id) && !urls.has(normalizeUrl(r.url)) && !titles.has(r.title.toLowerCase().trim())
+  )];
 }
 
-export function saveLocalReferences(refs) {
+// Read damaged libraries without turning a partial read into a writable snapshot.
+// Older libraries migrate on the first successful edit, inside the writer lock.
+export function readLocalLibrary(index, seedRefs) {
+  let raw;
+  const refs = [];
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(refs));
+    const current = localStorage.getItem(STORAGE_KEY);
+    raw = current ?? localStorage.getItem(OLD_STORAGE_KEY);
+    if (raw === null) return { refs };
+    const rows = JSON.parse(raw);
+    if (!Array.isArray(rows)) throw new Error("Invalid library");
+    const seedIds = current === null ? new Set(seedRefs.map(r => r.id)) : null;
+    const ids = new Set();
+    let invalid = 0;
+    for (const [position, row] of rows.entries()) {
+      try {
+        if (seedIds && (row.example || seedIds.has(row.id) || String(row.id).startsWith("seed-"))) continue;
+        if (!row || !(row.title || row.name || row.url || row.external_url) || row.id === "") throw new Error();
+        if (row.id == null) row.id = "legacy-" + position;
+        if (!["string", "number"].includes(typeof row.id)) throw new Error();
+        const ref = normalizeRef(index, row);
+        if (typeof ref.title !== "string" || !ref.title.trim() || ids.has(ref.id)) throw new Error();
+        ids.add(ref.id);
+        refs.push(ref);
+      } catch {
+        invalid++;
+      }
+    }
+    if (!invalid) return { refs, originals: current === null ? refs : rows };
   } catch {
-    // storage full / disabled
+    if (raw === undefined) return { refs, error: "Browser storage is unavailable. Allow site storage and reload." };
   }
+  return { refs, raw, error: "Some browser saves are unreadable. Editing is paused. Use Share → Download recovery copy." };
+}
+
+export async function updateLocalLibrary(index, seedRefs, { add = [], removeId } = {}) {
+  if (!globalThis.navigator?.locks) {
+    throw new Error("Safe editing requires a browser with Web Locks. Open this site on HTTPS or localhost.");
+  }
+  // Apply only this tab's change to the latest library. A storage event alone
+  // cannot protect two tabs that start writing at the same time.
+  return navigator.locks.request(STORAGE_KEY, () => {
+    const library = readLocalLibrary(index, seedRefs);
+    if (library.error) throw new Error(library.error);
+    const ids = new Set(library.refs.map(r => r.id));
+    const added = [];
+    for (const ref of add) {
+      if (ids.has(ref.id)) continue;
+      added.push(ref);
+      ids.add(ref.id);
+    }
+    const refs = [...added, ...library.refs.filter(r => r.id !== removeId)];
+    if (added.length || ids.has(removeId)) {
+      try {
+        // Preserve fields from other versions on records we didn't edit.
+        const retained = (library.originals || []).filter((_, i) => library.refs[i].id !== removeId);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...added, ...retained]));
+      } catch (error) {
+        throw new Error(error.name === "QuotaExceededError"
+          ? "Browser storage is full. Free space and retry your changes."
+          : "Could not save changes. Check site storage permissions and retry.");
+      }
+    }
+    return { refs, added };
+  });
 }
 
 export function scoreBrief(index, refs, { goalId = "", beat = "", intensity = "", moods = new Set(), briefText = "" }) {
@@ -644,10 +693,12 @@ export function computeFilterMatches(index, saves, query = "", briefResult = nul
 
   if (q) {
     const words = q.split(/\s+/).filter(Boolean);
+    const pathNames = new Map();
     let techHits = 0;
     let saveHits = 0;
     for (const f of index.flat) {
       if (briefSet && !briefSet.has(f.technique.id)) continue;
+      pathNames.set(f.technique.id, [f.technique.name, f.domain.name, f.operation.name].join(" ").toLowerCase());
       const hay = [
         f.technique.name,
         f.technique.definition,
@@ -673,7 +724,8 @@ export function computeFilterMatches(index, saves, query = "", briefResult = nul
     for (const s of saves) {
       if (briefSet && !s.technique_ids.some((id) => briefSet.has(id))) continue;
       const hay = [s.title, s.creator, s.notes, s.url, ...(s.tags || [])].join(" ").toLowerCase();
-      if (words.every((w) => hay.includes(w))) {
+      const paths = s.technique_ids.map(id => pathNames.get(id)).filter(Boolean);
+      if (words.every(w => hay.includes(w) || paths.some(path => path.includes(w)))) {
         matched.add(`save:${s.id}`);
         saveHits++;
         for (const tid of s.technique_ids) {
@@ -956,24 +1008,22 @@ function walkInstagram(node, found) {
 
 export function parseImportedJson(data) {
   if (data && Array.isArray(data.resources)) {
-    return data.resources.map((r) => ({
+    return data.resources.map((r) => r && ({
       ...r,
       title: r.title || r.resource_name || "",
       url: r.external_url || r.url || "",
       source_post: r.source_post_url || r.source_post || "",
-      creator: r.creator_username ? `@${r.creator_username.replace(/^@/, "")}` : r.creator || "",
+      creator: typeof r.creator_username === "string" && r.creator_username ? `@${r.creator_username.replace(/^@/, "")}` : r.creator || "",
       provenance: r.provenance || "imported from ux-resources JSON",
       saved_context: r.resource_type || r.saved_context || "",
     }));
   }
   if (data && Array.isArray(data.references)) {
-    return data.references.map((r) => ({
-      ...r,
-      provenance: r.provenance || "imported from references JSON",
-    }));
+    return data.references.map(r => r && ({ ...r, provenance: r.provenance || "imported from references JSON" }));
   }
-  if (Array.isArray(data) && data.length && data.every((x) => x && typeof x === "object")) {
-    return data.map((x) => ({
+  if (Array.isArray(data) && !data.some(x => x?.string_list_data)) {
+    return data.map((x) => x && ({
+      id: x.id,
       title: x.title || x.name || "",
       url: x.url || x.external_url || x.href || "",
       notes: x.notes || x.caption || "",
@@ -1037,11 +1087,36 @@ export function parseCsv(text) {
       source_post: pick(r, ["source_post", "source_posts", "source_post_url"]).split(";")[0].trim(),
       provenance: pick(r, ["provenance", "how_found"]) || "imported from CSV",
       saved_context: pick(r, ["saved_context", "category", "resource_type"]),
-    }))
-    .filter((r) => r.title || r.url);
+    }));
 }
 
-export function exportReferencesJson(index, refs) {
+export function prepareImport(index, rows, existingRefs) {
+  const ids = new Set(existingRefs.map(r => r.id));
+  const items = [];
+  const skipped = [];
+  for (const [i, raw] of rows.entries()) {
+    try {
+      if (!raw || !(raw.title || safeHttpUrl(raw.url, false))) throw new Error("Missing title or URL");
+      if (raw.id != null && !["string", "number"].includes(typeof raw.id)) throw new Error("Invalid ID");
+      const ref = normalizeRef(index, raw);
+      if (typeof ref.title !== "string" || !ref.title.trim()) throw new Error("Invalid title");
+      if (ids.has(ref.id)) {
+        skipped.push({ row: i + 1, title: ref.title, reason: "Duplicate ID" });
+        continue;
+      }
+      const suggestions = ref.technique_ids.length
+        ? ref.technique_ids.map(id => ({ id }))
+        : suggestTechniques(index, [ref.title, ref.notes, ref.url].join(" "), 3);
+      items.push({ row: i + 1, ref, suggestions, include: true, tags: new Set(suggestions.map(s => s.id)) });
+      ids.add(ref.id);
+    } catch {
+      skipped.push({ row: i + 1, title: String(raw?.title || ""), reason: "Invalid record" });
+    }
+  }
+  return { items, skipped };
+}
+
+export function exportReferencesJson(index, refs, filename = "visual-taxonomy-references.json") {
   const payload = {
     title: "Visual Taxonomy — exported references",
     version: "1.0.0",
@@ -1055,10 +1130,14 @@ export function exportReferencesJson(index, refs) {
       }),
     })),
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  downloadJson(JSON.stringify(payload, null, 2), filename);
+}
+
+export function downloadJson(text, filename) {
+  const blob = new Blob([text], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "visual-taxonomy-references.json";
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(a.href);
 }

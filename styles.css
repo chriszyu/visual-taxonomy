@@ -1173,6 +1173,8 @@ code {
   padding: 6px;
 }
 
+#sharePopover { width: 224px; }
+
 .action-list > span {
   padding: 8px 10px;
   color: var(--ink-dim);
@@ -1767,6 +1769,28 @@ code {
   gap: 8px;
   margin-top: 10px;
 }
+
+.import-controls {
+  position: sticky;
+  top: -16px;
+  display: grid;
+  gap: 8px;
+  padding-block: 8px;
+  background: var(--surface-solid);
+}
+
+.import-review .brief-actions {
+  flex-wrap: wrap;
+  align-items: center;
+  font: 12px var(--mono);
+}
+
+.import-review button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#importStatus, #importReport, .import-card { overflow-wrap: anywhere; }
 
 .import-card {
   border: 1px solid var(--line);
