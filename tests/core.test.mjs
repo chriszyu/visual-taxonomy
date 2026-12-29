@@ -310,7 +310,13 @@ test("computeLayout produces finite targets for all 4 views and avoids technique
         const opAngles = new Map(res.meta.opAngles.map((o) => [o.opId, o.angle]));
         for (const ref of saves) {
           const t = res.targets.get(`save:${ref.id}`);
-          const primaryOp = index.techMap.get(ref.technique_ids[0])?.operation.id || index.taxonomy.operations[0].id;
+          const primaryOp = index.techMap.get(ref.technique_ids[0])?.operation.id;
+          if (!primaryOp) {
+            const node = nodes.find((n) => n.key === `save:${ref.id}`);
+            assert.equal(node.opId, "unclassified", `unclassified save ${ref.id} assigned to ${node.opId}`);
+            assert.ok(Math.hypot(t.x, t.y) > 785, `unclassified save ${ref.id} placed inside classified sectors`);
+            continue;
+          }
           const oa = opAngles.get(primaryOp);
           const actualA = Math.atan2(t.y, t.x);
           const delta = Math.abs(angleDiffSigned(actualA, oa));

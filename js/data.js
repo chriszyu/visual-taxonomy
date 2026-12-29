@@ -42,7 +42,10 @@ export const OP_COLORS = {
   connect: "#35a89a",
 };
 
+export const UNCLASSIFIED_COLOR = "#777b83";
+
 export function opColor(opId) {
+  if (!opId || opId === "unclassified") return UNCLASSIFIED_COLOR;
   return `var(--op-${Object.hasOwn(OP_COLORS, opId) ? opId : "orient"})`;
 }
 
@@ -127,7 +130,7 @@ export function computeStoryVector(index, kind, data) {
   if (kind === "save") {
     const ids = (data.technique_ids || []).filter((id) => index.techMap.has(id));
     if (!ids.length) {
-      return { values: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2], domIdx: 0 };
+      return { values: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2], domIdx: -1 };
     }
     const vecs = ids.map((id) => moveVector(index, id));
     const values = [0, 1, 2, 3, 4, 5].map((i) => {
@@ -380,37 +383,6 @@ export function suggestTechniques(index, text, limit = 3) {
     .slice(0, limit);
 }
 
-const ARCHIVE_TYPE_FALLBACKS = [
-  [/font|type|typo|serif|sans|letter/, "type-as-protagonist"],
-  [/color|colour|palette|swatch/, "chromatic-anchor"],
-  [/gradient|mesh|glow|ambient/, "ambient-light-sweep"],
-  [/icon|logo|svg|vector|illustrat|shape/, "silhouette-clue"],
-  [/animat|motion|scroll|parallax|gsap|framer|lottie/, "scroll-choreography"],
-  [/3d|shader|webgl|three|blender|spline|glass|grain/, "tactile-friction"],
-  [/component|system|token|figma|kit|library|ui\b/, "layer-peel"],
-  [/ai\b|prompt|agent|claude|gpt|generat/, "martini-glass-arc"],
-  [/inspo|inspir|gallery|award|showcase|curat|collect/, "ceremonial-elevation"],
-  [/ux|research|law|principle|guide|book|learn|article/, "process-as-proof"],
-  [/mockup|template|landing|portfolio|hero/, "scale-dominance"],
-  [/grid|layout|spacing|tool|plugin|resource|index|directory/, "spatial-index"],
-];
-
-function fallbackTechniqueForArchive(text, idx) {
-  const lower = String(text || "").toLowerCase();
-  for (const [re, techId] of ARCHIVE_TYPE_FALLBACKS) {
-    if (re.test(lower)) return techId;
-  }
-  const defaults = [
-    "spatial-index",
-    "process-as-proof",
-    "ceremonial-elevation",
-    "high-key-clarity",
-    "scale-dominance",
-    "rhythm-with-break",
-  ];
-  return defaults[idx % defaults.length];
-}
-
 export function migrateTechniqueIds(index, rawTechs) {
   return [
     ...new Set(
@@ -445,6 +417,7 @@ export function normalizeRef(index, raw, origin = "local") {
     medium: raw.medium || raw.resource_type || "web",
     tags: Array.isArray(raw.tags) ? raw.tags : [],
     technique_ids: techIds,
+    suggested_technique_ids: migrateTechniqueIds(index, raw.suggested_technique_ids || []),
     notes: raw.notes || raw.what_it_is || "",
     what_it_is: raw.what_it_is || raw.notes || "",
     why_it_works: raw.why_it_works || "",
@@ -456,6 +429,16 @@ export function normalizeRef(index, raw, origin = "local") {
     matched_keywords: Array.isArray(raw.matched_keywords) ? raw.matched_keywords : [],
     origin,
   };
+}
+
+const RECORD_ID_RE = /^[a-z0-9][a-z0-9_-]{0,127}$/i;
+
+export function normalizeExcludedIds(ids) {
+  const out = new Set();
+  for (const id of ids || []) {
+    if (typeof id === "string" && RECORD_ID_RE.test(id)) out.add(id);
+  }
+  return out;
 }
 
 export async function loadCoreData() {
@@ -470,19 +453,24 @@ export async function loadCoreData() {
   const index = buildTaxonomyIndex(taxonomy);
   const seedRefs = (refsData.references || []).map((r) => normalizeRef(index, r, "seed"));
   let archiveSlugs = [];
+  let excludedIds = [];
   // Only the private host advertises a preview index. Pages stays entirely static.
   if (refsRes.headers?.get("X-Preview-Media") === "1") {
     try {
       const res = await fetch("media/index.json", { cache: "no-store" });
       if (!res.ok) throw Error(String(res.status));
       const manifest = await res.json();
-      registerPreviews(seedRefs, manifest);
-      if (Array.isArray(manifest.archiveSlugs)) archiveSlugs = manifest.archiveSlugs;
+      const excludedSet = normalizeExcludedIds(manifest.excludedIds);
+      excludedIds = [...excludedSet];
+      registerPreviews(seedRefs.filter((r) => !excludedSet.has(r.id)), manifest);
+      if (Array.isArray(manifest.archiveSlugs)) {
+        archiveSlugs = manifest.archiveSlugs.filter((id) => !excludedSet.has(id));
+      }
     } catch {
       console.warn("Private previews unavailable. Showing public images only.");
     }
   }
-  return { index, seedRefs, archiveSlugs };
+  return { index, seedRefs, archiveSlugs, excludedIds };
 }
 
 let archiveCache = null;
@@ -497,7 +485,7 @@ export async function loadArchiveSaves(index, existingRefs, archiveSlugs = []) {
   const existingTitles = new Set(existingRefs.map((r) => r.title.toLowerCase().trim()));
   const out = [];
 
-  (archiveCache.resources || []).forEach((raw, i) => {
+  (archiveCache.resources || []).forEach((raw) => {
     const normUrl = normalizeUrl(raw.external_url || "");
     const titleKey = (raw.title || "").toLowerCase().trim();
     if ((normUrl && existingUrls.has(normUrl)) || (titleKey && existingTitles.has(titleKey))) {
@@ -505,21 +493,23 @@ export async function loadArchiveSaves(index, existingRefs, archiveSlugs = []) {
     }
     if (normUrl) existingUrls.add(normUrl);
     if (titleKey) existingTitles.add(titleKey);
-    const text = [raw.title, raw.notes, raw.resource_type, raw.external_url].join(" ");
-    const suggestions = suggestTechniques(index, text, 2);
-    let techIds = suggestions.map((s) => s.id);
-    let matched = [...new Set(suggestions.flatMap((s) => s.matched))];
-    if (!techIds.length) {
-      techIds = [fallbackTechniqueForArchive(text, i)];
-      matched = ["category heuristic"];
+    const explicitTechIds = migrateTechniqueIds(index, raw.technique_ids || raw.techniqueIds || raw.techniques || []);
+    let suggestedIds = [];
+    let matched = [];
+    if (!explicitTechIds.length) {
+      const text = [raw.title, raw.notes, raw.resource_type, raw.external_url].join(" ");
+      const suggestions = suggestTechniques(index, text, 2);
+      suggestedIds = suggestions.map((s) => s.id);
+      matched = [...new Set(suggestions.flatMap((s) => s.matched))];
     }
     out.push(
       normalizeRef(
         index,
         {
           ...raw,
-          technique_ids: techIds,
-          auto_tagged: true,
+          technique_ids: explicitTechIds,
+          suggested_technique_ids: suggestedIds,
+          auto_tagged: false,
           matched_keywords: matched,
           provenance: raw.provenance || "archive save",
         },
@@ -533,14 +523,16 @@ export async function loadArchiveSaves(index, existingRefs, archiveSlugs = []) {
 
 // Keep the archive cache independent of tab-local edits. Removing a local
 // duplicate makes its archive counterpart available again without a reload.
-export function libraryReferences({ localRefs, seedRefs, archiveRefs }) {
-  if (!localRefs.length) return [...seedRefs, ...archiveRefs];
+export function libraryReferences({ localRefs, seedRefs, archiveRefs, excludedIds }) {
+  const excluded = excludedIds instanceof Set ? excludedIds : normalizeExcludedIds(excludedIds);
+  const keep = (r) => !excluded.has(r.id);
+  if (!localRefs.length) return [...seedRefs, ...archiveRefs].filter(keep);
   const ids = new Set(localRefs.map(r => r.id));
   const urls = new Set(localRefs.map(r => normalizeUrl(r.url)).filter(Boolean));
   const titles = new Set(localRefs.map(r => r.title.toLowerCase().trim()));
   return [...localRefs, ...seedRefs, ...archiveRefs.filter(r =>
     !ids.has(r.id) && !urls.has(normalizeUrl(r.url)) && !titles.has(r.title.toLowerCase().trim())
-  )];
+  )].filter(keep);
 }
 
 // Read damaged libraries without turning a partial read into a writable snapshot.
@@ -713,7 +705,10 @@ export function computeFilterMatches(index, saves, query = "", briefResult = nul
     }
     for (const s of saves) {
       if (briefSet && !s.technique_ids.some((id) => briefSet.has(id))) continue;
-      const hay = [s.title, s.creator, s.notes, s.url, ...(s.tags || [])].join(" ").toLowerCase();
+      const hay = [
+        s.title, s.creator, s.notes, s.url, ...(s.tags || []),
+        ...(s.technique_ids.length ? [] : ["unclassified"]),
+      ].join(" ").toLowerCase();
       const paths = s.technique_ids.map(id => pathNames.get(id)).filter(Boolean);
       if (words.every(w => hay.includes(w) || paths.some(path => path.includes(w)))) {
         matched.add(`save:${s.id}`);
@@ -1095,9 +1090,9 @@ export function prepareImport(index, rows, existingRefs) {
         continue;
       }
       const suggestions = ref.technique_ids.length
-        ? ref.technique_ids.map(id => ({ id }))
+        ? []
         : suggestTechniques(index, [ref.title, ref.notes, ref.url].join(" "), 3);
-      items.push({ row: i + 1, ref, suggestions, include: true, tags: new Set(suggestions.map(s => s.id)) });
+      items.push({ row: i + 1, ref, suggestions, include: true, tags: new Set(ref.technique_ids) });
       ids.add(ref.id);
     } catch {
       skipped.push({ row: i + 1, title: String(raw?.title || ""), reason: "Invalid record" });
@@ -1106,13 +1101,13 @@ export function prepareImport(index, rows, existingRefs) {
   return { items, skipped };
 }
 
-export function exportReferencesJson(index, refs, filename = "visual-taxonomy-references.json") {
-  const payload = {
+export function buildExportPayload(index, refs) {
+  return {
     title: "Visual Taxonomy — exported references",
     version: "1.0.0",
     exportedAt: new Date().toISOString(),
     taxonomyVersion: index.taxonomy.version,
-    references: refs.map(({ origin, ...ref }) => ({
+    references: refs.map(({ origin, auto_tagged, matched_keywords, suggested_technique_ids, ...ref }) => ({
       ...ref,
       techniques: ref.technique_ids.map((id) => {
         const f = index.techMap.get(id);
@@ -1120,7 +1115,10 @@ export function exportReferencesJson(index, refs, filename = "visual-taxonomy-re
       }),
     })),
   };
-  downloadJson(JSON.stringify(payload, null, 2), filename);
+}
+
+export function exportReferencesJson(index, refs, filename = "visual-taxonomy-references.json") {
+  downloadJson(JSON.stringify(buildExportPayload(index, refs), null, 2), filename);
 }
 
 export function downloadJson(text, filename) {

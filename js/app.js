@@ -51,10 +51,12 @@ const appState = {
   localRefs: [],
   archiveRefs: [],
   archiveSlugs: [],
+  excludedIds: new Set(),
   archiveLoaded: false,
   dataset: "images",
   matrixGroup: "story",
   profiles: new Map(),
+  sampleRun: 0,
   filters: createVisualFilters(),
   unavailable: new Set(),
   visibleRefs: [],
@@ -155,24 +157,19 @@ function refreshGraph(immediate = false, refit = true) {
   const saves = appState.dataset === "images" ? images : all;
   appState.visibleRefs = saves;
   if (appState.appliedBrief) appState.briefResult = scoreBrief(appState.index, saves, appState.appliedBrief);
-  for (const button of document.querySelectorAll("[data-dataset]")) {
-    const onlyImages = button.dataset.dataset === "images";
-    button.dataset.tip = `${onlyImages ? images.length : all.length + (appState.archiveLoaded ? "" : "+")} saves · D`;
-    button.disabled = onlyImages && !images.length;
-    button.setAttribute("aria-pressed", String(button.dataset.dataset === appState.dataset));
-  }
   const nodes = buildGraphNodes(appState.index, saves);
   appState.engine.setGraph(nodes, buildEdges(appState.index, saves), saveCountsMap(saves));
   if (!appState.engine.nodeMap.has(appState.focusKey)) appState.focusKey = null;
   applyFilterHighlight(false);
   applyCurrentLayout(immediate, refit);
   // Resolve new samples together so the field only has to settle once.
+  const run = ++appState.sampleRun;
   const missing = images.filter(ref => !appState.profiles.has(ref.id));
   if (missing.length) {
     $("paletteToggle").setAttribute("aria-busy", "true");
     sampleThumbnails(missing, appState.engine).then(samples => {
-      if (appState.visibleRefs !== saves) return;
-      for (const ref of missing) appState.profiles.set(ref.id, samples.get(ref.id) || null);
+      for (const [id, profile] of samples) appState.profiles.set(id, profile);
+      if (run !== appState.sampleRun) return;
       $("paletteToggle").removeAttribute("aria-busy");
       applyFilterHighlight(false);
       if (!appState.engine.isDetailLocked()) applyCurrentLayout(false, appState.view === "orbit" || isColorMatrix());
@@ -440,7 +437,7 @@ function categoryJumpPillHtml(key, label, color) {
 
 function buildRadarSvg(storyVec, color, compact = false) {
   const values = storyVec?.values || [0.2, 0.2, 0.2, 0.2, 0.2, 0.2];
-  const domIdx = storyVec?.domIdx ?? 0;
+  const domIdx = storyVec?.domIdx ?? -1;
   const cx = 72;
   const cy = 72;
   const R = 48;
@@ -482,7 +479,7 @@ function buildRadarSvg(storyVec, color, compact = false) {
 
 function buildStoryProfileHtml(storyVec, color) {
   if (!storyVec?.values) return "";
-  const domIdx = storyVec.domIdx ?? 0;
+  const domIdx = storyVec.domIdx ?? -1;
   const rows = storyVec.values
     .map((val, i) => {
       const axis = STORY_AXES[i];
@@ -667,7 +664,17 @@ function buildDossierParts(node) {
   const safeSmall = rawSmall && !appState.unavailable.has(rawSmall) ? rawSmall : "";
   const safeLarge = rawLarge && !appState.unavailable.has(rawLarge) ? rawLarge : "";
   const dom = domainFromUrl(safeUrl || safeSource);
-  const techs = ref.technique_ids.map((id) => movePillHtml(id)).join("");
+  const hasMoves = ref.technique_ids.length > 0;
+  const techs = hasMoves
+    ? ref.technique_ids.map((id) => movePillHtml(id)).join("")
+    : `<span class="tag-pill muted">Unclassified</span>`;
+  const suggestedHtml = ref.suggested_technique_ids?.length
+    ? `<div class="inspect-section">
+        <h3>Suggested moves (unconfirmed)</h3>
+        <div class="inspect-tags">${ref.suggested_technique_ids.map((id) => movePillHtml(id)).join("")}</div>
+        ${ref.matched_keywords?.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
+      </div>`
+    : "";
   const profile = appState.profiles.get(ref.id);
   const shadows = profile && Math.round(100 * (profile.tones[0] + profile.tones[1]));
   const highlights = profile && 100 - Math.round(100 * (profile.tones[0] + profile.tones[1] + profile.tones[2]));
@@ -711,12 +718,12 @@ function buildDossierParts(node) {
   }
 
   return {
-    eyebrow: `04 Execution · ${esc(ref.origin === "seed" ? "Curated" : ref.origin === "archive" ? "Archive (auto-tagged)" : "Local")}`,
+    eyebrow: `04 Execution · ${esc(ref.origin === "seed" ? "Curated" : ref.origin === "archive" ? (hasMoves ? "Archive" : "Archive (unclassified)") : "Local")}`,
     title: ref.title,
     sub: [ref.creator, dom, ref.medium, qualSub].filter(Boolean).join(" · "),
     media,
     details: `
-      ${profileHtml}
+      ${hasMoves ? profileHtml : ""}
       ${qualHtml}
       ${toneSummary}
       ${ref.what_it_is ? `<div class="inspect-section"><h3>What it is</h3><p>${esc(ref.what_it_is)}</p></div>` : ""}
@@ -725,8 +732,9 @@ function buildDossierParts(node) {
       <div class="inspect-section">
         <h3>Storytelling moves</h3>
         <div class="inspect-tags">${techs}</div>
-        ${ref.auto_tagged && ref.matched_keywords.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
+        ${hasMoves && ref.auto_tagged && ref.matched_keywords.length ? `<p class="rail-note">Matched keywords: ${esc(ref.matched_keywords.join(", "))}</p>` : ""}
       </div>
+      ${suggestedHtml}
       ${ref.tags?.length ? `<div class="inspect-section"><h3>Tags</h3><div class="inspect-tags">${ref.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join("")}</div></div>` : ""}
       ${ref.entry_path ? `<div class="inspect-section"><h3>Repository entry</h3><p><code>${esc(ref.entry_path)}</code></p></div>` : ""}
       <div class="inspect-links">
@@ -1185,15 +1193,22 @@ function setupImport() {
           <button type="button" class="rail-btn" id="nextPage" ${page + 1 === pages ? "disabled" : ""}>Next</button>
         </div>` : ""}
       </div>
-      ${items.slice(start, start + pageSize).map((item, i) => `
+      ${items.slice(start, start + pageSize).map((item, i) => {
+        const confirmed = item.ref.technique_ids;
+        const suggested = item.suggestions.filter(({ id }) => !confirmed.includes(id));
+        const pill = (id) => `
+          <label class="tag-pill"><input type="checkbox" data-tid="${esc(id)}" ${item.tags.has(id) ? "checked" : ""}>
+          ${esc(appState.index.techMap.get(id)?.technique.name || id)}</label>`;
+        return `
         <div class="import-card" data-idx="${start + i}">
           <h4><label><input type="checkbox" data-inc ${item.include ? "checked" : ""}> ${esc(item.ref.title)}</label></h4>
           <div class="inspect-tags">
-            ${item.suggestions.map(({ id }) => `
-              <label class="tag-pill"><input type="checkbox" data-tid="${esc(id)}" ${item.tags.has(id) ? "checked" : ""}>
-              ${esc(appState.index.techMap.get(id)?.technique.name || id)}</label>`).join("")}
+            ${confirmed.map(pill).join("")}
+            ${suggested.length ? `<span class="muted">Suggested:</span>${suggested.map(({ id }) => pill(id)).join("")}` : ""}
+            ${!confirmed.length && !suggested.length ? `<span class="tag-pill muted">Unclassified</span>` : ""}
           </div>
-        </div>`).join("")}`;
+        </div>`;
+      }).join("")}`;
     const save = $("acceptImport");
     function updateCount() {
       const count = items.filter(item => item.include).length;
@@ -1222,7 +1237,7 @@ function setupImport() {
     };
     save.onclick = async () => {
       const add = items.filter(item => item.include).map(({ ref, tags }) =>
-        normalizeRef(appState.index, { ...ref, technique_ids: tags.size ? [...tags] : ["spatial-index"] })
+        normalizeRef(appState.index, { ...ref, technique_ids: [...tags] })
       );
       input.disabled = true;
       box.inert = true;
@@ -1286,12 +1301,13 @@ function trackVisualViewport() {
 /* ---------- Boot ---------- */
 async function init() {
   trackVisualViewport();
-  const { index, seedRefs, archiveSlugs } = await loadCoreData();
+  const { index, seedRefs, archiveSlugs, excludedIds } = await loadCoreData();
   const params = new URLSearchParams(location.search);
   if (params.has("all")) appState.dataset = "all";
   if (VIEW_ORDER.includes(params.get("view"))) appState.view = params.get("view");
   appState.index = index;
   appState.seedRefs = seedRefs;
+  appState.excludedIds = new Set(excludedIds);
   const { refs: localRefs } = syncLocalLibrary();
   window.addEventListener("storage", event => {
     if (event.key !== STORAGE_KEY && event.key !== null) return;
@@ -1299,23 +1315,28 @@ async function init() {
     if (appState.engine) refreshGraph(false, false);
   });
   appState.archiveSlugs = archiveSlugs;
-  if (archiveSlugs.length || appState.dataset === "all" || !withImages([...localRefs, ...seedRefs]).length) {
+  const startupRefs = libraryReferences({
+    localRefs, seedRefs, archiveRefs: [], excludedIds: appState.excludedIds,
+  });
+  if (archiveSlugs.length || appState.dataset === "all" || !withImages(startupRefs).length) {
     await ensureArchiveLoaded();
   }
 
-  // Batch missing thumbnail reports before rebuilding the filtered graph.
-  let pending;
+  // Batch staggered missing thumbnail reports before rebuilding the filtered graph.
+  const FAILURE_BATCH_MS = 80;
+  let pendingFailureTimer = null;
   function previewFailed(url) {
     if (!url || appState.unavailable.has(url)) return;
     appState.unavailable.add(url);
-    if (!pending) pending = requestAnimationFrame(() => {
-      pending = null;
+    clearTimeout(pendingFailureTimer);
+    pendingFailureTimer = setTimeout(() => {
+      pendingFailureTimer = null;
       const wasImmersed = Boolean(appState.engine.immersionKey);
       refreshGraph(false, !wasImmersed);
       if (wasImmersed && !appState.engine.immersionKey) {
         appState.engine.fitToView(56, false);
       }
-    });
+    }, FAILURE_BATCH_MS);
   }
   // Hide a failed preview without displacing the card or its text.
   document.addEventListener("error", event => {
@@ -1425,9 +1446,6 @@ async function init() {
   }
   document.querySelectorAll("[data-view]").forEach((button) =>
     button.addEventListener("click", () => setView(button.dataset.view))
-  );
-  document.querySelectorAll("[data-dataset]").forEach((button) =>
-    button.addEventListener("click", () => setDataset(button.dataset.dataset))
   );
   $("soundToggle").addEventListener("click", toggleSound);
   $("addDrawerBtn").addEventListener("click", () => openDrawer("add"));
