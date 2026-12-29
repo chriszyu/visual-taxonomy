@@ -1,7 +1,7 @@
 // node scripts/preview.mjs <external media directory> or --build to stage public files only
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
-import { readFile, copyFile, mkdir, realpath } from "node:fs/promises";
+import { readFile, copyFile, mkdir, realpath, stat } from "node:fs/promises";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import worker from "../worker/index.mjs";
@@ -11,7 +11,7 @@ const read = (file) => readFile(join(root, file), "utf8");
 const { references } = JSON.parse(await read("data/references.json"));
 const files = new Set([
   "index.html", "styles.css", "favicon.svg", "data/taxonomy.json", "data/references.json",
-  "js/app.js", "js/graph-engine.js", "js/layouts.js", "js/data.js",
+  "js/app.js", "js/dom-cards.js", "js/dossier.js", "js/graph-engine.js", "js/layouts.js", "js/data.js",
   "js/glyphs.js", "js/canvas-renderer.js", "js/sound.js", "js/previews.js", "js/category-highlight.js", "js/visual.js",
   ...references.map(r => r.image_url).filter(p => /^(assets\/thumbs|entries\/[\w-]+)\/[\w-]+\.(webp|jpe?g|avif|png)$/.test(p)),
 ]);
@@ -51,40 +51,70 @@ const readMedia = async (directory, key) => {
     return null;
   }
 };
+const jsonCache = new Map();
+const readJsonCached = async (directory, key) => {
+  const cacheKey = `${directory}\0${key}`;
+  try {
+    const path = await realpath(join(directory, key));
+    if (dirname(path) !== directory) return null;
+    const { mtimeMs } = await stat(path);
+    const cached = jsonCache.get(cacheKey);
+    if (cached && cached.mtimeMs === mtimeMs) return cached;
+    const data = JSON.parse(await readFile(path, "utf8"));
+    const entry = { mtimeMs, data };
+    jsonCache.set(cacheKey, entry);
+    return entry;
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    jsonCache.delete(cacheKey);
+    return null;
+  }
+};
 const RECORD_ID_RE = /^[a-z0-9][a-z0-9_-]{0,127}$/i;
 const validIds = (list) => (Array.isArray(list) ? list.filter(id => typeof id === "string" && RECORD_ID_RE.test(id)) : []);
 const archiveFolder = join(media, "muse-archive-previews");
+let derivedCache = null;
+async function getArchiveIndexState() {
+  const mainEntry = await readJsonCached(media, "index.json");
+  const archiveEntry = await readJsonCached(archiveFolder, "index.json");
+  const cacheKey = `${mainEntry?.mtimeMs ?? "none"}|${archiveEntry?.mtimeMs ?? "none"}`;
+  if (derivedCache && derivedCache.cacheKey === cacheKey) return derivedCache;
+  const excludedIds = [...new Set([
+    ...validIds(mainEntry?.data?.excludedIds),
+    ...validIds(archiveEntry?.data?.excludedIds),
+  ])];
+  const excludedSet = new Set(excludedIds);
+  const archiveSlugs = archiveEntry
+    ? (archiveEntry.data.slugs || []).filter(id => /^ux-resource-\d+$/.test(id) && !excludedSet.has(id))
+    : [];
+  derivedCache = {
+    cacheKey,
+    mainEntry,
+    archiveEntry,
+    excludedIds,
+    archiveSlugs,
+    archiveSlugSet: new Set(archiveSlugs),
+  };
+  return derivedCache;
+}
 async function get(key) {
-  const file = await readMedia(media, key);
-  if (key !== "index.json" && (file || !/^ux-resource-\d+-(small|large)\.webp$/.test(key))) return file;
-  const archive = await readMedia(archiveFolder, "index.json");
-  const mainIndex = key === "index.json" && file ? JSON.parse(file.body) : null;
-  const archiveIndex = archive ? JSON.parse(archive.body) : null;
   if (key === "index.json") {
-    const excludedIds = [...new Set([
-      ...validIds(mainIndex?.excludedIds),
-      ...validIds(archiveIndex?.excludedIds),
-    ])];
-    const excluded = new Set(excludedIds);
-    const archiveSlugs = archiveIndex
-      ? (archiveIndex.slugs || []).filter(id => /^ux-resource-\d+$/.test(id) && !excluded.has(id))
-      : [];
-    if (!file && !archiveIndex) return null;
+    const state = await getArchiveIndexState();
+    if (!state.mainEntry && !state.archiveEntry) return null;
     return {
       body: JSON.stringify({
-        ...(mainIndex || { slugs: [] }),
-        ...(archiveIndex ? { archiveSlugs } : {}),
-        ...(excludedIds.length ? { excludedIds } : {}),
+        ...(state.mainEntry?.data || { slugs: [] }),
+        ...(state.archiveEntry ? { archiveSlugs: state.archiveSlugs } : {}),
+        ...(state.excludedIds.length ? { excludedIds: state.excludedIds } : {}),
       }),
     };
   }
-  if (!archiveIndex) return file;
-  const mainFile = await readMedia(media, "index.json");
-  const mainExcluded = mainFile ? validIds(JSON.parse(mainFile.body).excludedIds) : [];
-  const excluded = new Set([...mainExcluded, ...validIds(archiveIndex.excludedIds)]);
-  const archiveSlugs = (archiveIndex.slugs || []).filter(id => /^ux-resource-\d+$/.test(id) && !excluded.has(id));
+  const file = await readMedia(media, key);
+  if (file || !/^ux-resource-\d+-(small|large)\.webp$/.test(key)) return file;
+  const state = await getArchiveIndexState();
+  if (!state.archiveEntry) return null;
   const id = key.replace(/-(small|large)\.webp$/, "");
-  return archiveSlugs.includes(id) ? readMedia(archiveFolder, key) : null;
+  return state.archiveSlugSet.has(id) ? readMedia(archiveFolder, key) : null;
 }
 const env = {
   PREVIEW_PASSWORD: randomBytes(32).toString("hex"),

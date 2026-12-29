@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import html as html_lib
 import io
+import ipaddress
 import os
 import re
 import shutil
@@ -31,6 +32,7 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+import urllib.robotparser
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -103,16 +105,81 @@ def is_bot_gate(title: str, body_snippet: str) -> bool:
     return any(p in hay for p in CHALLENGE_PATTERNS)
 
 
+def validate_http_url(url: str) -> str:
+    """Allow only public http/https URLs without embedded credentials."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        raise Skip(REASON_OTHER, f"unsupported URL scheme: {parsed.scheme or 'none'}")
+    if parsed.username or parsed.password:
+        raise Skip(REASON_OTHER, "URL with embedded credentials rejected")
+    host = (parsed.hostname or "").strip().lower()
+    if not host or host == "localhost" or host.endswith(".local"):
+        raise Skip(REASON_OTHER, f"local host rejected: {host or url}")
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return url
+    if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified:
+        raise Skip(REASON_OTHER, f"non-public IP rejected: {host}")
+    return url
+
+
+class _PublicRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        validate_http_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def check_robots(url: str) -> None:
+    """Respect robots.txt without following redirects. Raises Skip on disallow/error."""
+    validate_http_url(url)
+    parsed = urlparse(url)
+    robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
+    req = urllib.request.Request(robots_url, headers={"User-Agent": USER_AGENT})
+    opener = urllib.request.build_opener(_NoRedirectHandler())
+    try:
+        with opener.open(req, timeout=FETCH_TIMEOUT) as resp:
+            if resp.status >= 400:
+                if resp.status in (404, 410):
+                    return
+                raise Skip(REASON_BOT, f"robots.txt HTTP {resp.status} for {parsed.netloc}")
+            content_type = resp.headers.get_content_type()
+            body = resp.read(512_000).decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        if exc.code in (404, 410):
+            return
+        if 300 <= exc.code < 400:
+            raise Skip(REASON_BOT, f"robots.txt redirect HTTP {exc.code} for {parsed.netloc}") from exc
+        raise Skip(REASON_BOT, f"robots.txt HTTP {exc.code} for {parsed.netloc}") from exc
+    except (TimeoutError, urllib.error.URLError) as exc:
+        raise Skip(REASON_BOT, f"robots.txt check failed for {parsed.netloc}: {exc}") from exc
+    if content_type == "text/html" or "<html" in body[:2048].lower():
+        raise Skip(REASON_BOT, f"unexpected HTML robots.txt for {parsed.netloc}")
+    parser = urllib.robotparser.RobotFileParser()
+    parser.parse(body.splitlines())
+    if not parser.can_fetch("*", url) or not parser.can_fetch(USER_AGENT, url):
+        raise Skip(REASON_BOT, f"disallowed by robots.txt: {url}")
+
+
 def fetch(url: str, max_bytes: int) -> tuple[bytes, str, str]:
     """GET url; returns (body, final_url, content_type). Raises Skip."""
+    validate_http_url(url)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    opener = urllib.request.build_opener(_PublicRedirectHandler())
     try:
-        with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT) as resp:
+        with opener.open(req, timeout=FETCH_TIMEOUT) as resp:
             status = resp.status
             if status >= 400:
                 raise Skip(REASON_HTTP, f"HTTP {status} from {url}")
             body = resp.read(max_bytes + 1)[:max_bytes]
             return body, resp.geturl(), resp.headers.get_content_type()
+    except Skip:
+        raise
     except urllib.error.HTTPError as exc:
         raise Skip(REASON_HTTP, f"HTTP {exc.code} from {url}") from exc
     except (TimeoutError, urllib.error.URLError) as exc:
@@ -230,6 +297,7 @@ def try_meta_image(slug: str, url: str, out_path: Path) -> str:
     image_url = extract_meta_image(html_text, final_url)
     if not image_url:
         raise Skip(REASON_NO_IMAGE, "no og:image/twitter:image metadata")
+    validate_http_url(image_url)
     host = urlparse(image_url).netloc.lower()
     if host in SKIP_HOSTS or host.endswith(".instagram.com"):
         raise Skip(REASON_SOCIAL, f"metadata image on social host ({host})")
@@ -244,6 +312,7 @@ def try_meta_image(slug: str, url: str, out_path: Path) -> str:
 
 
 def screenshot_playwright(url: str, out_path: Path) -> str:
+    validate_http_url(url)
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
@@ -282,8 +351,7 @@ def screenshot_playwright(url: str, out_path: Path) -> str:
         finally:
             page.close()
             browser.close()
-    img = Image.open(io.BytesIO(raw))
-    save_webp(img, out_path)
+    save_image(raw, out_path)
     return "playwright screenshot"
 
 
@@ -301,6 +369,7 @@ def find_chromium() -> str | None:
 
 
 def screenshot_chromium(url: str, out_path: Path) -> str:
+    validate_http_url(url)
     binary = find_chromium()
     if not binary:
         raise Skip(REASON_NO_IMAGE, "no Playwright and no Chromium binary for screenshot fallback")
@@ -335,6 +404,8 @@ def screenshot_chromium(url: str, out_path: Path) -> str:
 
 def capture(slug: str, url: str, out_path: Path) -> str:
     """og:image first, screenshot fallback. Returns how it was captured."""
+    validate_http_url(url)
+    check_robots(url)
     try:
         return try_meta_image(slug, url, out_path)
     except Skip as meta_skip:

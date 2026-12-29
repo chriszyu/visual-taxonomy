@@ -548,3 +548,20 @@ test("sampleThumbnails reuses in-flight decode across staggered failures, allows
   assert.equal(decodeCalls, 122);
   assert.equal(familyName(retried.get("s-5")), "Blue");
 });
+
+test("GraphEngine stops scheduling animation frames when idle and restarts on markDirty", async () => {
+  const harness = await mountGraphHarness({ index, saves: fixture.slice(0, 8), view: "radial" });
+  try {
+    const { engine } = harness;
+    // Allow transitions to settle completely.
+    harness.settle(120);
+    assert.equal(engine.needsStep, false);
+    assert.equal(engine.rafId, 0);
+    engine.markDirty(false);
+    assert.ok(engine.rafId > 0);
+    harness.settle(10);
+    assert.equal(engine.rafId, 0);
+  } finally {
+    harness.destroy();
+  }
+});

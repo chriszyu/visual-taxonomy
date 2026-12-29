@@ -26,15 +26,10 @@ import {
   setCategoryHover,
   toggleCategoryHighlight,
 } from "./category-highlight.js";
-import { OP_COLORS, STORY_AXES, domainFromUrl, isKeyEligible, opColor } from "./data.js";
+import { OP_COLORS, isKeyEligible, opColor } from "./data.js";
+import { ensureDomCard as createOrGetDomCard, ensureFullContent as hydrateFullContent, syncDomCards } from "./dom-cards.js";
 import { previewUrl } from "./previews.js";
-import { glyphSvg } from "./glyphs.js";
 import { playHover, playPin } from "./sound.js";
-
-const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
-  );
 
 const MAX_PROMOTED_DOM = 24;
 const DOM_CACHE_LIMIT = 40;
@@ -49,31 +44,6 @@ const WHEEL_RELEASE_DIST = 28;
 const CONTENDER_MARGIN = 0.14;
 const HIT_PAD = 3;
 const RESPONSE_SPEED = 16;
-
-function basisPanelHtml(storyVec) {
-  if (!storyVec || !Array.isArray(storyVec.values)) return "";
-  const domAxis = STORY_AXES[storyVec.domIdx] || STORY_AXES[0];
-  const domVal = storyVec.values[storyVec.domIdx] ?? 0;
-  const cols = storyVec.values
-    .map((val, idx) => {
-      const axis = STORY_AXES[idx];
-      const isDom = idx === storyVec.domIdx;
-      return `
-        <div class="b-col${isDom ? " is-dom" : ""}">
-          <div class="b-track"><i style="width:${Math.round(val * 100)}%"></i></div>
-          <div class="b-lbl"><span>${axis.code}</span><span>${val.toFixed(1)}</span></div>
-        </div>`;
-    })
-    .join("");
-  return `
-    <div class="basis-panel">
-      <div class="basis-head">
-        <span>6D STORY PROFILE</span>
-        <span>${domAxis.code} ${domVal.toFixed(2)}</span>
-      </div>
-      <div class="basis-bars">${cols}</div>
-    </div>`;
-}
 
 export class GraphEngine {
   constructor(els, callbacks = {}) {
@@ -160,12 +130,19 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
+  scheduleFrame() {
+    if (!this.rafId && this._tick && typeof requestAnimationFrame === "function") {
+      this.rafId = requestAnimationFrame(this._tick);
+    }
+  }
+
   markDirty(all = true) {
     this.needsStep = true;
     this.dirtyEdges = true;
     this.dirtyNodes = true;
     this.dirtyLens = true;
     if (all) this.dirtyBg = true;
+    this.scheduleFrame();
   }
 
   now() {
@@ -892,130 +869,11 @@ export class GraphEngine {
   }
 
   ensureDomCard(n) {
-    let card = this.domCards.get(n.key);
-    if (card) return card;
-
-    const el = document.createElement("article");
-    el.className = `graph-node node-${n.kind}${n.micro ? " is-micro" : ""}`;
-    el.dataset.key = n.key;
-    el.style.setProperty("--op-color", opColor(n.opId));
-    el.setAttribute("aria-label", `${n.kind}: ${n.label}`);
-
-    let bodyHtml = "";
-    const basisHtml = n.kind === "save" ? "" : basisPanelHtml(n.storyVec);
-    if (n.kind === "operation") {
-      bodyHtml = `
-        <div class="node-inner op-inner">
-          <div class="op-head">
-            <span class="node-glyph">${glyphSvg("operation", n.id)}</span>
-            <span class="node-label">${esc(n.label)}</span>
-          </div>
-          <div class="op-detail">
-            <p class="node-mid-copy">${esc(n.data.question)}</p>
-            ${basisHtml}
-          </div>
-        </div>`;
-    } else if (n.kind === "domain") {
-      bodyHtml = `
-        <div class="node-inner dom-inner">
-          <div class="dom-head">
-            <span class="node-glyph">${glyphSvg("domain", n.domId)}</span>
-            <span class="node-label">${esc(n.label)}</span>
-          </div>
-          <div class="dom-detail">
-            <p class="node-mid-copy">${esc(n.data.domain.choose_when || n.data.domain.description)}</p>
-            ${basisHtml}
-          </div>
-        </div>`;
-    } else if (n.kind === "technique") {
-      const count = this.saveCounts.get(n.id) || 0;
-      bodyHtml = `
-        <div class="node-inner tech-inner">
-          <div class="tech-head">
-            <span class="node-glyph">${glyphSvg("technique", n.id)}</span>
-            <span class="node-label">${esc(n.label)}</span>
-            <span class="node-badge" ${count ? "" : "hidden"}>${count || ""}</span>
-          </div>
-          <div class="tech-detail">
-            <p class="tech-path">${esc(n.data.operation.name)} · ${esc(n.data.domain.name)}</p>
-            <p class="tech-comm">${esc(n.data.technique.communicates)}</p>
-          </div>
-          ${basisHtml}
-          <div class="tech-deep">
-            <p class="tech-def">${esc(n.data.technique.definition)}</p>
-          </div>
-        </div>`;
-    } else {
-      const ref = n.data;
-      const dom = domainFromUrl(ref.url || ref.source_post);
-      const primaryTechId = ref.technique_ids[0] || "";
-      const rawUrl = previewUrl(ref, "small");
-      const url = rawUrl && !this.cb.isPreviewUnavailable?.(rawUrl) ? rawUrl : "";
-      const thumbHtml = `${url ? `<img class="save-thumb" src="${esc(url)}" alt="${esc(ref.title)}" decoding="async">` : ""}
-           <div class="save-fallback">
-             <span class="save-fallback-glyph">${glyphSvg("technique", primaryTechId, "glyph glyph-lg")}</span>
-             <span class="save-fallback-domain">${esc(dom || ref.medium || "reference")}</span>
-           </div>`;
-      bodyHtml = `
-        <div class="node-inner save-inner">
-          <div class="save-media">${thumbHtml}</div>
-          <div class="save-meta">
-            <div class="save-credit">
-              <span class="save-title">${esc(ref.title)}</span>
-              <span class="save-sub">${esc(ref.creator || dom || ref.medium)}</span>
-            </div>
-            ${this.cb.buildPreviewRadar?.(n) || ""}
-          </div>
-        </div>`;
-    }
-
-    el.innerHTML = `<span class="att-bar" aria-hidden="true"></span>${bodyHtml}<div class="node-full" hidden></div>`;
-    this.nodeLayer.appendChild(el);
-
-    card = {
-      key: n.key,
-      node: n,
-      el,
-      fullEl: el.querySelector(".node-full"),
-      fullBuiltFor: "",
-      vis: true,
-      geo: "",
-      w: -1,
-      h: -1,
-      op: "",
-      z: "",
-      att: "",
-      clsMask: 0,
-    };
-    if (n.kind === "save") {
-      card.thumb = el.querySelector(".save-thumb");
-      if (card.thumb) card.thumb.onload = () => { this.dirtyLens = true; };
-    }
-    this.domCards.set(n.key, card);
-    return card;
+    return createOrGetDomCard(this, n);
   }
 
   ensureFullContent(card) {
-    const token = `${this.saveCounts.size}:${this.nodes.length}:${this.filterVersion || 0}`;
-    if (card.fullBuiltFor === token || !this.cb.buildFullHtml) return;
-    card.fullEl.innerHTML = this.cb.buildFullHtml(card.node);
-    card.fullBuiltFor = token;
-    const largeImg = card.fullEl.querySelector?.(".node-full-media-large");
-    if (largeImg && typeof largeImg.addEventListener === "function") {
-      const markLoaded = () => largeImg.classList.add("is-loaded");
-      if (largeImg.complete && largeImg.naturalWidth > 0) {
-        markLoaded();
-      } else {
-        largeImg.addEventListener(
-          "load",
-          () => {
-            if (typeof largeImg.decode === "function") largeImg.decode().then(markLoaded, markLoaded);
-            else markLoaded();
-          },
-          { once: true }
-        );
-      }
-    }
+    return hydrateFullContent(this, card);
   }
 
   bindEvents() {
@@ -1417,6 +1275,7 @@ export class GraphEngine {
 
   startLoop() {
     const tick = (nowMs) => {
+      this.rafId = 0;
       const dt = Math.min(0.04, Math.max(0.001, (nowMs - (this.lastMs || nowMs)) / 1000));
       this.lastMs = nowMs;
 
@@ -1498,9 +1357,12 @@ export class GraphEngine {
         this.dirtyLens = false;
       }
 
-      this.rafId = requestAnimationFrame(tick);
+      if (this.needsStep || this.dirtyBg || this.dirtyEdges || this.dirtyNodes || this.dirtyLens) {
+        this.scheduleFrame();
+      }
     };
-    this.rafId = requestAnimationFrame(tick);
+    this._tick = tick;
+    this.scheduleFrame();
   }
 
   step(dt) {
@@ -1737,138 +1599,6 @@ export class GraphEngine {
     const hasFocus = Boolean(effKey);
     const hasFilter = Boolean(this.filterSet);
     const bgNodeOpacity = 1 - smoothstep((this.fullBlend - 0.12) / 0.65);
-
-    for (const [key, card] of this.domCards.entries()) {
-      if (!promoted.has(key)) {
-        if (card.vis) {
-          card.el.style.display = "none";
-          card.vis = false;
-        }
-        if (card.clsMask & 39) {
-          card.el.classList.remove("is-active", "is-pinned", "is-hovered", "is-fullscreen-panel");
-          card.fullEl.hidden = true;
-          card.clsMask &= ~39;
-        }
-      }
-    }
-
-    const preview = this.hoverPreview();
-    for (const key of promoted) {
-      const n = this.nodeMap.get(key);
-      if (!n) continue;
-      const card = this.ensureDomCard(n);
-      // Touch LRU order
-      this.domCards.delete(key);
-      this.domCards.set(key, card);
-
-      const { el } = card;
-      const isImm = key === this.immersionKey;
-      const w = Math.max(1, Math.round(n.curW));
-      const h = Math.max(1, Math.round(n.curH));
-      const x = Math.round(n.sx - w * 0.5);
-      const y = Math.round(n.sy - h * 0.5);
-
-      if (!card.vis) {
-        el.style.display = "block";
-        card.vis = true;
-      }
-
-      const geo = `${x},${y}`;
-      if (card.geo !== geo) {
-        el.style.transform = `translate3d(${x}px,${y}px,0)`;
-        card.geo = geo;
-      }
-      if (card.w !== w) {
-        el.style.width = `${w}px`;
-        card.w = w;
-      }
-      if (card.h !== h) {
-        el.style.height = `${h}px`;
-        card.h = h;
-      }
-
-      const isMatch = !hasFilter || this.filterSet.has(key);
-      const isActive = (hasFocus || this.highlightOverlay?.hasFocus) && isMatch && this.activeNodes.has(key);
-      const isPinned = isMatch && key === this.pinnedKey;
-      const isHovered = isMatch && key === effKey && key === this.hoveredKey;
-      const isDimmed = hasFilter && !isMatch;
-      const isFull = isImm && this.isDetailLocked() && isMatch && this.fullBlend > 0.35;
-      // Start with the thumbnail during a sweep. Upgrade only after hover settles.
-      const settledPreview = isPinned || (n === preview && n.att > 0.98);
-      const largeCard = (isImm || isPinned) && w >= 210;
-      if (card.thumb && !isFull && !card.previewRequested && (settledPreview || largeCard)) {
-        card.previewRequested = true;
-        const thumb = card.thumb;
-        const large = previewUrl(n.data, "large");
-        if (large && thumb.getAttribute("src") !== large && !this.cb.isPreviewUnavailable?.(large)) {
-          // Keep the thumbnail visible if the higher-resolution file is slow or absent.
-          const preload = new Image();
-          preload.onload = () => { thumb.src = large; };
-          preload.src = large;
-        }
-      }
-      el.inert = isDimmed;
-      el.style.pointerEvents = isDimmed ? "none" : "";
-      if (isDimmed) {
-        el.tabIndex = -1;
-        el.setAttribute("aria-hidden", "true");
-      } else {
-        el.removeAttribute("aria-hidden");
-      }
-
-      const opStr = isImm ? "1" : (n.alpha * bgNodeOpacity * (isDimmed ? 0.15 : this.highlightOverlay?.categoryKey && !isActive ? 0.35 : 1)).toFixed(2);
-      if (card.op !== opStr) {
-        el.style.opacity = opStr;
-        card.op = opStr;
-      }
-
-      const zStr = isImm ? "105" : isPinned ? "60" : isHovered ? "50" : isActive ? "30" : "18";
-      if (card.z !== zStr) {
-        el.style.zIndex = zStr;
-        card.z = zStr;
-      }
-
-      const attStr = n.att.toFixed(2);
-      if (card.att !== attStr) {
-        el.style.setProperty("--att", attStr);
-        card.att = attStr;
-      }
-
-      const mask =
-        (isActive ? 1 : 0) |
-        (isPinned ? 2 : 0) |
-        (isHovered ? 4 : 0) |
-        (hasFilter && isMatch ? 8 : 0) |
-        (isDimmed ? 16 : 0) |
-        (isFull ? 32 : 0);
-      if (card.clsMask !== mask) {
-        el.classList.toggle("is-active", Boolean(mask & 1));
-        el.classList.toggle("is-pinned", Boolean(mask & 2));
-        el.classList.toggle("is-hovered", Boolean(mask & 4));
-        el.classList.toggle("is-match", Boolean(mask & 8));
-        el.classList.toggle("is-dimmed", Boolean(mask & 16));
-        el.classList.toggle("is-fullscreen-panel", Boolean(mask & 32));
-        if (mask & 32) {
-          this.ensureFullContent(card);
-          card.fullEl.hidden = false;
-          const scroll = card.fullEl.querySelector?.(".node-full-scroll");
-          if (scroll) scroll.scrollTop = 0;
-          card.fullEl.querySelector?.("[data-exit-full]")?.focus?.({ preventScroll: true });
-        } else {
-          card.fullEl.hidden = true;
-        }
-        card.clsMask = mask;
-      }
-    }
-
-    // Evict oldest hidden cards past LRU cache cap
-    if (this.domCards.size > DOM_CACHE_LIMIT) {
-      for (const [key, card] of this.domCards.entries()) {
-        if (this.domCards.size <= DOM_CACHE_LIMIT) break;
-        if (promoted.has(key) || key === this.pinnedKey || key === this.immersionKey) continue;
-        card.el.remove();
-        this.domCards.delete(key);
-      }
-    }
+    syncDomCards(this, promoted, effKey, this.hoverPreview(), hasFocus, hasFilter, bgNodeOpacity, DOM_CACHE_LIMIT);
   }
 }

@@ -2,6 +2,7 @@
 """Validate reviewed Muse ZIPs and optionally add WebP pairs to a private preview."""
 
 import argparse
+import contextlib
 import io
 import json
 import os
@@ -11,6 +12,11 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
 
 from PIL import Image, ImageOps
 
@@ -57,68 +63,105 @@ def previews(archive, name, item, refs):
             yield f"{slug}-{size}.webp", data.getvalue()
 
 
+@contextlib.contextmanager
+def _media_lock(media: Path):
+    """Serialize overlapping writers using a sibling lockfile outside media/."""
+    if fcntl is None:
+        yield
+        return
+    media.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    lock_path = media.parent / f".{media.name}.import.lock"
+    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
+def _fsync_dir(directory: Path) -> None:
+    try:
+        dir_fd = os.open(directory, os.O_RDONLY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+    except OSError:
+        pass
+
+
 def import_previews(paths, media, refs, write=False, selected=None):
     media = media.resolve()
     if media == ROOT or ROOT in media.parents:
         raise ValueError("Keep preview media outside the repository")
-    index = media / "index.json"
-    if index.is_symlink():
-        raise ValueError("Refusing a linked index")
-    before = index.read_bytes() if index.exists() else None
-    existing = json.loads(before, object_pairs_hook=unique_object) if before is not None else {"slugs": []}
-    slugs = existing["slugs"]
-    if not isinstance(slugs, list) or not all(SLUG.fullmatch(s) for s in slugs):
-        raise ValueError("Invalid private index")
+    lock_ctx = _media_lock(media) if write else contextlib.nullcontext()
+    with lock_ctx:
+        index = media / "index.json"
+        if index.is_symlink():
+            raise ValueError("Refusing a linked index")
+        before = index.read_bytes() if index.exists() else None
+        existing = json.loads(before, object_pairs_hook=unique_object) if before is not None else {"slugs": []}
+        slugs = existing["slugs"]
+        if not isinstance(slugs, list) or not all(SLUG.fullmatch(s) for s in slugs):
+            raise ValueError("Invalid private index")
 
-    # Check all archives and conflicts before writing anything. Never extract ZIP paths.
-    pending, seen, counts = {}, set(), Counter()
-    for path in paths:
-        with ZipFile(path) as archive:
-            names = archive.namelist()
-            if (len(names) != len(set(names)) or "manifest.json" not in names
-                    or archive.getinfo("manifest.json").file_size > 1_000_000
-                    or sum(f.file_size for f in archive.infolist()) > 100_000_000):
-                raise ValueError(f"Invalid or oversized archive {path.name}")
-            manifest = json.loads(archive.read("manifest.json"), object_pairs_hook=unique_object)
-            if not isinstance(manifest, dict) or not manifest or set(names) - {"manifest.json"} != set(manifest):
-                raise ValueError(f"Manifest does not match files in {path.name}")
-            for name, item in manifest.items():
-                slug = item["slug"]
-                if slug in seen:
-                    raise ValueError(f"Duplicate selection for {slug}")
-                seen.add(slug)
-                if selected is not None and slug not in selected:
-                    continue
-                for filename, data in previews(archive, name, item, refs):
-                    dest = media / filename
-                    if dest.is_symlink() or (dest.exists() and dest.read_bytes() != data):
-                        raise ValueError(f"Refusing to replace {filename}")
-                    if not dest.exists():
-                        pending[dest] = data
-                counts[item["selection_status"]] += 1
+        # Check all archives and conflicts before writing anything. Never extract ZIP paths.
+        pending, seen, counts = {}, set(), Counter()
+        for path in paths:
+            with ZipFile(path) as archive:
+                names = archive.namelist()
+                if (len(names) != len(set(names)) or "manifest.json" not in names
+                        or archive.getinfo("manifest.json").file_size > 1_000_000
+                        or sum(f.file_size for f in archive.infolist()) > 100_000_000):
+                    raise ValueError(f"Invalid or oversized archive {path.name}")
+                manifest = json.loads(archive.read("manifest.json"), object_pairs_hook=unique_object)
+                if not isinstance(manifest, dict) or not manifest or set(names) - {"manifest.json"} != set(manifest):
+                    raise ValueError(f"Manifest does not match files in {path.name}")
+                for name, item in manifest.items():
+                    slug = item["slug"]
+                    if slug in seen:
+                        raise ValueError(f"Duplicate selection for {slug}")
+                    seen.add(slug)
+                    if selected is not None and slug not in selected:
+                        continue
+                    for filename, data in previews(archive, name, item, refs):
+                        dest = media / filename
+                        if dest.is_symlink() or (dest.exists() and dest.read_bytes() != data):
+                            raise ValueError(f"Refusing to replace {filename}")
+                        if not dest.exists():
+                            pending[dest] = data
+                    counts[item["selection_status"]] += 1
 
-    if selected is not None:
-        missing = selected - seen
-        if missing:
-            raise ValueError(f"Requested slugs absent from archives: {sorted(missing)}")
-        seen = selected
-    added = sorted(seen.difference(slugs))
-    if write and (added or pending):
-        media.mkdir(mode=0o700, parents=True, exist_ok=True)
-        for dest, data in pending.items():
-            with open(dest, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as out:
-                out.write(data)
-        # Publish the index last. A retry can reuse any matching pairs already written.
-        if added:
-            slugs.extend(added)
-            with tempfile.TemporaryDirectory(dir=media) as staging:
-                temp = Path(staging) / "index.json"
-                temp.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
-                temp.chmod(0o600)
-                if (index.read_bytes() if index.exists() else None) != before:
-                    raise ValueError("Index changed during import. Recheck and retry.")
-                os.replace(temp, index)
-    return counts, len(added), len(pending)
+        if selected is not None:
+            missing = selected - seen
+            if missing:
+                raise ValueError(f"Requested slugs absent from archives: {sorted(missing)}")
+            seen = selected
+        added = sorted(seen.difference(slugs))
+        if write and (added or pending):
+            media.mkdir(mode=0o700, parents=True, exist_ok=True)
+            for dest, data in pending.items():
+                with open(dest, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)) as out:
+                    out.write(data)
+                    out.flush()
+                    os.fsync(out.fileno())
+            # Publish the index last. A retry can reuse any matching pairs already written.
+            if added:
+                slugs.extend(added)
+                with tempfile.TemporaryDirectory(dir=media) as staging:
+                    temp = Path(staging) / "index.json"
+                    with open(temp, "w", encoding="utf-8", opener=lambda path, flags: os.open(path, flags, 0o600)) as out:
+                        out.write(json.dumps(existing, indent=2) + "\n")
+                        out.flush()
+                        os.fsync(out.fileno())
+                    if (index.read_bytes() if index.exists() else None) != before:
+                        raise ValueError("Index changed during import. Recheck and retry.")
+                    os.replace(temp, index)
+            _fsync_dir(media)
+        return counts, len(added), len(pending)
 
 
 def main():
