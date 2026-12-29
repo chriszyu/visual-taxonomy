@@ -271,3 +271,62 @@ test("reduced motion leaves neighboring centers stationary during a pointer swee
     h.destroy();
   }
 });
+
+for (const view of ["flow", "orbit", "matrix"]) {
+  test(view + " keeps adjacent saves reachable through pin, zoom, detail and overview", async () => {
+    const saves = Array.from({ length: 480 }, (_, i) => ({ ...fixture[0], id: String(i) }));
+    const h = await mountGraphHarness({ index, saves, view, width: 1082, height: 955, focusKey: "save:0" });
+    try {
+      const { engine } = h;
+      const { vw, vh, toolbarInset } = engine;
+      const inView = n => n.sx >= n.curW / 2 && n.sx <= vw - n.curW / 2 &&
+        n.sy >= n.curH / 2 && n.sy <= vh - toolbarInset - n.curH / 2;
+      const visible = engine.nodes.filter(n => n.kind === "save" && inView(n));
+      const a = visible[1];
+      const distance = n => Math.hypot(n.sx - a.sx, n.sy - a.sy);
+      const b = visible.filter(n => n !== a).sort((x, y) => distance(x) - distance(y))[0];
+      assert.ok(a.curW > 30, "opening size is independent of the full collection height");
+      const click = (x, y) => {
+        h.pointerDown(x, y);
+        h.pointerUp(x, y);
+        h.settle();
+      };
+      const [x, y] = [b.sx, b.sy];
+      h.pointerMove(a.sx, a.sy);
+      h.settle();
+      assert.deepEqual([b.sx, b.sy], [x, y]);
+      click(a.sx, a.sy);
+      assert.equal(engine.pinnedKey, a.key);
+      h.pointerMove(x, y);
+      h.settle();
+      assert.equal(engine.hoveredKey, b.key);
+      assert.deepEqual([b.sx, b.sy], [x, y]);
+      assert.ok(Math.abs(a.sx - x) >= (a.curW + b.curW) / 2 ||
+        Math.abs(a.sy - y) >= (a.curH + b.curH) / 2, "selection leaves the neighbor uncovered");
+      click(x, y);
+      assert.equal(engine.pinnedKey, b.key);
+      assert.equal(engine.isDetailLocked(), false);
+
+      h.wheel(x, y, -2500);
+      h.settle(3);
+      assert.ok(Math.hypot(b.sx - x, b.sy - y) < 1, "cursor anchor holds mid-gesture");
+      h.settle();
+      assert.ok(b.curW > 150);
+      assert.equal(engine.isDetailLocked(), false);
+      const zoom = engine.cam.zoom;
+      click(x, y);
+      assert.ok(engine.isDetailLocked());
+      h.wheel(vw / 2, vh / 2, 200);
+      h.settle();
+      assert.equal(engine.isDetailLocked(), false);
+      assert.equal(engine.cam.zoom, zoom);
+      assert.ok(Math.hypot(b.sx - x, b.sy - y) < 1);
+      h.wheel(x, y, 5000);
+      h.settle();
+      assert.ok(engine.renderNodes.every(n => n.layoutHidden || inView(n)));
+      assert.ok(b.curW < 40, "pin scales down with the overview");
+    } finally {
+      h.destroy();
+    }
+  });
+}

@@ -1352,14 +1352,9 @@ async function init() {
           updateStatus();
           return;
         }
-        if (n) {
-          appState.focusKey = n.key;
-          if (appState.view === "orbit" && !appState.engine.isDetailLocked()) {
-            applyCurrentLayout(false, true);
-          }
-        } else {
-          appState.focusKey = null;
-        }
+        // Keep the current rings stable for comparison and second clicks.
+        // Choosing Orbit again explicitly rebuilds them around the new pin.
+        appState.focusKey = n?.key ?? null;
         updateStatus();
       },
       onImmersionChange: (n) => {

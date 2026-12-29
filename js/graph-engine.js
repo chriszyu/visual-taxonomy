@@ -623,14 +623,24 @@ export class GraphEngine {
     this.markDirty(true);
   }
 
+  get fixedSlots() {
+    return this.meta.view === "flow" || this.meta.view === "orbit" || this.meta.view === "matrix";
+  }
+
+  get slotGutter() {
+    return this.meta.view === "flow" ? 10 : 4;
+  }
+
   fitToView(padding = 64, immediate = false) {
     if (!this.nodes.length) return;
+    let widestSave = 0;
     let minX = Infinity,
       maxX = -Infinity,
       minY = Infinity,
       maxY = -Infinity;
     for (const n of this.renderNodes) {
       if (n.layoutHidden) continue;
+      if (n.kind === "save") widestSave = Math.max(widestSave, n.tw);
       minX = Math.min(minX, n.tx - n.tw / 2);
       maxX = Math.max(maxX, n.tx + n.tw / 2);
       minY = Math.min(minY, n.ty - n.th / 2);
@@ -658,17 +668,28 @@ export class GraphEngine {
     const intentZoom = narrowOverview ? 0.42 : 0.54;
     const table = this.meta.storyRows || this.meta.byColor;
     const tableScale = Math.min(1, Math.max(this.meta.byColor ? 0.32 : 0.48, (this.vw - 48) / bw));
-    const z = radial ? Math.max(fit, Math.min(intentZoom, availH / 340))
-      : table ? Math.max(fit, tableScale) : fit;
+    // Frame the Flow columns from the top and the closest Orbit rings
+    // from the center. The longest column and outer ring only set the minimum.
+    const flow = this.meta.view === "flow";
+    const orbit = this.meta.view === "orbit";
+    let z = fit;
+    if (radial || orbit) z = Math.max(fit, Math.min(intentZoom, availH / 340));
+    if (table) z = Math.max(fit, tableScale);
+    if (flow) z = Math.max(fit, clamp((this.vw - 48) / bw, 0.46, 0.95));
     this.cam.minZoom = Math.min(0.2, fit * 0.9, z * 0.72);
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     const offsetScreenY = (topInset - bottomInset) / 2;
     this.cam.baseScale = z;
-    // Start at the table headers when the full sheet extends beyond the viewport.
-    this.cam.tx = table && bw * z > availW ? minX + (this.vw / 2 - 24) / z : cx;
-    this.cam.ty = table && bh * z > availH
-      ? minY + (this.vh / 2 - 68) / z : cy - offsetScreenY / z;
+    this.cam.overview = { x: cx, y: cy - offsetScreenY / this.cam.minZoom };
+    // The largest slot (including its hover gutter) should fit on a phone.
+    this.cam.slotLimit = Math.min(orbit ? 2.5 : 5.6, (this.vw - 32) / (widestSave + this.slotGutter));
+    this.cam.tx = orbit ? 0 : cx;
+    this.cam.ty = (orbit ? 0 : cy) - offsetScreenY / z;
+    if (table || flow) {
+      if (bw * z > availW) this.cam.tx = minX + (this.vw / 2 - 24) / z;
+      if (bh * z > availH) this.cam.ty = minY + (this.vh / 2 - 68) / z;
+    }
     this.cam.tz = z;
     if (immediate) {
       this.cam.x = this.cam.tx;
@@ -682,12 +703,19 @@ export class GraphEngine {
     const base = Math.max(0.01, this.cam.baseScale);
     const locked = this.isDetailLocked();
     // Wheel, trackpad and touch share a hard stop. Only expandNode opens details.
-    const limit = base * (locked ? DETAIL_OPEN_ZOOM : PREVIEW_ZOOM);
+    // Fixed slots grow with the camera. Allow inspection even in a long
+    // column, independently of the scale that framed the opening view.
+    const previewLimit = this.fixedSlots && this.cam.slotLimit || base * PREVIEW_ZOOM;
+    const limit = locked ? base * DETAIL_OPEN_ZOOM : previewLimit;
     let z = clamp(nextZoom, this.cam.minZoom ?? Math.min(0.2, base * 0.72), limit);
     if (locked) {
       // Extra inward wheel ticks must never accumulate behind the full image.
       if (nextZoom >= this.cam.tz) return;
       if (z < base * DETAIL_RELEASE_ZOOM && this.savedBrowseView) {
+        if (this.fixedSlots) {
+          this.exitImmersion(true);
+          return;
+        }
         const saved = this.savedBrowseView;
         this.cam.tx = saved.x;
         this.cam.ty = saved.y;
@@ -709,12 +737,20 @@ export class GraphEngine {
         this.detailCuePlayedFor = null;
       }
     }
-    if (!this.isDetailLocked()) z = Math.min(z, base * PREVIEW_ZOOM);
+    if (!this.isDetailLocked()) z = Math.min(z, previewLimit);
     // Zoom about the pointer in the field. Only the foreground card travels
     // to stage center, so reversing never pans the neighborhood away.
     const delta = 1 / this.cam.tz - 1 / z;
     this.cam.tx += (screenX - this.vw / 2) * delta;
     this.cam.ty += (screenY - this.vh / 2) * delta;
+    // Ease back to the whole collection on the last stretch of zoom-out.
+    // Otherwise the bottom of a long Flow stays below the toolbar.
+    if (this.fixedSlots && z < this.cam.tz && this.cam.overview) {
+      const span = Math.min(this.cam.tz - this.cam.minZoom, this.cam.minZoom * 0.5);
+      const pull = clamp01(1 - (z - this.cam.minZoom) / span);
+      this.cam.tx += (this.cam.overview.x - this.cam.tx) * pull;
+      this.cam.ty += (this.cam.overview.y - this.cam.ty) * pull;
+    }
     this.cam.tz = z;
     this.syncImmersionTarget();
     this.updateHighlightClasses();
@@ -1431,9 +1467,12 @@ export class GraphEngine {
     const dyCam = this.cam.ty - this.cam.y;
     const dzCam = this.cam.tz - this.cam.zoom;
     if (Math.abs(dxCam) > 0.05 || Math.abs(dyCam) > 0.05 || Math.abs(dzCam) > 0.0005) {
-      this.cam.x += dxCam * camK;
-      this.cam.y += dyCam * camK;
       this.cam.zoom += dzCam * camK;
+      // Interpolate the projected offset so the point under the pointer
+      // stays stationary even on a large trackpad or pinch gesture.
+      const panK = this.fixedSlots ? camK * this.cam.tz / this.cam.zoom : camK;
+      this.cam.x += dxCam * panK;
+      this.cam.y += dyCam * panK;
       moving = true;
     } else {
       this.cam.x = this.cam.tx;
@@ -1459,7 +1498,8 @@ export class GraphEngine {
     }
 
     const relZoom = this.cam.zoom / Math.max(0.01, this.cam.baseScale);
-    const useLens = this.lens.strength > 0.02 && this.lens.radius > 10 && !this.draggingCam && !this.pressedNode;
+    const fixedSlots = this.fixedSlots;
+    const useLens = !fixedSlots && this.lens.strength > 0.02 && this.lens.radius > 10 && !this.draggingCam && !this.pressedNode;
 
     for (let i = 0; i < this.renderNodes.length; i++) {
       const n = this.renderNodes[i];
@@ -1573,7 +1613,15 @@ export class GraphEngine {
 
       let curW = n.w * this.cam.zoom;
       let curH = n.h * this.cam.zoom;
-      if ((isFocal && (!this.meta.storyRows || n.kind === "save" || isImm)) || pinnedPreview) {
+      if (fixedSlots) {
+        // Use only the gutter for emphasis. Moving nearby cards makes
+        // the next target disappear as the pointer approaches it.
+        if (n.kind === "save" && (isFocal || pinnedPreview)) {
+          const extra = this.slotGutter * this.cam.zoom * n.att;
+          curW += extra;
+          curH += extra;
+        }
+      } else if (isFocal || pinnedPreview || isImm) {
         // Ticket B graduated sizing: cap incidental hover jump below 292x268 while staying ahead of boosted peers.
         const mid = MID_CARD_SIZE[n.kind] || MID_CARD_SIZE.technique;
         const growT = Math.pow(n.att, 0.9);
@@ -1592,22 +1640,22 @@ export class GraphEngine {
           curW += (width - curW) * blend;
           curH += (height - curH) * blend;
         }
-        if (isImm) {
-          curW = curW + (fullW - curW) * sizeBlend;
-          curH = curH + (fullH - curH) * sizeBlend;
-        }
       } else {
         const hasImage = n.kind === "save" && previewUrl(n.data, "small");
         const boost = 1 + n.att * (hasImage ? 0.42 : n.micro ? 0.24 : 0.14);
         curW *= boost;
         curH *= boost;
       }
+      if (isImm) {
+        curW += (fullW - curW) * sizeBlend;
+        curH += (fullH - curH) * sizeBlend;
+      }
       n.curW = curW;
       n.curH = curH;
 
       let txS = n.bsx;
       let tyS = n.bsy;
-      if ((isFocal || pinnedPreview) && !this.isDetailLocked() && n.att > 0.32) {
+      if (!fixedSlots && (isFocal || pinnedPreview) && !this.isDetailLocked() && n.att > 0.32) {
         const minX = 16 + curW * 0.5;
         const maxX = this.vw - 16 - curW * 0.5;
         const minY = 16 + curH * 0.5;
@@ -1624,7 +1672,7 @@ export class GraphEngine {
 
     const sepFade = 1 - smoothstep((this.fullBlend - 0.05) / 0.65);
     const focalNode = focusKey ? this.nodeMap.get(focusKey) : null;
-    if (this.meta.view !== "matrix" && !reducedMotion && focalNode && sepFade > 0.01 && focalNode.att > 0.18 && !this.draggingCam) {
+    if (!fixedSlots && !reducedMotion && focalNode && sepFade > 0.01 && focalNode.att > 0.18 && !this.draggingCam) {
       const fx = focalNode._txS;
       const fy = focalNode._tyS;
       const strength = smoothstep((focalNode.att - 0.18) / 0.55) * sepFade;
@@ -1653,7 +1701,7 @@ export class GraphEngine {
 
     for (let i = 0; i < this.renderNodes.length; i++) {
       const n = this.renderNodes[i];
-      if (!n.inited || this.draggingCam) {
+      if (!n.inited || this.draggingCam || (fixedSlots && !this.isDetailLocked())) {
         n.sx = n._txS;
         n.sy = n._tyS;
         n.inited = true;
@@ -1750,8 +1798,8 @@ export class GraphEngine {
 
       const { el } = card;
       const isImm = key === this.immersionKey;
-      const w = Math.max(24, Math.round(n.curW));
-      const h = Math.max(18, Math.round(n.curH));
+      const w = Math.max(this.fixedSlots ? 1 : 24, Math.round(n.curW));
+      const h = Math.max(this.fixedSlots ? 1 : 18, Math.round(n.curH));
       const x = Math.round(n.sx - w * 0.5);
       const y = Math.round(n.sy - h * 0.5);
 
