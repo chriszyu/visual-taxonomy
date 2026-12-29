@@ -4,7 +4,7 @@
 
 Organize visual references by **why they work**, not just how they look. Browse 131 curated live-site examples across four interactive graph views, filter by storytelling brief or color and lighting, or read the canonical JSON and static text index directly. Zero install, zero npm dependencies, no build step.
 
-**[Open the live interactive library →](https://chriszyu.github.io/visual-taxonomy/)** · [Static taxonomy index](https://chriszyu.github.io/visual-taxonomy/taxonomy/) · [Data contract](docs/taxonomy-data.md)
+**[Play with the Demo Site ▶](https://chriszyu.github.io/visual-taxonomy/)** · [Static taxonomy index](https://chriszyu.github.io/visual-taxonomy/taxonomy/) · [Data contract](docs/taxonomy-data.md)
 
 <a href="https://chriszyu.github.io/visual-taxonomy/">
   <img src="assets/preview.png" alt="Visual Taxonomy interactive Radial graph showing 131 curated design references with optical reticle, pinned preview, hover comparison, and filter toolbar." width="1440">
