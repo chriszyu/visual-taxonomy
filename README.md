@@ -10,6 +10,8 @@ Organize visual references by **why they work**, not just how they look. Browse 
   <img src="assets/preview.png" alt="Visual Taxonomy interactive Radial graph showing 131 curated design references with optical reticle, pinned preview, hover comparison, and filter toolbar." width="1440">
 </a>
 
+<sub>Public demo references are curated from Httpster, A1.gallery, Siiimple, Hoverstat.es, Dead Simple Sites, and independent studios — original creators retain all rights.</sub>
+
 ## Why this exists
 
 Collecting inspiration is easy. Using it when you sit down to design is hard.
@@ -121,15 +123,15 @@ Use the [editorial rubric](docs/editorial-review.md) and [media review](docs/med
 ## What's inside
 
 - [`index.html`](index.html), [`styles.css`](styles.css), [`favicon.svg`](favicon.svg) — Full-viewport graph interface with container-query semantic zoom.
-- [`js/`](js/) — Vanilla ES modules: [`app.js`](js/app.js), [`graph-engine.js`](js/graph-engine.js), [`canvas-renderer.js`](js/canvas-renderer.js), [`layouts.js`](js/layouts.js), [`data.js`](js/data.js), [`category-highlight.js`](js/category-highlight.js), [`visual.js`](js/visual.js), [`previews.js`](js/previews.js), [`glyphs.js`](js/glyphs.js), and [`sound.js`](js/sound.js).
+- [`js/`](js/) — Vanilla ES modules: [`app.js`](js/app.js), [`graph-engine.js`](js/graph-engine.js), [`canvas-renderer.js`](js/canvas-renderer.js), [`layouts.js`](js/layouts.js), [`data.js`](js/data.js), [`category-highlight.js`](js/category-highlight.js), [`visual.js`](js/visual.js), [`previews.js`](js/previews.js), [`dom-cards.js`](js/dom-cards.js), [`dossier.js`](js/dossier.js), [`glyphs.js`](js/glyphs.js), and [`sound.js`](js/sound.js).
 - [`entries/`](entries/) — 131 curated live-site markdown references (source of truth for public demo entries).
 - [`data/`](data/) — [`taxonomy.json`](data/taxonomy.json) (6 intents, 12 routes, 36 moves), [`taxonomy.schema.json`](data/taxonomy.schema.json), and generated [`references.json`](data/references.json).
 - [`taxonomy/index.html`](taxonomy/index.html), [`llms.txt`](llms.txt), [`sitemap.xml`](sitemap.xml) — Static text index and public discovery metadata.
 - [`assets/thumbs/`](assets/thumbs/) — 131 `640×400` JPEG/WebP preview thumbnails for curated public sites.
 - [`scripts/`](scripts/) — [`sync_entries.py`](scripts/sync_entries.py), [`generate_taxonomy_index.py`](scripts/generate_taxonomy_index.py), [`collect_gallery_urls.py`](scripts/collect_gallery_urls.py), [`capture_gallery_viewports.mjs`](scripts/capture_gallery_viewports.mjs), [`capture_thumbs.py`](scripts/capture_thumbs.py), [`import_previews.py`](scripts/import_previews.py), and [`preview.mjs`](scripts/preview.mjs).
-- [`docs/`](docs/) — [`taxonomy-data.md`](docs/taxonomy-data.md), [`editorial-review.md`](docs/editorial-review.md), [`media-review.md`](docs/media-review.md), [`private-previews.md`](docs/private-previews.md), and [`proposals/library-v1/`](docs/proposals/library-v1/).
+- [`docs/`](docs/) — [`taxonomy-data.md`](docs/taxonomy-data.md), [`editorial-review.md`](docs/editorial-review.md), [`media-review.md`](docs/media-review.md), [`private-previews.md`](docs/private-previews.md), [`project-coordination.md`](docs/project-coordination.md), and [`proposals/library-v1/`](docs/proposals/library-v1/).
 - [`worker/index.mjs`](worker/index.mjs), [`wrangler.jsonc`](wrangler.jsonc) — Optional Basic-auth Cloudflare Worker for private R2 preview staging.
-- [`tests/`](tests/) — Node test suite (`node --test tests/*.test.mjs`, including `capture_gallery_viewports.test.mjs`) and Python unit tests (`test_collect_gallery_urls.py`, `test_import_previews.py`).
+- [`tests/`](tests/) — Node test suite (`node --test tests/*.test.mjs`, including `capture_gallery_viewports.test.mjs`) and Python unit tests (`test_collect_gallery_urls.py`, `test_import_previews.py`, `test_scripts.py`).
 
 ## Private libraries & roadmap
 
