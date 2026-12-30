@@ -6,9 +6,7 @@ Organize visual references by **why they work**, not just how they look. Browse 
 
 **[Play with the Demo Site ▶](https://chriszyu.github.io/visual-taxonomy/)** · [Static taxonomy index](https://chriszyu.github.io/visual-taxonomy/taxonomy/) · [Data contract](docs/taxonomy-data.md)
 
-<a href="https://chriszyu.github.io/visual-taxonomy/">
-  <img src="assets/preview.png" alt="Visual Taxonomy interactive Radial graph showing 131 curated design references with optical reticle, pinned preview, hover comparison, and filter toolbar." width="1440">
-</a>
+https://github.com/user-attachments/assets/31f89d11-0810-4e85-a8c2-fa564a09df9e
 
 <sub>Public demo references are curated from Httpster, A1.gallery, Siiimple, Hoverstat.es, Dead Simple Sites, and independent studios — original creators retain all rights.</sub>
 
